@@ -1316,6 +1316,95 @@ default = false
 }
 ```
 
+##### Limiting the Folders Offered by a Field
+
+By default, the media picker of a File or Image field offers every repository folder that applies to the field: Field Assets, Entry Assets, File Assets, Collection Assets, Global Assets and the [asset collections](#asset-collections). To offer only some of them, list them in the `folders` option, under the `media_libraries` → `default` → `config` key. This keeps users from picking a file that’s not valid for the field.
+
+For example, an Astro site can keep images under `src/` so components can import them, and downloadable files under `public/` so they’re copied to the build output as is. The following field offers only its own folder, so the images in the global media folder can’t be picked for a download link:
+
+```yaml YAML
+fields:
+  - name: download
+    label: Download
+    widget: file
+    media_folder: /public/files
+    public_folder: /files
+    media_libraries:
+      default:
+        config:
+          folders: [field]
+```
+
+```toml TOML
+[[fields]]
+name = "download"
+label = "Download"
+widget = "file"
+media_folder = "/public/files"
+public_folder = "/files"
+[fields.media_libraries.default.config]
+folders = ["field"]
+```
+
+```json JSON
+{
+  "fields": [
+    {
+      "name": "download",
+      "label": "Download",
+      "widget": "file",
+      "media_folder": "/public/files",
+      "public_folder": "/files",
+      "media_libraries": {
+        "default": {
+          "config": {
+            "folders": ["field"]
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fields: [
+    {
+      name: "download",
+      label: "Download",
+      widget: "file",
+      media_folder: "/public/files",
+      public_folder: "/files",
+      media_libraries: {
+        default: {
+          config: {
+            folders: ["field"],
+          },
+        },
+      },
+    },
+  ],
+}
+```
+
+The list can contain the following folder names:
+
+- `field`: Field Assets, the folder set with the field’s own `media_folder` option.
+- `entry`: Entry Assets, the [entry-relative folder](#using-entry-relative-folders) or the folder with [placeholders](#using-placeholders) holding the entry’s assets.
+- `file`: File Assets, the folder set with the `media_folder` option of a [file](#file-level-configuration) in a file collection.
+- `collection`: Collection Assets, the folder set with the collection’s `media_folder` option.
+- `global`: Global Assets, the [global media folder](#top-level-configuration).
+- `assets:` followed by the name of an [asset collection](#asset-collections), such as `assets:logos`.
+
+A few notes about this option:
+
+- A listed folder that doesn’t apply to the field isn’t offered. For example, `field` offers nothing unless the field has its own `media_folder` option. An unknown folder name is reported as a configuration warning.
+- The folders are shown in the usual order, whatever their order in the list. New files, including those dropped or pasted onto the field, go to the first folder offered.
+- A folder with placeholders, such as `{{media_folder}}/{{year}}`, is the exception. Its files are usually browsed under Global Assets, but new files still go to it as long as `entry` is listed and the field offers no Field Assets. When Global Assets is left out, the folder is offered as Entry Assets instead. For a new entry, it stays empty until the entry is saved, because the placeholders can’t be filled in before then.
+- The option can also be set at the top level, in the global `media_libraries` option, to apply to every field. A field-level list replaces the top-level one rather than adding to it.
+- To hide every repository folder, [disable the internal media storage](#disabling-internal-media-storage-for-a-field) for the field instead of giving an empty list.
+
 ### Asset Collections
 
 In addition to the [global media folder](#top-level-configuration) and [collection-specific media folders](#collection-level-configuration), Sveltia CMS supports defining separate asset collections that can be used across multiple [content collections](https://sveltiacms.app/docs/collections). This allows you to organize your media assets in a more structured way and reuse them in different contexts.

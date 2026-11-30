@@ -395,6 +395,32 @@ Thumbnails are displayed for image, video and PDF files for easy identification.
 
 Thumbnails of entries are also displayed in both grid and list views, making it easier to navigate and identify the assets needed.
 
+##### Unused Assets
+
+To find the assets no entry uses, open the **Type** menu in the toolbar and check **Not Used in Entries**. It works together with the file type filter, so you can list the unused images only, for example. The option is only offered for repository folders, not for [external locations](#external-locations).
+
+An asset counts as used when an entry refers to it in one of the places the Info pane’s **Used in** list checks:
+
+- in a File or Image field
+- as an image or other media embedded in a Markdown or RichText field
+
+Every entry is searched, including the ones in hidden collections.
+
+In a folder with [subfolders](#subfolders), the filter applies to the files in the folder you’re viewing, and the subfolders are still listed. Select **All Assets** in the sidebar to check every file at once.
+
+To clean up the library, select all the listed assets and delete them. The usual [confirmation dialog](#asset-management) opens.
+
+**Warning**
+
+Check the list before you delete anything. A file is listed as unused when the CMS can’t see where it’s used, for example when it’s:
+
+- linked from a Markdown body, e.g. `[Download the PDF](/uploads/guide.pdf)`
+- written in a field of another type, such as a String or Hidden field
+- used by the site’s templates, stylesheets or scripts
+- used only by an [unpublished entry](https://sveltiacms.app/docs/workflows/editorial) waiting in the Editorial Workflow
+
+If the entries can’t be checked, an error appears above the list, and no asset is shown as unused.
+
 #### Asset Upload
 
 Upload multiple assets at once by browsing or dragging and dropping files directly into the library, including files in nested folders. When an entry or asset file is deleted, the empty folder that contains it is also automatically deleted, so there is no need to clean it up manually.
@@ -429,7 +455,7 @@ Manage assets with a variety of operations:
 - **Delete** one or more selected assets at once. If an asset is used in any entries, those entries are updated in the same commit so that no reference is left dangling:
 
   - A File or Image field holding the asset is cleared, or loses that item if it holds several files.
-  - An image embedding it in a Markdown or rich text field is removed.
+  - An image embedding it in a Markdown or RichText field is removed.
 
   The confirmation dialog says how many entries will be updated. The deletion is refused, though, if clearing a reference would break a field’s own validation rules:
 
@@ -437,7 +463,7 @@ Manage assets with a variety of operations:
   - a multi-file field with fewer than `min` files
   - a required body with nothing but the image
 
-  The dialog then lists the entries and fields in the way, so that they can be updated first. To see what an asset is used by before deleting it, check the Info pane’s **Used in** list.
+  The dialog then lists the entries and fields in the way, so that they can be updated first. To see what an asset is used by before deleting it, check the Info pane’s **Used in** list. To find the assets nothing uses, see [Unused Assets](#unused-assets).
 
 ##### Moving Assets
 
