@@ -626,27 +626,27 @@ If you build your site with your own tooling, such as a Vite app or a hand-writt
 
 The chart below shows the distribution of frameworks used by sites in our [showcase](https://sveltiacms.app/showcase). This data reflects real-world adoption patterns and can help you understand which frameworks are currently popular in the Sveltia CMS community and, by extension, the broader Jamstack ecosystem.
 
-Framework distribution across 843 sites in the showcase, sorted by popularity:
+Framework distribution across 861 sites in the showcase, sorted by popularity:
 
 | Framework | Sites | Share |
 | --- | ---: | ---: |
-| Astro | 313 | 37.1% |
-| Vanilla JavaScript | 131 | 15.5% |
-| Eleventy | 98 | 11.6% |
-| Custom Tooling | 77 | 9.1% |
-| Hugo | 70 | 8.3% |
-| Jekyll | 41 | 4.9% |
-| Next.js | 39 | 4.6% |
-| SvelteKit | 19 | 2.3% |
+| Astro | 322 | 37.4% |
+| Vanilla JavaScript | 134 | 15.6% |
+| Eleventy | 100 | 11.6% |
+| Custom Tooling | 77 | 8.9% |
+| Hugo | 71 | 8.2% |
+| Jekyll | 42 | 4.9% |
+| Next.js | 40 | 4.6% |
+| SvelteKit | 19 | 2.2% |
 | React Router | 11 | 1.3% |
 | React | 10 | 1.2% |
 | Nuxt | 5 | 0.6% |
 | MkDocs | 4 | 0.5% |
 | VitePress | 4 | 0.5% |
-| Zola | 3 | 0.4% |
-| Vue | 3 | 0.4% |
+| Zola | 3 | 0.3% |
+| Vue | 3 | 0.3% |
+| TanStack Start | 3 | 0.3% |
 | Docusaurus | 2 | 0.2% |
-| TanStack Start | 2 | 0.2% |
 | Unknown | 2 | 0.2% |
 | Starlight | 2 | 0.2% |
 | Middleman | 1 | 0.1% |
