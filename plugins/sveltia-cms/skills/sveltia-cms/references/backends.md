@@ -890,7 +890,13 @@ If you turn the workflow on after generating a token, generate a new one. Otherw
 
 You can [disable token authentication](https://sveltiacms.app/docs/backends#authentication-methods) if needed.
 
-#### PKCE Authorization (Recommended)
+#### Sveltia CMS Additions
+
+If your editors don’t have accounts on your instance, use [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), a free service you deploy to Cloudflare Workers. People sign in with a username and password it manages, and get a token of one of two bot accounts you give the service, depending on their role. It also adds entry locks, comments and shared credentials.
+
+It’s set up with `auth_type: additions`, the service’s URL as `base_url`, and `api_root` pointing at your instance. Use the `forgejo` backend name for Forgejo, including Codeberg, so the tokens are limited to the repository. See [Setting Up Sveltia CMS Additions](https://sveltiacms.app/docs/additions/setup) and [Preparing Gitea or Forgejo](https://sveltiacms.app/docs/additions/setup#preparing-gitea-or-forgejo) for details.
+
+#### PKCE Authorization
 
 To use PKCE authorization with Sveltia CMS, you need to register a new OAuth app on Gitea/Forgejo and update your Sveltia CMS configuration file accordingly. Here’s how:
 
@@ -1113,40 +1119,11 @@ You can [disable token authentication](https://sveltiacms.app/docs/backends#auth
 
 We’re waiting for GitHub to support client-side PKCE authentication for single-page apps. It was [planned for Q4 2025](https://github.com/github/roadmap/issues/1153), but GitHub has [put the project on hold](https://github.com/orgs/community/discussions/15752). We can’t release this feature until GitHub provides this support. In the meantime, please use the other authentication methods described in this document.
 
-```yaml YAML
-backend:
-  name: github
-  repo: owner/repo
-  auth_type: pkce # Required for PKCE auth
-  app_id: YOUR_CLIENT_ID # Client ID you copied earlier
-```
-```toml TOML
-[backend]
-name = "github"
-repo = "owner/repo"
-auth_type = "pkce"
-app_id = "YOUR_CLIENT_ID"
-```
-```json JSON
-{
-  "backend": {
-    "name": "github",
-    "repo": "owner/repo",
-    "auth_type": "pkce",
-    "app_id": "YOUR_CLIENT_ID"
-  }
-}
-```
-```js JavaScript
-{
-  backend: {
-    name: "github",
-    repo: "owner/repo",
-    auth_type: "pkce",
-    app_id: "YOUR_CLIENT_ID",
-  },
-}
-```
+#### Sveltia CMS Additions
+
+If your editors don’t have GitHub accounts, use [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), a free service you deploy to Cloudflare Workers. People sign in with a username and password it manages, and get a GitHub token limited to your repository and to their role. It also adds entry locks, comments and shared credentials.
+
+It’s set up with `auth_type: additions` and the service’s URL as `base_url`. See [Setting Up Sveltia CMS Additions](https://sveltiacms.app/docs/additions/setup) for details.
 
 #### Authorization Code Flow
 
@@ -1227,12 +1204,6 @@ Netlify identifies the site by its domain. If the CMS is served from a domain ot
 **Disclaimer**
 
 We are not affiliated with Netlify and do not endorse or maintain this authentication method. We only provide it to ensure backward compatibility with Netlify CMS.
-
-#### Sveltia CMS Additions
-
-If your editors don’t have GitHub accounts, use [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), a free service you deploy to Cloudflare Workers. People sign in with a username and password it manages, and get a GitHub token limited to your repository and to their role. It also adds entry locks, comments and shared credentials.
-
-It’s set up with `auth_type: additions` and the service’s URL as `base_url`. See [Setting Up Sveltia CMS Additions](https://sveltiacms.app/docs/additions/setup) for details.
 
 ### Features
 
@@ -1408,7 +1379,7 @@ GitLab’s [fine-grained personal access tokens](https://docs.gitlab.com/auth/to
 
 You can [disable token authentication](https://sveltiacms.app/docs/backends#authentication-methods) if needed.
 
-#### PKCE Authorization (Recommended)
+#### PKCE Authorization
 
 To use PKCE authorization with Sveltia CMS, you need to register a new OAuth app on GitLab and update your Sveltia CMS configuration file accordingly. Here’s how:
 
@@ -1459,6 +1430,12 @@ app_id = "YOUR_CLIENT_ID"
 ```
 
 Users’ OAuth tokens will be automatically renewed as needed, so there’s no need to worry about token expiration.
+
+#### Sveltia CMS Additions
+
+If your editors don’t have GitLab accounts, use [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), a free service you deploy to Cloudflare Workers. People sign in with a username and password it manages, and get one of two access tokens you give the service, depending on their role. It also adds entry locks, comments and shared credentials.
+
+It’s set up with `auth_type: additions` and the service’s URL as `base_url`, with `api_root` pointing at a self-managed instance. See [Setting Up Sveltia CMS Additions](https://sveltiacms.app/docs/additions/setup) and [Preparing GitLab](https://sveltiacms.app/docs/additions/setup#preparing-gitlab) for details.
 
 #### Authorization Code Flow (Legacy)
 

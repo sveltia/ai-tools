@@ -143,7 +143,7 @@ The following features will not be implemented in Sveltia CMS due to deprecation
 
 Other than the recently deprecated [`logo_url` option](https://sveltiacms.app/docs/customization#custom-logo), we will not support any deprecated features in Netlify/Decap CMS:
 
-- **Git Gateway backend**: Git Gateway has been [deprecated](https://docs.netlify.com/manage/security/secure-access-to-sites/git-gateway/) by Netlify. Due to its performance limitations, we don’t plan to support it anyway. Instead, [Sveltia CMS Additions](https://sveltiacms.app/docs/additions) lets people without a GitHub account sign in and save, while the CMS still talks to GitHub directly, so it stays fast.
+- **Git Gateway backend**: Git Gateway has been [deprecated](https://docs.netlify.com/manage/security/secure-access-to-sites/git-gateway/) by Netlify. Due to its performance limitations, we don’t plan to support it anyway. Instead, [Sveltia CMS Additions](https://sveltiacms.app/docs/additions) lets people without a GitHub or GitLab account sign in and save, while the CMS still talks to the Git host directly, so it stays fast.
 - The deprecated client-side implicit grant for the GitLab backend: It has already been [removed from GitLab 15.0](https://gitlab.com/gitlab-org/gitlab/-/issues/344609). Use the [client-side PKCE authorization](https://sveltiacms.app/docs/backends/gitlab#pkce-authorization) instead.
 - The deprecated Netlify Large Media service: Consider other [media storage providers](https://sveltiacms.app/docs/media).
 - Deprecated camel case configuration options: Use snake case instead, according to the current Decap CMS document.
@@ -259,7 +259,7 @@ Once everyone can sign in with GitHub, you can disable Git Gateway and Netlify I
 
 If your site is deployed to a different hosting service, you need to set up an OAuth client yourself or use another authentication method. See the [GitHub backend](https://sveltiacms.app/docs/backends/github#authentication) or [GitLab backend](https://sveltiacms.app/docs/backends/gitlab#authentication) documentation for the options.
 
-If your editors don’t have GitHub accounts, use [Sveltia CMS Additions](https://sveltiacms.app/docs/additions) instead of Git Gateway and Netlify Identity. It manages the accounts and roles itself, and runs on the Cloudflare Workers Free plan. See [Setting Up Sveltia CMS Additions](https://sveltiacms.app/docs/additions/setup).
+If your editors don’t have GitHub or GitLab accounts, use [Sveltia CMS Additions](https://sveltiacms.app/docs/additions) instead of Git Gateway and Netlify Identity. It manages the accounts and roles itself, and runs on the Cloudflare Workers Free plan. See [Setting Up Sveltia CMS Additions](https://sveltiacms.app/docs/additions/setup).
 
 #### Switching to Sveltia CMS
 

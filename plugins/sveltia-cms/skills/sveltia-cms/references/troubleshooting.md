@@ -186,19 +186,6 @@ Also add your GitHub Enterprise Server origin if applicable.
   https://api.github.com https://www.githubstatus.com
   ```
 
-##### GitHub with Sveltia CMS Additions
-
-Enter your Worker URL, the `base_url` in your CMS configuration. Its origin is allowed with `https:` for requests and `wss:` for the live connection, along with the GitHub origins.
-
-- `img-src`
-  ```
-  https://*.githubusercontent.com
-  ```
-- `connect-src`
-  ```
-  https://api.github.com https://www.githubstatus.com https://sveltia-cms-additions.example.workers.dev wss://sveltia-cms-additions.example.workers.dev
-  ```
-
 ##### GitLab
 
 Also add your self-hosted instance origin if applicable.
@@ -223,6 +210,15 @@ Use your self-hosted instance origin instead if applicable.
 - `connect-src`
   ```
   https://gitea.com
+  ```
+
+##### Sveltia CMS Additions
+
+Select your backend as well. Enter your Worker URL, the `base_url` in your CMS configuration. Its origin is allowed with `https:` for requests and `wss:` for the live connection.
+
+- `connect-src`
+  ```
+  https://sveltia-cms-additions.example.workers.dev wss://sveltia-cms-additions.example.workers.dev
   ```
 
 #### Media Storage Providers
@@ -441,7 +437,7 @@ The npm package doesn’t use UNPKG for any of these. See below.
 
 **CSP for Sveltia CMS Additions**
 
-With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), also allow the Worker’s origin in `connect-src`, with both `https:` and `wss:`. In the builder above, select **GitHub with Sveltia CMS Additions** and enter your Worker URL. See also [Configuring the CMS](https://sveltiacms.app/docs/additions/setup#configuring-the-cms).
+With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), also allow the Worker’s origin in `connect-src`, with both `https:` and `wss:`. In the builder above, select your backend and **Sveltia CMS Additions**, and enter your Worker URL. See also [Configuring the CMS](https://sveltiacms.app/docs/additions/setup#configuring-the-cms).
 
 **CSP for the npm Package**
 
@@ -660,7 +656,7 @@ Yes. Sveltia CMS is a local-first CMS that works seamlessly with local Git repos
 
 Yes. There are two ways:
 
-- **With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions):** our free server-side component provides [user management with roles](https://sveltiacms.app/docs/additions/users). You add people on the Administration page, and they sign in with a username and password, so they don’t need a GitHub account. It also adds [entry locks and comments](https://sveltiacms.app/docs/additions/collaboration) for working together. It currently works with the GitHub backend only.
+- **With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions):** our free server-side component provides [user management with roles](https://sveltiacms.app/docs/additions/users). You add people on the Administration page, and they sign in with a username and password, so they don’t need an account on your Git host. It also adds [entry locks and comments](https://sveltiacms.app/docs/additions/collaboration) for working together. It works with the GitHub, GitLab and Gitea/Forgejo backends.
 - **With your Git service provider:** ask users to create an account with your chosen Git service provider (e.g. GitHub) and invite them to your repository. They don’t need to know anything about the service or Git workflow, as Sveltia CMS handles that for them.
 
 When several people edit content at the same time, Sveltia CMS checks the repository when an entry is opened, while it’s being edited and before it’s saved. A change someone else has pushed is noticed and never overwritten without asking. See [Conflict Resolution](https://sveltiacms.app/docs/ui/content-editor#conflict-resolution) for details.

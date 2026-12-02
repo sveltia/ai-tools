@@ -253,7 +253,7 @@ To collaborate with others, you need to invite them to your repository on the ba
 
 Then, share the admin interface URL with them so they can access Sveltia CMS.
 
-If your team members don’t have GitHub accounts, or you want roles, entry locks and comments, set up [Sveltia CMS Additions](https://sveltiacms.app/docs/additions) instead. They then sign in with an account you create for them on the [Administration page](https://sveltiacms.app/docs/additions/users#adding-users).
+If your team members don’t have accounts on your Git host, or you want roles, entry locks and comments, set up [Sveltia CMS Additions](https://sveltiacms.app/docs/additions) instead. They then sign in with an account you create for them on the [Administration page](https://sveltiacms.app/docs/additions/users#adding-users).
 
 Several people can edit content at the same time. Sveltia CMS notices when someone else has changed an entry that is open and asks before letting the user save over their change. See [Conflict Resolution](https://sveltiacms.app/docs/ui/content-editor#conflict-resolution).
 
