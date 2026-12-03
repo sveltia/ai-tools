@@ -499,7 +499,7 @@ Our predecessor, Netlify CMS, was abandoned in the 2.x series. Its official succ
 
 Also, the 0.x version numbers were misleading for a long time. Sveltia CMS had all the features and quality of a finished product well before GA. It has been used by many sites, including government agencies, in production, with over 800 examples featured in the [showcase](https://sveltiacms.app/showcase). We knew that 0.x didn’t reflect that, yet we remained there for far too long.
 
-Jumping to 1.0 wouldn’t have solved the problem, as it would have implied a new project. Sveltia CMS had been under active development for four years, gaining many major features along the way. Had we shipped 1.0 earlier, we would already have had several major releases.
+Jumping to 1.0 wouldn’t have solved the problem, as it would have implied a new project. Sveltia CMS had been under active development for four years, gaining many major features and making various breaking changes along the way. Had we shipped 1.0 earlier, we would already have had several major releases.
 
 After all, software versioning is quite arbitrary. For example, [Hugo](https://gohugo.io/news/) is still in the 0.x range after more than a decade of development, while [Gitea](https://blog.gitea.com/release-of-28.0.0/) recently jumped from 1.27 to 28.0. There is no rule that requires GA to be 1.0. Versioning is also less important for Sveltia CMS users due to its [CDN-served SPA](https://sveltiacms.app/docs/architecture#how-sveltia-cms-works) nature.
 
@@ -593,7 +593,7 @@ When deciding which projects to feature on the showcase, we generally consider t
 - Projects by organizations or individuals with little to no online presence will not be featured because it’s difficult to verify their legitimacy.
   - We check social media profiles and other online presences to confirm that the project is legitimate and not spam or a scam. Having 100+ followers on social media is a good indicator of this.
 - Projects must not contain any offensive, inappropriate, illegal or NSFW content.
-- Projects containing political, religious, military or controversial content will not be featured.
+- Projects containing political, religious, military, firearms or controversial content will not be featured.
   - Discussions of these topics that are academic or critical are acceptable as long as they do not advocate for a specific agenda or viewpoint.
   - We may still feature moderate grassroots campaigns and charities that primarily focus on issues such as civil rights and humanitarianism.
 - Personal blogs and websites will only be featured if they have a significant online presence and credibility, such as having hundreds of followers.

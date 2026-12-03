@@ -76,14 +76,11 @@ The [setup guide](https://sveltiacms.app/docs/additions/setup#security-checklist
 - Passkeys and two-factor authentication
 - Granular access control for users and roles, including the ability to restrict access to specific collections and locales[^4]
 - Scheduled posts[^1]
-- [Private configuration](https://github.com/sveltia/sveltia-cms/discussions/576)[^2]
 - Proxy for services that don’t support [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS), such as [Cloudflare Images](https://github.com/sveltia/sveltia-cms/discussions/1055), [DeepL Translate](https://github.com/sveltia/sveltia-cms/issues/437) and [Git LFS support for GitHub](https://github.com/sveltia/sveltia-cms/discussions/353)[^3]
 
 <!-- prettier-ignore-start -->
 
 [^1]: Netlify/Decap CMS [#263](https://github.com/decaporg/decap-cms/issues/263), [#2034](https://github.com/decaporg/decap-cms/issues/2034)
-
-[^2]: Netlify/Decap CMS [#7874](https://github.com/decaporg/decap-cms/discussions/7874)
 
 [^3]: Netlify/Decap CMS [#1206](https://github.com/decaporg/decap-cms/issues/1206)
 
@@ -114,9 +111,12 @@ Lists the people who can sign in, and lets you add them, change their roles, res
 ### Sign-In
 
 - **Allow signing in with …**, e.g. **Allow signing in with GitHub**: shows a button to sign in with the Git host on the sign-in page. On GitLab, Gitea and Forgejo, it works once the connection has an OAuth application. See [Signing In with the Git Host](https://sveltiacms.app/docs/additions/users#signing-in-with-github).
+- **Allow signing in with a link sent by email:** shows an **Email Me a Sign-In Link** button on the sign-in page. It needs the service to [send email](https://sveltiacms.app/docs/additions/setup#sending-email), and a **Sender address** on a domain set up to send from. The **Sender name** is optional. **Send Test Email** sends an email to your own address, so you find out right away if the sender doesn’t work. See [Signing In with a Link Sent by Email](https://sveltiacms.app/docs/additions/users#signing-in-with-a-link-sent-by-email).
 - **Sign-Up Rules:** lets the members of a GitHub organization, a GitLab group, or a Gitea or Forgejo organization sign in without being added first. A rule that lets in only the group’s public members, or nobody, shows a warning saying why. See [Sign-Up Rules](https://sveltiacms.app/docs/additions/users#sign-up-rules).
 
 Signing in with a username and password is always available.
+
+A link sent by email only leads to the CMS page these settings were last saved from on that domain, so its sign-in code can’t end up on another page of the site. If people use the CMS on more than one domain, e.g. your production site and `localhost`, save the settings once from each. Until then, the sign-in page on that domain doesn’t offer the link, and the Sign-In section there reminds you to save.
 
 ### Domains
 
@@ -471,6 +471,23 @@ The same wizard gets you back in when no admin can sign in:
 
 Wrong admin secrets are rate limited, for each visitor and for everyone together, so repeated guesses can lock the wizard for up to 10 minutes, even for the right secret. Try again later.
 
+### Sending Email
+
+Sveltia CMS Additions can send people a [link to sign in with](https://sveltiacms.app/docs/additions/users#signing-in-with-a-link-sent-by-email) instead of a password. It sends email through [Cloudflare Email Service](https://developers.cloudflare.com/email-service/get-started/send-emails/), which needs:
+
+- A domain on Cloudflare DNS to send from. Onboard it in the Cloudflare dashboard under **Compute** > **Email Service** > **Email Sending**, which adds the DNS records it needs.
+- The Workers Paid plan, to send email to anyone. On the Workers Free plan, Email Service only sends to the [destination addresses](https://developers.cloudflare.com/email-service/configuration/destination-addresses/) verified in your account, up to 200, which may be enough for a small team.
+- A `send_email` binding named `EMAIL`. Add it to the `wrangler.jsonc` file of the repository the Deploy button created, and push the change to deploy it:
+
+  ```jsonc wrangler.jsonc
+  {
+    // …
+    "send_email": [{ "name": "EMAIL" }]
+  }
+  ```
+
+Then, in the [**Sign-In**](https://sveltiacms.app/docs/additions/administration#sign-in) section of the Administration page, enter a sender address on the onboarded domain and save, then select **Send Test Email** to make sure it works. Turn on signing in with a link sent by email in the same section.
+
 ### Security Checklist
 
 Sveltia CMS Additions hands out tokens that can write to your repository, so take a few minutes to secure the accounts and the repository around it:
@@ -634,7 +651,7 @@ To remove someone who could sign up again through a [sign-up rule](#sign-up-rule
 
 ### Signing In
 
-The sign-in page shows a username and password form, and a button to sign in with the Git host, e.g. **Sign In with GitHub**, when that’s turned on.
+The sign-in page shows a username and password form. When they’re turned on, it also shows a button to sign in with the Git host, e.g. **Sign In with GitHub**, and an **Email Me a Sign-In Link** button.
 
 Sessions end after a day without use, and after 7 days in any case. The CMS renews the token in the background while the session lasts, so nobody has to sign in again in the middle of their work. Repeated failed sign-ins are rate limited.
 
@@ -653,6 +670,21 @@ An admin can turn on signing in with the Git host in the [**Sign-In**](https://s
 Signing in with the Git host never creates an account by itself. Someone can only sign in this way if an admin has added them with their username on the Git host, or if a [sign-up rule](#sign-up-rules) covers them. The account is tied to their user ID there, so it keeps working if the person renames their account.
 
 People with a password account can also select **Link … Account** in the account menu, e.g. **Link GitHub Account**, to sign in with the Git host from then on.
+
+#### Signing In with a Link Sent by Email
+
+An admin can turn on signing in with a link sent by email in the [**Sign-In**](https://sveltiacms.app/docs/additions/administration#sign-in) section of the Administration page, once the service [can send email](https://sveltiacms.app/docs/additions/setup#sending-email). On the sign-in page, select **Email Me a Sign-In Link** and enter your username or email address. The service emails you a link, and opening it signs you in.
+
+How it works:
+
+- The link works once, within 15 minutes.
+- It only works in the browser you asked for it in. Opening it signs you in, both in the new tab and in the tab you asked from. Someone the email is forwarded to can’t use it.
+- It’s only sent to people with an email address on their account. Only admins set email addresses.
+- It isn’t sent to a disabled account, or to someone with a temporary password, who has to sign in with it and choose their own password first.
+- The sign-in page says the same whether or not there is such an account, so nobody can find out who has one this way.
+- Asking for links is rate limited, for each username or email address and for each visitor, and a user gets at most 10 links a day.
+
+Anyone who can read your email can sign in as you this way, so protect your email account as you would a password.
 
 #### Sign-Up Rules
 
