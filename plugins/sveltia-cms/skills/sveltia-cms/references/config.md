@@ -134,7 +134,7 @@ You can customize the configuration file location and format by specifying a URL
 
 **Configuration is Public**
 
-Regardless of the location, the configuration file is publicly accessible on the web server. Avoid including sensitive information, such as API keys or passwords, in the configuration file.
+Regardless of the location, the configuration file is publicly accessible on the web server. Avoid including sensitive information, such as API keys or passwords, in the configuration file. To keep your collections and other options out of public view, use a [private configuration file](#private-configuration).
 
 #### Custom Configuration File Path
 
@@ -176,6 +176,87 @@ You can specify multiple configuration files by adding multiple `<link>` tags. S
 YAML anchors, aliases and merge keys only work if they are in the same file. This is because the files are parsed as separate JavaScript objects and then merged using the [`@fastify/deepmerge`](https://www.npmjs.com/package/@fastify/deepmerge) library.
 
 Also, modularized configuration files may raise errors if you enable JSON schema validation in your code editor, as the schema expects a complete configuration object.
+
+### Private Configuration
+
+The configuration file is served along with the CMS, so anyone can read it and learn how your site’s content is structured: the collections, the fields, the folders and so on. If you’d rather keep that private, put everything but the backend settings in a private configuration file in your repository. Sveltia CMS reads the file once a user has signed in, using that user’s own credentials, and merges it into the public configuration.
+
+To use a private configuration file, set the `private_config` backend option to the path of the file in the repository. The public configuration file then only needs the `backend` option:
+
+```yaml YAML
+backend:
+  name: github
+  repo: user/repo
+  private_config: .sveltia/config.yml
+```
+
+```toml TOML
+[backend]
+name = "github"
+repo = "user/repo"
+private_config = ".sveltia/config.yml"
+```
+
+```json JSON
+{
+  "backend": {
+    "name": "github",
+    "repo": "user/repo",
+    "private_config": ".sveltia/config.yml"
+  }
+}
+```
+
+```js JavaScript
+{
+  backend: {
+    name: "github",
+    repo: "user/repo",
+    private_config: ".sveltia/config.yml",
+  },
+}
+```
+
+The private configuration file holds the other options, written as in a regular configuration file:
+
+```yaml
+media_folder: static/images/uploads
+public_folder: /images/uploads
+collections:
+  - name: posts
+    label: Blog Posts
+    folder: content/posts
+    create: true
+    fields:
+      - { name: title, label: Title }
+      - { name: body, label: Body, widget: markdown }
+```
+
+**Requirements**
+
+The private configuration file is only private if both of the following are true:
+
+- The **repository is private**. In a public repository, anyone can read the file on GitHub, GitLab or any other host.
+- The **file isn’t deployed** with your site. Keep it outside the folder your site serves files from, such as `static` or `public`. A folder like `.sveltia` at the repository root is a good place.
+
+#### How It Works
+
+- The file can be written in YAML, TOML or JSON. The extension tells the format: `.yml`, `.yaml`, `.toml` or `.json`. It doesn’t have to match the format of the public configuration file.
+- The path is relative to the repository root, or to the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) directory if you set that option. It can’t start with a slash or contain `..`.
+- The file is read from the [configured branch](https://sveltiacms.app/docs/backends#branch-selection), or from the default branch if none is set.
+- The options are merged in this order: the public configuration file(s), the object given to [`CMS.init()`](https://sveltiacms.app/docs/api/initialization), then the private configuration file. Objects are merged deeply and lists are combined, so a collection defined in the public configuration is kept along with those in the private file. Any other value in the private file replaces the one in the public configuration.
+- The `backend` and `load_config_file` options are ignored in the private file, as they’re needed before the file can be read. A warning is shown in the browser console if you put them there.
+- The public configuration doesn’t need any collections or singletons. Until a user signs in, only the options the sign-in page uses, such as `backend`, are checked. The full configuration is validated once the files have been merged, and any errors are shown just like those in a public configuration file.
+- If the file doesn’t exist, the CMS says so after the user signs in and offers to sign in again. A user who can’t read the repository sees the usual message that they don’t have access to it.
+- When a user signs out, the CMS goes back to the public configuration, and the file is read again when the next user signs in. If you change the file, reload the CMS to apply the change.
+
+The option is available for all the Git-based backends and the [Test Backend](https://sveltiacms.app/docs/backends/test). With the [local workflow](https://sveltiacms.app/docs/workflows/local), the file is read from the folder you select.
+
+**Limitations**
+
+A private configuration file only hides your content model. It doesn’t restrict access to your content: anyone who can sign in can see the collections, as before. With [Open Authoring](https://sveltiacms.app/docs/workflows/open), every contributor who can read the repository can also read the file.
+
+Like [modularized configuration files](#multiple-configuration-files), the public and private files may raise errors if you enable JSON schema validation in your code editor, as neither of them is a complete configuration on its own.
 
 ### Validation and Autocomplete
 

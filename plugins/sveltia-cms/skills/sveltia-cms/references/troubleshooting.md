@@ -424,11 +424,12 @@ Sveltia CMS does not require the `unsafe-eval` and `unsafe-inline` keywords in t
 
 The [UNPKG](https://unpkg.com/) CDN is used for the following purposes in Sveltia CMS:
 
-- Download the CMS script bundle, along with the parts of it loaded on demand, such as the code for the GitLab and Gitea/Forgejo backends and the Map field
+- Download the CMS script bundle, along with the parts of it loaded on demand, such as the code for the GitLab and Gitea/Forgejo backends, local repository access, the editorial workflow, TOML files, cloud storage providers, AI translation and the Map field
 - Check for the latest version of the CMS
 - Retrieve locale files for the admin interface other than English (US)
 - Retrieve additional dependencies such as [PDF.js](https://github.com/mozilla/pdf.js), [Leaflet](https://github.com/Leaflet/Leaflet) and [SVGO](https://github.com/SVG/svgo)
 - Retrieve the WebAssembly decoder for [HEIC photos](https://sveltiacms.app/docs/media#heic-photos) when image optimization is enabled
+- Retrieve emoji data for the `:shortcode:` suggestions in rich text editors
 - Retrieve [Shiki](https://shiki.style/) language definitions and themes for syntax highlighting in code editors
 - Retrieve [Day.js](https://day.js.org/) locale data for DateTime fields with the [`localize_format`](https://sveltiacms.app/docs/fields/datetime#localize-format) option
 - Retrieve the [transliterate](https://github.com/sindresorhus/transliterate) library for the [`clean_accents`](https://sveltiacms.app/docs/collections/entries/slugs#global-slug-options) slug option

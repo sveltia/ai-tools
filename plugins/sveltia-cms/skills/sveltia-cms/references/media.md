@@ -674,7 +674,7 @@ Source: https://sveltiacms.app/docs/media
 
 ## Internal Media Storage
 
-The internal media storage in Sveltia CMS uses the repository’s file system to store and manage media assets such as images and files. It provides a simple and effective way to handle media uploads directly within the CMS interface. Some additional features, such as image optimization and file size limits, are also available to enhance the media management experience.
+The internal media storage in Sveltia CMS uses the repository’s file system to store and manage media assets such as images and files. It provides a simple and effective way to handle media uploads directly within the CMS interface. Some additional features, such as image optimization and file size limits, are also available to enhance the media management experience. You can also keep [metadata](#asset-metadata) for each asset, such as the photo credit, alternative text and tags.
 
 **Considerations**
 
@@ -1667,6 +1667,374 @@ slugify_filename = true
   },
 }
 ```
+
+### Asset Metadata
+
+Sveltia CMS can keep information about each asset stored in the repository, such as the photographer’s credit, alternative text, a description, the license, tags and properties of your own. The metadata lives in the repository along with the asset, so every user sees the same information. It’s also used to find assets and to fill in fields when an asset is picked again.
+
+To save metadata, set the `metadata` option to `true` in `media_libraries.default.config`:
+
+```yaml YAML
+media_libraries:
+  default:
+    config:
+      metadata: true
+```
+
+```toml TOML
+[media_libraries.default.config]
+metadata = true
+```
+
+```json JSON
+{
+  "media_libraries": {
+    "default": {
+      "config": {
+        "metadata": true
+      }
+    }
+  }
+}
+```
+
+```js JavaScript
+{
+  media_libraries: {
+    default: {
+      config: {
+        metadata: true,
+      },
+    },
+  },
+}
+```
+
+Once enabled:
+
+- The credit, source page and license of a [stock photo](https://sveltiacms.app/docs/integrations/stock-photos) are saved when it’s inserted from the Content Editor.
+- An **Edit Metadata** button appears at the bottom of the Info pane of the [Asset Library](https://sveltiacms.app/docs/ui/asset-library), and on each image or file in a [File](https://sveltiacms.app/docs/fields/file) or [Image](https://sveltiacms.app/docs/fields/image) field of the Content Editor. It opens a dialog to edit an asset’s metadata.
+
+The option is off by default, as it writes extra files to your repository. Metadata already in the repository is shown either way. It also moves or is deleted along with its asset, even with the option off, so no metadata is left behind that no longer matches an asset.
+
+#### Metadata Files
+
+The metadata of each asset is stored in a JSON file of its own in the `.sveltia/media` folder at the root of the repository. The folder mirrors the asset’s path, so the metadata of `static/images/photo.jpg` is saved as `.sveltia/media/static/images/photo.jpg.json`. Keeping the files outside the media folder means your framework doesn’t publish them, and they’re never taken for entries or assets.
+
+A metadata file looks like this:
+
+```json .sveltia/media/static/images/photo.jpg.json
+{
+  "credit": "Photo by <a href=\"https://unsplash.com/@janedoe\">Jane Doe</a> on <a href=\"https://unsplash.com/\">Unsplash</a>",
+  "source": {
+    "service": "unsplash",
+    "id": "abc123",
+    "url": "https://unsplash.com/photos/abc123"
+  },
+  "license": {
+    "name": "Unsplash License",
+    "url": "https://unsplash.com/license"
+  },
+  "alt": {
+    "en": "A red barn in a snowy field",
+    "ja": "雪原に建つ赤い納屋"
+  },
+  "description": {
+    "en": "The barn of the Smith family farm, built in 1902."
+  },
+  "tags": ["farm", "winter"],
+  "focus": {
+    "x": 30,
+    "y": 70
+  },
+  "fields": {
+    "location": "Hokkaido",
+    "year": 2024
+  }
+}
+```
+
+Every property is optional:
+
+- `credit`: The attribution as HTML, containing only text and links.
+- `source`: The stock photo service the asset comes from, with the photo’s ID and page URL.
+- `license`: The name of the license the asset can be used under, with an optional link to its text.
+- `alt`: The alternative text of an image, keyed by locale. On a site without [i18n](https://sveltiacms.app/docs/i18n), the key is `_default`.
+- `description`: A longer description, e.g. to explain what a chart shows, keyed by locale like `alt`.
+- `tags`: The asset’s [tags](#asset-tags).
+- `focus`: The [focal point](#image-focal-point) of an image, as percentages from its top left corner.
+- `fields`: The values of the [custom properties](#custom-asset-properties).
+
+Your framework or a build script can read these files too, e.g. to show the credit under a photo on your site. The files can also be edited by hand. Properties Sveltia CMS doesn’t know about are kept when the metadata is edited in the CMS, and so is the text in a locale the site no longer has.
+
+The metadata file follows its asset:
+
+- When an asset is renamed or moved to another repository folder, the metadata file is moved in the same commit.
+- When an asset is deleted, or moved to a cloud storage service, the metadata file is deleted.
+- When an asset is replaced with a new file, the metadata is kept, as the new file is often the same photo cropped or optimized. The confirmation dialog has a checkbox to clear the metadata instead.
+- When an entry with an [entry-relative media folder](#using-entry-relative-folders) of its own is duplicated, its images are copied for the new entry along with their metadata, so a copied stock photo keeps its credit. The same goes for an image copied along with a list item pasted into another entry.
+
+#### Editing Metadata
+
+The metadata can be edited in the Asset Library or in the Content Editor. Either way, the **Edit Metadata** dialog offers these inputs:
+
+- **Alternative Text** and **Description**: One text box for each of the site’s locales, labeled with the language name.
+- **Tags**: The asset’s tags, as described in [Asset Tags](#asset-tags).
+- **Focal Point**: For an image, the part to keep in view when it’s cropped, as described in [Image Focal Point](#image-focal-point).
+- **Credit**: The attribution as HTML. Only text and links are kept.
+- **License Name** and **License URL**: The URL must be a web page, starting with `https://` or `http://`, and needs a license name.
+- One input for each [custom property](#custom-asset-properties), if any are defined.
+
+##### In the Asset Library
+
+Select an asset in the Asset Library to see its metadata in the Info pane, then click **Edit Metadata** to change it. The changes are committed straight to the branch when you click **Save**, like any other change to an asset. The commit message uses the [`updateMedia` template](https://sveltiacms.app/docs/backends#commit-message-templates), which is `Update "{{path}}"` by default, with the asset’s path.
+
+Metadata can’t be edited here by an [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributor, by a user who can’t push to the branch, or for an asset in a [read-only folder](https://sveltiacms.app/docs/ui/asset-library#read-only-folders).
+
+##### In the Content Editor
+
+Each image or file in a File or Image field has an **Edit Metadata** button before **Replace** and **Remove**. In the dialog, click **Done** to keep the changes with the entry. They’re saved along with the entry, in the same commit. Until then, they’re part of the draft, so a [draft backup](https://sveltiacms.app/docs/ui/content-editor#auto-saving-drafts) keeps them as well. This also works for a file you’ve just uploaded and haven’t saved yet.
+
+The button isn’t shown:
+
+- in a read-only field
+- for an image linked by URL from another site
+- for an asset in a read-only folder
+- in an entry created from a [Relation field](https://sveltiacms.app/docs/fields/relation), which is saved along with another entry
+
+With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), only the metadata of an asset that the entry’s pull request uploads can be edited in the Content Editor, e.g. a photo added to the unpublished entry. The changes go to the pull request and are published along with the entry.
+
+The metadata of a published asset can then only be edited in the Asset Library. Reviewers don’t see metadata changes, and an asset’s metadata applies wherever the asset is used, so it isn’t changed along with an entry.
+
+The metadata is also searchable. The search box in the Asset Library and in the Select File dialog matches the credit, alternative text, description, license name, tags and the text of custom properties, along with the filename.
+
+#### Asset Tags
+
+Tags help group and find assets. By default, any tag can be entered in the **New Tag** box of the Edit Metadata dialog, and the tags already given to other assets are suggested.
+
+To choose tags from a fixed list instead, set the `tags` option to a collection whose entries are the tags. It takes the same options as a [Relation field](https://sveltiacms.app/docs/fields/relation): `collection`, `file`, `value_field`, `display_fields` and `search_fields`. Only the collection’s entries can then be given as tags, and their labels are shown and searchable.
+
+```yaml YAML
+media_libraries:
+  default:
+    config:
+      metadata: true
+      tags:
+        collection: tags
+        value_field: '{{slug}}'
+        display_fields: ['{{title}}']
+```
+
+```toml TOML
+[media_libraries.default.config]
+metadata = true
+
+[media_libraries.default.config.tags]
+collection = "tags"
+value_field = "{{slug}}"
+display_fields = ["{{title}}"]
+```
+
+```json JSON
+{
+  "media_libraries": {
+    "default": {
+      "config": {
+        "metadata": true,
+        "tags": {
+          "collection": "tags",
+          "value_field": "{{slug}}",
+          "display_fields": ["{{title}}"]
+        }
+      }
+    }
+  }
+}
+```
+
+```js JavaScript
+{
+  media_libraries: {
+    default: {
+      config: {
+        metadata: true,
+        tags: {
+          collection: 'tags',
+          value_field: '{{slug}}',
+          display_fields: ['{{title}}'],
+        },
+      },
+    },
+  },
+}
+```
+
+The values of the entries’ `value_field` are stored in the metadata file as strings. A tag that’s no longer in the collection is still shown in the dialog, so it can be removed.
+
+#### Custom Asset Properties
+
+To store information of your own, such as where a photo was taken or the year it was made, define custom properties with the `fields` option. Each property is shown and edited along with the credit and alternative text, and its value is stored under `fields` in the metadata file.
+
+```yaml YAML
+media_libraries:
+  default:
+    config:
+      metadata: true
+      fields:
+        - name: location
+          label: Location
+          i18n: true
+        - name: year
+          label: Year
+          widget: number
+        - name: featured
+          label: Featured
+          widget: boolean
+        - name: orientation
+          label: Orientation
+          widget: select
+          options: [landscape, portrait, square]
+```
+
+```toml TOML
+[media_libraries.default.config]
+metadata = true
+
+[[media_libraries.default.config.fields]]
+name = "location"
+label = "Location"
+i18n = true
+
+[[media_libraries.default.config.fields]]
+name = "year"
+label = "Year"
+widget = "number"
+
+[[media_libraries.default.config.fields]]
+name = "featured"
+label = "Featured"
+widget = "boolean"
+
+[[media_libraries.default.config.fields]]
+name = "orientation"
+label = "Orientation"
+widget = "select"
+options = ["landscape", "portrait", "square"]
+```
+
+```json JSON
+{
+  "media_libraries": {
+    "default": {
+      "config": {
+        "metadata": true,
+        "fields": [
+          { "name": "location", "label": "Location", "i18n": true },
+          { "name": "year", "label": "Year", "widget": "number" },
+          { "name": "featured", "label": "Featured", "widget": "boolean" },
+          {
+            "name": "orientation",
+            "label": "Orientation",
+            "widget": "select",
+            "options": ["landscape", "portrait", "square"]
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+```js JavaScript
+{
+  media_libraries: {
+    default: {
+      config: {
+        metadata: true,
+        fields: [
+          { name: 'location', label: 'Location', i18n: true },
+          { name: 'year', label: 'Year', widget: 'number' },
+          { name: 'featured', label: 'Featured', widget: 'boolean' },
+          {
+            name: 'orientation',
+            label: 'Orientation',
+            widget: 'select',
+            options: ['landscape', 'portrait', 'square'],
+          },
+        ],
+      },
+    },
+  },
+}
+```
+
+Each property takes these options:
+
+- `name` (required): The key of the value in the `fields` object of the metadata file.
+- `label`: The label shown in the UI. Default: the `name`.
+- `widget`: The type of the value. Default: `string`.
+  - `string`: A single line of text.
+  - `text`: Multiple lines of text.
+  - `number`: A number. Only a decimal number is accepted.
+  - `boolean`: A switch, saved as `true` or `false`.
+  - `select`: One of the `options`.
+- `i18n`: Whether a `string` or `text` value is written in each of the site’s locales, like the alternative text. Default: `false`.
+- `options`: The options of a `select` property. Each option is a string, or an object with a `value` and an optional `label`, e.g. `{ label: Landscape, value: landscape }`.
+
+The text of `string`, `text` and `select` properties is searchable, including the labels of the `select` options.
+
+Custom properties are a simple list, not [fields](https://sveltiacms.app/docs/fields) of a collection, so field options such as `required` or `pattern` don’t apply. If you change a property later, values already saved in another shape are kept until they’re edited. For example, text saved before `i18n` was turned on is shown in the box of the first locale.
+
+#### Image Focal Point
+
+The focal point marks the part of an image to keep in view when your site crops it, e.g. a face in a photo shown as a square thumbnail or a wide banner. It needs no configuration: whenever the `metadata` option is enabled, the **Edit Metadata** dialog shows the image below the tags. Click the image where the point should be, or drag the marker. Once the image has focus, the arrow keys also move the marker, by 1% at a time or by 10% with the Shift key held. **Reset to Center** puts it back in the middle.
+
+The point is saved in the metadata file as percentages of the image’s width and height from its top left corner, rounded to one decimal place:
+
+```json
+{
+  "focus": {
+    "x": 30,
+    "y": 70
+  }
+}
+```
+
+Percentages stay correct when the image is resized, optimized or converted to another format, so the point doesn’t need to be set again. An image without a focal point is treated as centered, so the center (`50` and `50`) isn’t saved: treat a missing `focus` the same way. The Info pane of the Asset Library shows the point, e.g. “30% from the left, 70% from the top”.
+
+The values can be used as is with the CSS [`object-position`](https://developer.mozilla.org/en-US/docs/Web/CSS/object-position) property, along with `object-fit: cover`, or with [`background-position`](https://developer.mozilla.org/en-US/docs/Web/CSS/background-position) for a background image. For example, in a Node.js build script, where an image may have no metadata file at all:
+
+```js
+import { readFile } from 'node:fs/promises';
+
+/**
+ * Get the CSS that crops an image around its focal point.
+ * @param {string} path Path of the image in the repository, e.g. `static/images/photo.jpg`.
+ * @returns {Promise<string>} CSS declarations.
+ */
+const getCropStyle = async (path) => {
+  let focus;
+
+  try {
+    ({ focus } = JSON.parse(await readFile(`.sveltia/media/${path}.json`, 'utf8')));
+  } catch {
+    // No metadata file
+  }
+
+  const { x, y } = focus ?? { x: 50, y: 50 };
+
+  return `object-fit: cover; object-position: ${x}% ${y}%;`;
+};
+```
+
+The focal point can’t be set for an image the browser can’t display, such as a TIFF file: the dialog leaves it out.
+
+#### Reusing Metadata
+
+When an asset with metadata is picked again in a File or Image field, Sveltia CMS reuses its metadata:
+
+- The credit is offered in the [Photo Credit dialog](https://sveltiacms.app/docs/integrations/stock-photos#photo-credits), as for a newly inserted stock photo, so it can be inserted into the entry.
+- The alternative text fills an empty `alt` field next to the image. That’s the `alt` field of an [image editor component](https://sveltiacms.app/docs/fields/richtext#editor-components), or a String or Text field named `alt` in the same Object field or List item. A field that already has a value is left as it is.
 
 ### Accessing the Storage
 

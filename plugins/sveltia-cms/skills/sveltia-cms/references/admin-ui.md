@@ -429,7 +429,7 @@ The CMS prevents the same file from being uploaded twice by comparing file hashe
 
 #### Asset Search
 
-Use the search functionality to quickly find specific assets. Assets can also be filtered by name or file type to narrow down results. Files on [external locations](#external-locations) are searched with the search box in the location’s own toolbar instead.
+Use the search functionality to quickly find specific assets. Assets can also be filtered by name or file type to narrow down results. The search also matches an asset’s [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata), such as the credit, alternative text, description, tags and custom properties. Files on [external locations](#external-locations) are searched with the search box in the location’s own toolbar instead.
 
 #### Asset Details
 
@@ -441,6 +441,7 @@ View comprehensive asset details including:
 - Commit author and date information
 - A list of entries that use the selected asset
 - Exif metadata when available, including creation date and GPS coordinates displayed on a map
+- [Asset metadata](https://sveltiacms.app/docs/media/internal#asset-metadata) such as the credit, alternative text, license, tags and the [focal point](https://sveltiacms.app/docs/media/internal#image-focal-point) of an image, editable with the **Edit Metadata** button when the `metadata` option is enabled
 
 #### Asset Management
 
@@ -448,7 +449,7 @@ Manage assets with a variety of operations:
 
 - **Rename** existing assets. If the asset is used in any entries, the File and Image fields will be automatically updated with the new file path.
 - **Move** one or more selected assets to another folder, in the repository or on a cloud storage service. See [Moving Assets](#moving-assets) below.
-- **Replace** existing assets with new versions.
+- **Replace** existing assets with new versions. The asset’s [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata) is kept, unless you check the box to clear it in the confirmation dialog.
 - **Edit** plain text assets, including Markdown, JSON, SVG files and other text-based content using the built-in editor.
 - **Copy** the public URL, file path, text data or image data of a selected asset to the clipboard.
 - **Download** one or more selected assets at once.
@@ -477,6 +478,8 @@ Assets can be moved:
 - **Between cloud storage services**, or to another folder on the same service. A move within a service uses the service’s own copy-and-delete operation; a move to another service downloads and uploads each file.
 
 A file moved to or within a cloud storage service, or from one to the repository, is given a number suffix like `photo-1.jpg` if its name is already taken in the destination folder, as an upload is.
+
+An asset’s [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata) moves along with it between repository folders. It’s deleted when the asset is moved to a cloud storage service, which has no place to keep it.
 
 The originals are only deleted once the files are in place and the entries have been saved, so a failure along the way never leaves an entry pointing at a missing file. If only deleting the originals from a service fails, the move still counts as done, and a warning says the originals were left behind.
 

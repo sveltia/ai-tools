@@ -976,14 +976,24 @@ Unsplash requires you to credit the photographer when you use its API, and Pexel
 The dialog offers these buttons:
 
 - **Insert to [field]**, e.g. Insert to Body: Appends the credit as a new paragraph at the end of a Markdown or RichText field of the entry. The credit is written with Markdown links, or as HTML in a field with the `html` [format](https://sveltiacms.app/docs/fields/richtext#format).
-- **Insert**: Appears instead when the image is selected in the built-in [`image` editor component](https://sveltiacms.app/docs/fields/richtext#editor-components) of a RichText field. It adds the credit to the image’s [caption](https://sveltiacms.app/docs/fields/richtext#image-captions).
+- **Insert**: Appears instead when the image is selected in the built-in [`image` editor component](https://sveltiacms.app/docs/fields/richtext#editor-components) of a RichText field, or in an Image or File field with a [credit field](#credit-fields-next-to-images) next to it. It adds the credit to the image’s [caption](https://sveltiacms.app/docs/fields/richtext#image-captions) or to the credit field.
 - **Copy**: Copies the credit HTML to the clipboard. Its menu offers Copy as Markdown, which copies the credit with Markdown links instead.
 
-Insert to [field] uses the first top-level Markdown or RichText field that takes multiple lines and can be edited in the current locale. A field within a List or Object field isn’t used. When there’s no such field, or the image is selected in an editor component without a caption, the dialog only offers to copy the credit.
+Insert to [field] uses the first top-level Markdown or RichText field that takes multiple lines and can be edited in the current locale. A field within a List or Object field isn’t used. When there’s no such field and no credit field next to the image, or the image is selected in an editor component without a caption, the dialog only offers to copy the credit.
+
+##### Credit Fields Next to Images
+
+An Image or File field within an Object field or a List item can have a field of its own for the credit: a String or Text field named `credit`, or else `caption`, in the same object or item. The Insert button then adds the credit to that field. If the image field takes a single file and is the only Image or File field there, an earlier stock photo credit in that field is replaced. Otherwise, the credit is added after the text already there.
+
+##### Image Captions
 
 A [custom editor component](https://sveltiacms.app/docs/api/editor-components#image-with-caption) can take the credit as well. The Insert button appears for an Image or File field in a component that also has a String or Text field named `caption`.
 
 If the caption already holds a stock photo credit, e.g. because the image was swapped for another stock photo, Insert replaces that credit and keeps the rest of the caption.
+
+##### Saving Credits
+
+With the [asset metadata](https://sveltiacms.app/docs/media/internal#asset-metadata) option enabled, the credit, the photo’s page on the service and the service’s license are also saved in the metadata of a photo stored in the repository. The credit is then offered again whenever the photo is picked from the Asset Library, and the photo can be found by searching for the photographer’s name.
 
 **Multi-user setups**
 
