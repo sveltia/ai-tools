@@ -149,7 +149,8 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | Editorial workflow, preview workflow | `references/workflows-editorial.md` |
 | Open authoring for contributors without write access | `references/workflows-open.md` |
 | Sveltia CMS Additions: user management, password sign-in, entry locks, comments, shared API keys | `references/additions.md` |
-| The admin UI editors work in: content library, editor, asset library | `references/admin-ui.md` |
+| The admin UI: overview, themes, localization, content library, asset library, config editor | `references/admin-ui.md` |
+| The content editor: drafts, slug panel, links with default values, saving, disabling previews | `references/admin-ui-content-editor.md` |
 | `CMS.init()`, events, custom file formats | `references/api.md` |
 | Custom field types (widgets) | `references/api-field-types.md` |
 | Custom RichText editor components, Markdown rendering | `references/api-editor-components.md` |

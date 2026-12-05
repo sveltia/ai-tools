@@ -197,6 +197,8 @@ The CMS commits in the browser with the help of [isomorphic-git](https://isomorp
 
 Apart from [committing your changes](#git-commits) if you turn it on, Sveltia CMS doesn’t perform any Git operations with the local repository. You have to fetch, pull and push changes manually with a Git client, and commit them too unless the CMS does. Additionally, you’ll need to reload the CMS after modifying the configuration file or retrieving remote updates.
 
+The [Asset Library](https://sveltiacms.app/docs/ui/asset-library#asset-list) doesn’t show who last committed a file or when, as the CMS doesn’t read the Git history. Instead, it shows when each file was last modified on your disk, and you can sort the assets by that date. This date doesn’t always match the last commit: cloning the repository or switching branches, for example, gives files a new one. The commit author and date only appear for files the CMS has committed for you since you opened it.
+
 **Future Plans**
 
 We plan to use the newly available [File System Observer API](https://developer.chrome.com/blog/file-system-observer) to detect changes and eliminate the need for manual reloads.

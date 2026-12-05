@@ -102,7 +102,7 @@ When a new version of Sveltia CMS Additions is out, the page shows a notice with
 
 **CMS Configuration**
 
-With [developer mode](https://sveltiacms.app/docs/ui#developer-mode) turned on, the Administration page also has a **CMS Configuration** section, which shows the configuration the CMS has loaded. It’s there for everyone in developer mode, with or without Sveltia CMS Additions.
+With [developer mode](https://sveltiacms.app/docs/ui#developer-mode) turned on, or when working with a local repository, the Administration page also has a **CMS Configuration** section, where you can edit the configuration file with the [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor). It’s there with or without Sveltia CMS Additions.
 
 ### Users
 
@@ -112,6 +112,8 @@ Lists the people who can sign in, and lets you add them, change their roles, res
 
 - **Allow signing in with …**, e.g. **Allow signing in with GitHub**: shows a button to sign in with the Git host on the sign-in page. On GitLab, Gitea and Forgejo, it works once the connection has an OAuth application. See [Signing In with the Git Host](https://sveltiacms.app/docs/additions/users#signing-in-with-github).
 - **Allow signing in with a link sent by email:** shows an **Email Me a Sign-In Link** button on the sign-in page. It needs the service to [send email](https://sveltiacms.app/docs/additions/setup#sending-email), and a **Sender address** on a domain set up to send from. The **Sender name** is optional. **Send Test Email** sends an email to your own address, so you find out right away if the sender doesn’t work. See [Signing In with a Link Sent by Email](https://sveltiacms.app/docs/additions/users#signing-in-with-a-link-sent-by-email).
+- **Show only the email link on the sign-in page:** the sign-in page only asks for an email address, for a site where everyone signs in by email. It can only be changed while signing in with a link is on. See [Email-Only Sign-In Page](https://sveltiacms.app/docs/additions/users#email-only-sign-in-page).
+- **Send email through:** Cloudflare Email Service, or [Resend or Postmark](https://sveltiacms.app/docs/additions/setup#resend-or-postmark) with its **API key**. The key is encrypted and never shown again; enter a new one only to replace it.
 - **Sign-Up Rules:** lets the members of a GitHub organization, a GitLab group, or a Gitea or Forgejo organization sign in without being added first. A rule that lets in only the group’s public members, or nobody, shows a warning saying why. See [Sign-Up Rules](https://sveltiacms.app/docs/additions/users#sign-up-rules).
 
 Signing in with a username and password is always available.
@@ -473,7 +475,7 @@ Wrong admin secrets are rate limited, for each visitor and for everyone together
 
 ### Sending Email
 
-Sveltia CMS Additions can send people a [link to sign in with](https://sveltiacms.app/docs/additions/users#signing-in-with-a-link-sent-by-email) instead of a password. It sends email through [Cloudflare Email Service](https://developers.cloudflare.com/email-service/get-started/send-emails/), which needs:
+Sveltia CMS Additions can send people a [link to sign in with](https://sveltiacms.app/docs/additions/users#signing-in-with-a-link-sent-by-email) instead of a password. By default, it sends email through [Cloudflare Email Service](https://developers.cloudflare.com/email-service/get-started/send-emails/), which needs:
 
 - A domain on Cloudflare DNS to send from. Onboard it in the Cloudflare dashboard under **Compute** > **Email Service** > **Email Sending**, which adds the DNS records it needs.
 - The Workers Paid plan, to send email to anyone. On the Workers Free plan, Email Service only sends to the [destination addresses](https://developers.cloudflare.com/email-service/configuration/destination-addresses/) verified in your account, up to 200, which may be enough for a small team.
@@ -487,6 +489,16 @@ Sveltia CMS Additions can send people a [link to sign in with](https://sveltiacm
   ```
 
 Then, in the [**Sign-In**](https://sveltiacms.app/docs/additions/administration#sign-in) section of the Administration page, enter a sender address on the onboarded domain and save, then select **Send Test Email** to make sure it works. Turn on signing in with a link sent by email in the same section.
+
+#### Resend or Postmark
+
+Instead of Cloudflare Email Service, Sveltia CMS Additions can send email through [Resend](https://resend.com/) or [Postmark](https://postmarkapp.com/), which work on any Workers plan and need no binding:
+
+1. Verify the domain you send from with the provider: add it as a domain on Resend, or as a sender signature or domain on Postmark.
+1. Create a Resend API key with sending access, or copy the server token of your Postmark server.
+1. In the [**Sign-In**](https://sveltiacms.app/docs/additions/administration#sign-in) section of the Administration page, choose the provider under **Send email through**, enter the key under **API key** and a sender address on the verified domain, and save. Then select **Send Test Email**.
+
+The key is encrypted with the rest of the service’s secrets and never shown again. Switching to the other provider needs its own key, and switching back to Cloudflare Email Service removes the saved one.
 
 ### Security Checklist
 
@@ -623,12 +635,13 @@ In the **Users** section, select **Add User** and enter:
 - **Email:** optional. It’s used as the commit author’s email, so the Git host can link commits to the person’s account there.
 - **Role:** admin, editor or viewer.
 - **GitHub username**, or GitLab, Gitea or Forgejo username: optional. With one, the person [signs in with that account](#signing-in-with-github) instead of a password. The field appears once signing in with the Git host is turned on.
+- **Sign in with a link sent by email:** the person [signs in with a link](#signing-in-with-a-link-sent-by-email) sent to their email address instead of a password, so they need an email address. The option appears once signing in with a link sent by email is turned on, and it’s selected by default when the sign-in page [only asks for an email address](#email-only-sign-in-page). You can still give them a password later with **Reset Password**.
 
-Without a username on the Git host, the CMS shows the username and a temporary password once, each with a button to copy it. Give them to the person, who chooses their own password the first time they sign in. Passwords must have at least 12 characters.
+Without a username on the Git host or a link sent by email, the CMS shows the username and a temporary password once, each with a button to copy it. Give them to the person, who chooses their own password the first time they sign in. Passwords must have at least 12 characters.
 
 If the person has an email address, **Email to** opens your email app with a message ready to send: their username, the temporary password and a link that opens the CMS with both filled in on the sign-in form. The details are taken out of the address as soon as the CMS reads them, and the person still signs in and chooses their own password. **Reset Password** offers the same button, with a message saying the password has been reset.
 
-Sveltia CMS Additions never sends email itself, so there are no automatic invitations or password reset emails: admins hand out temporary passwords, from their own email app or otherwise.
+Sveltia CMS Additions only sends email for sign-in links, so there are no automatic invitations or password reset emails: admins hand out temporary passwords, from their own email app or otherwise.
 
 #### Managing Users
 
@@ -651,7 +664,7 @@ To remove someone who could sign up again through a [sign-up rule](#sign-up-rule
 
 ### Signing In
 
-The sign-in page shows a username and password form. When they’re turned on, it also shows a button to sign in with the Git host, e.g. **Sign In with GitHub**, and an **Email Me a Sign-In Link** button.
+The sign-in page shows a username and password form. When they’re turned on, it also shows a button to sign in with the Git host, e.g. **Sign In with GitHub**, and an **Email Me a Sign-In Link** button. A site where everyone signs in by email can show [only an email address field](#email-only-sign-in-page) instead.
 
 Sessions end after a day without use, and after 7 days in any case. The CMS renews the token in the background while the session lasts, so nobody has to sign in again in the middle of their work. Repeated failed sign-ins are rate limited.
 
@@ -675,16 +688,25 @@ People with a password account can also select **Link … Account** in the accou
 
 An admin can turn on signing in with a link sent by email in the [**Sign-In**](https://sveltiacms.app/docs/additions/administration#sign-in) section of the Administration page, once the service [can send email](https://sveltiacms.app/docs/additions/setup#sending-email). On the sign-in page, select **Email Me a Sign-In Link** and enter your username or email address. The service emails you a link, and opening it signs you in.
 
+The email also has an 8-digit code. If you read your email on another device, such as your phone, enter the code on the sign-in page you asked from, under **Code from the email**, instead of opening the link.
+
 How it works:
 
-- The link works once, within 15 minutes.
-- It only works in the browser you asked for it in. Opening it signs you in, both in the new tab and in the tab you asked from. Someone the email is forwarded to can’t use it.
-- It’s only sent to people with an email address on their account. Only admins set email addresses.
-- It isn’t sent to a disabled account, or to someone with a temporary password, who has to sign in with it and choose their own password first.
+- The link and the code work once, within 15 minutes. Using one uses up the other.
+- They only work in the browser you asked from. Opening the link signs you in, both in the new tab and in the tab you asked from. Someone the email is forwarded to can’t use either.
+- After three wrong codes, the link and the code stop working, and you need to ask for a new one.
+- Links are only sent to people with an email address on their account. Only admins set email addresses.
+- They aren’t sent to disabled accounts, or to people with a temporary password, who have to sign in with it and choose their own password first.
 - The sign-in page says the same whether or not there is such an account, so nobody can find out who has one this way.
 - Asking for links is rate limited, for each username or email address and for each visitor, and a user gets at most 10 links a day.
 
-Anyone who can read your email can sign in as you this way, so protect your email account as you would a password.
+Anyone who can read your email can sign in as you this way, so protect your email account as you would a password. Never give the code to anyone: nobody, not even an admin, needs it.
+
+##### Email-Only Sign-In Page
+
+If everyone on your site signs in by email, an admin can turn on **Show only the email link on the sign-in page** in the [**Sign-In**](https://sveltiacms.app/docs/additions/administration#sign-in) section of the Administration page. The sign-in page then only asks for an email address, with a **Sign In with a Link** button, and the button to sign in with the Git host if that’s turned on. **Sign In with a Password** below them opens the usual form, for admins and anyone else with a password, in case email stops working.
+
+Admins can add people who [only sign in with a link](#adding-users), so they never have a password to forget. If signing in with a link is turned off later, the sign-in page goes back to the usual form, and the Administration page warns you about the people who could then no longer sign in.
 
 #### Sign-Up Rules
 

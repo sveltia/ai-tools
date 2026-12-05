@@ -8,9 +8,9 @@ Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 This guide covers the basics of configuring Sveltia CMS using a configuration file. It explains the supported file formats, how to specify the configuration file location and how to enable validation and autocomplete in your code editor.
 
-**Future Plans**
+**Configuration Editor**
 
-We plan to introduce a graphical configuration editor in a future release, allowing users to create and modify the configuration directly within the CMS interface. For now, please refer to this guide for manual configuration.
+You can also edit the configuration file within the CMS with the [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor), when working with a local repository or in Developer Mode.
 
 ### Compatibility with Other Platforms
 
