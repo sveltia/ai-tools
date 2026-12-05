@@ -125,19 +125,7 @@ If a user has picked a specific language and the browser’s language later beco
 
 **Compatibility Note**
 
-The following languages are available in Decap CMS but not yet available in Sveltia CMS:
-
-<div class="list-columns">
-
-- Lithuanian
-- Macedonian
-- Norwegian Nynorsk
-- [Romanian](https://github.com/sveltia/sveltia-cms/issues/711)
-- Serbian (Cyrillic)
-- Slovenian
-- Thai
-
-</div>
+These languages supported in Decap CMS are not yet available in Sveltia CMS: Lithuanian, Macedonian, Norwegian Nynorsk, [Romanian](https://github.com/sveltia/sveltia-cms/issues/711), Serbian (Cyrillic), Slovenian, Thai
 
 Unlike Netlify CMS and Decap CMS, Sveltia CMS does not require developers to configure the app UI locale. The CMS automatically detects and applies the user’s preferred language based on their browser settings. The `CMS.registerLocale` API method is a no-op and the `locale` configuration option is ignored in Sveltia CMS.
 
@@ -568,6 +556,8 @@ Source: https://sveltiacms.app/docs/ui/asset-library
 The Configuration Editor lets you change the CMS configuration file without leaving the CMS. You can edit the global options, add and arrange collections and singletons, build their fields, and save the result back to your repository.
 
 It’s meant for developers setting up a site. With a Git backend, it only appears in [Developer Mode](https://sveltiacms.app/docs/ui#developer-mode), so content editors don’t come across it.
+
+![The Configuration Editor showing the fields of the Posts collection](https://sveltiacms.app/images/landing/config-editor-light.webp?20261205)
 
 ### Opening the Editor
 

@@ -142,6 +142,16 @@ It shows the GitHub App, the repository it’s installed on and whether it works
 
 The section warns you until a [ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) protects the default branch from force pushes and deletion, without the app on its bypass list. Otherwise, anyone with the editor role could rewrite the branch’s history or delete it, since the app’s tokens can write to it. **Open Repository Rules** takes you to the settings on GitHub.
 
+#### Deploy Preview Permissions
+
+To link entries to their [deploy previews](https://sveltiacms.app/docs/deployments/previews), the app reads the check runs and deployments that hosting services report them in: Cloudflare Pages uses check runs, and Vercel and GitHub Pages use deployments. An app created before Sveltia CMS Additions asked for these permissions doesn’t have them, so the section warns you, and preview links don’t appear for anyone who signs in through the service. Everything else keeps working. To add them:
+
+1. Select **Open App Permissions**. Under **Repository permissions**, set **Checks** and **Deployments** to **Read-only**, then save the changes.
+1. Select **Open Installation Settings**, and accept the new permissions GitHub asks you to review.
+1. Select **Check Again**.
+
+Once **Check Again** finds them accepted, new tokens include them. People already signed in get them with their next token, within an hour.
+
 #### Private Key
 
 The service signs its requests to GitHub with the app’s private key. When the key has been lost, e.g. because the admin secret was replaced, or GitHub no longer accepts it, the page says so and shows the steps below. To replace a key that still works, e.g. because it may have been exposed, select **Replace Private Key** first.
