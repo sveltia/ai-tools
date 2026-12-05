@@ -100,6 +100,7 @@ Currently, the following languages are available:
 - German
 - Greek
 - Hebrew
+- Hindi
 - Hungarian
 - Italian
 - Japanese
@@ -604,7 +605,7 @@ The editor has three tabs:
 - **Collections:** the collections and singletons. See below.
 - **Backend:** the `backend` options. See [Backend Options](#backend-options).
 
-Each option is labeled with its name in the configuration, and has an input that matches its type:
+Each option is labeled with its name in the configuration, marked with a red asterisk if it’s required, and has an input that matches its type:
 
 - A text or number input for text and numbers.
 - A list to choose from for booleans and options with a fixed set of values. **Default** leaves the option out, so its default applies.
@@ -636,7 +637,7 @@ The field tree shows each field with its type. Subfields of List and Object fiel
 - Drag a field to move it within its list, or use the arrow buttons to move the selected field up or down. A field can’t be dragged into another field.
 - The trash button deletes the selected field. Values already entered in it stay in the content files.
 
-Select a field to edit its options. Changing its **Field Type** removes the options the new type doesn’t take and adds those it requires, which you then fill in. Subfields are kept when the new type can have them.
+Select a field to edit its options. Changing its **Field Type** removes the options the new type doesn’t take and adds those it requires, which you then fill in. Subfields are kept when the new type can have them. The help button next to a built-in type opens its documentation.
 
 ### Backend Options
 

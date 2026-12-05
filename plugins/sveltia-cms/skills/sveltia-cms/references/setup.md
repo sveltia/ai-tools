@@ -489,6 +489,87 @@ The npm package is aimed at advanced users who are familiar with build tools and
 
 The npm package generates thumbnails for PDF files with [PDF.js](https://github.com/mozilla/pdf.js), like the CDN builds. However, it doesn’t include the hundreds of character maps, standard fonts and color profiles that come with the library. As a result, text in fonts that are not embedded in a PDF file is drawn with a font installed on the user’s system instead. Some text in Chinese, Japanese or Korean may also be left out of the thumbnail. The image decoders for JPEG 2000 and JBIG2 images are included.
 
+#### Self-Hosting Without a Build Tool
+
+If your site doesn’t use a JavaScript build tool, for example a plain HTML site or a static site generator like [Hugo](https://sveltiacms.app/docs/frameworks/hugo) or [Eleventy](https://sveltiacms.app/docs/frameworks/eleventy) where the CMS lives in a static `admin` folder, you can still serve every file of the CMS from your own site. Build the npm package once with [Vite](https://vite.dev/) into a folder of static files, commit the result and serve it like any other file. You only have to build it again when you update the CMS.
+
+Create a `cms` folder at the root of your project, outside of the folders your site is generated or served from, with the following three files. The example assumes that your site’s static files are in a `public` folder, from which the CMS is served at `/admin`. Adjust `outDir` to match your setup, e.g. `../static/admin/cms` for Hugo.
+
+```json cms/package.json
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@sveltia/cms": "^5.5.0",
+    "vite": "^8.4.1"
+  }
+}
+```
+
+```js cms/vite.config.js
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  // Load the files of the CMS relative to the script, wherever the folder is served from
+  base: './',
+  build: {
+    outDir: '../public/admin/cms',
+    emptyOutDir: true,
+    // The main script is large, but the rest is split into files that are only loaded when needed
+    chunkSizeWarningLimit: 3000,
+    rolldownOptions: {
+      input: 'main.js',
+      output: {
+        entryFileNames: 'sveltia-cms.js',
+      },
+    },
+  },
+});
+```
+
+```js cms/main.js
+import CMS from '@sveltia/cms';
+
+// Register your customizations here, e.g. CMS.registerPreviewStyle('/styles.css');
+
+CMS.init();
+```
+
+Then install the dependencies and run the build in the `cms` folder:
+
+```bash npm
+npm install && npm run build
+```
+
+```bash yarn
+yarn && yarn build
+```
+
+```bash pnpm
+pnpm install && pnpm build
+```
+
+```bash bun
+bun install && bun run build
+```
+
+This writes `sveltia-cms.js` and an `assets` folder of about 460 files to `public/admin/cms`. They add up to about 22 MB, as they include the code of every feature, the admin interface translations, the fonts and the syntax highlighting definitions, but users only load the files for the features they use. Commit them along with the `cms` folder, but not `cms/node_modules`.
+
+Finally, in `admin/index.html`, replace the `<script>` element that loads the CMS from UNPKG with one that loads the new script with `type="module"`:
+
+```html admin/index.html
+<script type="module" src="./cms/sveltia-cms.js"></script>
+```
+
+Your `config.yml` stays in the `admin` folder as before. Like the npm package, the CMS then loads no files from CDNs, so you can remove `https://unpkg.com` and `https://cdn.jsdelivr.net` from your [Content Security Policy](https://sveltiacms.app/docs/security#setting-up-content-security-policy) and leave the CDNs out of your [privacy policy](https://sveltiacms.app/docs/privacy#content-delivery-networks).
+
+Unlike the classic CDN script, a script with `type="module"` doesn’t run until the page has been parsed, so the `CMS` object isn’t available yet to a classic `<script>` that follows it. Move your customizations to `main.js`, or add `type="module"` to the `<script>` elements that use `CMS`, so they run in order after the CMS script.
+
+The security risk and the lack of support described above apply here as well, as this is the npm package. The CMS doesn’t update itself: to update it, update the `@sveltia/cms` package as described in [npm Package Usage](#npm-package-usage), run the build again and commit the result.
+
 ### Checking Your Current Version
 
 The current version of Sveltia CMS can be viewed by enabling [Developer Mode](https://sveltiacms.app/docs/ui#developer-mode) in the application:
