@@ -767,7 +767,7 @@ The Code field type provides a code editor with syntax highlighting for various 
 
 #### Editor
 
-A [Lexical](https://lexical.dev/)-based code editor with syntax highlighting and line numbers.
+A [Lexical](https://lexical.dev/)-based code editor with syntax highlighting and line numbers. The highlighting comes from Lexical’s [Shiki](https://shiki.style/) integration, which supports [more than 240 languages](https://shiki.style/languages). Users can pick the language from a dropdown list, unless the [`allow_language_selection`](#allow-language-selection) option is `false`.
 
 **Breaking change from Netlify/Decap CMS**
 
