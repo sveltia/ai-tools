@@ -343,6 +343,7 @@ CMS.registerEditorComponent({
     { name: 'file', label: 'File', widget: 'file' },
     { name: 'text', label: 'Text to Display', default: '{{file}}' },
   ],
+  // Markdown syntax
   pattern: /<a href="([^"]+?)" data-file-link>([^\n]+?)<\/a>/,
   fromBlock: (match) => ({
     file: decodeURI(match[1]),
@@ -350,8 +351,25 @@ CMS.registerEditorComponent({
   }),
   toBlock: (data) => `<a href="${data.file}" data-file-link>${data.text}</a>`,
   toPreview: (data) => `<a href="${data.file}" data-file-link>${data.text}</a>`,
+  // HTML syntax
+  htmlSelector: 'a[data-file-link]',
+  fromBlockHTML: (element) => ({
+    file: decodeURI(element.getAttribute('href') ?? ''),
+    text: element.textContent,
+  }),
+  toBlockHTML: (data) => {
+    const element = document.createElement('a');
+
+    element.setAttribute('href', data.file);
+    element.setAttribute('data-file-link', '');
+    element.textContent = data.text;
+
+    return element;
+  },
 });
 ```
+
+The [HTML syntax](#supporting-html) makes the component available in a RichText field with the `html` format. It also tells the editor which pasted links are instances of the component: a link with the `data-file-link` attribute becomes a “File Link” component, while any other link stays a regular link.
 
 #### Collapsible Note
 
