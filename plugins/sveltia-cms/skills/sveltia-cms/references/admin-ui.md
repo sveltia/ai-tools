@@ -324,6 +324,8 @@ Assets in external locations are listed under **External Locations** in the side
 
 Every [cloud storage service](https://sveltiacms.app/docs/media) configured with the `media_libraries` option is listed under **External Locations** in the sidebar, at `#/assets/-/{service}` — for example `#/assets/-/uploadcare`. Select a service to browse the files stored there, using the same grid or list views, sorting, type filter and Info pane as a repository folder. A search box narrows the list down by filename.
 
+[Cloudinary](https://sveltiacms.app/docs/media/cloudinary) and [ImageKit](https://sveltiacms.app/docs/media/imagekit) are the exceptions: their APIs can’t be called from the browser, so the page only has a button that opens the service’s own Media Library widget. Users sign in, browse, upload and manage files there, and the toolbar actions and Info pane aren’t shown.
+
 The user is prompted for the service’s secret key or SAS token the first time, just like in the [File](https://sveltiacms.app/docs/fields/file) and [Image](https://sveltiacms.app/docs/fields/image) field picker. The credential is stored in the browser only, and can be changed later under **Settings > Media**.
 
 Files can be uploaded, downloaded, renamed, replaced and deleted directly on the service, subject to what its API allows:
@@ -334,6 +336,7 @@ Files can be uploaded, downloaded, renamed, replaced and deleted directly on the
 | [Azure Blob Storage](https://sveltiacms.app/docs/media/azure-blob-storage) | Yes | Yes | Yes | Yes |
 | [Uploadcare](https://sveltiacms.app/docs/media/uploadcare) | Yes | Yes | No | No |
 | [Cloudinary](https://sveltiacms.app/docs/media/cloudinary) | Cloudinary’s own Media Library widget is opened instead |  |  |  |
+| [ImageKit](https://sveltiacms.app/docs/media/imagekit) | ImageKit’s own Media Library widget is opened instead |  |  |  |
 
 The controls for operations a service doesn’t support are hidden. Files can also be [moved](#moving-assets) to another folder on the same service, to another service or to the repository.
 
@@ -441,7 +444,7 @@ The search box in the location’s toolbar looks through every folder, listing t
 
 An uploaded file’s name may already be taken in the folder, or by another file in the same upload, such as `photo.jpg` and `photo.png` both converted to WebP. The file is then given a number suffix like `photo-1.webp`, as in the repository, instead of overwriting the file on the service.
 
-[Uploadcare](https://sveltiacms.app/docs/media/uploadcare) has no folders, and [Cloudinary](https://sveltiacms.app/docs/media/cloudinary) handles them in its own widget, so neither is affected.
+[Uploadcare](https://sveltiacms.app/docs/media/uploadcare) has no folders, and [Cloudinary](https://sveltiacms.app/docs/media/cloudinary) and [ImageKit](https://sveltiacms.app/docs/media/imagekit) handle them in their own widgets, so they aren’t affected.
 
 #### Asset List
 

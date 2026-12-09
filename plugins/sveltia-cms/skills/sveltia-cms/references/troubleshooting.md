@@ -236,6 +236,19 @@ Replace the img-src origin with your custom domain if configured.
   https://console.cloudinary.com
   ```
 
+##### ImageKit
+
+Replace the img-src origin with your URL endpoint if it uses a custom domain.
+
+- `img-src`
+  ```
+  https://ik.imagekit.io
+  ```
+- `frame-src`
+  ```
+  https://eml.imagekit.io
+  ```
+
 ##### Uploadcare
 
 Replace the img-src origin with your custom domain if configured.

@@ -31,6 +31,7 @@ Sveltia CMS supports integrations with popular cloud-based media storage provide
   - Any other S3-compatible service, including self-hosted servers such as [Garage](https://garagehq.deuxfleurs.fr/) and [MinIO](https://www.min.io/), through the Amazon S3 integration’s `endpoint` option. See [Self-Hosted Storage](https://sveltiacms.app/docs/media/amazon-s3#self-hosted-storage) for details.
 - [Azure Blob Storage](https://sveltiacms.app/docs/media/azure-blob-storage)
 - [Cloudinary](https://sveltiacms.app/docs/media/cloudinary)
+- [ImageKit](https://sveltiacms.app/docs/media/imagekit)
 - [Uploadcare](https://sveltiacms.app/docs/media/uploadcare)
 
 Unlike backends, you can use multiple storage providers simultaneously in Sveltia CMS. Each media storage provider integration includes its own configuration instructions.
@@ -242,7 +243,7 @@ default = true
 }
 ```
 
-The option is available for Amazon S3 and the S3-compatible providers, Azure Blob Storage, Cloudinary, Uploadcare and the internal media storage (`default`). Editors can still pick any other location in the dialog.
+The option is available for Amazon S3 and the S3-compatible providers, Azure Blob Storage, Cloudinary, ImageKit, Uploadcare and the internal media storage (`default`). Editors can still pick any other location in the dialog.
 
 The option can also be set in the `media_libraries` option of a File or Image field:
 
@@ -256,7 +257,7 @@ The option only applies to the dialogs. The Asset Library still opens on All Ass
 
 ### Additional Features
 
-A couple of additional features are available to enhance media management. These features apply to the internal media storage and to files uploaded to external storage providers, except for Cloudinary, which uses its own Media Library widget.
+A couple of additional features are available to enhance media management. These features apply to the internal media storage and to files uploaded to external storage providers, except for Cloudinary and ImageKit, which use their own Media Library widgets.
 
 The configuration goes in the `media_libraries` option, under the `all` key. For the internal media storage, these options can be overridden by the same options in `media_libraries.default.config`. A File or Image field can also have its own `media_libraries.all` options, which are merged into the global ones.
 

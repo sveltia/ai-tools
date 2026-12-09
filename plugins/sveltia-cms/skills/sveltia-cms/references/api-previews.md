@@ -176,6 +176,29 @@ h(
 
 The field previews that `widgetFor` and `widgetsFor` return are already marked.
 
+#### Showing Linked Elements
+
+The preview shows users which elements are linked to a field:
+
+- While the pointer is over marked elements, the innermost one gets a light blue tint, since that’s the one a click highlights. A marked heading inside a marked section is shaded without the section around it.
+- A marked element that has keyboard focus, e.g. one with `tabindex="0"`, gets a focus ring.
+
+The tint isn’t shown on touch screens, where the hover state would stick after a tap.
+
+The built-in styles for these hints have zero specificity, so any rule in your [preview styles](https://sveltiacms.app/docs/api/preview-styles) overrides them. For example, to use your site’s own color and turn off the fade:
+
+```css
+[data-key-path]:hover:not(:has([data-key-path]:hover)) {
+  background-color: rgb(255 200 0 / 15%);
+}
+
+[data-key-path] {
+  transition: none;
+}
+```
+
+The `:has()` part limits the color to the innermost element under the pointer, as the built-in tint does.
+
 ### Examples
 
 **HTM, JSX or `h()`**
@@ -956,6 +979,8 @@ The default preview marks each field with three attributes that identify it, whi
 ```
 
 A [custom preview template](https://sveltiacms.app/docs/api/preview-templates#linking-to-the-edit-pane) has these attributes only where it adds them itself, apart from the field previews that `widgetFor` and `widgetsFor` return.
+
+The field under the pointer is shaded to show which one a click would highlight in the Edit Pane. See [Showing Linked Elements](https://sveltiacms.app/docs/api/preview-templates#showing-linked-elements) to restyle the shading.
 
 The fields in the Edit Pane have the same attributes, so you can also style them with CSS on your admin page. Once a preview style applies to the entry, the preview is rendered in an iframe. Your admin page styles then don’t affect the preview, and your preview styles don’t affect the Edit Pane.
 
