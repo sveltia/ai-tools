@@ -181,7 +181,7 @@ If you use VS Code as your code editor, it’s recommended to install the [YAML 
 
 #### Set Up AI Tools (Optional)
 
-If you use an AI coding assistant like Claude, GitHub Copilot, Cursor or ChatGPT, we provide an MCP server, an Agent Skill and `llms.txt` files to help it understand Sveltia CMS. The skill also includes a script that validates your configuration file. See [Working with AI](https://sveltiacms.app/docs/working-with-ai) for details.
+If you use an AI coding assistant like Claude, GitHub Copilot, Cursor or ChatGPT, we provide an MCP server, an Agent Skill and `llms.txt` files to help it understand Sveltia CMS. See [Working with AI](https://sveltiacms.app/docs/working-with-ai) for details.
 
 ### 2. Configure
 
@@ -707,23 +707,23 @@ If you build your site with your own tooling, such as a Vite app or a hand-writt
 
 The chart below shows the distribution of frameworks used by sites in our [showcase](https://sveltiacms.app/showcase). This data reflects real-world adoption patterns and can help you understand which frameworks are currently popular in the Sveltia CMS community and, by extension, the broader Jamstack ecosystem.
 
-Framework distribution across 883 sites in the showcase, sorted by popularity:
+Framework distribution across 892 sites in the showcase, sorted by popularity:
 
 | Framework | Sites | Share |
 | --- | ---: | ---: |
-| Astro | 332 | 37.6% |
-| Vanilla JavaScript | 135 | 15.3% |
-| Eleventy | 102 | 11.6% |
-| Custom Tooling | 83 | 9.4% |
-| Hugo | 72 | 8.2% |
-| Jekyll | 42 | 4.8% |
+| Astro | 336 | 37.7% |
+| Vanilla JavaScript | 138 | 15.5% |
+| Eleventy | 102 | 11.4% |
+| Custom Tooling | 83 | 9.3% |
+| Hugo | 73 | 8.2% |
+| Jekyll | 43 | 4.8% |
 | Next.js | 41 | 4.6% |
-| SvelteKit | 19 | 2.2% |
+| SvelteKit | 19 | 2.1% |
 | React Router | 11 | 1.2% |
 | React | 10 | 1.1% |
 | Nuxt | 5 | 0.6% |
-| MkDocs | 4 | 0.5% |
-| VitePress | 4 | 0.5% |
+| MkDocs | 4 | 0.4% |
+| VitePress | 4 | 0.4% |
 | Zola | 3 | 0.3% |
 | Vue | 3 | 0.3% |
 | TanStack Start | 3 | 0.3% |
