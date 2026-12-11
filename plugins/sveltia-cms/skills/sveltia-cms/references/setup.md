@@ -707,21 +707,21 @@ If you build your site with your own tooling, such as a Vite app or a hand-writt
 
 The chart below shows the distribution of frameworks used by sites in our [showcase](https://sveltiacms.app/showcase). This data reflects real-world adoption patterns and can help you understand which frameworks are currently popular in the Sveltia CMS community and, by extension, the broader Jamstack ecosystem.
 
-Framework distribution across 906 sites in the showcase, sorted by popularity:
+Framework distribution across 911 sites in the showcase, sorted by popularity:
 
 | Framework | Sites | Share |
 | --- | ---: | ---: |
-| Astro | 344 | 38.0% |
-| Vanilla JavaScript | 138 | 15.2% |
-| Eleventy | 102 | 11.3% |
-| Custom Tooling | 86 | 9.5% |
-| Hugo | 76 | 8.4% |
-| Jekyll | 43 | 4.7% |
+| Astro | 346 | 38.0% |
+| Vanilla JavaScript | 139 | 15.3% |
+| Eleventy | 102 | 11.2% |
+| Custom Tooling | 87 | 9.5% |
+| Hugo | 76 | 8.3% |
+| Jekyll | 44 | 4.8% |
 | Next.js | 41 | 4.5% |
 | SvelteKit | 19 | 2.1% |
 | React Router | 11 | 1.2% |
 | React | 10 | 1.1% |
-| Nuxt | 5 | 0.6% |
+| Nuxt | 5 | 0.5% |
 | MkDocs | 4 | 0.4% |
 | VitePress | 4 | 0.4% |
 | Zola | 3 | 0.3% |

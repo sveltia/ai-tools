@@ -142,6 +142,8 @@ It shows the GitHub App, the repository it’s installed on and whether it works
 
 The section warns you until a [ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) protects the default branch from force pushes and deletion, without the app on its bypass list. Otherwise, anyone with the editor role could rewrite the branch’s history or delete it, since the app’s tokens can write to it. **Open Repository Rules** takes you to the settings on GitHub.
 
+On GitHub’s Free plan, rulesets aren’t available for private repositories, so the branch isn’t protected even if you don’t see the warning. To protect it, upgrade to a [paid plan](https://docs.github.com/en/get-started/learning-about-github/githubs-plans) or make the repository public.
+
 #### Deploy Preview Permissions
 
 To link entries to their [deploy previews](https://sveltiacms.app/docs/deployments/previews), the app reads the check runs and deployments that hosting services report them in: Cloudflare Pages uses check runs, and Vercel and GitHub Pages use deployments. An app created before Sveltia CMS Additions asked for these permissions doesn’t have them, so the section warns you, and preview links don’t appear for anyone who signs in through the service. Everything else keeps working. To add them:
@@ -518,10 +520,10 @@ Sveltia CMS Additions hands out tokens that can write to your repository, so tak
 1. Keep `ADMIN_SECRET` in a password manager, and nowhere else.
 1. Limit the service to the site’s repository: install the GitHub App on it only, use GitLab tokens with access to the project only, or give the Gitea or Forgejo bot accounts access to the repository only.
 1. Protect the default branch and tags from force pushes and deletion:
-   - **GitHub:** add a [ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) that blocks force pushes and restricts deletions, without the app on its bypass list. The [GitHub section](https://sveltiacms.app/docs/additions/administration#github) of the Administration page warns you until there is one.
+   - **GitHub:** add a [ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) that blocks force pushes and restricts deletions, without the app on its bypass list. The [GitHub section](https://sveltiacms.app/docs/additions/administration#branch-protection) of the Administration page warns you until there is one. Rulesets for a private repository require a [paid plan](https://docs.github.com/en/get-started/learning-about-github/githubs-plans). If you’re on the Free plan, give the editor role only to people you trust.
    - **GitLab:** keep the default branch protected, with force pushes off, and protect tags as well.
    - **Gitea and Forgejo:** add a branch protection rule for the default branch. As the bots aren’t admins of the repository, they can’t change it.
-1. Move deployment secrets to environment secrets or protected variables limited to protected branches, so a change pushed through the CMS can’t reach them.
+1. Move deployment secrets to environment secrets or protected variables limited to protected branches, so a change pushed through the CMS can’t reach them. On GitHub, environment secrets for a private repository also require a paid plan.
 1. Check the [allowed domains](https://sveltiacms.app/docs/additions/administration#domains). List only sites you control, prefer exact host names to wildcards, and never use a wildcard on a domain where anyone can get a subdomain.
 1. Add a [Content Security Policy](https://sveltiacms.app/docs/security#setting-up-content-security-policy) to the CMS page.
 1. Watch the [Sveltia CMS Additions releases](https://github.com/sveltia/sveltia-cms-additions/releases), and [update](#updating) when the Administration page says a new version is out.
