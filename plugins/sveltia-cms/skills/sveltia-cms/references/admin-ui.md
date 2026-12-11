@@ -566,14 +566,16 @@ It’s meant for developers setting up a site. With a Git backend, it only appea
 
 Select **Administration** in the toolbar, then **CMS Configuration** in the sidebar. The section is available:
 
-- when you [work with a local repository](https://sveltiacms.app/docs/workflows/local)
+- when you [work with a local repository](https://sveltiacms.app/docs/workflows/local), if the [configuration file is found](#finding-the-file) in it
 - with any backend, once you turn on [Developer Mode](https://sveltiacms.app/docs/ui#developer-mode)
 
 In both cases, the Administration page appears in the toolbar, with or without [Sveltia CMS Additions](https://sveltiacms.app/docs/additions).
 
+Some sites have no configuration file to edit, because the configuration is generated at build time or passed entirely to the [`CMS.init()` method](https://sveltiacms.app/docs/api/initialization). With a local repository, the section is hidden for these sites. You can still view the loaded configuration by turning on Developer Mode.
+
 ### Requirements
 
-The configuration can be edited when it comes from a single YAML, TOML or JSON file in the repository. The section only shows the configuration the CMS has loaded, and says why, if:
+The configuration can be edited when it comes from a single YAML, TOML or JSON file in the repository. Otherwise, if the section is available, it shows the loaded configuration without letting you edit it, and says why. This is the case if:
 
 - the configuration is passed to the [`CMS.init()` method](https://sveltiacms.app/docs/api/initialization), as a whole or in part
 - it’s loaded from [more than one file](https://sveltiacms.app/docs/config-basics#multiple-configuration-files)
@@ -586,7 +588,7 @@ A YAML file that uses [aliases](https://sveltiacms.app/docs/config-basics#anchor
 
 The CMS knows the URL its configuration is served from, e.g. `/admin/config.yml`, but not where that file lives in your repository. The editor looks for it in the [common static folders](https://sveltiacms.app/docs/start#manual-installation), such as `public`, `static` and `docs/public`, and picks the one whose content matches what the site serves.
 
-If the file isn’t found, enter its path relative to the project’s root folder, e.g. `site/static/admin/config.yml`, and select **Open**. The path is remembered once you save the file.
+If the file isn’t found, turn on Developer Mode to open the section if it’s hidden, then enter the file’s path relative to the project’s root folder, e.g. `site/static/admin/config.yml`, and select **Open**. Once you save the file, the path is remembered, and a local repository no longer needs Developer Mode.
 
 If the file in the repository differs from the configuration the site serves, the editor tells you so and asks you to confirm before editing. With a Git backend, this usually means a change hasn’t been deployed yet. Locally, make sure you’ve opened the right file, not a copy in your build output.
 
@@ -594,8 +596,8 @@ If the file in the repository differs from the configuration the site serves, th
 
 The editor has three tabs:
 
-- **Global Settings:** the top-level options, such as `site_url`, `media_folder` and `app_title`. Options holding options of their own, like `i18n`, `slug` and `editor`, can be expanded to edit those.
-- **Collections:** the collections and singletons. See below.
+- **Global Settings:** the top-level options, such as `site_url`, `media_folder` and `app_title`. Options that contain other options, like `i18n`, `slug` and `editor`, can be expanded.
+- **Collections:** the collections and singletons. See [Collections and Singletons](#collections-and-singletons).
 - **Backend:** the `backend` options. See [Backend Options](#backend-options).
 
 Each option is labeled with its name in the configuration, marked with a red asterisk if it’s required, and has an input that matches its type:
