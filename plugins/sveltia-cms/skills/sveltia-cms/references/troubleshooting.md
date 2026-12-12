@@ -477,9 +477,11 @@ We receive financial support from our users through [GitHub Sponsors](https://gi
 
 #### Why is it free?
 
-The ongoing development of Sveltia CMS is currently funded by the maintainer personally. Our predecessor, Netlify CMS, was also free and open source software, and we want to continue that tradition with Sveltia CMS. The product’s target audience is individual developers and small teams who may prefer a simple CMS solution without recurring costs.
+The ongoing development of Sveltia CMS is currently funded by the maintainer personally. We also receive a small amount of donations through [GitHub Sponsors](https://github.com/sponsors/kyoshino).
 
-Fortunately, aside from the maintainer’s time and effort, the maintenance costs of Sveltia CMS are relatively low. Since it’s not SaaS, we don’t manage any cloud infrastructure. Services we use for distribution and hosting, such as GitHub, npm, UNPKG and Cloudflare Pages, are all available for free.
+Our predecessor, Netlify CMS, was also free and open source software, and we want to continue that tradition with Sveltia CMS. The product’s target audience is individual developers and small teams who may prefer a simple CMS solution without recurring costs.
+
+Fortunately, aside from the maintainer’s significant time and effort, the maintenance costs of Sveltia CMS are relatively low. Since it’s not SaaS, we don’t manage any cloud infrastructure. The services we use for distribution and hosting, such as GitHub, npm, UNPKG and Cloudflare Pages, are all available for free.
 
 Our biggest expense is the monthly US$100 Claude subscription. We are grateful for [your donation](https://github.com/sponsors/kyoshino), which helps to cover this cost.
 

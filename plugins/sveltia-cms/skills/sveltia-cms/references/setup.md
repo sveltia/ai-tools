@@ -626,13 +626,13 @@ You can also pin to an exact version, but this is not recommended unless you hav
 <script src="https://unpkg.com/@sveltia/cms@5.0.2/dist/sveltia-cms.js"></script>
 ```
 
-Please [report any regressions](https://sveltiacms.app/feedback#bug-reports) you encounter to us. Keep in mind that pinning is only a temporary solution and that unreported bugs may be overlooked forever. Reported bugs are usually solved within 8 hours.
-
 **Security Risk**
 
 If you pin to an exact version, you will not receive any updates, including important bug fixes and security patches, until you manually update the version number in your script tag. This can lead to potential security risks and increased maintenance costs.
 
-Sveltia CMS is designed to [update automatically](https://sveltiacms.app/docs/architecture#how-sveltia-cms-works), and our [security practices](https://sveltiacms.app/docs/security#security-practices) include mitigating supply chain attacks. It is discouraged to pin to an exact version for long-term use, as the disadvantages outweigh the advantages.
+Sveltia CMS is designed to [update automatically](https://sveltiacms.app/docs/architecture#how-sveltia-cms-works), and our [security practices](https://sveltiacms.app/docs/security#security-practices) include mitigating supply chain attacks. npm also performs [publish-time malware scanning](https://blog.github.com/changelog/2026-07-28-npm-publish-time-malware-scanning-and-dual-use-metadata/) for further protection. It’s **discouraged to pin to an exact version** for long-term use, as the disadvantages outweigh the advantages.
+
+Please [report any regressions](https://sveltiacms.app/feedback#bug-reports) you encounter to us. Keep in mind that pinning is only a temporary solution and that unreported bugs may be overlooked forever. Reported bugs are usually solved within 8 hours.
 
 #### npm Package Usage
 
@@ -707,18 +707,18 @@ If you build your site with your own tooling, such as a Vite app or a hand-writt
 
 The chart below shows the distribution of frameworks used by sites in our [showcase](https://sveltiacms.app/showcase). This data reflects real-world adoption patterns and can help you understand which frameworks are currently popular in the Sveltia CMS community and, by extension, the broader Jamstack ecosystem.
 
-Framework distribution across 911 sites in the showcase, sorted by popularity:
+Framework distribution across 921 sites in the showcase, sorted by popularity:
 
 | Framework | Sites | Share |
 | --- | ---: | ---: |
-| Astro | 346 | 38.0% |
-| Vanilla JavaScript | 139 | 15.3% |
-| Eleventy | 102 | 11.2% |
-| Custom Tooling | 87 | 9.5% |
-| Hugo | 76 | 8.3% |
-| Jekyll | 44 | 4.8% |
+| Astro | 348 | 37.8% |
+| Vanilla JavaScript | 141 | 15.3% |
+| Eleventy | 102 | 11.1% |
+| Custom Tooling | 90 | 9.8% |
+| Hugo | 77 | 8.4% |
+| Jekyll | 45 | 4.9% |
 | Next.js | 41 | 4.5% |
-| SvelteKit | 19 | 2.1% |
+| SvelteKit | 20 | 2.2% |
 | React Router | 11 | 1.2% |
 | React | 10 | 1.1% |
 | Nuxt | 5 | 0.5% |

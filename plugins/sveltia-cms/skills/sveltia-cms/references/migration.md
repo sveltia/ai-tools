@@ -162,7 +162,7 @@ The following features will not be implemented in Sveltia CMS due to various rea
 
 - **Netlify Identity Widget**: It’s not useful without Git Gateway. [Sveltia CMS Additions](https://sveltiacms.app/docs/additions/users) provides user management with roles instead.
   - [Netlify Identity](https://docs.netlify.com/manage/security/secure-access-to-sites/identity/overview/) was [deprecated](https://github.com/sveltia/sveltia-cms/discussions/284) in February 2025, but it has since been revived by Netlify. However, we still don’t plan to support it in Sveltia CMS due to the lack of Git Gateway support.
-- **Azure DevOps and Bitbucket backends**: For performance reasons. We’ll only support these Git providers if their APIs improve to allow the CMS to fetch multiple entries at once. Consider migrating to GitHub, GitLab, Gitea or Forgejo.
+- **Azure DevOps and Bitbucket backends**: Due to performance and other API limitations, we don’t plan to support these Git providers. Consider migrating to GitHub, GitLab, Gitea or Forgejo.
 - **Decap Turbo**: It’s a managed hosting service, not a core feature. Some notes:
   - Performance: Sveltia CMS uses the GraphQL API to retrieve multiple files at once, so it’s already fast. Using a proxy is a bad idea!
   - Media library: Sveltia CMS already implements [S3-compatible storage providers](https://sveltiacms.app/docs/media#external-storage) as a standard feature. To share the storage credentials with your team, so team members don’t have to enter them, use [Sveltia CMS Additions](https://sveltiacms.app/docs/additions/administration#credentials).
