@@ -78,6 +78,10 @@ The [setup guide](https://sveltiacms.app/docs/additions/setup#security-checklist
 - Scheduled posts[^1]
 - Proxy for services that don’t support [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS), such as [Cloudflare Images](https://github.com/sveltia/sveltia-cms/discussions/1055), [DeepL Translate](https://github.com/sveltia/sveltia-cms/issues/437) and [Git LFS support for GitHub](https://github.com/sveltia/sveltia-cms/discussions/353)[^3]
 
+### Showcase
+
+You can find real-world examples of sites using Sveltia CMS Additions in our [showcase](https://sveltiacms.app/showcase?feature=additions).
+
 <!-- prettier-ignore-start -->
 
 [^1]: Netlify/Decap CMS [#263](https://github.com/decaporg/decap-cms/issues/263), [#2034](https://github.com/decaporg/decap-cms/issues/2034)

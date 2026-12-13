@@ -160,14 +160,9 @@ Other than the recently deprecated [`logo_url` option](https://sveltiacms.app/do
 
 The following features will not be implemented in Sveltia CMS due to various reasons:
 
+- **Azure DevOps and Bitbucket backends**: Due to performance limitations, API constraints and small user bases, we don’t plan to support these Git providers. Consider migrating to GitHub, GitLab, Gitea or Forgejo.
 - **Netlify Identity Widget**: It’s not useful without Git Gateway. [Sveltia CMS Additions](https://sveltiacms.app/docs/additions/users) provides user management with roles instead.
   - [Netlify Identity](https://docs.netlify.com/manage/security/secure-access-to-sites/identity/overview/) was [deprecated](https://github.com/sveltia/sveltia-cms/discussions/284) in February 2025, but it has since been revived by Netlify. However, we still don’t plan to support it in Sveltia CMS due to the lack of Git Gateway support.
-- **Azure DevOps and Bitbucket backends**: Due to performance and other API limitations, we don’t plan to support these Git providers. Consider migrating to GitHub, GitLab, Gitea or Forgejo.
-- **Decap Turbo**: It’s a managed hosting service, not a core feature. Some notes:
-  - Performance: Sveltia CMS uses the GraphQL API to retrieve multiple files at once, so it’s already fast. Using a proxy is a bad idea!
-  - Media library: Sveltia CMS already implements [S3-compatible storage providers](https://sveltiacms.app/docs/media#external-storage) as a standard feature. To share the storage credentials with your team, so team members don’t have to enter them, use [Sveltia CMS Additions](https://sveltiacms.app/docs/additions/administration#credentials).
-  - User management, roles and credentials: [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), our free server-side component, provides [users and roles](https://sveltiacms.app/docs/additions/users) and [shared credentials](https://sveltiacms.app/docs/additions/administration#credentials).
-  - Deploy status: Sveltia CMS partially implements it as part of [deploy previews](https://sveltiacms.app/docs/deployments/previews).
 - [Gatsby plugin](https://github.com/decaporg/gatsby-plugin-decap-cms): Gatsby is [effectively defunct](https://github.com/gatsbyjs/gatsby/discussions/39062), so we won’t be investing time in developing a plugin for it. Gatsby users can still create `index.html` themselves. Note: We don’t support Netlify Identity Widget; the favicon can be specified with the `logo.src` option.
 - Performance-related options: Sveltia CMS has [drastically improved performance](https://sveltiacms.app/docs/successor-to-netlify-cms#better-performance) with GraphQL enabled by default, so these are no longer relevant:
   - Global: [`search`](https://decapcms.org/docs/configuration-options/#search)
@@ -194,6 +189,16 @@ We don’t implement features not described in the Netlify/Decap CMS documentati
 
 - [Undocumented methods](https://github.com/sveltia/sveltia-cms/blob/57562472e29c4090506000f7767df5179a450adb/src/lib/services/api/compatibility.js#L15-L35) exposed on the `CMS` object: This includes custom backends and custom media storage providers, if any. We may support these features in the future, but our implementation would likely be incompatible with Netlify/Decap CMS.
 - Any other undocumented features and options. Exceptions apply.
+
+##### Decap Turbo
+
+It’s a managed hosting service, not a core feature. While we don’t offer an exact equivalent, most of the Turbo features are available for free with Sveltia CMS.
+
+- Performance: Sveltia CMS uses the efficient GraphQL API to retrieve multiple files at once, so it’s already fast, and the rate limit is typically not a concern.
+- User management: [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), our free serverless solution, provides [users and roles](https://sveltiacms.app/docs/additions/users).
+- Media library: Sveltia CMS already implements [S3-compatible storage providers](https://sveltiacms.app/docs/media#external-storage) as a standard feature. Sveltia CMS Additions enables [shared credentials](https://sveltiacms.app/docs/additions/administration#credentials).
+- Deploy status: Sveltia CMS partially implements it as part of [deploy previews](https://sveltiacms.app/docs/deployments/previews).
+- Features on their [roadmap](https://decapcms.org/features/#roadmap): We already provide a free [MCP server](https://sveltiacms.app/docs/working-with-ai) to everyone. [Real-time editing visibility](https://sveltiacms.app/docs/additions/collaboration#who-else-has-an-entry-open) is also available with Sveltia CMS Additions.
 
 #### Other Breaking Changes
 
