@@ -1,6 +1,6 @@
 # External Media Storage Providers
 
-An overview of third-party integrations, then Cloudinary, Uploadcare and Azure Blob Storage, plus stock photo integrations. For Amazon S3 and S3-compatible object storage, see `media-s3.md`.
+An overview of third-party integrations, then Cloudinary, ImageKit, Uploadcare and Azure Blob Storage, plus stock photo integrations. For Amazon S3 and S3-compatible object storage, see `media-s3.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -373,6 +373,246 @@ Cloudinary also appears under **External Locations** in the [Asset Library](http
 When the `output_filename_only` option is set to `true`, only the public ID with the file extension, e.g. `blog/photo.jpg`, is stored in your entry data files. To generate the full URL with transformations in your site’s page templates, you can use the [JavaScript SDK](https://cloudinary.com/documentation/javascript_integration) or hardcode [transformed URLs](https://cloudinary.com/documentation/image_transformations) based on your Cloudinary account details. Check the Cloudinary documentation for more information on how to construct URLs with transformations.
 
 Source: https://sveltiacms.app/docs/media/cloudinary
+
+---
+
+## ImageKit Integration
+
+[ImageKit](https://imagekit.io/) is a cloud-based media service for storing, optimizing and delivering images and videos through its own CDN. The ImageKit integration lets users pick files from their ImageKit media library, or upload new ones there, right from Sveltia CMS.
+
+The ImageKit API can’t be called from the browser, so Sveltia CMS embeds ImageKit’s own [Media Library widget](https://github.com/imagekit-developer/embeddable-media-library) instead, as it does for [Cloudinary](https://sveltiacms.app/docs/media/cloudinary). Users browse, search and upload files in ImageKit’s interface, and the URLs of the files they insert are stored in the entry.
+
+### Requirements
+
+- An ImageKit account. You can sign up for a free account at [imagekit.io](https://imagekit.io/).
+- Your ImageKit URL endpoint, e.g. `https://ik.imagekit.io/your_imagekit_id`. You can find it on the URL Endpoints page of the ImageKit dashboard.
+- Access to that ImageKit account for each person who picks files in the CMS. Users sign in to ImageKit inside the widget, so no API key goes in the configuration.
+
+#### Browser Support
+
+The widget is loaded from ImageKit’s domain, and it keeps the user signed in with a cookie there. Browsers that block third-party cookies may not let users sign in within the widget. ImageKit notes that Chrome’s Incognito mode needs third-party cookies to be allowed.
+
+#### CSP
+
+If your site uses a Content Security Policy (CSP), you may need to update it to allow the widget and the images on ImageKit. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+
+### Configuration
+
+#### Top-Level Configuration
+
+To configure the ImageKit media storage in Sveltia CMS, add the following configuration to the top level of your CMS configuration file:
+
+```yaml YAML
+media_libraries:
+  imagekit:
+    url_endpoint: https://ik.imagekit.io/your_imagekit_id
+```
+
+```toml TOML
+[media_libraries.imagekit]
+url_endpoint = "https://ik.imagekit.io/your_imagekit_id"
+```
+
+```json JSON
+{
+  "media_libraries": {
+    "imagekit": {
+      "url_endpoint": "https://ik.imagekit.io/your_imagekit_id"
+    }
+  }
+}
+```
+
+```js JavaScript
+{
+  media_libraries: {
+    imagekit: {
+      url_endpoint: "https://ik.imagekit.io/your_imagekit_id",
+    },
+  },
+}
+```
+
+**Legacy `media_library` Option**
+
+Sveltia CMS also supports the legacy `media_library` option, which can configure only a single media storage provider. For new configurations, use the `media_libraries` option instead. Here is an example of configuring ImageKit using the legacy option:
+
+```yaml
+media_library:
+  name: imagekit
+  url_endpoint: https://ik.imagekit.io/your_imagekit_id
+```
+
+The configuration has two options:
+
+- `url_endpoint` (required): Your ImageKit URL endpoint. It must be an HTTPS URL without a query string. ImageKit isn’t offered in the CMS without a valid one. Sveltia CMS also uses it to tell the files on ImageKit apart from files linked from elsewhere.
+- `config` (optional): Settings passed to the Media Library widget as its `mlSettings`. See the next section.
+
+#### Widget Settings
+
+The `config` object takes the [Media Library widget settings](https://github.com/imagekit-developer/embeddable-media-library#usage), which use ImageKit’s own camelCase names:
+
+- `initialView`: What the widget shows first. Give only one of these keys:
+  - `folderPath`: a folder, e.g. `/blog`
+  - `searchQuery`: a search
+  - `fileId`: a single file
+  - `collection`: a media collection, e.g. `{ id: YOUR_COLLECTION_ID }`
+  - `fileType`: a type of file, one of `images`, `videos`, `cssJs` or `others`
+
+  Defaults to the root folder of the media library. The widget offers no way to upload files in a `searchQuery` or `fileType` view, which is a search, so use `folderPath` instead if users need to upload.
+- `multiple`: Whether to allow selecting multiple files. The field’s [`multiple`](https://sveltiacms.app/docs/fields/file#multiple) option takes precedence.
+- `maxFiles`: The maximum number of files that can be selected at once. The field’s [`max`](https://sveltiacms.app/docs/fields/file#max) option takes precedence if set. Defaults to `20`.
+- `toolbar`: Which toolbar buttons to show, e.g. `{ showLogoutButton: false }`.
+- `loginViaSSO`: Whether to start signing in with single sign-on (SSO) right away.
+- `widgetImagekitId`: The ImageKit ID of the account to open, for users who belong to more than one. When it’s set, users can’t switch to another account in the widget.
+
+Here is an example that opens the `/blog` folder and signs in with SSO:
+
+```yaml YAML
+media_libraries:
+  imagekit:
+    url_endpoint: https://ik.imagekit.io/your_imagekit_id
+    config:
+      initialView:
+        folderPath: /blog
+      loginViaSSO: true
+```
+
+```toml TOML
+[media_libraries.imagekit]
+url_endpoint = "https://ik.imagekit.io/your_imagekit_id"
+
+[media_libraries.imagekit.config]
+loginViaSSO = true
+[media_libraries.imagekit.config.initialView]
+folderPath = "/blog"
+```
+
+```json JSON
+{
+  "media_libraries": {
+    "imagekit": {
+      "url_endpoint": "https://ik.imagekit.io/your_imagekit_id",
+      "config": {
+        "initialView": {
+          "folderPath": "/blog"
+        },
+        "loginViaSSO": true
+      }
+    }
+  }
+}
+```
+
+```js JavaScript
+{
+  media_libraries: {
+    imagekit: {
+      url_endpoint: "https://ik.imagekit.io/your_imagekit_id",
+      config: {
+        initialView: {
+          folderPath: "/blog",
+        },
+        loginViaSSO: true,
+      },
+    },
+  },
+}
+```
+
+#### Field-Level Configuration
+
+The `media_libraries` configuration can also be specified at the field level for File and Image fields. The field-level options are merged over the top-level ones, and so is the `config` object, key by key. A field therefore only needs to set the options it changes:
+
+- `url_endpoint` doesn’t need to be repeated.
+- An object inside `config`, such as `initialView`, is replaced, not combined.
+
+Setting `imagekit` to `false` makes ImageKit unavailable for the field.
+
+Here is an example of an Image field that opens the widget on the `/products` folder:
+
+```yaml YAML
+fields:
+  - name: product_photo
+    label: Product Photo
+    widget: image
+    media_libraries:
+      imagekit:
+        config:
+          initialView:
+            folderPath: /products
+```
+
+```toml TOML
+[[fields]]
+name = "product_photo"
+label = "Product Photo"
+widget = "image"
+[fields.media_libraries.imagekit.config.initialView]
+folderPath = "/products"
+```
+
+```json JSON
+{
+  "fields": [
+    {
+      "name": "product_photo",
+      "label": "Product Photo",
+      "widget": "image",
+      "media_libraries": {
+        "imagekit": {
+          "config": {
+            "initialView": {
+              "folderPath": "/products"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fields: [
+    {
+      name: "product_photo",
+      label: "Product Photo",
+      widget: "image",
+      media_libraries: {
+        imagekit: {
+          config: {
+            initialView: {
+              folderPath: "/products",
+            },
+          },
+        },
+      },
+    },
+  ],
+}
+```
+
+### Accessing the Storage
+
+There are two ways to use ImageKit in Sveltia CMS:
+
+#### File and Image Fields
+
+When editing content entries, users can select **ImageKit** in the Select File or Select Image dialog of a [File](https://sveltiacms.app/docs/fields/file) or [Image](https://sveltiacms.app/docs/fields/image) field, then click **Open ImageKit** to open the Media Library widget. After signing in, they can pick existing files or upload new ones there. Clicking **Insert** in the widget stores the full URL of each picked file in the field, e.g. `https://ik.imagekit.io/your_imagekit_id/blog/photo.jpg`.
+
+The widget stays loaded after it’s closed, so it opens quickly the next time. It loads again when it’s opened from a field with different settings, such as another folder or a limit on the number of files.
+
+#### Asset Library
+
+ImageKit also appears under **External Locations** in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library). Clicking **Open ImageKit** there opens the Media Library widget, where users can browse and manage the files using ImageKit’s own interface.
+
+### Using Transformations in Page Templates
+
+The URLs are stored without [transformations](https://imagekit.io/docs/transformations), so your site can choose the size and format of each image when it renders a page. Add a `tr` query parameter to the stored URL, e.g. `https://ik.imagekit.io/your_imagekit_id/blog/photo.jpg?tr=w-800,f-auto`, or use one of [ImageKit’s SDKs](https://imagekit.io/docs/integration/javascript).
+
+Source: https://sveltiacms.app/docs/media/imagekit
 
 ---
 
@@ -972,6 +1212,8 @@ When an Unsplash photo is inserted, Sveltia CMS also notifies Unsplash of the do
 #### Photo Credits
 
 Unsplash requires you to credit the photographer when you use its API, and Pexels and Pixabay appreciate it. After you select a photo from one of them, the Photo Credit dialog shows the credit as HTML, e.g. `Photo by <a href="…">Jane Doe</a> on <a href="…">Unsplash</a>`. Lorem Picsum photos need no credit, so the dialog doesn’t appear for them.
+
+When you select a photo with the Image button of a RichText field, the dialog appears once the image has been inserted.
 
 The dialog offers these buttons:
 

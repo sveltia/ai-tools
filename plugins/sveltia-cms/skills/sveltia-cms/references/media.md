@@ -2032,10 +2032,10 @@ The focal point can’t be set for an image the browser can’t display, such as
 
 #### Reusing Metadata
 
-When an asset with metadata is picked again in a File or Image field, Sveltia CMS reuses its metadata:
+When an asset with metadata is picked again in a File or Image field, or with the Image button of a RichText field, Sveltia CMS reuses its metadata:
 
 - The credit is offered in the [Photo Credit dialog](https://sveltiacms.app/docs/integrations/stock-photos#photo-credits), as for a newly inserted stock photo, so it can be inserted into the entry.
-- The alternative text fills an empty `alt` field next to the image. That’s the `alt` field of an [image editor component](https://sveltiacms.app/docs/fields/richtext#editor-components), or a String or Text field named `alt` in the same Object field or List item. A field that already has a value is left as it is.
+- The alternative text fills an empty `alt` field next to the image. That’s the `alt` field of an [image editor component](https://sveltiacms.app/docs/fields/richtext#editor-components), or a String or Text field named `alt` in the same Object field or List item. A field that already has a value is left as it is. An image inserted with the Image button gets the alternative text right away.
 
 ### Accessing the Storage
 

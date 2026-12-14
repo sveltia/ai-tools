@@ -43,11 +43,16 @@ These properties describe a field-based component, which is edited with its fiel
 - `toPreview` (function): A function that takes an object mapping field names to their values and returns the preview of the component to be displayed in the editor. It can return a string, a DOM element or a React element. See [Preview Output](#preview-output) below. If omitted, or if it returns another type of value, no preview is shown. As in Netlify/Decap CMS, the function also receives a `getAsset` function and the component’s `fields` as the second and third arguments. See [Displaying Assets](#displaying-assets).
 - `mode` (string): Editing mode for the component:
   - `block` (default): Renders the component within the rich text editor as an expandable field list.
-  - `dialog`: Renders a compact placeholder that opens a dialog when clicked.
+  - `dialog`: Renders a compact placeholder that opens a dialog when clicked. A newly inserted component opens its dialog right away. Canceling that dialog removes the component and brings back any text it replaced.
   - `inline`: Renders the field’s own control, such as a select box or a date picker, right within the text, without a label or dialog. See [Status Select](#status-select-inline-mode) below.
 - `summary` (string): Template for the placeholder text when `mode` is `dialog`, e.g. `{{title}} - {{videoId}}`. Like the Object field’s `summary` option, it supports nested field names and transformations. Text without placeholders is shown as is. If the summary is empty, the placeholder falls back to the first String or Text field value, then to the component label.
 - `thumbnail` (string): The name of an [Image](https://sveltiacms.app/docs/fields/image) or [File](https://sveltiacms.app/docs/fields/file) field whose image is displayed as a small thumbnail next to the summary in the placeholder when `mode` is `dialog`, e.g. `icon`. A nested field can be named with a key path like `media.src`. If there is no text to show, only the thumbnail is displayed, without the component label. The label is shown instead if the field is empty, the file is not an image or the image fails to load. See [Icon with Thumbnail](#icon-with-thumbnail-dialog-mode) below.
 - `collapsed` (boolean): If true, the component’s fields panel is collapsed by default when inserted (`block` mode only).
+- `onInsert` (function): A function called when the component is inserted from the toolbar. It receives an object with `selectedText`, the text selected in the editor that the component replaces. It returns the field values the new component starts with, e.g. `{ text: selectedText }` to put the selected text in the `text` field. See [Inline Link](#inline-link-dialog-mode) below.
+  - A field left out of the returned object gets its default value, and so does every field if the function returns `null` or `undefined`.
+  - The text is plain, without formatting. Paragraphs in it are separated by line breaks. Remove them for a component with a single-line `pattern`, or the component won’t be recognized once saved.
+  - Unlike the `onInsert` function of a [pattern-based inline component](#pattern-based-inline-components), it must be synchronous and can’t cancel the insertion. Users edit the values in the component’s own fields, and can cancel the dialog in the `dialog` mode.
+  - It’s not called in the plain text mode.
 - `htmlSelector` (string), `fromBlockHTML` (function) and `toBlockHTML` (function): The HTML counterparts of `pattern`, `fromBlock` and `toBlock`, which make the component available in a RichText field with the [`html` format](https://sveltiacms.app/docs/fields/richtext#format). All three are required to support HTML. See [Supporting HTML](#supporting-html) below.
 
 #### Preview Output
@@ -572,10 +577,13 @@ CMS.registerEditorComponent({
   pattern: /\[link text="(?<text>.*?)" url="(?<url>.*?)"\]/,
   toBlock: ({ text, url }) => `[link text="${text}" url="${url}"]`,
   toPreview: ({ text, url }) => `<a href="${url}">${text}</a>`,
+  onInsert: ({ selectedText }) => ({ text: selectedText }),
 });
 ```
 
 In this example, the “Custom Link” component renders as a small inline chip in the editor showing the link text and URL. Clicking it opens a dialog where the user can fill in or update the fields.
+
+The `onInsert` function supports the usual workflow of selecting text, then turning it into a link. The selected text fills the Link Text field of the new component, so the user only has to enter the URL in the dialog. If they cancel the dialog instead, the selected text comes back as it was.
 
 The `summary` template controls what text is shown in the placeholder. Here it shows the link text and URL separated by an em dash. When neither the summary nor any string field value is available (e.g. for a freshly inserted component), the component `label` is shown as a fallback.
 

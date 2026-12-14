@@ -32,6 +32,8 @@ Tables can be inserted and edited with the [`table`](#editor-components) editor 
 
 Local/remote images can be pasted or dropped into the editor to insert them. Note: pasting multiple images is [not supported in Firefox](https://bugzilla.mozilla.org/show_bug.cgi?id=864052).
 
+This also works in the `raw` mode, except with the `html` [format](#format). The image’s Markdown is inserted, like `![](/uploads/photo.jpg)`, and a dropped image goes where it’s dropped. Text copied or dragged along with an image, like a passage from a web page or cells from a spreadsheet, is inserted as text instead.
+
 Pasted text keeps the formatting it was copied with, except what the field can’t hold: underlines in a Markdown field, as Markdown has no syntax for them, and task lists without the [`task-list`](#buttons) button, which become bulleted lists. Text copied from a code editor or a terminal becomes a code block, and Markdown copied as plain text, like `- item`, is inserted as literal text.
 
 To paste text as Markdown instead, converting it to formatted content such as a list, use the browser’s shortcut to paste plain text: `Ctrl+Shift+V` (Windows/Linux) or `Command+Shift+V` (macOS). In Safari, use `Command+Option+Shift+V`.
@@ -211,19 +213,19 @@ Editor components are custom blocks that can be inserted into the content. Svelt
 Sveltia CMS includes the following built-in editor components for the RichText field:
 
 - `code-block`: Allows users to insert and format code blocks with syntax highlighting.
-- `image`: Enables users to add images to their content, with support for uploading and selecting images from the media storage. The image can be linked or unlinked based on the `linked_images` option, and it can have a caption unless `captioned_images` is `false`. See [Image Captions](#image-captions) below for details.
+- `image`: Enables users to add images to their content, with support for uploading and selecting images from the media storage. The Image button opens the Select Image dialog first and inserts an image for each one selected there. The image can be linked or unlinked based on the `linked_images` option, and it can have a caption unless `captioned_images` is `false`. See [Image Captions](#image-captions) below for details.
 - `table`: Allows users to insert and edit tables. See [Tables](#tables) below for details.
 - `hr`: Allows users to insert a horizontal rule (thematic break), saved as `***` in Markdown or `<hr>` in HTML. A horizontal rule can be selected with a click and removed with the Backspace or Delete key.
 
 The `code-block` and `image` components are enabled by default. You can disable them by omitting them from the `editor_components` option. The `table` and `hr` components are disabled by default. To enable them, list them in the option along with the other components you want. See the [example](#enabling-tables-and-horizontal-rules) below.
 
-Editor components, including custom ones, can also be inserted in `raw` mode. Clicking a component button or menu item inserts the component’s Markdown at the cursor, like `![]()` for an image, so users can fill in the values directly in the text. This is not available with the `html` [format](#format).
+Editor components, including custom ones, can also be inserted in `raw` mode. Clicking a component button or menu item inserts the component’s Markdown at the cursor, so users can fill in the values directly in the text. The Image button asks for the image first, as in the rich text mode, and inserts its Markdown, like `![](/uploads/photo.jpg)`. This is not available with the `html` [format](#format).
 
 With the `html` format, the built-in `image` component is saved as an `<img>` element. It’s wrapped with an `<a>` element if it’s linked, and placed in a `<figure>` element along with a `<figcaption>` element if it has a caption. Custom components need to [support HTML](https://sveltiacms.app/docs/api/editor-components#supporting-html) to be available.
 
 **Multiple Images**
 
-The built-in `image` component is designed for single-file selection. There is no option for selecting multiple images because there is no standard Markdown syntax for it. To enable multiple images, use a custom component to achieve the desired output, as shown in [this example](https://sveltiacms.app/docs/api/editor-components#multiple-images-with-caption).
+The built-in `image` component holds a single image. Selecting several images with the Image button inserts one component for each. There is no option for a component holding multiple images because there is no standard Markdown syntax for it. To enable multiple images, use a custom component to achieve the desired output, as shown in [this example](https://sveltiacms.app/docs/api/editor-components#multiple-images-with-caption).
 
 **Note for Netlify/Decap CMS users**
 
@@ -859,6 +861,13 @@ The [Netlify/Decap CMS document](https://decapcms.org/docs/widgets/#Code) says t
 - **Default**: `""`
 
 The default programming language for the code editor. See the [list of supported languages](https://shiki.style/languages) on the Shiki website for valid values.
+
+##### `wrap`
+
+- **Type**: `boolean`
+- **Default**: `false`
+
+Whether to wrap long lines in the code editor. The line numbers stay aligned with the lines they belong to. Users can still turn wrapping on or off with the switch on the editor’s toolbar, which only changes the view, not the saved value.
 
 ### Examples
 
