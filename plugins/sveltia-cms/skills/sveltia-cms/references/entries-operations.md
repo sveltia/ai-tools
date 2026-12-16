@@ -208,6 +208,8 @@ You can make content read-only with the `readonly` option. Editors can still bro
 - **Collection**: On an entry collection, a file collection or an [asset collection](https://sveltiacms.app/docs/media/internal#asset-collections), `readonly: true` locks that collection only.
 - **File**: On a file in a file collection, or on a [singleton](https://sveltiacms.app/docs/collections/singletons), `readonly: true` locks that file only, while the other files stay editable.
 
+To lock the Asset Library but not the entries, use the [`asset_library.readonly` option](https://sveltiacms.app/docs/ui/asset-library#making-the-asset-library-read-only) instead.
+
 ```yaml YAML
 collections:
   - name: archive
@@ -300,7 +302,8 @@ For read-only content, Sveltia CMS:
 - Disables creating, duplicating, deleting and reordering entries, including from the global Create menu and the **Add** button of a Relation field that [creates related entries](https://sveltiacms.app/docs/fields/relation#creating-related-entries). The Create menu button itself is disabled when nothing can be created, as in read-only mode.
 - Opens entries and files with every field locked. The Save button, the slug and parent folder editors, the translation and copy options, and the reset options are not available.
 - Hides the Editorial Workflow controls for the entry, so it can’t be moved through the review stages, published or discarded.
-- Disables uploading, replacing, editing, renaming and deleting assets in the media folders of the read-only collection or file, as well as creating, renaming and deleting subfolders there. The global media folder is only read-only along with the whole CMS.
+- Disables uploading, replacing, editing, renaming and deleting assets in the media folders of the read-only collection or file, as well as creating, renaming and deleting subfolders there. The global media folder is only read-only along with the whole CMS or the Asset Library.
+- Disables changing files and folders on [cloud storage services](https://sveltiacms.app/docs/ui/asset-library#cloud-storage-services) in the Asset Library while the whole CMS is read-only. Cloudinary and ImageKit are the exceptions, as their files are managed in their own widgets.
 
 Read-only entries also stay intact when other content changes. Sveltia CMS normally updates the entries that refer to an entry or asset when it’s renamed or deleted, but it can’t update a read-only entry. Instead, it refuses to delete or rename an entry or asset that a read-only entry refers to, and tells the editor which read-only entries are in the way.
 

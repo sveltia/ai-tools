@@ -26,6 +26,8 @@ Links are edited in a floating link editor:
 - Selecting text and clicking the Link button or pressing `Ctrl+K`/`Command+K` opens the editor to enter a URL for the text.
 - Without a selection, the Link button opens a dialog to insert a link along with its text.
 
+The URL field can also [suggest the pages of your site](#link-suggestions).
+
 With the `html` [format](#format), both the floating link editor and the dialog offer an “Open in New Tab” option, which adds `target="_blank"` to the link.
 
 Tables can be inserted and edited with the [`table`](#editor-components) editor component, and text can be underlined and aligned with the [`underline` and `align`](#buttons) buttons in HTML content. All three are disabled by default.
@@ -47,6 +49,26 @@ In the editor, pressing Enter inserts a new paragraph, while pressing Shift+Ente
 **Breaking change from Netlify/Decap CMS**
 
 Remark plugins are not supported because Sveltia CMS uses the Lexical framework instead of Slate. The `CMS.registerRemarkPlugin` API method is a no-op in Sveltia CMS.
+
+##### Link Suggestions
+
+When you add or edit a link, the URL field suggests the pages of your site, so you can link to an entry without looking up its path. This also works in the `raw` mode, except with the `html` [format](#format).
+
+Suggestions need no option of their own. They’re available once at least one collection, collection file or singleton has the [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) option, which tells the CMS where its entries live on the site.
+
+Type a few words of a page’s title or path to list the matching pages, then pick one with the arrow keys and Enter, or with a click. Its path is filled in for you.
+
+While you’re typing a title, the first match is already highlighted. Press Enter to fill in its path, or click the button that inserts the link to use the page right away.
+
+Any other URL can still be entered. If what you want to enter happens to match a title, press Escape to close the list first.
+
+Keep the following in mind:
+
+- The link is the path filled from `preview_path`, with a leading slash, like `/blog/hello-world`. It doesn’t include anything from `site_url`, so if your site is served from a subfolder, your framework has to add the subfolder to the link.
+- In a multilingual entry, the links lead to the pages in the language you’re editing. If a page isn’t available in that language, the link leads to the one in the default language.
+- In the dialog, picking a page also fills in the link text with its title, unless you’ve entered your own.
+- Entries that haven’t been published yet aren’t listed. Neither are entries in a [hidden collection](https://sveltiacms.app/docs/collections/entries/operations#hiding-the-collection), nor those whose `preview_path` can’t be filled in, e.g. because the date is empty.
+- Up to 50 pages are listed at once. Type more to narrow them down.
 
 #### Preview
 

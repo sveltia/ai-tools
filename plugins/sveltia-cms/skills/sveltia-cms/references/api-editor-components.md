@@ -48,9 +48,12 @@ These properties describe a field-based component, which is edited with its fiel
 - `summary` (string): Template for the placeholder text when `mode` is `dialog`, e.g. `{{title}} - {{videoId}}`. Like the Object field’s `summary` option, it supports nested field names and transformations. Text without placeholders is shown as is. If the summary is empty, the placeholder falls back to the first String or Text field value, then to the component label.
 - `thumbnail` (string): The name of an [Image](https://sveltiacms.app/docs/fields/image) or [File](https://sveltiacms.app/docs/fields/file) field whose image is displayed as a small thumbnail next to the summary in the placeholder when `mode` is `dialog`, e.g. `icon`. A nested field can be named with a key path like `media.src`. If there is no text to show, only the thumbnail is displayed, without the component label. The label is shown instead if the field is empty, the file is not an image or the image fails to load. See [Icon with Thumbnail](#icon-with-thumbnail-dialog-mode) below.
 - `collapsed` (boolean): If true, the component’s fields panel is collapsed by default when inserted (`block` mode only).
-- `onInsert` (function): A function called when the component is inserted from the toolbar. It receives an object with `selectedText`, the text selected in the editor that the component replaces. It returns the field values the new component starts with, e.g. `{ text: selectedText }` to put the selected text in the `text` field. See [Inline Link](#inline-link-dialog-mode) below.
+- `onInsert` (function): A function called when the component is inserted from the toolbar. The component replaces the content selected in the editor. The function receives that content as an object with the two properties below, and returns the field values the new component starts with, e.g. `{ text: selectedText }` to put the selected text in the `text` field. See [Inline Link](#inline-link-dialog-mode) and [Collapsible Note](#collapsible-note) below.
+  - `selectedText` (string): The selected content as plain text, without formatting. Use it for a String or Text field.
+  - `selectedMarkdown` (string): The same content as Markdown, including formatting, links and any components in it. Use it for a RichText or Markdown field. It’s Markdown even if the content is selected in a field with the `html` format. If the selection is within a single block, such as a heading or list item, the block syntax is left out.
+  - Both are empty strings if nothing is selected.
+  - If the selection spans multiple paragraphs, both include line breaks. Remove them for a component with a single-line `pattern`, or the component won’t be recognized once saved.
   - A field left out of the returned object gets its default value, and so does every field if the function returns `null` or `undefined`.
-  - The text is plain, without formatting. Paragraphs in it are separated by line breaks. Remove them for a component with a single-line `pattern`, or the component won’t be recognized once saved.
   - Unlike the `onInsert` function of a [pattern-based inline component](#pattern-based-inline-components), it must be synchronous and can’t cancel the insertion. Users edit the values in the component’s own fields, and can cancel the dialog in the `dialog` mode.
   - It’s not called in the plain text mode.
 - `htmlSelector` (string), `fromBlockHTML` (function) and `toBlockHTML` (function): The HTML counterparts of `pattern`, `fromBlock` and `toBlock`, which make the component available in a RichText field with the [`html` format](https://sveltiacms.app/docs/fields/richtext#format). All three are required to support HTML. See [Supporting HTML](#supporting-html) below.
@@ -210,7 +213,7 @@ The following properties are optional:
 - `fromInline` (function): A function that takes a regex match array and returns the component data. It can be omitted if the `pattern` has [named capture groups](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group), which are then used as the data.
 - `toPreview` (function): A function that takes the component data and returns its preview, which is shown both in the editor and in the Preview Pane. It can return a string, a DOM element or a React element, like the [preview output](#preview-output) of a field-based component. Without it, the editor shows the Markdown returned by `toInline` as plain text.
 - `trigger` (string): Literal text every instance starts with, e.g. `[[` or `@`. If given, the editor only matches the `pattern` where this text is found, instead of running the pattern across the paragraph. Unlike the `trigger` option of a field-based component, it doesn’t choose the toolbar UI. A pattern-based inline component always appears under the Insert menu.
-- `onInsert` (function): An async function called when the component is inserted from the toolbar. It receives an object with `selectedText`, the text selected in the editor, and returns the data of the new component, which replaces the selected text. Return `null` or `undefined` to cancel the insertion and leave the text as is. Without this function, the component is inserted with empty data.
+- `onInsert` (function): An async function called when the component is inserted from the toolbar. It receives an object with `selectedText`, the text selected in the editor, and `selectedMarkdown`, the same content as Markdown, including the formatting. It returns the data of the new component, which replaces the selected text. Return `null` or `undefined` to cancel the insertion and leave the text as is. Without this function, the component is inserted with empty data.
 - `onEdit` (function): An async function called when the component is clicked, or activated with the Enter or Space key. It receives an object with `data`, the current data, and returns the new data. Return `null` or `undefined` to leave the component unchanged. Without this function, the component can only be removed.
 
 As in Decap CMS, `fromBlock` and `toBlock` are accepted in place of `fromInline` and `toInline`.
@@ -394,10 +397,13 @@ CMS.registerEditorComponent({
     `<details>\n<summary>${summary}</summary>\n${content}\n</details>`,
   toPreview: ({ summary, content }) =>
     `<details>\n<summary>${summary}</summary>\n<p>${content}</p>\n</details>`,
+  onInsert: ({ selectedMarkdown }) => ({ content: selectedMarkdown }),
 });
 ```
 
 In this example, the “Note” component creates a collapsible section using HTML `<details>` and `<summary>` tags. The `fromBlock` function is omitted because the `pattern` regular expression uses named capture groups that correspond to the field names. The `toBlock` function generates the appropriate HTML structure for the note component based on the provided summary and content.
+
+The `onInsert` function moves the content selected in the editor into the new note. Because the Content field is a RichText field, the function uses `selectedMarkdown` to keep the formatting.
 
 #### Image with Caption
 

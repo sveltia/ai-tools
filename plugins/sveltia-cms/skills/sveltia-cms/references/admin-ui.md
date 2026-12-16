@@ -550,6 +550,60 @@ The move is refused if any entry using the assets is read-only. Assets in a [rea
 
 Image editing capabilities, such as cropping and resizing, may be added in future releases. Advanced DAM features, such as tagging and metadata management, are also planned for future updates.
 
+### Making the Asset Library Read-Only
+
+You can make the Asset Library read-only with the `asset_library.readonly` option. Editors can still browse, search, preview, copy and download assets, but they can’t change anything there. They can still upload files while editing an entry, through fields such as [File](https://sveltiacms.app/docs/fields/file) and [Image](https://sveltiacms.app/docs/fields/image).
+
+This is useful if you want:
+
+- assets to be reviewed along with the entries using them in [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), because changes made in the Asset Library are committed straight to the configured branch
+- uploaded files to end up in the right folder, such as a [collection media folder](https://sveltiacms.app/docs/media/internal#collection-level-configuration) whose path contains template tags
+
+```yaml YAML
+asset_library:
+  readonly: true
+```
+
+```toml TOML
+[asset_library]
+readonly = true
+```
+
+```json JSON
+{
+  "asset_library": {
+    "readonly": true
+  }
+}
+```
+
+```js JavaScript
+{
+  asset_library: {
+    readonly: true,
+  },
+}
+```
+
+A message at the top of the Asset Library says that it’s read-only. The option disables:
+
+- uploading, editing, replacing, renaming, moving and deleting assets, and editing their [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata)
+- creating, renaming and deleting folders
+
+This applies to [cloud storage services](#cloud-storage-services) as well as repository folders. Cloudinary and ImageKit are the exceptions, as their files are managed in their own widgets.
+
+The option also disables the following actions outside the Asset Library, as they’re committed to the repository separately from an entry:
+
+- uploading assets from the Create menu in the global toolbar
+- dropping files on the asset list next to a collection’s entries
+- creating a repository folder in the Select File or Select Image dialog
+
+To lock the entries as well, use the [`readonly` option](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only), which can be set for the whole CMS, a collection or a file.
+
+**Not a security measure**
+
+The `asset_library.readonly` option only affects the Sveltia CMS interface. Anyone with write access to the repository can still change the files through Git or the Git hosting service.
+
 Source: https://sveltiacms.app/docs/ui/asset-library
 
 ---

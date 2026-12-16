@@ -550,7 +550,7 @@ Source: https://sveltiacms.app/docs/collections/entries/single-file
 
 ## Preview Paths, Permalinks and Redirects
 
-The `preview_path` option tells Sveltia CMS where an entry lives on your site, which enables site previews, deploy previews, permalinks stored in the entry itself, and automatic redirects when an entry’s slug changes.
+The `preview_path` option tells Sveltia CMS where an entry lives on your site. The CMS uses the path to link to the entry’s page, and [several other features](#features-using-preview-paths) rely on it too, including permalinks stored in the entry itself and automatic redirects when an entry’s slug changes.
 
 ### Preview Paths
 
@@ -660,13 +660,20 @@ widget = "richtext"
 
 With the above configuration, a blog post created on June 15, 2025, with the title “My First Post” will have a preview URL of `/blog/2025/06/my-first-post`.
 
-Setting the `preview_path` option does two more things:
-
-- It lets the CMS tell your framework where to build an entry. See [Permalinks](#permalinks) below.
-- It lets the CMS keep links working when an entry is renamed. See [Redirects](#redirects) below.
-- It’s what [Deploy Previews](https://sveltiacms.app/docs/deployments/previews) need in order to point at an entry. Without it, there’s nothing to append to the site or preview address, so no preview link is shown.
-
 The `preview_path` and `preview_path_date_field` options can also be set on each file of a [file collection](https://sveltiacms.app/docs/collections/files#preview-path), where the collection-level options have no effect.
+
+#### Features Using Preview Paths
+
+The `preview_path` option does more than link to the live site. Once it’s set, the following features use it too:
+
+- [Deploy previews](https://sveltiacms.app/docs/deployments/previews): An unpublished entry links to its own page on the build made for it, rather than to the root of the build.
+- [Link suggestions](https://sveltiacms.app/docs/fields/richtext#link-suggestions): The rich text editor suggests the pages of your site when you add or edit a link.
+- [Redirects](#redirects): When you change an entry’s slug, its previous path is recorded, so your framework can keep old links working.
+- [History](https://sveltiacms.app/docs/ui/content-editor#sidebar): The commits made before an entry was renamed are still listed, as long as the entry redirects from its earlier URL and the `preview_path` contains the `{{slug}}` tag. [Comments](https://sveltiacms.app/docs/additions/collaboration#conversation-panel) on an entry renamed outside the CMS are found the same way.
+
+[Permalinks](#permalinks) use it as well, to tell your framework where to build an entry, but you need to turn them on with the `permalink_field` option.
+
+Redirects and permalinks are only available for entry collections.
 
 ### Permalinks
 
