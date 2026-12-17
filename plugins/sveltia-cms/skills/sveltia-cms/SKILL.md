@@ -137,10 +137,11 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | RichText/Markdown, Code fields | `references/fields-richtext.md` |
 | Image, File, DateTime, Map fields | `references/fields-media.md` |
 | Relation, Compute, UUID fields | `references/fields-relation.md` |
-| `media_folder`, `public_folder`, internal Git media storage | `references/media.md` |
+| `media_libraries`, image optimization, file size limits, filename templates, image creation | `references/media.md` |
+| `media_folder`, `public_folder`, internal Git media storage, asset collections, asset metadata | `references/media-internal.md` |
 | Cloudinary, Uploadcare, Azure Blob Storage, stock photos | `references/media-external.md` |
 | Amazon S3 and S3-compatible storage (R2, B2, Spaces, Bunny, Scaleway, Supabase) | `references/media-s3.md` |
-| Multilingual content, `i18n` options, translation services | `references/i18n.md` |
+| Multilingual content, `i18n` options, translation services, AI models (`ai_providers`), AI image description and generation | `references/i18n.md` |
 | I18n file structures (single file, multiple files/folders), localized slugs | `references/i18n-structures.md` |
 | Moving from Netlify CMS, Decap CMS or Static CMS; version upgrades | `references/migration.md` |
 | Recipes: entry tags, raw text files, deployment config files, conditional fields, soft line breaks | `references/how-tos.md` |

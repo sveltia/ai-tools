@@ -1,38 +1,8 @@
 # External Media Storage Providers
 
-An overview of third-party integrations, then Cloudinary, ImageKit, Uploadcare and Azure Blob Storage, plus stock photo integrations. For Amazon S3 and S3-compatible object storage, see `media-s3.md`.
+Cloudinary, ImageKit, Uploadcare and Azure Blob Storage, plus stock photo integrations. For Amazon S3 and S3-compatible object storage, see `media-s3.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
-
-## Integrations
-
-Sveltia CMS supports integration with various third-party services to enhance its functionality. These integrations allow users to connect Sveltia CMS with external tools for media management, stock photos, translations and more.
-
-**Future Plans**
-
-More integration options, including stock video providers, analytics tools and AI-powered content generation services, may be added in future releases.
-
-### Media Storage Providers
-
-Sveltia CMS can be connected to external media storage providers such as cloud storage services or digital asset management systems to manage and utilize media assets.
-
-See the [Media Storage](https://sveltiacms.app/docs/media#external-storage) guide for available media storage options and instructions on how to set up and use external media storage providers with Sveltia CMS.
-
-### Stock Photo Providers
-
-Sveltia CMS supports integration with popular stock photo services to easily add images to your content.
-
-See the [Stock Photos](https://sveltiacms.app/docs/integrations/stock-photos) guide for detailed instructions on how to set up and use stock photo services within Sveltia CMS.
-
-### Translation Services
-
-Sveltia CMS supports integration with popular AI-powered translation services to translate content into multiple languages.
-
-See the [Translation Services](https://sveltiacms.app/docs/integrations/translations) guide for detailed instructions on how to set up and use translation services within Sveltia CMS.
-
-Source: https://sveltiacms.app/docs/integrations
-
----
 
 ## Cloudinary Integration
 
@@ -1226,6 +1196,8 @@ Insert to [field] uses the first top-level Markdown or RichText field that takes
 ##### Credit Fields Next to Images
 
 An Image or File field within an Object field or a List item can have a field of its own for the credit: a String or Text field named `credit`, or else `caption`, in the same object or item. The Insert button then adds the credit to that field. If the image field takes a single file and is the only Image or File field there, an earlier stock photo credit in that field is replaced. Otherwise, the credit is added after the text already there.
+
+If an Image field has the `credit` property in its [`fields`](https://sveltiacms.app/docs/fields/image#image-properties) option, the credit is filled in automatically and the dialog doesn’t appear. The same goes for an image inserted or replaced in a RichText field with `credit` in its [`image_fields`](https://sveltiacms.app/docs/fields/richtext#image-fields) option. If you’ve already written a credit of your own, it’s kept and the dialog appears as usual.
 
 ##### Image Captions
 

@@ -1,6 +1,6 @@
 # Field Types: Media, Date and Map
 
-The Image, File, DateTime and Map field types. Media field storage itself is covered in `media.md`.
+The Image, File, DateTime and Map field types. Media storage itself is covered in `media.md` and `media-internal.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -11,6 +11,162 @@ The Image field type allows users to upload and manage images within the CMS. It
 The `widget` property for this field type is `image`.
 
 See the [File field documentation](https://sveltiacms.app/docs/fields/file) for details on the UI, data type and available options. Note that the `select_folder` option is not available for the Image field type.
+
+The Image field also has an option of its own, [`fields`](#fields), which saves the alt text, size, focal point and other properties along with the image.
+
+### Image Properties
+
+By default, an Image field saves only the path or URL of the image. With the [`fields`](#fields) option, it saves an object holding the properties you list, and shows an input for each one once an image is selected.
+
+The following properties are available:
+
+| Property       | Value                                                                                                                     | Filled in from                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `src`          | Path or URL of the image                                                                                                  | The selected image                                                               |
+| `alt`          | Alternative text                                                                                                          | [Asset metadata](https://sveltiacms.app/docs/media/internal#asset-metadata)                            |
+| `title`        | Title                                                                                                                     | —                                                                                |
+| `caption`      | Caption                                                                                                                   | —                                                                                |
+| `description`  | Longer description                                                                                                        | Asset metadata                                                                   |
+| `credit`       | Credit, which can contain links in HTML                                                                                   | Asset metadata or a [stock photo](https://sveltiacms.app/docs/integrations/stock-photos#photo-credits) |
+| `width`        | Width in pixels                                                                                                           | The image file                                                                   |
+| `height`       | Height in pixels                                                                                                          | The image file                                                                   |
+| `focus`        | [Focal point](https://sveltiacms.app/docs/media/internal#image-focal-point), as an object with `x` and `y` percentages from the top left corner | Asset metadata                                                                   |
+| `created_date` | Date and time the photo was taken                                                                                         | The Exif data of the file                                                        |
+
+Asset metadata is only available when the [`metadata` option](https://sveltiacms.app/docs/media/internal#asset-metadata) is enabled. Without it, users can still enter the text and set the focal point by hand.
+
+#### Selecting an Image
+
+When an image is selected, its properties are filled in as follows:
+
+- The size, focal point and date always follow the new image. A value that isn’t known is cleared.
+- Text is filled in if the input is empty, or still has the text that came with the previous image. Text the user has written is never replaced.
+
+The focal point is set by clicking the image, the same way as in the [Edit Metadata dialog](https://sveltiacms.app/docs/media/internal#image-focal-point). It’s saved with the entry and doesn’t change the asset’s own metadata, so the same image can have a different focal point in each entry. The center is saved as `null`.
+
+For an image on an external location, the size is filled in if the image can be loaded, but the date is not.
+
+#### Multiple Images
+
+With both the `fields` and [`multiple`](https://sveltiacms.app/docs/fields/file#multiple) options, the field works like a [List](https://sveltiacms.app/docs/fields/list) field, with an image and its properties in each item. The value is an array of objects.
+
+To add images, drop them into the area below the list, or use the Browse or Paste Image button there. You can drop or select several images at once. Each one is added to the end of the list as a separate item, with its properties [filled in](#selecting-an-image). Dropped images are added in the order of their file names. The area is hidden once the list has as many images as the [`max`](https://sveltiacms.app/docs/fields/file#max) option allows.
+
+A file dropped onto an image already in the list replaces that image. If you drop several files there, only the first one is used.
+
+#### Generating Properties with AI
+
+With the `use_ai` option, a Generate button with a sparkle icon appears next to the label of a property, so users can have an AI model fill it in. The option is available for `alt`, `description` and `focus`:
+
+```yaml YAML
+- name: cover
+  label: Cover
+  widget: image
+  fields:
+    - src
+    - { name: alt, required: true, use_ai: true }
+    - { name: focus, use_ai: true }
+```
+
+```toml TOML
+[[fields]]
+name = "cover"
+label = "Cover"
+widget = "image"
+fields = [
+  "src",
+  { name = "alt", required = true, use_ai = true },
+  { name = "focus", use_ai = true },
+]
+```
+
+```json JSON
+{
+  "name": "cover",
+  "label": "Cover",
+  "widget": "image",
+  "fields": [
+    "src",
+    { "name": "alt", "required": true, "use_ai": true },
+    { "name": "focus", "use_ai": true }
+  ]
+}
+```
+
+```js JavaScript
+{
+  name: 'cover',
+  label: 'Cover',
+  widget: 'image',
+  fields: [
+    'src',
+    { name: 'alt', required: true, use_ai: true },
+    { name: 'focus', use_ai: true },
+  ],
+}
+```
+
+Nothing is sent to the AI service until a user clicks the button. The user needs an API key for the service, unless an admin has shared one. See [Image Description](https://sveltiacms.app/docs/integrations/images#image-description) for the supported models, what is sent and the limitations.
+
+#### Updating an Image
+
+When an image file is edited or replaced, the entries using it are updated in the same commit:
+
+- **Edited in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library#editing-images)**: The size is updated, and the focal point stays over the same spot.
+- **Replaced in the Asset Library or the Content Editor**: The size is updated, and so is the date if the new file has one. The focal point is kept, unless it came from metadata the user chose to clear.
+
+Text is left alone in both cases. Only the properties an entry already has are updated, so nothing is added to entries saved before you listed a property.
+
+The following entries are not updated. They keep the old size until the image is selected again:
+
+- Read-only entries
+- Entries with changes in an open pull request, if you use the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), because a second change could cause a merge conflict
+- All other entries, if the entry you replace the image in is saved to a pull request
+
+Related entries you’ve edited from a [Relation](https://sveltiacms.app/docs/fields/relation) field are saved together with the entry, so they’re updated even if they go to a pull request.
+
+#### Existing Entries
+
+You can add the `fields` option to a field that already has content. An image saved as a path or URL is still read, and it’s saved as an object the next time the entry is saved.
+
+Until then, the old entries keep the old format. Make sure your site can handle both, or save every entry again.
+
+#### Localization
+
+If [i18n](https://sveltiacms.app/docs/i18n) is enabled for the field, the text properties can be translated even if the image itself is the same in every locale, as with `i18n: duplicate`. The other properties go with the image. You can change this with the `i18n` option of each property.
+
+### Options
+
+In addition to the [options of the File field](https://sveltiacms.app/docs/fields/file#options), except `select_folder`, the Image field supports the following option:
+
+#### Optional Options
+
+##### `fields`
+
+- **Type**: `array`
+- **Default**: none
+
+The [properties](#image-properties) to save along with the image. Each item is either the name of a property or an object with the following options:
+
+- `name` (required): The key the property is saved under, e.g. `url`.
+- `property`: The property to save, e.g. `src`. It can be omitted if `name` is a property name.
+- `label`: The label of the input. The default is the localized property name.
+- `hint`: A help message displayed below the input.
+- `required`: Whether the property has to be filled in once an image is selected. The default is `false`.
+- `readonly`: Whether to prevent users from editing the property. It’s still filled in when an image is selected. The default is `false`.
+- `use_ai`: Whether to show a button that [generates the property with AI](#generating-properties-with-ai). It’s for `alt`, `description` and `focus` only. The button isn’t shown for a read-only property. The default is `false`.
+- `i18n`: The [i18n strategy](https://sveltiacms.app/docs/i18n/options) of the property. See [Localization](#localization) for the default.
+- `pattern`: The validation format of a text property, as an array of a regular expression and an error message.
+- `format`: The storage format of `created_date`, written in [Day.js tokens](https://day.js.org/docs/en/display/format). The default is the ISO 8601 format.
+
+Keep the following in mind:
+
+- The list must include `src`, and can’t have the same property twice.
+- For the image itself, use the `required`, `pattern`, `label` and `hint` options of the field rather than those of the `src` item.
+- The `required` option is ignored for `focus` and for a read-only property.
+- The `label_localized` and `hint_localized` [options](https://sveltiacms.app/docs/i18n/options#localized-field-options) are also available.
+
+For how the option works along with `multiple`, see [Multiple Images](#multiple-images).
 
 ### Examples
 
@@ -65,47 +221,40 @@ image = "/uploads/photo.jpg"
 
 #### Image Field with Alt Text
 
-To include additional metadata such as alt text for accessibility, you can use an [object field](https://sveltiacms.app/docs/fields/object) to group the image source and alt text together.
+This example saves the alt text along with the image, and requires it for accessibility. See [Image Properties](#image-properties) for details.
 
 ```yaml YAML
 - name: image
-  widget: object
+  label: Image
+  widget: image
   fields:
-    - { name: src, widget: image }
-    - { name: alt, widget: string }
+    - src
+    - { name: alt, required: true }
 ```
 
 ```toml TOML
 [[fields]]
 name = "image"
-widget = "object"
-[[fields.fields]]
-name = "src"
+label = "Image"
 widget = "image"
-[[fields.fields]]
-name = "alt"
-widget = "string"
+fields = ["src", { name = "alt", required = true }]
 ```
 
 ```json JSON
 {
   "name": "image",
-  "widget": "object",
-  "fields": [
-    { "name": "src", "widget": "image" },
-    { "name": "alt", "widget": "string" }
-  ]
+  "label": "Image",
+  "widget": "image",
+  "fields": ["src", { "name": "alt", "required": true }]
 }
 ```
 
 ```js JavaScript
 {
   name: 'image',
-  widget: 'object',
-  fields: [
-    { name: 'src', widget: 'image' },
-    { name: 'alt', widget: 'string' },
-  ],
+  label: 'Image',
+  widget: 'image',
+  fields: ['src', { name: 'alt', required: true }],
 }
 ```
 
@@ -132,7 +281,109 @@ alt = "A beautiful sunset"
 }
 ```
 
-In the future, we may add built-in support for alt text and other metadata directly within the Image field type.
+An [Object](https://sveltiacms.app/docs/fields/object) field with an Image subfield named `src` and a String subfield named `alt` saves the same output, so you can replace it with this field without changing your entries.
+
+#### Image Field with Size and Focal Point
+
+This example saves what a site needs to show an image without a layout shift and to crop it around its subject. The source is saved under the `url` key instead of `src`, and the size can’t be edited by hand.
+
+```yaml YAML
+- name: cover
+  label: Cover
+  widget: image
+  fields:
+    - { name: url, property: src }
+    - alt
+    - { name: width, readonly: true }
+    - { name: height, readonly: true }
+    - focus
+```
+
+```toml TOML
+[[fields]]
+name = "cover"
+label = "Cover"
+widget = "image"
+fields = [
+  { name = "url", property = "src" },
+  "alt",
+  { name = "width", readonly = true },
+  { name = "height", readonly = true },
+  "focus",
+]
+```
+
+```json JSON
+{
+  "name": "cover",
+  "label": "Cover",
+  "widget": "image",
+  "fields": [
+    { "name": "url", "property": "src" },
+    "alt",
+    { "name": "width", "readonly": true },
+    { "name": "height", "readonly": true },
+    "focus"
+  ]
+}
+```
+
+```js JavaScript
+{
+  name: 'cover',
+  label: 'Cover',
+  widget: 'image',
+  fields: [
+    { name: 'url', property: 'src' },
+    'alt',
+    { name: 'width', readonly: true },
+    { name: 'height', readonly: true },
+    'focus',
+  ],
+}
+```
+
+Output example:
+
+```yaml YAML
+cover:
+  url: /uploads/photo.jpg
+  alt: A beautiful sunset
+  width: 1600
+  height: 900
+  focus:
+    x: 30
+    'y': 70
+```
+
+```toml TOML
+[cover]
+url = "/uploads/photo.jpg"
+alt = "A beautiful sunset"
+width = 1600
+height = 900
+
+[cover.focus]
+x = 30
+y = 70
+```
+
+```json JSON
+{
+  "cover": {
+    "url": "/uploads/photo.jpg",
+    "alt": "A beautiful sunset",
+    "width": 1600,
+    "height": 900,
+    "focus": {
+      "x": 30,
+      "y": 70
+    }
+  }
+}
+```
+
+The focal point can be used with the CSS [`object-position`](https://developer.mozilla.org/en-US/docs/Web/CSS/object-position) property, along with `object-fit: cover`. Use the center, `50% 50%`, if it’s `null` or missing.
 
 #### Multiple Image Uploads with Restrictions
 
@@ -223,9 +474,11 @@ A large upload button is displayed for the File field. When it’s clicked, a fi
 - Tabs to select files from different sources: field assets, entry assets, file assets, collection assets and global assets (if the [internal media storage](https://sveltiacms.app/docs/media/internal) is enabled).
 - [Subfolders](https://sveltiacms.app/docs/ui/asset-library#subfolders) of a repository folder are listed ahead of its files, and can be opened with a click or the Enter key to browse them, with a breadcrumb leading back. The arrow keys move between the subfolders, like between the files. A file uploaded while browsing a subfolder is saved there. A new folder can be created from the dialog, too.
 - An option to upload new files by dragging and dropping them into the dialog or by selecting them from the file system.
+- An Edit button on each unsaved JPEG, PNG or WebP image to [crop, rotate or resize it](https://sveltiacms.app/docs/ui/asset-library#editing-images) before it’s uploaded. If the image is already attached to the entry, the original is left as it is, because another field may be using it, and an edited copy is added and selected.
 - An option to enter a URL to select a file from an external source (if the `choose_url` option is enabled). If the server allows cross-origin requests, the Retrieve if Possible button below the URL field uploads the file to the folder that a dropped file would go to, and selects it.
 - Integration with [external media storage providers](https://sveltiacms.app/docs/media#external-storage) if configured. The dialog can [open on one of them](https://sveltiacms.app/docs/media#storage-opened-first) instead of a repository folder.
 - Integration with [stock photo providers](https://sveltiacms.app/docs/integrations/stock-photos) for easy selection of free images (for Image fields only).
+- Options to [create a new image](https://sveltiacms.app/docs/ui/image-creation), such as a QR code or a photo, instead of uploading one (for Image fields only).
 - File type filtering based on the `accept` option.
 - A search bar to quickly find existing assets.
 

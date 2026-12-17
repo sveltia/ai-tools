@@ -204,7 +204,7 @@ Changing the instance URL, e.g. to move from a self-managed GitLab to GitLab.com
 
 Holds API keys and the deploy hook for everyone who signs in, so nobody has to enter them separately. Keys can be shared for every service that takes one:
 
-- [translation services](https://sveltiacms.app/docs/integrations/translations) and other upcoming AI integrations
+- [AI services](https://sveltiacms.app/docs/integrations/ai)
 - [cloud storage](https://sveltiacms.app/docs/media#external-storage) providers
 - [stock photo](https://sveltiacms.app/docs/integrations/stock-photos) providers
 
@@ -215,6 +215,10 @@ A key someone enters in their own settings takes precedence over the shared one.
 **Shared keys aren’t secret from your team**
 
 The CMS calls these services from the browser, so anyone who can sign in can read the shared keys, viewers included. Only share keys you’re happy for the whole team to have, and prefer keys limited to the services and quotas the CMS needs.
+
+Anyone who signs in can also use a shared AI key to [describe images](https://sveltiacms.app/docs/integrations/images#image-description), e.g. to write alternative text. The provider charges you for each request.
+
+A shared Google Gemini or OpenAI key can be used to [generate images](https://sveltiacms.app/docs/integrations/images#image-generation) as well. You can [turn that off](https://sveltiacms.app/docs/ui/image-creation#choosing-the-methods) in the CMS configuration.
 
 Source: https://sveltiacms.app/docs/additions/administration
 

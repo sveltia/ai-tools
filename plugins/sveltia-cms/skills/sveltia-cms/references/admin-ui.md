@@ -488,6 +488,8 @@ Upload multiple assets at once by browsing or dragging and dropping files direct
 
 The CMS prevents the same file from being uploaded twice by comparing file hashes and selecting an existing asset instead.
 
+To add an image without having a file, click **New** next to the **Upload** button and [create one](https://sveltiacms.app/docs/ui/image-creation): a QR code, a photo, a screenshot or an AI-generated image.
+
 #### Asset Search
 
 Use the search functionality to quickly find specific assets. Assets can also be filtered by name or file type to narrow down results. The search also matches an asset’s [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata), such as the credit, alternative text, description, tags and custom properties. Files on [external locations](#external-locations) are searched with the search box in the location’s own toolbar instead.
@@ -511,7 +513,7 @@ Manage assets with a variety of operations:
 - **Rename** existing assets. If the asset is used in any entries, the File and Image fields will be automatically updated with the new file path.
 - **Move** one or more selected assets to another folder, in the repository or on a cloud storage service. See [Moving Assets](#moving-assets) below.
 - **Replace** existing assets with new versions. The asset’s [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata) is kept, unless you check the box to clear it in the confirmation dialog.
-- **Edit** plain text assets, including Markdown, JSON, SVG files and other text-based content using the built-in editor.
+- **Edit** plain text assets, including Markdown, JSON, SVG files and other text-based content using the built-in editor. You can also crop, rotate and resize JPEG, PNG and WebP images. See [Editing Images](#editing-images) below.
 - **Copy** the public URL, file path, text data or image data of a selected asset to the clipboard.
 - **Download** one or more selected assets at once.
 - **Delete** one or more selected assets at once. If an asset is used in any entries, those entries are updated in the same commit so that no reference is left dangling:
@@ -546,9 +548,40 @@ The originals are only deleted once the files are in place and the entries have 
 
 The move is refused if any entry using the assets is read-only. Assets in a [read-only folder](#read-only-folders) can’t be moved, and Open Authoring contributors can’t move assets at all.
 
+##### Editing Images
+
+To crop, rotate or resize a JPEG, PNG or WebP image, select it and choose **Edit** from the Edit Options menu.
+
+An image can also be edited before it’s uploaded. In the file selection dialog of a [File](https://sveltiacms.app/docs/fields/file#editor) or Image field, click the pencil button on an unsaved image.
+
+In the image editor, you can:
+
+- **Crop** the image. Drag an edge or corner of the crop area to resize it, or drag the area itself to move it. To keep it in a certain shape, choose an aspect ratio such as 1:1, 4:3 or 16:9, or lock the current ratio. You can also swap the width and height.
+- **Rotate** the image by dragging anywhere outside the crop area. Hold the Shift key to rotate it in steps of 15 degrees.
+- **Resize** the image. Lock the aspect ratio, then enter a new width or height. An image can’t be made larger than the original. While the ratio is unlocked, entering a size crops the image instead.
+- **Zoom** with the slider, by pinching, or by holding the Ctrl or Command key and using the mouse wheel. Click **Fit to Screen** to see the whole image again.
+
+Click **Crop** to apply the crop and rotation and continue editing, or **Reset** to go back to the original image. You don’t have to click **Crop** before **Save**, which applies any pending changes.
+
+You can also use the keyboard. Press Tab to focus the crop area or the rotation control, then use the arrow keys:
+
+- The crop area moves by 1 pixel, or by 10 pixels with the Shift key held.
+- The image rotates by 1 degree, or by 15 degrees with the Shift key held.
+
+An edited image keeps its name and format, so the entries using it don’t need to be updated. Its [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata) is kept too, and its [focal point](https://sveltiacms.app/docs/media/internal#image-focal-point) is updated to match the new image.
+
+Entries can also hold the size and focal point of an image, with the [`fields`](https://sveltiacms.app/docs/fields/image#updating-an-image) option of the Image field or the [`image_fields`](https://sveltiacms.app/docs/fields/richtext#image-properties) option of the RichText field. These values are updated in the same commit.
+
+Some images can’t be edited, and some data is lost:
+
+- AVIF, GIF and HEIC images can’t be edited, because browsers can’t save images in these formats. SVG images open in the text editor instead.
+- Animated images can’t be edited, because only the first frame would be kept.
+- Files on [external locations](#external-locations) can’t be edited.
+- Exif metadata, such as the date and location of a photo, and the color profile are removed from an edited image.
+
 **Future Plans**
 
-Image editing capabilities, such as cropping and resizing, may be added in future releases. Advanced DAM features, such as tagging and metadata management, are also planned for future updates.
+More advanced digital asset management (DAM) features are planned for future updates.
 
 ### Making the Asset Library Read-Only
 
@@ -648,9 +681,10 @@ If the file in the repository differs from the configuration the site serves, th
 
 ### Editing the Configuration
 
-The editor has three tabs:
+The editor has four tabs:
 
-- **Global Settings:** the top-level options, such as `site_url`, `media_folder` and `app_title`. Options that contain other options, like `i18n`, `slug` and `editor`, can be expanded.
+- **Global Settings:** the top-level options, such as `site_url` and `app_title`. Options that contain other options, like `i18n`, `slug` and `editor`, can be expanded.
+- **Assets:** the asset-related options, such as `media_folder` and `asset_library`, and the media library options, including image transformations. See [Asset Options](#asset-options).
 - **Collections:** the collections and singletons. See [Collections and Singletons](#collections-and-singletons).
 - **Backend:** the `backend` options. See [Backend Options](#backend-options).
 
@@ -663,8 +697,25 @@ Each option is labeled with its name in the configuration, marked with a red ast
   - **Custom** shows a set of options to fill in, e.g. for the `i18n` option of a collection.
   - **Text** shows a text input, e.g. for a template in the `slug` option of a collection.
   - **List** shows a multi-line input, e.g. for the locales in which a field is `required`.
+- A list to add, reorder and delete the properties of an image, for the [`fields`](https://sveltiacms.app/docs/fields/image#image-properties) option of an Image field and the [`image_fields`](https://sveltiacms.app/docs/fields/richtext#image-fields) option of a RichText or Markdown field. See [Image Properties](#image-properties).
 
-Options the editor can’t show, such as lists of objects, are kept as they are. Edit them in the file.
+Options the editor can’t show, such as other lists of objects, are kept as they are. Edit them in the file.
+
+#### Asset Options
+
+The **Assets** tab starts with the `media_folder`, `public_folder` and `asset_library` options. The [media library options](https://sveltiacms.app/docs/media#configuration) follow, in groups named after their place in the file:
+
+- **`media_libraries.default.config`:** the options of the [internal media storage](https://sveltiacms.app/docs/media/internal), such as `max_file_size` and `transformations`. For example, expand `transformations`, then `raster_image`, to set the [size and fit](https://sveltiacms.app/docs/media#image-fit) of uploaded images.
+- **`media_libraries.all`:** the [options shared](https://sveltiacms.app/docs/media#additional-features) by the internal media storage and most cloud storage services.
+- **`media_libraries`:** the `stock_assets` option for stock photos and videos, and the `image_creation` option for [creating images](https://sveltiacms.app/docs/ui/image-creation).
+
+What’s in the first group depends on your configuration, so that editing an option doesn’t undo another setting:
+
+- An option set only in `media_libraries.all` isn’t offered in the first group, because a value there would replace the whole shared value, e.g. all the `transformations`. Edit it in the second group.
+- If your site uses the legacy `media_library` option for the internal media storage, the first group is **`media_library.config`** instead.
+- If the [internal media storage is disabled](https://sveltiacms.app/docs/media/internal#disabling-internal-media-storage), the first group isn’t shown.
+
+The options of cloud storage services, such as Cloudinary and Amazon S3, can’t be edited here, and neither can the image transformations of a single field. Edit them in the file.
 
 #### Collections and Singletons
 
@@ -687,6 +738,14 @@ The field tree shows each field with its type. Subfields of List and Object fiel
 - The trash button deletes the selected field. Values already entered in it stay in the content files.
 
 Select a field to edit its options. Changing its **Field Type** removes the options the new type doesn’t take and adds those it requires, which you then fill in. Subfields are kept when the new type can have them. The help button next to a built-in type opens its documentation.
+
+##### Image Properties
+
+The [`fields`](https://sveltiacms.app/docs/fields/image#image-properties) option of an Image field and the [`image_fields`](https://sveltiacms.app/docs/fields/richtext#image-fields) option of a RichText or Markdown field list the properties saved along with an image, such as `alt`. You edit the list among the field’s other options, not in the field tree:
+
+- **Add** offers the properties not in the list yet. The first one you add comes with `src`, which is required.
+- Drag a property to move it, or use the arrow buttons. The trash button deletes the selected one.
+- To give the selected property options, such as `required` or `use_ai`, choose **Custom** in the dropdown next to its name. **Default** removes them, including a custom `name`.
 
 ### Backend Options
 

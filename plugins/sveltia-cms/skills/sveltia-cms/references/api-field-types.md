@@ -34,7 +34,7 @@ To register a custom field type, use the `registerFieldType` method on the [`CMS
 CMS.registerFieldType(name, control, [preview], [schema]);
 ```
 
-Alternatively, pass a single definition object, which also accepts a [summary component](#summary-component):
+Alternatively, pass a single definition object, which also accepts a [summary component](#summary-component) and a [default value](#default-value):
 
 ```js
 CMS.registerFieldType({
@@ -43,6 +43,7 @@ CMS.registerFieldType({
   previewComponent, // optional
   summaryComponent, // optional
   schema, // optional
+  default: defaultValue, // optional
 });
 ```
 
@@ -55,15 +56,16 @@ For backward compatibility with Netlify/Decap CMS, the `registerWidget` method i
 - `preview` (React component, optional): A [React component](https://sveltiacms.app/docs/api#writing-react-components) that defines how the field’s value is previewed in the CMS preview pane. If not provided, no preview will be shown.
 - `schema` (object, optional): A [JSON schema](https://json-schema.org/) (draft-07) object that defines the configuration options for the field type. See [Field Schema](#field-schema) below.
 
-The definition object takes the same options under the following names:
+The definition object takes the same options, some under different names, plus `summaryComponent` and `default`:
 
 - `name` (string, required): Same as the `name` parameter.
 - `controlComponent` (React component or string, required): Same as the `control` parameter.
 - `previewComponent` (React component, optional): Same as the `preview` parameter.
 - `summaryComponent` (React component, optional): A [React component](https://sveltiacms.app/docs/api#writing-react-components) that draws a collapsed List field item. See [Summary Component](#summary-component) below.
 - `schema` (object, optional): Same as the `schema` parameter.
+- `default` (any value or function, optional): The default value for fields that use the field type. See [Default Value](#default-value) below.
 
-When a definition object is given, any other arguments are ignored. The format is the same as the one the undocumented Netlify/Decap CMS `registerWidget` method accepts, so existing code works as is. The only exception is that the Netlify/Decap CMS-specific `globalStyles` and `allowMapValue` options are ignored.
+When a definition object is given, any other arguments are ignored. The Netlify/Decap CMS `registerWidget` method accepts the same format, so existing code works as is. The only exception is the undocumented `globalStyles` and `allowMapValue` options, which are ignored.
 
 You can write the components with [HTM](https://sveltiacms.app/docs/api#using-htm), JSX or `h()` calls — see the [Writing React Components](https://sveltiacms.app/docs/api#writing-react-components) section for more details.
 
@@ -349,6 +351,48 @@ Only the options your schema describes are checked. Anything else stays valid, s
 **Keep the schema valid**
 
 If the schema itself can’t be compiled — a misspelled `type` such as `int` instead of `integer`, for example — it is ignored, and a warning naming your field type is logged to the browser console. The rest of the configuration is still validated.
+
+#### Default Value
+
+A field type can give its fields a default value. To do so, register the field type with the `default` option in a [definition object](#registering-a-custom-field-type):
+
+```js
+CMS.registerFieldType({
+  name: 'categories',
+  controlComponent: CategoriesControl,
+  previewComponent: CategoriesPreview,
+  default: [],
+});
+```
+
+The default value is filled in for:
+
+- a new entry
+- a new List field item
+- an existing entry that doesn’t have the field, such as one written before the field was added to the configuration
+
+It can be any value your control can store, including an object or array. If your control shows something when it has no value, such as a switch that’s off, use that as the default value. This way, what the user sees is what gets saved.
+
+If a field has its own `default` option in the configuration, that value is used instead. Set it to `null` to leave the field empty.
+
+If your field type reuses the control of another custom field type by name, it also inherits that type’s default value, unless it has its own.
+
+##### Using a Function
+
+To make the default value depend on the field’s options, use a function. It receives the field configuration as an [Immutable Map](https://immutable-js.com/docs/v5/Map/), the same as the `field` prop:
+
+```js
+CMS.registerFieldType({
+  name: 'rating',
+  controlComponent: RatingControl,
+  default: (field) => field.get('min', 1),
+});
+```
+
+Keep the following in mind:
+
+- The function must be synchronous. If it returns a Promise or throws an error, the problem is logged to the browser console and the field is left empty.
+- The function should always return the same value for the same configuration. It can be called several times for one field, such as once for each locale, so a random value would differ between locales.
 
 ### Getting a Field Type
 

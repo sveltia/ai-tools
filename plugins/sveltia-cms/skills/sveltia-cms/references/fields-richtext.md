@@ -235,7 +235,7 @@ Editor components are custom blocks that can be inserted into the content. Svelt
 Sveltia CMS includes the following built-in editor components for the RichText field:
 
 - `code-block`: Allows users to insert and format code blocks with syntax highlighting.
-- `image`: Enables users to add images to their content, with support for uploading and selecting images from the media storage. The Image button opens the Select Image dialog first and inserts an image for each one selected there. The image can be linked or unlinked based on the `linked_images` option, and it can have a caption unless `captioned_images` is `false`. See [Image Captions](#image-captions) below for details.
+- `image`: Enables users to add images to their content, with support for uploading and selecting images from the media storage. The Image button opens the Select Image dialog first and inserts an image for each one selected there. The image can be linked or unlinked based on the `linked_images` option, and it can have a caption unless `captioned_images` is `false`. See [Image Captions](#image-captions) below for details. The size, focal point, CSS class and other properties can be added with the `image_fields` option. See [Image Properties](#image-properties).
 - `table`: Allows users to insert and edit tables. See [Tables](#tables) below for details.
 - `hr`: Allows users to insert a horizontal rule (thematic break), saved as `***` in Markdown or `<hr>` in HTML. A horizontal rule can be selected with a click and removed with the Backspace or Delete key.
 
@@ -270,6 +270,51 @@ A `<figure>` element is loaded as the component when it’s on a single line, it
 When a [stock photo](https://sveltiacms.app/docs/integrations/stock-photos#photo-credits) is selected for the component, its credit can be inserted into the caption with a click.
 
 If your framework or theme doesn’t support the `<figure>` element in Markdown, or you don’t want editors to write HTML, set the [`captioned_images`](#captioned-images) option to `false` to remove the Caption field.
+
+###### Image Properties
+
+With the [`image_fields`](#image-fields) option, the `image` component can hold more than the source, alt text, title, link and caption. The properties are the same as those of the [Image field](https://sveltiacms.app/docs/fields/image#image-properties), plus `link` and `class`. They’re filled in the same way when an image is inserted or replaced.
+
+An image is saved in the usual Markdown syntax as long as Markdown has a syntax for all its properties. Otherwise, it’s saved as an HTML `<img>` element on a single line:
+
+```html
+<img src="/uploads/dome.jpg" alt="The dome" class="align-left" width="1600" height="900" style="object-position: 30% 70%" />
+```
+
+The properties are written as follows:
+
+| Property                 | HTML                                                      |
+| ------------------------ | --------------------------------------------------------- |
+| `src`, `alt`, `title`    | Attribute of the same name                                |
+| `class`                  | `class` attribute                                         |
+| `width`, `height`        | Attribute of the same name                                |
+| `focus`                  | `object-position` in the `style` attribute                |
+| `credit`                 | `data-credit` attribute                                   |
+| `description`            | `data-description` attribute                              |
+| `created_date`           | `data-created-date` attribute                             |
+| `link`                   | `<a>` element around the image                            |
+| `caption`                | `<figure>` and `<figcaption>` elements around the image   |
+
+**Images Saved as HTML**
+
+The size is filled in for nearly every new image. If you list `width` or `height`, almost all new images are therefore saved as HTML rather than Markdown.
+
+Before listing them, make sure your framework allows HTML in Markdown. Some frameworks leave it out by default. Hugo, for example, needs the [`unsafe`](https://gohugo.io/configuration/markup/#rendererunsafe) option.
+
+Features that only apply to the Markdown image syntax, such as Hugo’s [image render hooks](https://gohugo.io/render-hooks/images/) or the image optimization built into some frameworks, don’t work with these images either.
+
+Other properties only turn an image into HTML when they have a value.
+
+Existing Markdown content is treated as follows:
+
+- A Markdown image stays in Markdown until it gets a property that needs HTML.
+- An `<img>` element is loaded as the component when it’s on a single line, its attributes use double quotes, and it has no attribute other than those in the table above. It stays in HTML after it’s edited, with its attributes in a fixed order.
+- An `<img>` element with any other attribute, like `loading`, is kept as HTML, and so is one with a size, focal point or date that isn’t listed in the option.
+- The text, link and class an image already has are kept even if those properties aren’t listed.
+
+With the [`html` format](#format), an image is always saved as an `<img>` element, and attributes the component can’t hold are dropped once the content is changed.
+
+When an image file is edited or replaced, the size and focal point in the body are [updated](https://sveltiacms.app/docs/fields/image#updating-an-image), as with the Image field.
 
 ###### Tables
 
@@ -323,6 +368,28 @@ Whether to allow linking images in the editor. When set to `true`, users can add
 
 Whether the built-in `image` component has a Caption field. When set to `true`, users can add a caption to an image, which is saved as an HTML `<figure>` element. See [Image Captions](#image-captions) for details. When set to `false`, the Caption field is removed, and a `<figure>` element is no longer loaded as an image component. It’s kept as HTML in Markdown, while with the [`html` format](#format), a value containing one can only be edited in the `raw` mode.
 
+##### `image_fields`
+
+- **Type**: `array`
+- **Default**: `src`, `alt` and `title`, along with `link` and `caption` depending on the `linked_images` and `captioned_images` options
+
+The [properties](#image-properties) the built-in `image` component can hold. Each item is either the name of a property or an object with the following options:
+
+- `name` (required): The name of the property, e.g. `alt`.
+- `property`: The property to edit. It can be omitted if `name` is a property name.
+- `label`: The label of the input. The default is the localized property name.
+- `hint`: A help message displayed below the input.
+- `required`: Whether the property has to be filled in. The default is `false`.
+- `readonly`: Whether to prevent users from editing the property. It’s still filled in when an image is selected. The default is `false`.
+- `use_ai`: Whether to show a button that [generates the property with AI](https://sveltiacms.app/docs/fields/image#generating-properties-with-ai). It’s for `alt`, `description` and `focus` only. The button isn’t shown for a read-only property. The default is `false`.
+- `pattern`: The validation format of a text property, as an array of a regular expression and an error message.
+- `format`: The storage format of `created_date`, written in [Day.js tokens](https://day.js.org/docs/en/display/format). The default is the ISO 8601 format.
+- `options`: The values to choose from, for `class` only, in the same format as the [`options`](https://sveltiacms.app/docs/fields/select#options) of the Select field. Without it, users can enter any class names.
+
+The list must include `src`. It takes the place of the `linked_images` and `captioned_images` options, so list `link` and `caption` to keep those fields. If you set either option as well, it’s ignored with a warning in the browser console.
+
+See the [example](#image-size-and-alignment) below.
+
 ##### `use_emoji_autocomplete`
 
 - **Type**: `boolean`
@@ -368,6 +435,7 @@ The following options can be defined globally:
 - `allow_nested_components`
 - `linked_images`
 - `captioned_images`
+- `image_fields`
 - `use_emoji_autocomplete`
 - `use_markdown_shortcuts`
 - `sanitize_preview`
@@ -648,6 +716,111 @@ editor_components = ["code-block", "image", "table", "hr"]
   editor_components: ["code-block", "image", "table", "hr"],
 }
 ```
+
+#### Image Size and Alignment
+
+This example lets users align an image with a CSS class and saves the size along with it. The alt text is required, and images can still have a link and a caption.
+
+```yaml YAML
+- name: body
+  label: Body
+  widget: richtext
+  image_fields:
+    - src
+    - { name: alt, required: true }
+    - link
+    - caption
+    - { name: width, readonly: true }
+    - { name: height, readonly: true }
+    - name: class
+      label: Alignment
+      options:
+        - { label: Left, value: align-left }
+        - { label: Center, value: align-center }
+        - { label: Right, value: align-right }
+        - { label: Full Width, value: full-width }
+```
+
+```toml TOML
+[[fields]]
+name = "body"
+label = "Body"
+widget = "richtext"
+image_fields = [
+  "src",
+  { name = "alt", required = true },
+  "link",
+  "caption",
+  { name = "width", readonly = true },
+  { name = "height", readonly = true },
+  { name = "class", label = "Alignment", options = [
+    { label = "Left", value = "align-left" },
+    { label = "Center", value = "align-center" },
+    { label = "Right", value = "align-right" },
+    { label = "Full Width", value = "full-width" },
+  ] },
+]
+```
+
+```json JSON
+{
+  "name": "body",
+  "label": "Body",
+  "widget": "richtext",
+  "image_fields": [
+    "src",
+    { "name": "alt", "required": true },
+    "link",
+    "caption",
+    { "name": "width", "readonly": true },
+    { "name": "height", "readonly": true },
+    {
+      "name": "class",
+      "label": "Alignment",
+      "options": [
+        { "label": "Left", "value": "align-left" },
+        { "label": "Center", "value": "align-center" },
+        { "label": "Right", "value": "align-right" },
+        { "label": "Full Width", "value": "full-width" }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  name: "body",
+  label: "Body",
+  widget: "richtext",
+  image_fields: [
+    "src",
+    { name: "alt", required: true },
+    "link",
+    "caption",
+    { name: "width", readonly: true },
+    { name: "height", readonly: true },
+    {
+      name: "class",
+      label: "Alignment",
+      options: [
+        { label: "Left", value: "align-left" },
+        { label: "Center", value: "align-center" },
+        { label: "Right", value: "align-right" },
+        { label: "Full Width", value: "full-width" },
+      ],
+    },
+  ],
+}
+```
+
+An image aligned to the left is saved like this:
+
+```html
+<img src="/uploads/dome.jpg" alt="The dome" class="align-left" width="1600" height="900" />
+```
+
+The CMS only writes the class names, so add the matching rules to your site’s style sheet.
 
 #### Text Alignment in HTML
 
