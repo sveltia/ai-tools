@@ -177,7 +177,7 @@ When Developer Mode is enabled, the 3-dot menu in the Content Editor provides a 
 If [internationalization](https://sveltiacms.app/docs/i18n) (i18n) is enabled in the Sveltia CMS configuration, the Content Editor provides support for managing translations of the content. Users can switch between different language versions of the content being edited, making it easy to create and maintain multilingual sites.
 
 - **Language Switcher**: A language switcher is available in the editor interface, allowing users to select the desired language for editing and preview. If there are any errors or missing translations, they will be indicated in the switcher.
-- **Translate Button**: A Translate button is provided to translate all or specific text-type fields using a third-party [translation service](https://sveltiacms.app/docs/integrations/translations). This feature can help speed up the process of creating translations for the content.
+- **Translate Button**: A Translate button is provided to translate all or specific text-type fields using a third-party [translation service](https://sveltiacms.app/docs/integrations/ai/translation). This feature can help speed up the process of creating translations for the content.
 - **Copy Button**: A Copy button is available to copy content from one language version to another, facilitating the translation process.
 
 See also the [Linking to Content Editor](#linking-to-content-editor) section for information on setting the editor pane locale via URL.

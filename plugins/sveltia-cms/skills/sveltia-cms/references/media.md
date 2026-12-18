@@ -806,7 +806,7 @@ The first time you use a provider, the panel asks for its API key.
 
 The image is saved in WebP format by default. You can choose PNG or JPEG instead, even after the image is generated: it’s converted when you click **Done**, so you don’t have to pay for another one.
 
-See [Image Generation](https://sveltiacms.app/docs/integrations/images#image-generation) for the supported models, the cost and other things to keep in mind.
+See [Image Generation](https://sveltiacms.app/docs/integrations/ai/images#image-generation) for the supported models, the cost and other things to keep in mind.
 
 #### Camera
 

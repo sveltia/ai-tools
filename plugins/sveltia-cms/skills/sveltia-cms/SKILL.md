@@ -131,7 +131,8 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | Nested entries, single-file collections, preview paths | `references/entries-structure.md` |
 | Summaries, thumbnails, index files, table view, sorting, grouping, filtering | `references/entries-listing.md` |
 | Create/delete/duplicate controls, entry limits, read-only content, reordering, bulk editing | `references/entries-operations.md` |
-| Built-in field type list; shared field options; fieldsets (reusable field sets); String, Text, Number, Boolean, Select, Color, Hidden | `references/fields.md` |
+| Built-in field type list; shared field options; fieldsets (reusable field sets) | `references/fields.md` |
+| String, Text, Number, Boolean, Select, Color, Hidden fields | `references/fields-input.md` |
 | List field | `references/fields-list.md` |
 | Object, KeyValue, SEO fields | `references/fields-structural.md` |
 | RichText/Markdown, Code fields; editing MDX files and their JSX components | `references/fields-richtext.md` |

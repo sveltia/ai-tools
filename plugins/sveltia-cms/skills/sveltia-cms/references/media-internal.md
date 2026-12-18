@@ -1126,7 +1126,7 @@ For an image, the dialog has a Generate button with a sparkle icon next to the A
 
 To do it all in one go, click **Generate All with AI** at the bottom of the dialog. It only fills in what’s empty: the text in the locales without any, the tags if the asset has none, and the focal point if it’s at the center. The button is disabled when nothing is missing.
 
-Nothing is sent to the AI service until you click a button. You need an API key for the service, unless an admin has shared one. See [Image Description](https://sveltiacms.app/docs/integrations/images#image-description) for details.
+Nothing is sent to the AI service until you click a button. You need an API key for the service, unless an admin has shared one. See [Image Description](https://sveltiacms.app/docs/integrations/ai/images#image-description) for details.
 
 ##### In the Asset Library
 

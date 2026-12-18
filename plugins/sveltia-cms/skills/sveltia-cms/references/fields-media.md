@@ -112,7 +112,7 @@ fields = [
 }
 ```
 
-Nothing is sent to the AI service until a user clicks the button. The user needs an API key for the service, unless an admin has shared one. See [Image Description](https://sveltiacms.app/docs/integrations/images#image-description) for the supported models, what is sent and the limitations.
+Nothing is sent to the AI service until a user clicks the button. The user needs an API key for the service, unless an admin has shared one. See [Image Description](https://sveltiacms.app/docs/integrations/ai/images#image-description) for the supported models, what is sent and the limitations.
 
 #### Updating an Image
 

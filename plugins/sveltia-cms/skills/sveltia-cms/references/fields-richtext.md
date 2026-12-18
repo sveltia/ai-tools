@@ -1242,7 +1242,7 @@ You can also provide a component to all MDX files in your framework, so they don
 - **Pasting the same `import` statement twice is an error in MDX.** The CMS doesn’t warn about it, so watch out when you copy the top of a page and paste it into the same page.
 - **Nested quotes and lists need care.** A list in a quote, for example, is shown as Markdown source in the rich text mode. If it has MDX in it, edit it in the raw mode.
 - **Moving an image updates Markdown images and HTML tags like `<img src="…" />`**, but not a path in an attribute of your component, an expression or an `import` statement.
-- **Google Cloud Translation breaks MDX syntax.** Use one of the AI services to [translate](https://sveltiacms.app/docs/integrations/translations) the body, and check the result.
+- **Google Cloud Translation breaks MDX syntax.** Use one of the AI services to [translate](https://sveltiacms.app/docs/integrations/ai/translation) the body, and check the result.
 
 Source: https://sveltiacms.app/docs/mdx
 
