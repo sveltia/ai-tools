@@ -6,7 +6,7 @@ Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 ## Custom Field Types
 
-A custom field type allows you to create reusable, complex input controls and previews available in the CMS interface. Registered field types can be used in your collection just like [built-in field types](https://sveltiacms.app/docs/fields#built-in-field-types).
+A custom field type allows you to create reusable, complex input controls and previews available in the CMS interface. Registered field types can be used in your collection just like [built-in field types](https://sveltiacms.app/docs/field-types#built-in-field-types).
 
 **Compatibility Note**
 
@@ -51,7 +51,7 @@ For backward compatibility with Netlify/Decap CMS, the `registerWidget` method i
 
 #### Parameters
 
-- `name` (string, required): The name of the custom field type. This is the name you will use in your collection configuration to reference this type. It cannot be the name of a [built-in field type](https://sveltiacms.app/docs/fields#built-in-field-types), or an error is thrown. Registering a field type with the same name again replaces the previous one.
+- `name` (string, required): The name of the custom field type. This is the name you will use in your collection configuration to reference this type. It cannot be the name of a [built-in field type](https://sveltiacms.app/docs/field-types#built-in-field-types), or an error is thrown. Registering a field type with the same name again replaces the previous one.
 - `control` (React component or string, required): A [React component](https://sveltiacms.app/docs/api#writing-react-components) that defines the control (input) part of the field. Alternatively, the name of another registered custom field type whose control should be reused. Built-in field type names are not supported here: the field shows no control, and a warning is logged to the browser console. To reuse a built-in control, use [`getFieldType`](#getting-a-field-type) instead.
 - `preview` (React component, optional): A [React component](https://sveltiacms.app/docs/api#writing-react-components) that defines how the field’s value is previewed in the CMS preview pane. If not provided, no preview will be shown.
 - `schema` (object, optional): A [JSON schema](https://json-schema.org/) (draft-07) object that defines the configuration options for the field type. See [Field Schema](#field-schema) below.

@@ -123,7 +123,7 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | Installing, static folders, how the CMS loads; vanilla JavaScript, Vite apps, custom build scripts | `references/setup.md` |
 | Astro, Docusaurus, Eleventy, Next.js, Nuxt, Starlight, SvelteKit, TanStack Start, VitePress | `references/frameworks-js.md` |
 | Hugo, Jekyll, Middleman, MkDocs, Zola | `references/frameworks-other.md` |
-| Global options, config file formats, fieldsets (reusable field sets), output and slug options | `references/config.md` |
+| Global options, config file formats, string transformations, output and slug options | `references/config.md` |
 | `backend`, OAuth clients, authentication | `references/backends.md` |
 | Collection types, file collections, singletons | `references/collections.md` |
 | Planning collections; complete example configs for common site types | `references/content-modeling.md` |
@@ -131,7 +131,7 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | Nested entries, single-file collections, preview paths | `references/entries-structure.md` |
 | Summaries, thumbnails, index files, table view, sorting, grouping, filtering | `references/entries-listing.md` |
 | Create/delete/duplicate controls, entry limits, read-only content, reordering, bulk editing | `references/entries-operations.md` |
-| Shared field options; String, Text, Number, Boolean, Select, Color | `references/fields.md` |
+| Built-in field type list; shared field options; fieldsets (reusable field sets); String, Text, Number, Boolean, Select, Color, Hidden | `references/fields.md` |
 | List field | `references/fields-list.md` |
 | Object, KeyValue, SEO fields | `references/fields-structural.md` |
 | RichText/Markdown, Code fields; editing MDX files and their JSX components | `references/fields-richtext.md` |

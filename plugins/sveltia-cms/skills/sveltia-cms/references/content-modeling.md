@@ -30,7 +30,7 @@ Some best practices for designing effective content models in Sveltia CMS includ
 - **Plan ahead**: Take the time to think through your content structure before creating collections and fields. This will help avoid unnecessary changes later.
 - **Keep it simple**: Start with a basic structure and expand as needed. Avoid overcomplicating your content model.
 - **Use meaningful names**: Choose clear and descriptive names for collections and fields to make them easier to understand.
-- **Leverage field types**: Utilize the [various field types](https://sveltiacms.app/docs/fields#field-types) available in Sveltia CMS to capture different kinds of data effectively.
+- **Leverage field types**: Utilize the [various field types](https://sveltiacms.app/docs/field-types) available in Sveltia CMS to capture different kinds of data effectively.
 - **Plan for scalability**: Consider how your content model may need to evolve over time and design it to accommodate future changes.
 - **Test and iterate**: Regularly review and refine your content model based on feedback from content editors and users.
 
