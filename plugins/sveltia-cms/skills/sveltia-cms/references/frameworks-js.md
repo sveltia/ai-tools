@@ -204,7 +204,7 @@ output:
 
 **MDX Content**
 
-Docusaurus parses `.md` and `.mdx` files as [MDX](https://docusaurus.io/docs/markdown-features/react) by default, which allows JSX components in Markdown. Sveltia CMS doesn’t support MDX yet (it’s on our [roadmap](https://sveltiacms.app/docs/roadmap)), so editing a file with components in the rich text editor may change or break them.
+Docusaurus parses `.md` and `.mdx` files as [MDX](https://docusaurus.io/docs/markdown-features/react) by default, which allows JSX components in Markdown. Sveltia CMS only treats the body of an `.mdx` file as MDX automatically. If your `.md` files have components or expressions, use a RichText field with the `format` option set to `mdx`, or editing a file in the rich text editor may break them. See [MDX](https://sveltiacms.app/docs/mdx) for details.
 
 Also, an entry collection uses one file extension, so `.md` and `.mdx` files in the same folder need to be managed by separate collections with the [`extension`](https://sveltiacms.app/docs/collections/entries/formats#extension) option.
 
@@ -358,7 +358,7 @@ The `media_folder` must be inside `public` so the images are served by Next.js, 
 
 ### Loading Content
 
-Read the Markdown files in a [Server Component](https://nextjs.org/docs/app/getting-started/server-and-client-components) with Node.js’s `fs` module, then parse the front matter with a library like [gray-matter](https://github.com/jonschlinkert/gray-matter) and convert the body to HTML with a Markdown processor like [remark](https://github.com/remarkjs/remark) or [marked](https://marked.js.org/). Use [`generateStaticParams`](https://nextjs.org/docs/app/api-reference/functions/generate-static-params) to generate a page for each post at build time. If you prefer MDX, see the [Next.js MDX guide](https://nextjs.org/docs/app/guides/mdx) for options.
+Read the Markdown files in a [Server Component](https://nextjs.org/docs/app/getting-started/server-and-client-components) with Node.js’s `fs` module, then parse the front matter with a library like [gray-matter](https://github.com/jonschlinkert/gray-matter) and convert the body to HTML with a Markdown processor like [remark](https://github.com/remarkjs/remark) or [marked](https://marked.js.org/). Use [`generateStaticParams`](https://nextjs.org/docs/app/api-reference/functions/generate-static-params) to generate a page for each post at build time. If you prefer MDX, see the [Next.js MDX guide](https://nextjs.org/docs/app/guides/mdx) for options, and [MDX](https://sveltiacms.app/docs/mdx) for how to edit it in the CMS.
 
 Since content files are bundled with your site, the site must be rebuilt to reflect content changes made in the CMS. Most hosting services, including Vercel and Netlify, rebuild the site automatically when a commit is pushed to the repository.
 

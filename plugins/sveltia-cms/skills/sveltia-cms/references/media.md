@@ -798,13 +798,13 @@ Once you click **Done**, the image is uploaded to the folder or cloud storage se
 
 #### AI
 
-Pick a model, describe the image, then click **Generate**. This can take a couple of minutes, and you can cancel it in the meantime.
+Pick a model, describe the image, choose a format, then click **Generate**. This can take a couple of minutes, and you can cancel it in the meantime.
 
 Each request generates one image, which can be edited like a photo. Click **Generate Again** to get another one, which replaces the current image.
 
 The first time you use a provider, the panel asks for its API key.
 
-If the field doesn’t accept the format the provider returns, the image is converted to one it does.
+The image is saved in WebP format by default. You can choose PNG or JPEG instead, even after the image is generated: it’s converted when you click **Done**, so you don’t have to pay for another one.
 
 See [Image Generation](https://sveltiacms.app/docs/integrations/images#image-generation) for the supported models, the cost and other things to keep in mind.
 
@@ -818,21 +818,21 @@ The camera starts when the panel opens, once the user has allowed the browser to
 
 On a device with more than one camera, a button switches between them, e.g. the front and back cameras of a phone.
 
-Photos are saved in JPEG format.
+Photos are saved in JPEG format by default. For smaller files, choose WebP before you take the photo.
 
 #### Screenshot
 
 Click **Select** and pick a screen, window or tab in the browser’s dialog. Then click **Take Screenshot**. Like a photo, a screenshot can be edited or taken again.
 
-Screenshots are saved in PNG format, which keeps text sharp.
+Screenshots are saved in PNG format by default. For smaller files, choose WebP before you take the screenshot. Both formats are lossless, which keeps text sharp.
 
 Most mobile browsers can’t capture the screen, so this option isn’t offered there.
 
 #### QR Code
 
-Enter text or a URL, choose SVG or PNG, then click **Generate**. If you change the text or format, generate the QR code again.
+Enter text or a URL, choose SVG, PNG or WebP, then click **Generate**. If you change the text or format, generate the QR code again.
 
-Both formats are 1024 pixels wide, large enough for print, and include the blank margin that QR code scanners need.
+In any format, the image is 1024 pixels wide, large enough for print, and includes the blank margin that QR code scanners need. WebP images are as sharp as PNG ones, and typically much smaller.
 
 The QR code is generated in the browser, so the text isn’t sent to any service.
 
@@ -983,6 +983,6 @@ An image created in the CMS is handled like an uploaded file, so the [additional
 
 If an image exceeds the [file size limit](https://sveltiacms.app/docs/media#file-size-limits), it stays on the panel, so you can crop or resize it, or create another one. If [image optimization](https://sveltiacms.app/docs/media#image-optimization) applies to the image, its size is checked after it’s optimized instead, as for an uploaded file.
 
-The [`accept` option](https://sveltiacms.app/docs/fields/file#accept) of a field applies as well. For example, a QR code in SVG format is rejected by a field that only accepts PNG images, so choose PNG instead.
+The [`accept` option](https://sveltiacms.app/docs/fields/file#accept) of a field applies as well. For example, a QR code in SVG format is rejected by a field that only accepts PNG images, so choose PNG instead. The AI panel only offers the formats the field accepts.
 
 Source: https://sveltiacms.app/docs/ui/image-creation

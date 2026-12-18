@@ -1,6 +1,6 @@
-# Field Types: Object and KeyValue
+# Field Types: Object, KeyValue and SEO
 
-The Object and KeyValue field types that group or map values. For the List field type, see `fields-list.md`. For rich text and code editing, see `fields-richtext.md`.
+The Object and KeyValue field types that group or map values, plus the SEO field type for search engine metadata. For the List field type, see `fields-list.md`. For rich text and code editing, see `fields-richtext.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -940,3 +940,584 @@ notifications = "enabled"
 ```
 
 Source: https://sveltiacms.app/docs/fields/keyvalue
+
+---
+
+## SEO Field
+
+The SEO field type lets users edit how a page appears in search results: its title and description, along with an image, a canonical URL and other properties if you need them. As users type, they see how long each text is and what the search result could look like.
+
+### User Interface
+
+#### Editor
+
+A collapsible group with an input for each [property](#properties). If `required` is set to `false`, a checkbox to add or remove the whole group is displayed, as with an [Object field](https://sveltiacms.app/docs/fields/object).
+
+Below the title and description, a bar compares the length with the [recommended range](#length), e.g. “A bit too short – 26 of 50–60 characters”. This is only advice: users can still save a text that is too short or too long.
+
+If the title or description is left empty, the input shows the text your site uses instead, such as the title of the entry, as a placeholder. The bar then measures that text. This doesn’t apply to a required or read-only property. See [Fallbacks](#fallbacks).
+
+#### Preview
+
+A mock search result with the site name, URL, title and description of the page. Long text is cut off, much like in a real search result. If the page is hidden with `noindex`, a message is shown instead.
+
+The URL comes from the [`site_url`](https://sveltiacms.app/docs/customization#site-url) option and the [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) option of the collection. Without `preview_path`, only the address of the site is shown.
+
+The image, canonical URL, keywords and any [other fields](#other-fields) aren’t part of the preview. Search engines may also show a different title or description from the ones you provide, so treat it as a guide.
+
+### Data Type
+
+An object holding the properties that have a value:
+
+```yaml YAML
+seo:
+  title: Why We Chose Astro
+  description: Less complexity, better websites.
+```
+
+```toml TOML
+[seo]
+title = "Why We Chose Astro"
+description = "Less complexity, better websites."
+```
+
+```json JSON
+{
+  "seo": {
+    "title": "Why We Chose Astro",
+    "description": "Less complexity, better websites."
+  }
+}
+```
+
+Empty optional properties are never saved, whether or not the [`omit_empty_optional_fields`](https://sveltiacms.app/docs/data-output#controlling-data-output) option is enabled. If there’s nothing to save, the whole object is left out. This way, a template can fall back to another value with an expression like `seo.title ?? title`, which wouldn’t work with an empty string.
+
+The `noindex` property is different: like any [Boolean field](https://sveltiacms.app/docs/fields/boolean), it’s saved as `false` when it’s turned off. If you list it, the object is usually saved even if the other properties are empty.
+
+### Data Validation
+
+- If the `required` option of a property is set to `true`, the property must be filled in.
+- If the `pattern` option of a property is set, its value must match the pattern.
+- The [`length`](#length) option only affects the bar. It never causes a validation error.
+
+### Properties
+
+List the properties you need in the [`fields`](#fields) option. The default is `title` and `description`.
+
+| Property      | Value                                                       | Input            |
+| ------------- | ----------------------------------------------------------- | ---------------- |
+| `title`       | Title shown in search results                               | Single-line text |
+| `description` | Description shown in search results                         | Multi-line text  |
+| `image`       | Image shown when the page is shared on social media         | Image            |
+| `canonical`   | Preferred URL of the page, if it has more than one          | Single-line text |
+| `noindex`     | `true` to hide the page from search engines, `false` if not | Toggle switch    |
+| `keywords`    | Array of keywords                                           | List             |
+
+Sveltia CMS only saves these values. Your site has to add the matching tags to the page. See [Using the Values](#using-the-values).
+
+#### Fallbacks
+
+Most sites use the title and description of the entry unless the page has separate ones for search engines. The field shows them in the placeholders and the preview, so users can tell when there’s nothing to add.
+
+By default, the properties fall back to these fields of the entry:
+
+- `title`: the [identifier field](https://sveltiacms.app/docs/collections/entries/slugs#specifying-an-identifier-field) of the collection, which is `title` unless you change it
+- `description`: the `description` field
+
+If your site works differently, set the `fallback` option to the name of another field, or to a list of names to use the first one that isn’t empty. Set it to `false` if there’s no fallback.
+
+```yaml YAML
+- name: seo
+  label: SEO
+  widget: seo
+  fields:
+    - { name: title, fallback: [short_title, title] }
+    - { name: description, fallback: summary }
+```
+
+```toml TOML
+[[fields]]
+name = "seo"
+label = "SEO"
+widget = "seo"
+fields = [
+  { name = "title", fallback = ["short_title", "title"] },
+  { name = "description", fallback = "summary" },
+]
+```
+
+```json JSON
+{
+  "name": "seo",
+  "label": "SEO",
+  "widget": "seo",
+  "fields": [
+    { "name": "title", "fallback": ["short_title", "title"] },
+    { "name": "description", "fallback": "summary" }
+  ]
+}
+```
+
+```js JavaScript
+{
+  name: 'seo',
+  label: 'SEO',
+  widget: 'seo',
+  fields: [
+    { name: 'title', fallback: ['short_title', 'title'] },
+    { name: 'description', fallback: 'summary' },
+  ],
+}
+```
+
+The fallback text is never saved, so make sure your templates fall back to the same fields.
+
+#### Other Fields
+
+To save something that isn’t one of the properties, add an ordinary [field](https://sveltiacms.app/docs/fields) to the `fields` option. The `widget` option is required here, even for a String field, because an item without it is treated as a property:
+
+```yaml YAML
+- name: seo
+  label: SEO
+  widget: seo
+  fields:
+    - title
+    - description
+    - name: changefreq
+      label: Change Frequency
+      widget: select
+      options: [daily, weekly, monthly]
+      required: false
+```
+
+```toml TOML
+[[fields]]
+name = "seo"
+label = "SEO"
+widget = "seo"
+fields = [
+  "title",
+  "description",
+  { name = "changefreq", label = "Change Frequency", widget = "select", options = ["daily", "weekly", "monthly"], required = false },
+]
+```
+
+```json JSON
+{
+  "name": "seo",
+  "label": "SEO",
+  "widget": "seo",
+  "fields": [
+    "title",
+    "description",
+    {
+      "name": "changefreq",
+      "label": "Change Frequency",
+      "widget": "select",
+      "options": ["daily", "weekly", "monthly"],
+      "required": false
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  name: 'seo',
+  label: 'SEO',
+  widget: 'seo',
+  fields: [
+    'title',
+    'description',
+    {
+      name: 'changefreq',
+      label: 'Change Frequency',
+      widget: 'select',
+      options: ['daily', 'weekly', 'monthly'],
+      required: false,
+    },
+  ],
+}
+```
+
+You can also [include a fieldset](https://sveltiacms.app/docs/fieldsets). In a fieldset, String fields don’t need the `widget` option.
+
+### Options
+
+In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the SEO field supports the following options:
+
+#### Required Options
+
+##### `widget`
+
+- **Type**: `string`
+- **Default**: `string`
+
+Must be set to `seo`.
+
+**Custom field types named `seo`**
+
+A [custom field type](https://sveltiacms.app/docs/api/field-types) can’t have the name of a built-in one. If your site already registers one named `seo`, rename it. Otherwise, an error is thrown.
+
+#### Optional Options
+
+##### `fields`
+
+- **Type**: `array`
+- **Default**: `[title, description]`
+
+The [properties](#properties) to save. Each item is the name of a property, an [ordinary field](#other-fields), or an object with the following options:
+
+- `name` (required): The key the property is saved under, e.g. `metaTitle`.
+- `property`: The property to save, e.g. `title`. It can be omitted if `name` is a property name.
+- `label`: The label of the input. The default is the localized property name.
+- `hint`: A help message displayed below the input.
+- `required`: Whether the property has to be filled in. The default is `false`. The option is ignored for a read-only property.
+- `readonly`: Whether to prevent users from editing the property. The default is `false`.
+- `i18n`: The [i18n strategy](https://sveltiacms.app/docs/i18n/options) of the property. The default is that of the SEO field.
+- `pattern`: The validation format of a text property, as an array of a regular expression and an error message.
+- `length`: The recommended length of the `title` or `description`. See [below](#length).
+- `fallback`: The fields your site uses when the `title` or `description` is empty. See [Fallbacks](#fallbacks).
+- `fields`, `media_folder` and `public_folder`: The same as the options of the [Image field](https://sveltiacms.app/docs/fields/image), for the `image` property only. For example, `fields: [src, alt]` saves the alt text along with the image.
+
+The `label_localized` and `hint_localized` [options](https://sveltiacms.app/docs/i18n/options#localized-field-options) are also available. A property can’t be listed more than once.
+
+###### `length`
+
+- **Type**: `array` of two integers, or `false`
+- **Default**: `[50, 60]` for `title`, `[120, 160]` for `description`
+
+The recommended minimum and maximum numbers of characters, e.g. `[30, 70]`. Set it to `false` to hide the bar.
+
+Full-width characters, such as Chinese, Japanese and Korean ones, count as two because they take up about twice the space.
+
+To prevent users from saving a text that is too long, use the `pattern` option of the property, e.g. `['^.{0,60}$', 'Use 60 characters or fewer.']`.
+
+##### `site_name`
+
+- **Type**: `string`
+- **Default**: the hostname of `site_url`
+
+The name of your site to show in the preview.
+
+##### `default`
+
+- **Type**: `object`
+- **Default**: none
+
+The default values, as an object with the same keys as the saved one.
+
+##### `collapsed`
+
+- **Type**: `boolean` or `auto`
+- **Default**: `false`
+
+Whether to collapse the field by default. If set to `auto`, the field is collapsed if any property is filled in and expanded if all of them are empty.
+
+### Examples
+
+#### Basic Example
+
+This example adds a title and description for search engines to blog posts. The preview shows their URL because the collection has the `preview_path` option.
+
+```yaml YAML
+collections:
+  - name: posts
+    label: Blog Posts
+    folder: content/posts
+    preview_path: blog/{{slug}}
+    fields:
+      - { name: title, label: Title }
+      - { name: description, label: Description, widget: text }
+      - { name: body, label: Body, widget: richtext }
+      - name: seo
+        label: SEO
+        widget: seo
+```
+
+```toml TOML
+[[collections]]
+name = "posts"
+label = "Blog Posts"
+folder = "content/posts"
+preview_path = "blog/{{slug}}"
+
+[[collections.fields]]
+name = "title"
+label = "Title"
+
+[[collections.fields]]
+name = "description"
+label = "Description"
+widget = "text"
+
+[[collections.fields]]
+name = "body"
+label = "Body"
+widget = "richtext"
+
+[[collections.fields]]
+name = "seo"
+label = "SEO"
+widget = "seo"
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "posts",
+      "label": "Blog Posts",
+      "folder": "content/posts",
+      "preview_path": "blog/{{slug}}",
+      "fields": [
+        { "name": "title", "label": "Title" },
+        { "name": "description", "label": "Description", "widget": "text" },
+        { "name": "body", "label": "Body", "widget": "richtext" },
+        { "name": "seo", "label": "SEO", "widget": "seo" }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: 'posts',
+      label: 'Blog Posts',
+      folder: 'content/posts',
+      preview_path: 'blog/{{slug}}',
+      fields: [
+        { name: 'title', label: 'Title' },
+        { name: 'description', label: 'Description', widget: 'text' },
+        { name: 'body', label: 'Body', widget: 'richtext' },
+        { name: 'seo', label: 'SEO', widget: 'seo' },
+      ],
+    },
+  ],
+}
+```
+
+#### Custom Property Names
+
+This example saves the properties under different names, along with the alt text of the image. It’s useful if your site already reads such an object, e.g. one edited with an [Object field](https://sveltiacms.app/docs/fields/object). As long as the names match, existing entries don’t have to be changed.
+
+```yaml YAML
+- name: meta
+  label: SEO
+  widget: seo
+  fields:
+    - { name: metaTitle, property: title }
+    - { name: metaDescription, property: description }
+    - { name: metaImage, property: image, fields: [src, alt] }
+    - { name: canonicalURL, property: canonical }
+```
+
+```toml TOML
+[[fields]]
+name = "meta"
+label = "SEO"
+widget = "seo"
+fields = [
+  { name = "metaTitle", property = "title" },
+  { name = "metaDescription", property = "description" },
+  { name = "metaImage", property = "image", fields = ["src", "alt"] },
+  { name = "canonicalURL", property = "canonical" },
+]
+```
+
+```json JSON
+{
+  "name": "meta",
+  "label": "SEO",
+  "widget": "seo",
+  "fields": [
+    { "name": "metaTitle", "property": "title" },
+    { "name": "metaDescription", "property": "description" },
+    { "name": "metaImage", "property": "image", "fields": ["src", "alt"] },
+    { "name": "canonicalURL", "property": "canonical" }
+  ]
+}
+```
+
+```js JavaScript
+{
+  name: 'meta',
+  label: 'SEO',
+  widget: 'seo',
+  fields: [
+    { name: 'metaTitle', property: 'title' },
+    { name: 'metaDescription', property: 'description' },
+    { name: 'metaImage', property: 'image', fields: ['src', 'alt'] },
+    { name: 'canonicalURL', property: 'canonical' },
+  ],
+}
+```
+
+### Using the Values
+
+How you read the values depends on your framework. The examples below assume the field is named `seo`.
+
+#### Blume
+
+[Blume](https://useblume.dev/docs/discoverability/metadata#per-page-overrides) reads a `seo` object from the front matter of each page, with the same keys as the property names. You only need to list the properties:
+
+```yaml YAML
+- name: seo
+  label: SEO
+  widget: seo
+  fields: [title, description, image, canonical, noindex]
+```
+
+```toml TOML
+[[fields]]
+name = "seo"
+label = "SEO"
+widget = "seo"
+fields = ["title", "description", "image", "canonical", "noindex"]
+```
+
+```json JSON
+{
+  "name": "seo",
+  "label": "SEO",
+  "widget": "seo",
+  "fields": ["title", "description", "image", "canonical", "noindex"]
+}
+```
+
+```js JavaScript
+{
+  name: 'seo',
+  label: 'SEO',
+  widget: 'seo',
+  fields: ['title', 'description', 'image', 'canonical', 'noindex'],
+}
+```
+
+#### Astro
+
+Add the object to the schema of your [content collection](https://docs.astro.build/en/guides/content-collections/). Make the object and its properties optional, because empty ones aren’t saved:
+
+```js src/content.config.js
+const posts = defineCollection({
+  // …
+  schema: z.object({
+    title: z.string(),
+    seo: z
+      .object({
+        title: z.string().optional(),
+        description: z.string().optional(),
+        noindex: z.boolean().optional(),
+      })
+      .optional(),
+  }),
+});
+```
+
+Then use the values in the `<head>` of your layout:
+
+```astro src/layouts/Post.astro
+---
+const { title, description, seo } = Astro.props;
+---
+
+<title>{seo?.title ?? title}</title>
+<meta name="description" content={seo?.description ?? description} />
+{seo?.noindex && <meta name="robots" content="noindex" />}
+```
+
+#### Hugo
+
+Read the object from the page parameters in your `<head>` partial. The `default` function prevents an error on pages without the object:
+
+```html layouts/partials/head.html
+{{ $seo := .Params.seo | default dict }}
+<title>{{ or $seo.title .Title }}</title>
+<meta name="description" content="{{ or $seo.description .Description }}">
+{{ if $seo.noindex }}
+  <meta name="robots" content="noindex">
+{{ end }}
+```
+
+#### Eleventy
+
+Use the `default` filter in your layout. This example is for Nunjucks:
+
+```html _includes/layout.njk
+<title>{{ seo.title | default(title) }}</title>
+<meta name="description" content="{{ seo.description | default(description) }}">
+{% if seo.noindex %}<meta name="robots" content="noindex">{% endif %}
+```
+
+In Liquid, the syntax is `{{ seo.title | default: title }}`.
+
+#### Nuxt
+
+With [Nuxt Content](https://content.nuxt.com/), pages have a `seo` object you can pass to `useSeoMeta`. It expects the image as `ogImage`, and a `robots` string, e.g. `noindex, nofollow`, in place of `noindex`:
+
+```yaml YAML
+- name: seo
+  label: SEO
+  widget: seo
+  fields:
+    - title
+    - description
+    - { name: ogImage, property: image }
+    - { name: robots, label: Robots, widget: string, required: false }
+```
+
+```toml TOML
+[[fields]]
+name = "seo"
+label = "SEO"
+widget = "seo"
+fields = [
+  "title",
+  "description",
+  { name = "ogImage", property = "image" },
+  { name = "robots", label = "Robots", widget = "string", required = false },
+]
+```
+
+```json JSON
+{
+  "name": "seo",
+  "label": "SEO",
+  "widget": "seo",
+  "fields": [
+    "title",
+    "description",
+    { "name": "ogImage", "property": "image" },
+    { "name": "robots", "label": "Robots", "widget": "string", "required": false }
+  ]
+}
+```
+
+```js JavaScript
+{
+  name: 'seo',
+  label: 'SEO',
+  widget: 'seo',
+  fields: [
+    'title',
+    'description',
+    { name: 'ogImage', property: 'image' },
+    { name: 'robots', label: 'Robots', widget: 'string', required: false },
+  ],
+}
+```
+
+#### Frameworks with Top-Level Properties
+
+Docusaurus, Starlight, VitePress and the [jekyll-seo-tag](https://github.com/jekyll/jekyll-seo-tag) plugin only read `title` and `description` at the top level of the front matter. They ignore a nested object unless you customize the theme.
+
+With these, use ordinary [String](https://sveltiacms.app/docs/fields/string) and [Text](https://sveltiacms.app/docs/fields/text) fields instead. Their `minlength` and `maxlength` options show a character counter but, unlike the SEO field, prevent users from saving a text outside the limits.
+
+**Jekyll**
+
+The jekyll-seo-tag plugin uses an object named `seo` for structured data. If you use the SEO field with your own Jekyll templates, give it another name, such as `meta`.
+
+Source: https://sveltiacms.app/docs/fields/seo

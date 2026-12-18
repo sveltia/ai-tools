@@ -1088,6 +1088,32 @@ logout_redirect_url = "https://example.com/logged-out"
 }
 ```
 
+### Custom Application Title
+
+With the `app_title` configuration option, you can set a custom title for the Sveltia CMS admin interface. This title will be displayed on the login page and in the browser tab. You may want to replace the default “Sveltia CMS” title with your company name or a specific title that reflects the purpose of the admin interface.
+
+```yaml YAML
+app_title: Acme Inc. Site Admin
+```
+
+```toml TOML
+app_title = "Acme Inc. Site Admin"
+```
+
+```json JSON
+{
+  "app_title": "Acme Inc. Site Admin"
+}
+```
+
+```js JavaScript
+{
+  app_title: 'Acme Inc. Site Admin',
+}
+```
+
+Note that this is not a white-label solution, so the name of Sveltia CMS will remain visible in some places. When a custom title is set, a small “Powered by Sveltia CMS” label will appear in the footer of the login page.
+
 ### Custom Logo
 
 You can customize the logo displayed in the Sveltia CMS admin interface by specifying a custom logo URL in the configuration file. This allows you to replace the default Sveltia CMS logo with your own branding.
@@ -1169,31 +1195,177 @@ logo_url = "/path/to/your/logo.png"
 - The recommended size is 512 × 512 pixels, but the logo will be scaled down to fit the interface
 - It is recommended to use a transparent background for better visual integration with the interface, especially for dark mode users
 
-### Custom Application Title
+### Theme
 
-With the `app_title` configuration option, you can set a custom title for the Sveltia CMS admin interface. This title will be displayed on the login page and in the browser tab. You may want to replace the default “Sveltia CMS” title with your company name or a specific title that reflects the purpose of the admin interface.
+With the `theme` configuration option, you can change the colors, fonts and corners of the admin interface to match your brand. The theme applies to everyone who uses the CMS, starting from the sign-in page.
+
+The `theme` object accepts the following options, all of which are optional:
+
+- `colors`: the [colors](#colors) of the interface.
+- `fonts`: the [fonts](#fonts) of the interface.
+- `border_radius`: how round the corners of buttons, fields, menus and dialogs are, as a number of pixels without a unit. Use `0` for square corners. The default is `4`, or `5` on touch devices.
+
+Configuration example:
 
 ```yaml YAML
-app_title: Acme Inc. Site Admin
+theme:
+  colors:
+    accent: '#7c3aed'
+    neutral: '#78716c'
+    background: '#1e1b4b'
+  fonts:
+    body: Inter
+    heading: Georgia, serif
+    monospace: JetBrains Mono
+  border_radius: 8
 ```
 
 ```toml TOML
-app_title = "Acme Inc. Site Admin"
+[theme]
+border_radius = 8
+
+[theme.colors]
+accent = "#7c3aed"
+neutral = "#78716c"
+background = "#1e1b4b"
+
+[theme.fonts]
+body = "Inter"
+heading = "Georgia, serif"
+monospace = "JetBrains Mono"
 ```
 
 ```json JSON
 {
-  "app_title": "Acme Inc. Site Admin"
+  "theme": {
+    "colors": {
+      "accent": "#7c3aed",
+      "neutral": "#78716c",
+      "background": "#1e1b4b"
+    },
+    "fonts": {
+      "body": "Inter",
+      "heading": "Georgia, serif",
+      "monospace": "JetBrains Mono"
+    },
+    "border_radius": 8
+  }
 }
 ```
 
 ```js JavaScript
 {
-  app_title: 'Acme Inc. Site Admin',
+  theme: {
+    colors: {
+      accent: '#7c3aed',
+      neutral: '#78716c',
+      background: '#1e1b4b',
+    },
+    fonts: {
+      body: 'Inter',
+      heading: 'Georgia, serif',
+      monospace: 'JetBrains Mono',
+    },
+    border_radius: 8,
+  },
 }
 ```
 
-Note that this is not a white-label solution, so the name of Sveltia CMS will remain visible in some places. When a custom title is set, a small “Powered by Sveltia CMS” label will appear in the footer of the login page.
+If a color or font isn’t valid, e.g. because of a typo, the default is used instead and a warning is shown in the browser console.
+
+**Tip**
+
+If you use a [private configuration file](https://sveltiacms.app/docs/config-basics#private-configuration), put the `theme` option in the public one. Otherwise, the sign-in page doesn’t have the theme.
+
+#### Colors
+
+- `accent`: the color of primary buttons, links, selected controls and so on. The default is blue.
+- `neutral`: the tint of the grays used for text, backgrounds and borders. Only its hue and saturation matter, and the saturation is limited to 15%, so even a vivid color gives a subtle tint. The default is slightly blue.
+- `background`: the color behind the header, the sidebar and the sign-in page. The page content keeps its own background. The title bar of the browser or the installed app has this color as well, if the browser supports it. The default is a shade of gray.
+
+Each color can be in any CSS format, such as `#7c3aed` or `rgb(124 58 237)`. Use opaque colors, because transparency isn’t taken into account when the text color is chosen.
+
+The CMS derives the other colors from these and keeps enough contrast for the text to be readable. For example, the label of a primary button is black or white, whichever is easier to read on the accent color.
+
+With a custom background, the primary buttons placed directly on it, such as **Save** in the header, are black or white instead of the accent color, which could be hard to see there.
+
+**Warning**
+
+In YAML, put hex colors in quotes. Otherwise, `#` starts a comment, the option is left without a value and the CMS shows a configuration error.
+
+##### Light and Dark Themes
+
+A color applies to both the light and dark [themes](https://sveltiacms.app/docs/ui#themes). To use a different color in each, set an object with the `light` and `dark` options instead. Both are required.
+
+```yaml YAML
+theme:
+  colors:
+    accent:
+      light: '#7c3aed'
+      dark: '#a78bfa'
+```
+
+```toml TOML
+[theme.colors.accent]
+light = "#7c3aed"
+dark = "#a78bfa"
+```
+
+```json JSON
+{
+  "theme": {
+    "colors": {
+      "accent": {
+        "light": "#7c3aed",
+        "dark": "#a78bfa"
+      }
+    }
+  }
+}
+```
+
+```js JavaScript
+{
+  theme: {
+    colors: {
+      accent: {
+        light: '#7c3aed',
+        dark: '#a78bfa',
+      },
+    },
+  },
+}
+```
+
+#### Fonts
+
+- `body`: the fonts used throughout the interface. The default is Source Sans 3.
+- `heading`: the fonts used for headings. The default is the same as `body`.
+- `monospace`: the fonts used for code. The default is Noto Sans Mono.
+
+Each option is a font name, or a list of them separated by commas, as in the CSS `font-family` property. If none of the fonts is available, the default is used. A generic name like `sans-serif` is always available, so leave it out if you’d rather fall back to the default.
+
+The CMS doesn’t load custom fonts for you. Unless every user has them installed, load them on your admin page, e.g. with a link to a style sheet:
+
+```html
+<link rel="stylesheet" href="/fonts/inter.css" />
+```
+
+If your site has a [Content Security Policy](https://sveltiacms.app/docs/security#setting-up-content-security-policy), make sure it allows the style sheet and the font files.
+
+### Styling Fields
+
+Every field in the Edit Pane has the `data-field-type`, `data-key-path` and `data-typed-key-path` attributes, so you can style specific fields with CSS on your admin page:
+
+```html
+<style>
+  [data-key-path='title'] input {
+    font-size: 1.5em;
+  }
+</style>
+```
+
+The default Preview Pane marks each field with the same attributes. See [Styling Specific Fields](https://sveltiacms.app/docs/api/preview-styles#styling-specific-fields) for what the attributes contain and how to style the preview.
 
 ### Custom Mount Element
 
@@ -1212,20 +1384,6 @@ Sveltia CMS will automatically detect the presence of the `nc-root` element and 
 **Tip**
 
 `nc-root` is short for “Netlify CMS Root,” a naming convention carried over from Netlify/Decap CMS to maintain familiarity for users transitioning between the two systems.
-
-### Styling Fields
-
-Every field in the Edit Pane has the `data-field-type`, `data-key-path` and `data-typed-key-path` attributes, so you can style specific fields with CSS on your admin page:
-
-```html
-<style>
-  [data-key-path='title'] input {
-    font-size: 1.5em;
-  }
-</style>
-```
-
-The default Preview Pane marks each field with the same attributes. See [Styling Specific Fields](https://sveltiacms.app/docs/api/preview-styles#styling-specific-fields) for what the attributes contain and how to style the preview.
 
 ### JavaScript API
 

@@ -72,7 +72,7 @@ Content editing in Sveltia CMS is designed to be intuitive and efficient. Key fe
 
 Users can switch between light and dark themes in the CMS interface. The theme setting is **Automatic** by default, meaning the CMS follows the system’s light or dark appearance and switches with it right away. Users can pick Dark or Light at any time in the application settings.
 
-More appearance options may be added in future releases.
+Developers can change the colors, fonts and corners of the interface with the [`theme`](https://sveltiacms.app/docs/customization#theme) configuration option.
 
 #### Localization
 
@@ -160,13 +160,85 @@ If the user dismisses the notification, the mobile login option will still be av
 
 #### Installing as an App
 
-Sveltia CMS is a [progressive web app](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps) (PWA), which means users can [install it](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Installing) on their device and use it like a native application. Offline support is not available yet, but it will be added in a future release.
+Sveltia CMS is a [progressive web app](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps) (PWA), which means users can [install it](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Installing) on their device and use it like a native application. It can even start without an internet connection if you turn that on for your site. See [Working Offline](#working-offline) for details.
 
 The application logo and title can be [customized](https://sveltiacms.app/docs/customization) with the `logo` and `app_title` configuration options. The default title is “Sveltia CMS”.
 
 **CSP Consideration**
 
 If the site uses a strict Content Security Policy (CSP), you may need to add the `manifest-src` directive with the value `blob:` to the CSP header. This allows the CMS to be installed as an app. See the [Setting up Content Security Policy](https://sveltiacms.app/docs/security#setting-up-content-security-policy) section for more details.
+
+#### Working Offline
+
+If the connection is lost while the CMS is open, users can keep working. You can also let them [start the CMS offline](#starting-the-cms-offline).
+
+While the browser is offline:
+
+- A notice appears at the top of the app and the Content Editor. Once dismissed, it stays hidden until the next time the connection is lost.
+- Users can keep editing, but changes can’t be saved to a Git backend. If they try, an error message appears and the changes stay in the editor. If the page is closed, they’re kept as [unsaved drafts](https://sveltiacms.app/docs/ui/content-editor#unsaved-drafts) in the entry list.
+- The CMS stops checking for other people’s changes, service incidents and updates.
+- Features that rely on an online service, such as maps and translation, aren’t available.
+
+Once the browser is back online, the CMS checks the repository for changes right away. Any part of the page that failed to load because of the lost connection is loaded again. Unsaved drafts aren’t saved automatically. Users have to open each one from the list and save it.
+
+If the Git service can’t be reached when the CMS starts, users stay signed in and can click **Try Again**. The CMS also tries again automatically when the browser is back online.
+
+To use another account or the [local workflow](https://sveltiacms.app/docs/workflows/local) instead, click **Other Sign-In Options**.
+
+##### Starting the CMS Offline
+
+With the `service_worker` option, users can open the CMS without an internet connection. They see the content from their last visit, can edit entries, and save them once they’re back online.
+
+The option works with any Git backend. It relies on a [service worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API), which browsers only accept from your own site, so you need to add a small file:
+
+1. Add a `sw.js` file next to the admin page, e.g. `/admin/sw.js`, that loads the service worker of Sveltia CMS:
+
+   ```js
+   importScripts('https://unpkg.com/@sveltia/cms/dist/sveltia-cms-sw.js');
+   ```
+
+2. Add the path to your configuration. If it doesn’t start with a slash, it’s relative to the admin page.
+
+```yaml YAML
+service_worker: sw.js
+```
+
+```toml TOML
+service_worker = "sw.js"
+```
+
+```json JSON
+{
+  "service_worker": "sw.js"
+}
+```
+
+```js JavaScript
+{
+  service_worker: 'sw.js',
+}
+```
+
+Users have to sign in online once before they can start the CMS offline. The stored content is only shown to the user who loaded it, and only until they sign out.
+
+Once the browser is back online, the CMS checks the user’s access and loads the latest content. An open entry stays as it is, but nothing can be saved until this is done.
+
+- If someone else has changed the entry in the meantime, the CMS [asks before overwriting it](https://sveltiacms.app/docs/ui/content-editor#conflict-resolution).
+- If the user no longer has access, the content is hidden and they’re asked to sign in again.
+
+Starting offline has some limits:
+
+- Entries in a collection with [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) can be viewed but not edited, because their pull requests aren’t stored on the device.
+- Images and other files can’t be opened. The Asset Library only shows thumbnails created on an earlier visit.
+- A site with a [private configuration](https://sveltiacms.app/docs/config-basics#private-configuration) can’t be started offline.
+
+If your host serves the admin page without a trailing slash, e.g. at `/admin`, put `sw.js` at the root of your site and set the option to `/sw.js`. The service worker still only handles the admin page, not the rest of your site.
+
+To turn this off, remove the option but keep the `sw.js` file for a while. The service worker and the files it stored are removed the next time each user opens the CMS online.
+
+**CSP Consideration**
+
+If the site uses a strict Content Security Policy (CSP), check the policy sent with the `sw.js` file as well. The service worker requests the app files and fonts on behalf of the page, so the policy has to allow `https://unpkg.com` in `script-src`, and both `https://unpkg.com` and `https://cdn.jsdelivr.net` in `connect-src`. See the [Setting up Content Security Policy](https://sveltiacms.app/docs/security#setting-up-content-security-policy) section for more details.
 
 #### Developer Mode
 
@@ -275,6 +347,10 @@ Entry collections can be sorted, filtered and grouped based on various criteria 
 - **Grouping**: organizes entries into categories for easier navigation.
 
 See [Entry Views](https://sveltiacms.app/docs/collections/entries/views) for how to configure these options.
+
+##### Unsaved Drafts
+
+Drafts that are only stored in the browser are listed above the saved entries, so users can open them again and save them. See [Unsaved Drafts](https://sveltiacms.app/docs/ui/content-editor#unsaved-drafts) for details.
 
 ##### Associated Assets
 
@@ -669,7 +745,7 @@ The configuration can be edited when it comes from a single YAML, TOML or JSON f
 - it uses a [private configuration file](https://sveltiacms.app/docs/config-basics#private-configuration)
 - you can’t make changes to the repository, e.g. you’re on a locked branch, you’re an [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributor, or you don’t have the admin role in [Sveltia CMS Additions](https://sveltiacms.app/docs/additions/users)
 
-A YAML file that uses [aliases](https://sveltiacms.app/docs/config-basics#anchors-and-aliases), including merge keys, can’t be edited either, because the aliases couldn’t be kept when the file is written back. Edit such a file in a text editor.
+A YAML file that uses [aliases](https://sveltiacms.app/docs/config-basics#anchors-and-aliases), including merge keys, can’t be edited either, because the aliases couldn’t be kept when the file is written back. Edit such a file in a text editor, or replace the aliases with [fieldsets](https://sveltiacms.app/docs/fieldsets) if they’re only used to share fields.
 
 ### Finding the File
 
@@ -681,11 +757,12 @@ If the file in the repository differs from the configuration the site serves, th
 
 ### Editing the Configuration
 
-The editor has four tabs:
+The editor has five tabs:
 
 - **Global Settings:** the top-level options, such as `site_url` and `app_title`. Options that contain other options, like `i18n`, `slug` and `editor`, can be expanded.
 - **Assets:** the asset-related options, such as `media_folder` and `asset_library`, and the media library options, including image transformations. See [Asset Options](#asset-options).
 - **Collections:** the collections and singletons. See [Collections and Singletons](#collections-and-singletons).
+- **Fieldsets:** the reusable sets of fields. See [Fieldsets](#fieldsets).
 - **Backend:** the `backend` options. See [Backend Options](#backend-options).
 
 Each option is labeled with its name in the configuration, marked with a red asterisk if it’s required, and has an input that matches its type:
@@ -697,9 +774,11 @@ Each option is labeled with its name in the configuration, marked with a red ast
   - **Custom** shows a set of options to fill in, e.g. for the `i18n` option of a collection.
   - **Text** shows a text input, e.g. for a template in the `slug` option of a collection.
   - **List** shows a multi-line input, e.g. for the locales in which a field is `required`.
-- A list to add, reorder and delete the properties of an image, for the [`fields`](https://sveltiacms.app/docs/fields/image#image-properties) option of an Image field and the [`image_fields`](https://sveltiacms.app/docs/fields/richtext#image-fields) option of a RichText or Markdown field. See [Image Properties](#image-properties).
+- A list to add, reorder and delete properties:
+  - [Image properties](#image-properties), for the [`fields`](https://sveltiacms.app/docs/fields/image#image-properties) option of an Image field and the [`image_fields`](https://sveltiacms.app/docs/fields/richtext#image-fields) option of a RichText or Markdown field.
+  - [SEO properties](#seo-properties), for the [`fields`](https://sveltiacms.app/docs/fields/seo#properties) option of an SEO field.
 
-Options the editor can’t show, such as other lists of objects, are kept as they are. Edit them in the file.
+Options the editor can’t show, such as other lists of objects and [theme colors with a light and a dark version](https://sveltiacms.app/docs/customization#light-and-dark-themes), are kept as they are. Edit them in the file.
 
 #### Asset Options
 
@@ -730,10 +809,11 @@ The selected item’s options are in two tabs:
 
 #### Fields
 
-The field tree shows each field with its type. Subfields of List and Object fields, and their [variable types](https://sveltiacms.app/docs/fields/list#variable-type), are shown under them.
+The field tree shows each field with its type. List and Object fields have their subfields or [variable types](https://sveltiacms.app/docs/fields/list#variable-type) under them, and SEO fields have any [ordinary fields](https://sveltiacms.app/docs/fields/seo#other-fields).
 
 - **Add Field** adds a field next to the selected one, or at the top level if none is selected.
-- **Add Subfield** adds a subfield to the selected List or Object field. For a field with variable types, it reads **Add Variable Type**.
+- **Add Subfield** adds a subfield to the selected List, Object or SEO field. For a field with variable types, it reads **Add Variable Type**.
+- **Extract to Fieldset** moves fields to a new fieldset. See [Extracting Fields to a Fieldset](#extracting-fields-to-a-fieldset).
 - Drag a field to move it within its list, or use the arrow buttons to move the selected field up or down. A field can’t be dragged into another field.
 - The trash button deletes the selected field. Values already entered in it stay in the content files.
 
@@ -746,6 +826,47 @@ The [`fields`](https://sveltiacms.app/docs/fields/image#image-properties) option
 - **Add** offers the properties not in the list yet. The first one you add comes with `src`, which is required.
 - Drag a property to move it, or use the arrow buttons. The trash button deletes the selected one.
 - To give the selected property options, such as `required` or `use_ai`, choose **Custom** in the dropdown next to its name. **Default** removes them, including a custom `name`.
+
+##### SEO Properties
+
+The [`fields`](https://sveltiacms.app/docs/fields/seo#properties) option of an SEO field is edited like the [image properties](#image-properties), with a few differences:
+
+- The list is empty at first, which means the default properties, `title` and `description`. The first property you add comes with both. Delete any you don’t need.
+- The list also shows any [ordinary fields](https://sveltiacms.app/docs/fields/seo#other-fields) and fieldsets, so you can arrange them among the properties. To add or edit them, use the field tree.
+- If you change an Object or List field to an SEO field, its subfields are kept as ordinary fields, even those named like a property. To use the property instead, delete the subfield and add the property.
+- The [`length`](https://sveltiacms.app/docs/fields/seo#length) option isn’t shown. Edit it in the file.
+
+#### Fieldsets
+
+The **Fieldsets** tab lists your [fieldsets](https://sveltiacms.app/docs/fieldsets). Select one to edit its fields the same way as those of a collection.
+
+- **Add Fieldset** asks for a name and creates an empty fieldset.
+- **Rename** changes the name of the selected fieldset and updates every include of it.
+- The trash button deletes the selected fieldset. If it’s included anywhere, its fields are copied there first, so no collection loses a field.
+
+##### Including a Fieldset
+
+Select **Add Field**, **Add Subfield** or **Add Variable Type**, then **Fieldset**, and choose one from the list. The **Fieldset** choice only appears if there’s a fieldset you can include there. A fieldset is left out if it:
+
+- is already included in the same list
+- has a field with the same name as another one in the list
+- would end up including itself
+- has anything but Object fields with subfields, when you’re adding a variable type
+
+An include appears in the field tree under the name of the fieldset. To go to its fields, select the include, then **Edit Fieldset**.
+
+##### Extracting Fields to a Fieldset
+
+You can turn existing fields into a fieldset:
+
+1. Select one of the fields in the field tree.
+2. Select **Extract to Fieldset**, the button with the stack icon above the tree.
+3. Enter a name for the fieldset, and check any other fields in the same list you want to move.
+4. Select **Extract**.
+
+An include takes the place of the first field you moved. The same fields in other collections stay as they are, so include the new fieldset there yourself.
+
+Variable types can be extracted as well, as long as they have subfields and no `description`, which a field can’t have.
 
 ### Backend Options
 

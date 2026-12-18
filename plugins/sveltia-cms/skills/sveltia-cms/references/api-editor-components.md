@@ -26,7 +26,7 @@ These properties describe a field-based component, which is edited with its fiel
 
 - `id` (string): A unique identifier for the component. This is the name you will use to reference this component in the `editor_components` option for a [RichText](https://sveltiacms.app/docs/fields/richtext) or [Markdown](https://sveltiacms.app/docs/fields/markdown) field. It should be unique and not conflict with built-in component IDs (`code-block`, `image`).
 - `fields` (array of field definitions): An array defining the [fields](https://sveltiacms.app/docs/fields) to be displayed in the component.
-- `pattern` (RegExp): A regular expression used to identify existing instances of the component in the Markdown content.
+- `pattern` (RegExp): A regular expression used to identify existing instances of the component in the Markdown content. Leave out `pattern`, `fromBlock` and `toBlock` if you use the [`jsx` property](#supporting-mdx).
   - It’s recommended to use [named capture groups](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group) corresponding to the field names so that `fromBlock` can be omitted if no additional processing is needed.
   - Matching could be either block (multiline) or inline, depending on the component. To match block content, use the `s` (dotAll) or `m` (multiline) flag, or include `[\s\S]` in the pattern. Otherwise, the component is treated as an inline component that matches text within a paragraph. Only an inline component can be inserted into a Markdown [table](https://sveltiacms.app/docs/fields/richtext#tables) cell.
   - The `g` (global) flag is ignored.
@@ -57,6 +57,7 @@ These properties describe a field-based component, which is edited with its fiel
   - Unlike the `onInsert` function of a [pattern-based inline component](#pattern-based-inline-components), it must be synchronous and can’t cancel the insertion. Users edit the values in the component’s own fields, and can cancel the dialog in the `dialog` mode.
   - It’s not called in the plain text mode.
 - `htmlSelector` (string), `fromBlockHTML` (function) and `toBlockHTML` (function): The HTML counterparts of `pattern`, `fromBlock` and `toBlock`, which make the component available in a RichText field with the [`html` format](https://sveltiacms.app/docs/fields/richtext#format). All three are required to support HTML. See [Supporting HTML](#supporting-html) below.
+- `jsx` (object): The JSX element to read and write in MDX, in place of `pattern`, `fromBlock` and `toBlock`. See [Supporting MDX](#supporting-mdx) below.
 
 #### Preview Output
 
@@ -188,6 +189,25 @@ Since the element is built with text and attributes only, it’s also safe to di
 
 The `<img>` element within the `<figure>` is part of the component, so the built-in `image` component doesn’t take it.
 
+#### Supporting MDX
+
+In a field that holds [MDX](https://sveltiacms.app/docs/mdx), a component can be a JSX element like `<Callout type="info">`. Use the `jsx` property in place of `pattern`, `fromBlock` and `toBlock`. Each field is then an attribute with the same name, and a field named `children` is the content between the tags:
+
+```js
+CMS.registerEditorComponent({
+  id: 'badge',
+  label: 'Badge',
+  icon: 'label',
+  jsx: { name: 'Badge', import: "import Badge from '@components/Badge.astro'", inline: true },
+  fields: [
+    { name: 'color', label: 'Color' },
+    { name: 'children', label: 'Text' },
+  ],
+});
+```
+
+See [Adding Forms for Your Components](https://sveltiacms.app/docs/mdx#adding-forms-for-your-components) for the options and more examples.
+
 ### Pattern-Based Inline Components
 
 A pattern-based inline component has no fields. Its data comes from the Markdown it matches within a paragraph, and the editor shows its preview right in the text. This kind of component is compatible with [Decap CMS](https://decapcms.org/docs/custom-widgets/#inline-components), so a wikilink, mention or Hugo `ref` shortcode component written for Decap CMS works as is.
@@ -261,7 +281,7 @@ In this example, selecting “Home” in a paragraph and choosing Wikilink from 
 - An insertion or edit made through `onInsert` or `onEdit` can be undone and redone like any other change.
 - An error thrown by `onInsert` or `onEdit` is logged to the browser console, and the insertion or edit is canceled.
 - In the plain text mode, `onInsert` is not called. Choosing the component from the Insert menu there inserts the Markdown that `toInline` returns for empty data, if any.
-- The component is available in RichText and Markdown fields with the default `markdown` format, but not with the `html` format.
+- The component is available in RichText and Markdown fields with the `markdown` and `mdx` formats, but not with the `html` format.
 
 ### Using Components
 
@@ -1088,7 +1108,7 @@ The content is rendered asynchronously. The target element doesn’t have to be 
 
 The `options` object accepts the following property:
 
-- `fieldConfig` — [RichText field](https://sveltiacms.app/docs/fields/richtext) options to be applied, such as [`editor_components`](https://sveltiacms.app/docs/fields/richtext#editor-components) to restrict the available components and [`sanitize_preview`](https://sveltiacms.app/docs/fields/richtext#sanitize-preview) to disable sanitization. Options not given here fall back to the [`field_defaults`](https://sveltiacms.app/docs/fields/richtext#global-field-defaults) configuration. The exception is `sanitize_preview`: the output is sanitized unless it’s explicitly set to `false` here.
+- `fieldConfig` — [RichText field](https://sveltiacms.app/docs/fields/richtext) options to be applied, such as [`editor_components`](https://sveltiacms.app/docs/fields/richtext#editor-components) to restrict the available components and [`sanitize_preview`](https://sveltiacms.app/docs/fields/richtext#sanitize-preview) to disable sanitization. Options not given here fall back to the [`field_defaults`](https://sveltiacms.app/docs/fields/richtext#global-field-defaults) configuration. The exception is `sanitize_preview`: the output is sanitized unless it’s explicitly set to `false` here. Even then, it’s always sanitized for an entry opened with a link that fills in field values.
 
 The method is designed for an editor component whose `toPreview` returns a DOM element. There, the value of a nested RichText field would otherwise be displayed verbatim.
 

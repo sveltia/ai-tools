@@ -1,12 +1,12 @@
-# Field Types: Rich Text and Code
+# Field Types: Rich Text, MDX and Code
 
-The RichText/Markdown and Code field types. For custom editor components, see `api-editor-components.md`.
+The RichText/Markdown and Code field types, plus editing MDX files and adding forms for their JSX components. For custom editor components, see `api-editor-components.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 ## RichText Field
 
-The RichText field type provides a rich text editor that supports both Markdown and HTML content. It allows content editors to format text, add links, images and other media, making it a versatile choice for creating rich content.
+The RichText field type provides a rich text editor for Markdown, [MDX](https://sveltiacms.app/docs/mdx) and HTML content. It allows content editors to format text, add links, images and other media, making it a versatile choice for creating rich content.
 
 **Note for Netlify/Decap CMS users**
 
@@ -76,7 +76,7 @@ A read-only view of the rich text content, rendered as HTML.
 
 ### Data Type
 
-If the [`format`](#format) option is set to `markdown` (default), the value will be a Markdown string. See the [Data Output](https://sveltiacms.app/docs/data-output#markdown-syntax) documentation for details on the Markdown syntax used by Lexical. If it is set to `html`, the value will be an HTML string.
+The value is a string in the format set with the [`format`](#format) option: Markdown, MDX or HTML. See the [Data Output](https://sveltiacms.app/docs/data-output#markdown-syntax) documentation for details on the Markdown syntax used by Lexical.
 
 If the `required` option is set to `false` and the field is left empty, the value will be an empty string.
 
@@ -119,9 +119,11 @@ Also, Sveltia CMS does not support the deprecated camelCase `editorComponents` o
 ##### `format`
 
 - **Type**: `string`
-- **Default**: `markdown`
+- **Default**: `mdx` for the body of an `.mdx` file, or `markdown` otherwise
 
-Specifies the data format of the content. Possible values are `markdown` and `html`. This option is not available for the [Markdown](https://sveltiacms.app/docs/fields/markdown) field type, which always saves Markdown.
+Specifies the data format of the content. Possible values are `markdown`, `mdx` and `html`. This option is not available for the [Markdown](https://sveltiacms.app/docs/fields/markdown) field type, which saves MDX in the body of an `.mdx` file and Markdown anywhere else.
+
+With the `mdx` format, JSX components, expressions and `import` and `export` statements are kept as they are, and any other `{` or `<` in the text is escaped. See [MDX](https://sveltiacms.app/docs/mdx) for details.
 
 With the `html` format, the editor works as follows:
 
@@ -136,7 +138,7 @@ With the `html` format, the editor works as follows:
 - **Type**: `string`
 - **Default**: `""`
 
-The default content for the field, written in Markdown or HTML depending on the [`format`](#format) option.
+The default content for the field, written in Markdown, MDX or HTML depending on the [`format`](#format) option.
 
 ##### `minimal`
 
@@ -292,6 +294,7 @@ The properties are written as follows:
 | `credit`                 | `data-credit` attribute                                   |
 | `description`            | `data-description` attribute                              |
 | `created_date`           | `data-created-date` attribute                             |
+| `latitude`, `longitude`  | `data-latitude` and `data-longitude` attributes           |
 | `link`                   | `<a>` element around the image                            |
 | `caption`                | `<figure>` and `<figcaption>` elements around the image   |
 
@@ -309,7 +312,7 @@ Existing Markdown content is treated as follows:
 
 - A Markdown image stays in Markdown until it gets a property that needs HTML.
 - An `<img>` element is loaded as the component when it’s on a single line, its attributes use double quotes, and it has no attribute other than those in the table above. It stays in HTML after it’s edited, with its attributes in a fixed order.
-- An `<img>` element with any other attribute, like `loading`, is kept as HTML, and so is one with a size, focal point or date that isn’t listed in the option.
+- An `<img>` element with any other attribute, like `loading`, is kept as HTML, and so is one with a size, focal point, date or coordinates that aren’t listed in the option.
 - The text, link and class an image already has are kept even if those properties aren’t listed.
 
 With the [`html` format](#format), an image is always saved as an `<img>` element, and attributes the component can’t hold are dropped once the content is changed.
@@ -412,6 +415,8 @@ Whether to enable Markdown shortcuts while typing in the editor. When set to `tr
 - **Default**: `true`
 
 Whether to sanitize the preview content to prevent [cross-site scripting](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS) (XSS) attacks. The sanitization process uses [DOMPurify](https://github.com/cure53/DOMPurify) to remove potentially harmful HTML tags and attributes from the content before rendering the preview.
+
+The preview of a new entry opened with a link that fills in field values is always sanitized, even if this option is set to `false`, because anyone can create such a link.
 
 **Security Risk**
 
@@ -875,7 +880,7 @@ The `widget` property for this field type is `markdown`.
 
 See the [RichText field documentation](https://sveltiacms.app/docs/fields/richtext) for details on the UI, data type and available options.
 
-Note that the [`format`](https://sveltiacms.app/docs/fields/richtext#format) option is not available for the Markdown field type since it is fixed to `markdown`. Use the RichText field type to save HTML.
+Note that the [`format`](https://sveltiacms.app/docs/fields/richtext#format) option is not available for the Markdown field type. It saves [MDX](https://sveltiacms.app/docs/mdx) in the body of an `.mdx` file and Markdown anywhere else. Use the RichText field type to save HTML, or to use MDX in other places.
 
 ### Examples
 
@@ -953,6 +958,293 @@ This is a sample paragraph in **Markdown** format.
 We have included a Markdown example output along with YAML, TOML and JSON representations because a field named `body` with the Markdown field type would be stored outside of the front matter in a Markdown file. If the name of the field were different, the content would be stored in the front matter instead. This behavior can be configured using the [`body_field` option](https://sveltiacms.app/docs/collections/entries/formats#body-field-for-front-matter-formats) for collections and collection files.
 
 Source: https://sveltiacms.app/docs/fields/markdown
+
+---
+
+## MDX
+
+[MDX](https://mdxjs.com/) is Markdown with JSX components, JavaScript expressions and `import` and `export` statements. Frameworks like Astro, Docusaurus and Next.js can use it for pages that need more than plain Markdown.
+
+Sveltia CMS lets your editors change the text of an MDX file while everything else in it stays as it was written. You can also [register your components](#adding-forms-for-your-components), so editors can fill them in with a form.
+
+The CMS never runs the code in your content. It only reads the syntax to keep it intact.
+
+### Enabling MDX
+
+Set the [`extension`](https://sveltiacms.app/docs/collections/entries/formats#extension) of your collection to `mdx`. The `body` field, which holds the content below the front matter, is then treated as MDX automatically:
+
+```yaml YAML
+collections:
+  - name: docs
+    label: Docs
+    folder: /src/content/docs
+    extension: mdx
+    fields:
+      - { name: title, label: Title }
+      - { name: body, label: Body, widget: richtext }
+```
+
+```toml TOML
+[[collections]]
+name = "docs"
+label = "Docs"
+folder = "/src/content/docs"
+extension = "mdx"
+
+[[collections.fields]]
+name = "title"
+label = "Title"
+
+[[collections.fields]]
+name = "body"
+label = "Body"
+widget = "richtext"
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "docs",
+      "label": "Docs",
+      "folder": "/src/content/docs",
+      "extension": "mdx",
+      "fields": [
+        { "name": "title", "label": "Title" },
+        { "name": "body", "label": "Body", "widget": "richtext" }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: "docs",
+      label: "Docs",
+      folder: "/src/content/docs",
+      extension: "mdx",
+      fields: [
+        { name: "title", label: "Title" },
+        { name: "body", label: "Body", widget: "richtext" },
+      ],
+    },
+  ],
+}
+```
+
+This works with both the [RichText](https://sveltiacms.app/docs/fields/richtext) and [Markdown](https://sveltiacms.app/docs/fields/markdown) field types.
+
+A collection uses one file extension, so manage `.md` and `.mdx` files in the same folder with two separate collections.
+
+#### Using MDX in Other Fields and Files
+
+Set the [`format`](https://sveltiacms.app/docs/fields/richtext#format) option of a RichText field to `mdx` if the CMS can’t tell from the extension, for example when:
+
+- your framework reads `.md` files as MDX, as Docusaurus does by default
+- a field in the front matter or a data file holds MDX
+
+```yaml YAML
+- name: body
+  label: Body
+  widget: richtext
+  format: mdx
+```
+
+```toml TOML
+[[fields]]
+name = "body"
+label = "Body"
+widget = "richtext"
+format = "mdx"
+```
+
+```json JSON
+{
+  "fields": [
+    {
+      "name": "body",
+      "label": "Body",
+      "widget": "richtext",
+      "format": "mdx"
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fields: [
+    {
+      name: "body",
+      label: "Body",
+      widget: "richtext",
+      format: "mdx",
+    },
+  ],
+}
+```
+
+To treat the body of an `.mdx` file as plain Markdown instead, set the option to `markdown`.
+
+### Editing MDX
+
+#### Rich Text Mode
+
+The following syntax is shown as code in the text:
+
+- tags, such as `<Tabs>` and `</Tabs>`
+- expressions, such as `{props.name}`, and comments, such as `{/* Note */}`
+- `import` and `export` statements
+
+Each piece can be cut, pasted, formatted or removed as a whole, but its code can’t be edited here. The text between an opening and a closing tag is edited as usual.
+
+Editors can’t add code by accident. A brace or a tag typed here is text, so it’s escaped when the entry is saved, e.g. `\{` for `{`. To add or change code, use the raw mode.
+
+#### Raw Mode
+
+The `raw` mode shows the MDX source, where everything can be edited. To let editors start in this mode, or to offer nothing else, use the [`modes`](https://sveltiacms.app/docs/fields/richtext#modes) option.
+
+#### Warnings
+
+A mistake in MDX usually makes the build of your site fail. The CMS shows a warning below the editor, with the line number, if:
+
+- a tag isn’t closed, or has no opening tag
+- an opening tag and its closing tag aren’t in the same paragraph, list item or quote
+- the syntax can’t be read, such as an expression without its closing brace
+
+The entry can still be saved. If the syntax can’t be read, the field can only be edited in the raw mode until it’s fixed.
+
+### Preview
+
+The Preview Pane shows the content without running any code:
+
+- Text is shown with its formatting as usual, also between the tags of a component.
+- HTML elements, such as `<div className="note">`, are shown as HTML. Attributes that need JavaScript are left out.
+- Expressions, and components without any content, are shown as code.
+- `import` and `export` statements and comments are hidden.
+
+Your own components aren’t rendered, because the CMS doesn’t have their code. Register a component to give it a preview, as described below, or use [preview links](https://sveltiacms.app/docs/deployments/previews) to see the actual page.
+
+### Adding Forms for Your Components
+
+Register a [custom editor component](https://sveltiacms.app/docs/api/editor-components) for each component your editors should be able to add or change. It then appears in the Insert menu of the editor, and existing instances open as a form instead of code.
+
+With the `jsx` option, you only have to name the element. The CMS reads and writes the JSX for you, so you don’t need the `pattern`, `fromBlock` and `toBlock` options.
+
+#### Component without Content
+
+Each field is an attribute with the same name. This example adds a form for `<Tweet id="…" />`:
+
+```js
+CMS.registerEditorComponent({
+  id: 'tweet',
+  label: 'Tweet',
+  icon: 'chat',
+  jsx: {
+    name: 'Tweet',
+    import: "import Tweet from '../../components/Tweet.astro'",
+  },
+  fields: [{ name: 'id', label: 'Tweet ID' }],
+  toPreview: ({ id = '' }) => {
+    const element = document.createElement('p');
+
+    element.className = 'tweet';
+    element.textContent = `Tweet ${id}`;
+
+    return element;
+  },
+});
+```
+
+The `toPreview` function is optional. Without it, the component is shown in the [preview](#preview) like any other. The function can also return a [React element](https://sveltiacms.app/docs/api/editor-components#using-react-for-preview) or mount a component of [another framework](https://sveltiacms.app/docs/api/editor-components#using-a-framework-component-for-preview). If your own component can run in the browser, you can load it on the CMS page and use it there.
+
+#### Component with Content
+
+A field named `children` holds the content between the tags. This example adds a form for a `<Callout>` component that wraps other content. The content has a rich text editor of its own, which also treats it as MDX:
+
+```js
+CMS.registerEditorComponent({
+  id: 'callout',
+  label: 'Callout',
+  icon: 'campaign',
+  jsx: { name: 'Callout' },
+  fields: [
+    {
+      name: 'type',
+      label: 'Type',
+      widget: 'select',
+      options: ['info', 'warning'],
+      default: 'info',
+    },
+    { name: 'children', label: 'Content', widget: 'richtext' },
+  ],
+  toPreview: ({ type = 'info', children = '' }) => {
+    const element = document.createElement('aside');
+
+    element.className = `callout ${type}`;
+    CMS.renderRichText(element, children, { fieldConfig: { format: 'mdx' } });
+
+    return element;
+  },
+});
+```
+
+A component can contain other components, including another instance of itself. The `format` option passed to [`CMS.renderRichText()`](https://sveltiacms.app/docs/api/rendering-markdown) makes the preview handle any MDX within the content. Don’t include the content in a string returned by `toPreview`, as any expressions, comments and JSX tags in it would be shown as they’re written.
+
+#### Options
+
+The `jsx` option is an object with the following properties:
+
+- `name` (string, required): The name of the element, such as `Callout` or `Tabs.Item`.
+- `import` (string): The `import` statement the element needs, on a single line. See [Importing Components](#importing-components) below.
+- `inline` (boolean): Whether the element is part of the text, like a badge or icon, rather than a block on lines of its own. The default is `false`. The content of an inline element is limited to a single line.
+
+Each field name must be a valid attribute name, so it can’t have a space or start with a number.
+
+The `children` field can be a RichText, Markdown, Text or String field. In a Text or String field, braces, tags and code blocks are escaped, while other Markdown, such as `**bold**` or inline code, still works.
+
+#### How Elements Are Read and Written
+
+An element opens as a form only if all of it can be edited there. Otherwise, it’s shown as code like any other tag, so nothing is lost.
+
+An attribute can be a string, number, boolean, array or object. The element stays as code if:
+
+- it has an attribute without a field of the same name, or `{...props}`
+- the value of an attribute is any other expression, such as `{items.length}`
+- the value doesn’t suit the field type, such as `size="5"` for a Number field, which holds `size={5}`
+- it has content, but there is no `children` field
+- it’s a block, but its tags aren’t on lines of their own
+- it’s a block that is indented, or within a list item or quote
+- it’s an inline element that runs over more than one line
+- its content is indented and has a string that runs over several lines, as the indentation is part of the string
+
+Once the content is changed in the rich text mode, the attributes are written in the order of the fields. Empty values are left out, and so is `false`, unless the `default` of the field is `true`.
+
+If you need a syntax of your own, use the `pattern`, `fromBlock` and `toBlock` options instead. The output of `toBlock` is saved as is, so it has to be valid MDX.
+
+#### Importing Components
+
+If you set the `import` property, the statement is added to the top of the field when an editor inserts the component, unless the name is imported or declared there already. Keep the following in mind:
+
+- The statement is the same for every entry. A relative path only works if all entries are at the same depth, so use an alias like `@components/Tweet.astro` if your framework supports it.
+- The statement stays when the component is removed.
+- The statement also stays if you insert a component within another one and then cancel its dialog.
+- No statement is added in the raw mode, when a component is pasted from another entry, or in a field with the [`multiline`](https://sveltiacms.app/docs/fields/richtext#multiline) option disabled.
+
+You can also provide a component to all MDX files in your framework, so they don’t need an `import` statement. In that case, leave out the `import` property. See the guides for [Astro](https://docs.astro.build/en/guides/integrations-guide/mdx/#passing-components-to-mdx-content), [Docusaurus](https://docusaurus.io/docs/markdown-features/react#mdx-component-scope) and [Next.js](https://nextjs.org/docs/app/guides/mdx#using-custom-styles-and-components).
+
+### Good to Know
+
+- **An unchanged body is saved as is.** Once the content is changed in the rich text mode, the editor writes Markdown in its own style, such as `_text_` for `*text*`, but MDX syntax shown as code keeps its source. Only a line break within it may be replaced with a space, where MDX would otherwise read the next line as a new block.
+- **Pasting the same `import` statement twice is an error in MDX.** The CMS doesn’t warn about it, so watch out when you copy the top of a page and paste it into the same page.
+- **Nested quotes and lists need care.** A list in a quote, for example, is shown as Markdown source in the rich text mode. If it has MDX in it, edit it in the raw mode.
+- **Moving an image updates Markdown images and HTML tags like `<img src="…" />`**, but not a path in an attribute of your component, an expression or an `import` statement.
+- **Google Cloud Translation breaks MDX syntax.** Use one of the AI services to [translate](https://sveltiacms.app/docs/integrations/translations) the body, and check the result.
+
+Source: https://sveltiacms.app/docs/mdx
 
 ---
 

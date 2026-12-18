@@ -32,19 +32,25 @@ The following properties are available:
 | `height`       | Height in pixels                                                                                                          | The image file                                                                   |
 | `focus`        | [Focal point](https://sveltiacms.app/docs/media/internal#image-focal-point), as an object with `x` and `y` percentages from the top left corner | Asset metadata                                                                   |
 | `created_date` | Date and time the photo was taken                                                                                         | The Exif data of the file                                                        |
+| `latitude`     | Latitude of where the photo was taken, in decimal degrees                                                                 | The Exif data of the file                                                        |
+| `longitude`    | Longitude of where the photo was taken, in decimal degrees                                                                | The Exif data of the file                                                        |
 
 Asset metadata is only available when the [`metadata` option](https://sveltiacms.app/docs/media/internal#asset-metadata) is enabled. Without it, users can still enter the text and set the focal point by hand.
+
+**Location Privacy**
+
+Many phones save the exact location in each photo. If you list `latitude` and `longitude`, it’s saved in the entry, even if the Exif data is removed from the image itself by [optimization](https://sveltiacms.app/docs/media#image-optimization). Anyone who can see your repository or site data may then find out where a photo was taken, such as someone’s home. Only list these properties if you need them.
 
 #### Selecting an Image
 
 When an image is selected, its properties are filled in as follows:
 
-- The size, focal point and date always follow the new image. A value that isn’t known is cleared.
+- The size, focal point, date and coordinates always follow the new image. A value that isn’t known is cleared.
 - Text is filled in if the input is empty, or still has the text that came with the previous image. Text the user has written is never replaced.
 
 The focal point is set by clicking the image, the same way as in the [Edit Metadata dialog](https://sveltiacms.app/docs/media/internal#image-focal-point). It’s saved with the entry and doesn’t change the asset’s own metadata, so the same image can have a different focal point in each entry. The center is saved as `null`.
 
-For an image on an external location, the size is filled in if the image can be loaded, but the date is not.
+For an image on an external location, the size is filled in if the image can be loaded, but the date and coordinates are not.
 
 #### Multiple Images
 
@@ -113,7 +119,7 @@ Nothing is sent to the AI service until a user clicks the button. The user needs
 When an image file is edited or replaced, the entries using it are updated in the same commit:
 
 - **Edited in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library#editing-images)**: The size is updated, and the focal point stays over the same spot.
-- **Replaced in the Asset Library or the Content Editor**: The size is updated, and so is the date if the new file has one. The focal point is kept, unless it came from metadata the user chose to clear.
+- **Replaced in the Asset Library or the Content Editor**: The size is updated, and so are the date and coordinates if the new file has them. The focal point is kept, unless it came from metadata the user chose to clear.
 
 Text is left alone in both cases. Only the properties an entry already has are updated, so nothing is added to entries saved before you listed a property.
 

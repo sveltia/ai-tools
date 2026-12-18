@@ -1,6 +1,6 @@
 # Field Types: List
 
-The List field type for repeatable values and nested fields, including types, summaries and variable-type lists. For the Object and KeyValue field types, see `fields-structural.md`.
+The List field type for repeatable values and nested fields, including types, summaries and variable-type lists. For the Object, KeyValue and SEO field types, see `fields-structural.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 

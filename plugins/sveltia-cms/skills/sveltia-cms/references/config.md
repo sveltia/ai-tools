@@ -1,6 +1,6 @@
 # Configuration Reference
 
-Configuration file formats, global options, string transformations and data output options.
+Configuration file formats, global options, fieldsets, string transformations and data output options.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -108,6 +108,26 @@ fields:
     label: Headline
 ```
 
+You can also define your anchors in one place, under a top-level key of your own. Start its name with `x-` or `_`, so the CMS ignores it. Any other unknown key causes a warning in the browser console.
+
+Put the key above your collections, because an anchor has to be defined before it’s used:
+
+```yaml
+x-fields:
+  title: &title { name: title, label: Title }
+  body: &body { name: body, label: Body, widget: richtext }
+
+collections:
+  - name: posts
+    label: Posts
+    folder: content/posts
+    fields:
+      - *title
+      - *body
+```
+
+To reuse a set of fields, use [fieldsets](https://sveltiacms.app/docs/fieldsets) instead. They work in every configuration format and across multiple files.
+
 #### TOML
 
 TOML format is also supported for configuration files. If you prefer TOML, create a file named `config.toml` instead of `config.yml` and write the configuration in TOML syntax. Make sure to add a `<link>` tag in your HTML to point to the file with the correct MIME type (see the [Config URL](#toml-or-json-configuration-file) section below).
@@ -173,7 +193,7 @@ You can specify multiple configuration files by adding multiple `<link>` tags. S
 
 **Limitations**
 
-YAML anchors, aliases and merge keys only work if they are in the same file. This is because the files are parsed as separate JavaScript objects and then merged using the [`@fastify/deepmerge`](https://www.npmjs.com/package/@fastify/deepmerge) library.
+YAML anchors, aliases and merge keys only work if they are in the same file. This is because the files are parsed as separate JavaScript objects and then merged using the [`@fastify/deepmerge`](https://www.npmjs.com/package/@fastify/deepmerge) library. To reuse fields across files, use [fieldsets](https://sveltiacms.app/docs/fieldsets).
 
 Also, modularized configuration files may raise errors if you enable JSON schema validation in your code editor, as the schema expects a complete configuration object.
 
@@ -426,6 +446,498 @@ filter: { field: category, value: [News, Tutorial] }
 [JSON schema validation in your editor](#json-schema) reports an unknown option as you type, before the CMS ever loads the file.
 
 Source: https://sveltiacms.app/docs/config-basics
+
+---
+
+## Fieldsets
+
+A fieldset is a set of fields you define once and include wherever you need it. It saves you from repeating the same fields, such as a title, description and image for search engines, in every collection.
+
+Fieldsets work the same way in every configuration format. They also have some advantages over [YAML anchors and aliases](https://sveltiacms.app/docs/config-basics#anchors-and-aliases):
+
+- You can add a whole set of fields to a list that has other fields.
+- They work across [multiple configuration files](https://sveltiacms.app/docs/config-basics#multiple-configuration-files).
+- You can manage them in the [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor#fieldsets), which can’t edit a file that uses YAML aliases.
+
+### Defining and Including a Fieldset
+
+Define your fieldsets in the top-level `fieldsets` option, which maps each name to a list of [fields](https://sveltiacms.app/docs/fields). Then add an item with the `include` option to the `fields` list of a collection. The fields of the fieldset take the place of that item, in the same order.
+
+```yaml YAML
+fieldsets:
+  seo:
+    - { name: description, label: Description, widget: text }
+    - { name: image, label: Social Image, widget: image, required: false }
+
+collections:
+  - name: posts
+    label: Posts
+    folder: content/posts
+    fields:
+      - { name: title, label: Title }
+      - { name: body, label: Body, widget: richtext }
+      - include: seo
+```
+
+```toml TOML
+[[fieldsets.seo]]
+name = "description"
+label = "Description"
+widget = "text"
+
+[[fieldsets.seo]]
+name = "image"
+label = "Social Image"
+widget = "image"
+required = false
+
+[[collections]]
+name = "posts"
+label = "Posts"
+folder = "content/posts"
+
+[[collections.fields]]
+name = "title"
+label = "Title"
+
+[[collections.fields]]
+name = "body"
+label = "Body"
+widget = "richtext"
+
+[[collections.fields]]
+include = "seo"
+```
+
+```json JSON
+{
+  "fieldsets": {
+    "seo": [
+      { "name": "description", "label": "Description", "widget": "text" },
+      { "name": "image", "label": "Social Image", "widget": "image", "required": false }
+    ]
+  },
+  "collections": [
+    {
+      "name": "posts",
+      "label": "Posts",
+      "folder": "content/posts",
+      "fields": [
+        { "name": "title", "label": "Title" },
+        { "name": "body", "label": "Body", "widget": "richtext" },
+        { "include": "seo" }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fieldsets: {
+    seo: [
+      { name: 'description', label: 'Description', widget: 'text' },
+      { name: 'image', label: 'Social Image', widget: 'image', required: false },
+    ],
+  },
+  collections: [
+    {
+      name: 'posts',
+      label: 'Posts',
+      folder: 'content/posts',
+      fields: [
+        { name: 'title', label: 'Title' },
+        { name: 'body', label: 'Body', widget: 'richtext' },
+        { include: 'seo' },
+      ],
+    },
+  ],
+}
+```
+
+The result is the same as writing the fields in the collection, so nothing changes in the Content Editor or in your files. Options that refer to fields, such as `summary` and `sortable_fields`, can use the included fields by name.
+
+You can include a fieldset in the `fields` option of:
+
+- an [entry collection](https://sveltiacms.app/docs/collections/entries) and its `index_file`
+- a file of a [file collection](https://sveltiacms.app/docs/collections/files), and a [singleton](https://sveltiacms.app/docs/collections/singletons)
+- a [List](https://sveltiacms.app/docs/fields/list) or [Object](https://sveltiacms.app/docs/fields/object) field, and a variable type of either
+
+### Using the Same Fields Under Different Names
+
+An include only takes the name of the fieldset. To give each use a name, label or other options of its own, put the shared subfields in a fieldset, then include it in an Object or List field:
+
+```yaml YAML
+fieldsets:
+  link:
+    - { name: text, label: Text }
+    - { name: url, label: URL }
+
+singletons:
+  - name: home
+    label: Home
+    file: content/home.yml
+    fields:
+      - name: cta
+        label: Call to Action
+        widget: object
+        required: false
+        fields:
+          - include: link
+      - name: menu
+        label: Menu
+        widget: list
+        fields:
+          - include: link
+          - { name: new_tab, label: Open in New Tab, widget: boolean }
+```
+
+```toml TOML
+[[fieldsets.link]]
+name = "text"
+label = "Text"
+
+[[fieldsets.link]]
+name = "url"
+label = "URL"
+
+[[singletons]]
+name = "home"
+label = "Home"
+file = "content/home.yml"
+
+[[singletons.fields]]
+name = "cta"
+label = "Call to Action"
+widget = "object"
+required = false
+
+[[singletons.fields.fields]]
+include = "link"
+
+[[singletons.fields]]
+name = "menu"
+label = "Menu"
+widget = "list"
+
+[[singletons.fields.fields]]
+include = "link"
+
+[[singletons.fields.fields]]
+name = "new_tab"
+label = "Open in New Tab"
+widget = "boolean"
+```
+
+```json JSON
+{
+  "fieldsets": {
+    "link": [
+      { "name": "text", "label": "Text" },
+      { "name": "url", "label": "URL" }
+    ]
+  },
+  "singletons": [
+    {
+      "name": "home",
+      "label": "Home",
+      "file": "content/home.yml",
+      "fields": [
+        {
+          "name": "cta",
+          "label": "Call to Action",
+          "widget": "object",
+          "required": false,
+          "fields": [{ "include": "link" }]
+        },
+        {
+          "name": "menu",
+          "label": "Menu",
+          "widget": "list",
+          "fields": [
+            { "include": "link" },
+            { "name": "new_tab", "label": "Open in New Tab", "widget": "boolean" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fieldsets: {
+    link: [
+      { name: 'text', label: 'Text' },
+      { name: 'url', label: 'URL' },
+    ],
+  },
+  singletons: [
+    {
+      name: 'home',
+      label: 'Home',
+      file: 'content/home.yml',
+      fields: [
+        {
+          name: 'cta',
+          label: 'Call to Action',
+          widget: 'object',
+          required: false,
+          fields: [{ include: 'link' }],
+        },
+        {
+          name: 'menu',
+          label: 'Menu',
+          widget: 'list',
+          fields: [
+            { include: 'link' },
+            { name: 'new_tab', label: 'Open in New Tab', widget: 'boolean' },
+          ],
+        },
+      ],
+    },
+  ],
+}
+```
+
+### Sharing Variable Types
+
+A fieldset can also be included in the `types` option of a [List](https://sveltiacms.app/docs/fields/list#variable-type) or [Object](https://sveltiacms.app/docs/fields/object#variable-type) field, which is useful for a page builder. Each Object field in the fieldset becomes a variable type:
+
+```yaml YAML
+fieldsets:
+  blocks:
+    - name: hero
+      label: Hero
+      widget: object
+      fields:
+        - { name: heading, label: Heading }
+        - { name: image, label: Image, widget: image }
+    - name: quote
+      label: Quote
+      widget: object
+      fields:
+        - { name: text, label: Text, widget: text }
+
+collections:
+  - name: pages
+    label: Pages
+    folder: content/pages
+    fields:
+      - { name: title, label: Title }
+      - name: sections
+        label: Sections
+        widget: list
+        types:
+          - include: blocks
+```
+
+```toml TOML
+[[fieldsets.blocks]]
+name = "hero"
+label = "Hero"
+widget = "object"
+
+[[fieldsets.blocks.fields]]
+name = "heading"
+label = "Heading"
+
+[[fieldsets.blocks.fields]]
+name = "image"
+label = "Image"
+widget = "image"
+
+[[fieldsets.blocks]]
+name = "quote"
+label = "Quote"
+widget = "object"
+
+[[fieldsets.blocks.fields]]
+name = "text"
+label = "Text"
+widget = "text"
+
+[[collections]]
+name = "pages"
+label = "Pages"
+folder = "content/pages"
+
+[[collections.fields]]
+name = "title"
+label = "Title"
+
+[[collections.fields]]
+name = "sections"
+label = "Sections"
+widget = "list"
+
+[[collections.fields.types]]
+include = "blocks"
+```
+
+```json JSON
+{
+  "fieldsets": {
+    "blocks": [
+      {
+        "name": "hero",
+        "label": "Hero",
+        "widget": "object",
+        "fields": [
+          { "name": "heading", "label": "Heading" },
+          { "name": "image", "label": "Image", "widget": "image" }
+        ]
+      },
+      {
+        "name": "quote",
+        "label": "Quote",
+        "widget": "object",
+        "fields": [{ "name": "text", "label": "Text", "widget": "text" }]
+      }
+    ]
+  },
+  "collections": [
+    {
+      "name": "pages",
+      "label": "Pages",
+      "folder": "content/pages",
+      "fields": [
+        { "name": "title", "label": "Title" },
+        {
+          "name": "sections",
+          "label": "Sections",
+          "widget": "list",
+          "types": [{ "include": "blocks" }]
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fieldsets: {
+    blocks: [
+      {
+        name: 'hero',
+        label: 'Hero',
+        widget: 'object',
+        fields: [
+          { name: 'heading', label: 'Heading' },
+          { name: 'image', label: 'Image', widget: 'image' },
+        ],
+      },
+      {
+        name: 'quote',
+        label: 'Quote',
+        widget: 'object',
+        fields: [{ name: 'text', label: 'Text', widget: 'text' }],
+      },
+    ],
+  },
+  collections: [
+    {
+      name: 'pages',
+      label: 'Pages',
+      folder: 'content/pages',
+      fields: [
+        { name: 'title', label: 'Title' },
+        {
+          name: 'sections',
+          label: 'Sections',
+          widget: 'list',
+          types: [{ include: 'blocks' }],
+        },
+      ],
+    },
+  ],
+}
+```
+
+You can mix includes with variable types defined in the same list. Every field in a fieldset used this way must be an Object field with the `fields` option.
+
+### Including a Fieldset in Another One
+
+A fieldset can include other fieldsets, at any depth:
+
+```yaml YAML
+fieldsets:
+  link:
+    - { name: text, label: Text }
+    - { name: url, label: URL }
+  card:
+    - { name: title, label: Title }
+    - { name: image, label: Image, widget: image }
+    - include: link
+```
+
+```toml TOML
+[[fieldsets.link]]
+name = "text"
+label = "Text"
+
+[[fieldsets.link]]
+name = "url"
+label = "URL"
+
+[[fieldsets.card]]
+name = "title"
+label = "Title"
+
+[[fieldsets.card]]
+name = "image"
+label = "Image"
+widget = "image"
+
+[[fieldsets.card]]
+include = "link"
+```
+
+```json JSON
+{
+  "fieldsets": {
+    "link": [
+      { "name": "text", "label": "Text" },
+      { "name": "url", "label": "URL" }
+    ],
+    "card": [
+      { "name": "title", "label": "Title" },
+      { "name": "image", "label": "Image", "widget": "image" },
+      { "include": "link" }
+    ]
+  }
+}
+```
+
+```js JavaScript
+{
+  fieldsets: {
+    link: [
+      { name: 'text', label: 'Text' },
+      { name: 'url', label: 'URL' },
+    ],
+    card: [
+      { name: 'title', label: 'Title' },
+      { name: 'image', label: 'Image', widget: 'image' },
+      { include: 'link' },
+    ],
+  },
+}
+```
+
+A fieldset can’t include itself, directly or through another one, so blocks can’t be nested indefinitely.
+
+### Limitations
+
+- The options of a field can’t be changed where its fieldset is included. To set options for each use, see [Using the Same Fields Under Different Names](#using-the-same-fields-under-different-names).
+- Field names must be unique within a list. You can’t include the same fieldset twice in a list, or a fieldset that has a field with the same name as another field in the list.
+- A fieldset can’t be used as the single `field` of a List field. Use the `fields` option instead.
+- Includes aren’t supported in the fields of [custom editor components](https://sveltiacms.app/docs/api/editor-components), which are defined in JavaScript. Use a JavaScript variable to share fields there.
+- Fieldsets hold fields only. Use [YAML anchors and aliases](https://sveltiacms.app/docs/config-basics#anchors-and-aliases) to share anything else, such as the `options` of Select fields.
+
+Source: https://sveltiacms.app/docs/fieldsets
 
 ---
 

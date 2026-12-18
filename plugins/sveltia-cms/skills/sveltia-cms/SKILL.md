@@ -123,7 +123,7 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | Installing, static folders, how the CMS loads; vanilla JavaScript, Vite apps, custom build scripts | `references/setup.md` |
 | Astro, Docusaurus, Eleventy, Next.js, Nuxt, Starlight, SvelteKit, TanStack Start, VitePress | `references/frameworks-js.md` |
 | Hugo, Jekyll, Middleman, MkDocs, Zola | `references/frameworks-other.md` |
-| Global options, config file formats, output and slug options | `references/config.md` |
+| Global options, config file formats, fieldsets (reusable field sets), output and slug options | `references/config.md` |
 | `backend`, OAuth clients, authentication | `references/backends.md` |
 | Collection types, file collections, singletons | `references/collections.md` |
 | Planning collections; complete example configs for common site types | `references/content-modeling.md` |
@@ -133,8 +133,8 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | Create/delete/duplicate controls, entry limits, read-only content, reordering, bulk editing | `references/entries-operations.md` |
 | Shared field options; String, Text, Number, Boolean, Select, Color | `references/fields.md` |
 | List field | `references/fields-list.md` |
-| Object, KeyValue fields | `references/fields-structural.md` |
-| RichText/Markdown, Code fields | `references/fields-richtext.md` |
+| Object, KeyValue, SEO fields | `references/fields-structural.md` |
+| RichText/Markdown, Code fields; editing MDX files and their JSX components | `references/fields-richtext.md` |
 | Image, File, DateTime, Map fields | `references/fields-media.md` |
 | Relation, Compute, UUID fields | `references/fields-relation.md` |
 | `media_libraries`, image optimization, file size limits, filename templates, image creation | `references/media.md` |
@@ -175,7 +175,7 @@ Most setups need an OAuth application registered with the Git host, plus an OAut
 - A **file collection** (`files`) manages a fixed set of individual files.
 - A **singleton** manages one standalone file.
 
-Field types are declared with `widget`, the name kept for Netlify/Decap compatibility. The documentation calls them field types. Available: `boolean`, `code`, `color`, `compute`, `datetime`, `file`, `hidden`, `image`, `keyvalue`, `list`, `map`, `markdown`, `number`, `object`, `relation`, `richtext`, `select`, `string`, `text`, `uuid`.
+Field types are declared with `widget`, the name kept for Netlify/Decap compatibility. The documentation calls them field types. Available: `boolean`, `code`, `color`, `compute`, `datetime`, `file`, `hidden`, `image`, `keyvalue`, `list`, `map`, `markdown`, `number`, `object`, `relation`, `richtext`, `select`, `seo`, `string`, `text`, `uuid`.
 
 `markdown` is an alias of `richtext`. The Netlify CMS `date` widget does not exist — use `datetime` with `type: date`.
 

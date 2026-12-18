@@ -641,7 +641,7 @@ The common field options are converted as follows. See [Fields](https://sveltiac
 | `hidden: true` | `widget: hidden` with a `default` value. See [Hidden](https://sveltiacms.app/docs/fields/hidden) |
 | `default` | `default` |
 | `list: true` | A [List](https://sveltiacms.app/docs/fields/list) field. See [below](#lists) |
-| `component` | YAML [anchors and aliases](https://sveltiacms.app/docs/config-basics#anchors-and-aliases). See [below](#components) |
+| `component` | [Fieldsets](https://sveltiacms.app/docs/fieldsets). See [below](#components) |
 
 The field types are converted as follows:
 
@@ -822,28 +822,27 @@ A `block` field without `list: true` becomes an Object field with the `types` op
 
 ##### Components
 
-Sveltia CMS doesn’t have a `components` option, but YAML anchors and aliases can be used to reuse field definitions. Define a field with an anchor (`&name`) once, then reference it with an alias (`*name`). The merge key (`<<`) allows you to override some options, like the `component` option in Pages CMS.
+Use [fieldsets](https://sveltiacms.app/docs/fieldsets) to reuse field definitions. A component becomes a fieldset with a single field, and a field with the `component` option becomes an `include`:
 
 ```yaml
+fieldsets:
+  seo:
+    - name: seo
+      label: SEO
+      widget: object
+      fields:
+        - { name: title, label: Title }
+        - { name: description, label: Description, widget: text }
+
 collections:
   - name: pages
     label: Pages
     folder: /content/pages
     fields:
-      - &seo
-        name: seo
-        label: SEO
-        widget: object
-        fields:
-          - { name: title, label: Title }
-          - { name: description, label: Description, widget: text }
-  - name: posts
-    label: Posts
-    folder: /content/posts
-    fields:
-      - <<: *seo
-        label: Meta
+      - include: seo
 ```
+
+An `include` can’t override the options of the field, such as its `name` or `label`. If you need that, put only the [subfields in the fieldset](https://sveltiacms.app/docs/fieldsets#using-the-same-fields-under-different-names).
 
 #### Settings
 

@@ -39,6 +39,7 @@ Sveltia CMS includes the following field types out of the box:
 - [Relation](https://sveltiacms.app/docs/fields/relation): A field for creating relationships between entries in different collections.
 - [RichText](https://sveltiacms.app/docs/fields/richtext): A rich text editor with Markdown and HTML support.
 - [Select](https://sveltiacms.app/docs/fields/select): A dropdown or multi-select field.
+- [SEO](https://sveltiacms.app/docs/fields/seo): A group of inputs for search engines, such as the title and description, with a search result preview.
 - [String](https://sveltiacms.app/docs/fields/string): A single-line text input.
 - [Text](https://sveltiacms.app/docs/fields/text): A multi-line text input.
 - [UUID](https://sveltiacms.app/docs/fields/uuid): A field that generates a unique identifier.
