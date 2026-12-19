@@ -572,7 +572,7 @@ How the prompt works:
 - Canceling the dialog cancels the save, deletion or upload, and nothing is committed. In the Content Editor, the changes are kept so you can save them again.
 - With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the message is also used as the title of the pull request when it’s opened, and the merge commit takes that title when the entry is published. Deleting several entries at once asks only once.
 - The [`openAuthoring`](#commit-messages) template and the [`[skip ci]` prefix](#skipping-ci-cd) are applied to the message the user enters as well.
-- The [History panel](https://sveltiacms.app/docs/ui/content-editor#sidebar) of the Content Editor shows the first line of each commit’s message, so the history of an entry can be followed at a glance.
+- The [History panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#history-panel) of the Content Editor shows the first line of each commit’s message, so the history of an entry can be followed at a glance.
 - With the [local development workflow](https://sveltiacms.app/docs/workflows/local), users are only asked when [Git commits](https://sveltiacms.app/docs/workflows/local#git-commits) are turned on.
 
 The default is `false`, which commits the generated messages without asking. The option is not available with the [Test Backend](https://sveltiacms.app/docs/backends/test).

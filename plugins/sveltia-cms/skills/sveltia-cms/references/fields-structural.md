@@ -965,6 +965,89 @@ The URL comes from the [`site_url`](https://sveltiacms.app/docs/customization#si
 
 The image, canonical URL, keywords and any [other fields](#other-fields) aren’t part of the preview. Search engines may also show a different title or description from the ones you provide, so treat it as a guide.
 
+#### Generating Text with AI
+
+With the `use_ai` option, a Generate button with a sparkle icon appears next to the label of the `title` or `description`, so users can have an AI model write it from the content of the entry:
+
+```yaml YAML
+fields:
+  - { name: title, label: Title }
+  - { name: body, label: Body, widget: richtext }
+  - name: seo
+    label: SEO
+    widget: seo
+    fields:
+      - { name: title, use_ai: true }
+      - { name: description, use_ai: true }
+```
+
+```toml TOML
+[[fields]]
+name = "title"
+label = "Title"
+
+[[fields]]
+name = "body"
+label = "Body"
+widget = "richtext"
+
+[[fields]]
+name = "seo"
+label = "SEO"
+widget = "seo"
+fields = [
+  { name = "title", use_ai = true },
+  { name = "description", use_ai = true },
+]
+```
+
+```json JSON
+{
+  "fields": [
+    { "name": "title", "label": "Title" },
+    { "name": "body", "label": "Body", "widget": "richtext" },
+    {
+      "name": "seo",
+      "label": "SEO",
+      "widget": "seo",
+      "fields": [
+        { "name": "title", "use_ai": true },
+        { "name": "description", "use_ai": true }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fields: [
+    { name: 'title', label: 'Title' },
+    { name: 'body', label: 'Body', widget: 'richtext' },
+    {
+      name: 'seo',
+      label: 'SEO',
+      widget: 'seo',
+      fields: [
+        { name: 'title', use_ai: true },
+        { name: 'description', use_ai: true },
+      ],
+    },
+  ],
+}
+```
+
+The button is enabled once both of the following are filled in:
+
+- **Title:** the [identifier field](https://sveltiacms.app/docs/collections/entries/slugs#specifying-an-identifier-field) of the collection, which is `title` unless you change it.
+- **Body:** a [Markdown](https://sveltiacms.app/docs/fields/markdown) or [RichText](https://sveltiacms.app/docs/fields/richtext) field. The field named `body` is preferred. If it’s missing or empty, the first of the others that’s filled in is used.
+
+Otherwise, there’s nothing to base the text on, so the button stays disabled. The text is written in the language of the locale you’re editing, with the [recommended length](#length) in mind. It replaces the current text, and you can edit it before saving. If you edit the title, the body or the property itself while waiting, the result is ignored.
+
+Nothing is sent until someone clicks the button. The CMS then sends the AI provider the title and the beginning of the body, and nothing else from the entry. The provider charges the owner of the API key for each request. It’s the same key as the one used for [other AI features](https://sveltiacms.app/docs/integrations/ai), and you can choose the model under **Default Model for SEO** in the Contents panel of the Settings dialog. Until you do, the CMS uses the smallest model of the first provider it has an API key for. If there’s no key yet, it asks for one when you click the button.
+
+AI can make mistakes, so check the result before publishing.
+
 ### Data Type
 
 An object holding the properties that have a value:
@@ -1177,6 +1260,7 @@ The [properties](#properties) to save. Each item is the name of a property, an [
 - `i18n`: The [i18n strategy](https://sveltiacms.app/docs/i18n/options) of the property. The default is that of the SEO field.
 - `pattern`: The validation format of a text property, as an array of a regular expression and an error message.
 - `length`: The recommended length of the `title` or `description`. See [below](#length).
+- `use_ai`: Whether to show a button that [generates the text with AI](#generating-text-with-ai). It’s for `title` and `description` only. The button isn’t shown for a read-only property. The default is `false`.
 - `fallback`: The fields your site uses when the `title` or `description` is empty. See [Fallbacks](#fallbacks).
 - `fields`, `media_folder` and `public_folder`: The same as the options of the [Image field](https://sveltiacms.app/docs/fields/image), for the `image` property only. For example, `fields: [src, alt]` saves the alt text along with the image.
 

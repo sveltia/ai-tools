@@ -427,7 +427,7 @@ To point a contributor straight at the entry you’d like them to edit, link to 
 https://YOUR_DOMAIN/admin/#/collections/COLLECTION_NAME/entries/ENTRY_ID
 ```
 
-See [Linking to Content Editor](https://sveltiacms.app/docs/ui/content-editor#linking-to-content-editor) for the details, including the shorthand Netlify/Decap CMS uses and how to pre-fill fields for a new entry. An “Edit this page” link in your site’s footer is a common way to put this in front of readers.
+See [Linking to the Editor](https://sveltiacms.app/docs/ui/content-editor/links) for the details, including the shorthand Netlify/Decap CMS uses and how to pre-fill fields for a new entry. An “Edit this page” link in your site’s footer is a common way to put this in front of readers.
 
 ### Reviewing Contributions
 

@@ -175,7 +175,7 @@ If the connection is lost while the CMS is open, users can keep working. You can
 While the browser is offline:
 
 - A notice appears at the top of the app and the Content Editor. Once dismissed, it stays hidden until the next time the connection is lost.
-- Users can keep editing, but changes can’t be saved to a Git backend. If they try, an error message appears and the changes stay in the editor. If the page is closed, they’re kept as [unsaved drafts](https://sveltiacms.app/docs/ui/content-editor#unsaved-drafts) in the entry list.
+- Users can keep editing, but changes can’t be saved to a Git backend. If they try, an error message appears and the changes stay in the editor. If the page is closed, they’re kept as [unsaved drafts](https://sveltiacms.app/docs/ui/content-editor/drafts#unsaved-drafts) in the entry list.
 - The CMS stops checking for other people’s changes, service incidents and updates.
 - Features that rely on an online service, such as maps and translation, aren’t available.
 
@@ -223,7 +223,7 @@ Users have to sign in online once before they can start the CMS offline. The sto
 
 Once the browser is back online, the CMS checks the user’s access and loads the latest content. An open entry stays as it is, but nothing can be saved until this is done.
 
-- If someone else has changed the entry in the meantime, the CMS [asks before overwriting it](https://sveltiacms.app/docs/ui/content-editor#conflict-resolution).
+- If someone else has changed the entry in the meantime, the CMS [asks before overwriting it](https://sveltiacms.app/docs/ui/content-editor/saving#conflict-resolution).
 - If the user no longer has access, the content is hidden and they’re asked to sign in again.
 
 Starting offline has some limits:
@@ -350,7 +350,7 @@ See [Entry Views](https://sveltiacms.app/docs/collections/entries/views) for how
 
 ##### Unsaved Drafts
 
-Drafts that are only stored in the browser are listed above the saved entries, so users can open them again and save them. See [Unsaved Drafts](https://sveltiacms.app/docs/ui/content-editor#unsaved-drafts) for details.
+Drafts that are only stored in the browser are listed above the saved entries, so users can open them again and save them. See [Unsaved Drafts](https://sveltiacms.app/docs/ui/content-editor/drafts#unsaved-drafts) for details.
 
 ##### Associated Assets
 
@@ -818,6 +818,19 @@ The field tree shows each field with its type. List and Object fields have their
 - The trash button deletes the selected field. Values already entered in it stay in the content files.
 
 Select a field to edit its options. Changing its **Field Type** removes the options the new type doesn’t take and adds those it requires, which you then fill in. Subfields are kept when the new type can have them. The help button next to a built-in type opens its documentation.
+
+##### Field Groups
+
+The fields of a collection, collection file or singleton can be split into [field groups](https://sveltiacms.app/docs/field-groups), shown as tabs in the Content Editor. The groups are the top level of the field tree, with their fields under them.
+
+- **Group Fields**, the button with the tab icon above the tree, asks for a name and an optional label, and puts all the fields in a first group. Once the fields are grouped, the same button reads **Add Field Group** and adds an empty group.
+- **Ungroup Fields** takes the fields out of their groups once you confirm, which removes the groups and their options.
+- With a group selected, **Add Field** adds a field to it. With nothing selected, the field goes to the last group. Its name must be unique across the groups.
+- To move a top-level field to another group, select it and choose the group in its **Field Group** dropdown. Dragging only moves a field within its group.
+- Select a group to edit its name, label, `hidden` and `readonly` options.
+- The trash button deletes the selected group along with its fields. Once the last group is deleted, the collection goes back to a plain list of fields, which is empty.
+
+The fields of a fieldset can’t be grouped.
 
 ##### Image Properties
 

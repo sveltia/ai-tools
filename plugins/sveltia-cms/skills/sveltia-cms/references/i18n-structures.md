@@ -554,7 +554,7 @@ The tree in the sidebar and the [path editor](https://sveltiacms.app/docs/collec
 
 The localized folder names are taken from the entries stored in the folders, including unpublished ones with the Editorial Workflow. This means a section and its sub-pages can be created in one sitting. A folder whose entry lacks a locale keeps its default name in that locale.
 
-When an entry is moved to a different folder, each locale’s file goes below the localized folder chain, and its child entries are moved along in every locale. Renaming the folder is done in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor#slug-panel), which offers a folder name per locale when the slugs are localized.
+When an entry is moved to a different folder, each locale’s file goes below the localized folder chain, and its child entries are moved along in every locale. Renaming the folder is done in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel), which offers a folder name per locale when the slugs are localized.
 
 Like localized slugs in general, this requires the `multiple_files` or `multiple_folders` structure, or a `folder` with the [`{{locale}}` placeholder](#custom-locale-folder-placement).
 
@@ -1155,7 +1155,7 @@ In a collection with [nested entries](https://sveltiacms.app/docs/i18n/structure
 
 ### Making Slugs Editable
 
-Localized slugs can be edited for each locale in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor#slug-panel) of the Content Editor, which has a section for each locale. When the slugs aren’t localized, a single slug is shared by every locale.
+Localized slugs can be edited for each locale in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel) of the Content Editor, which has a section for each locale. When the slugs aren’t localized, a single slug is shared by every locale.
 
 Instead of adding the `localize` filter to the template tags, you can localize the slugs with the `i18n` option of the [slug options object](https://sveltiacms.app/docs/collections/entries/slugs#making-slugs-editable). It accepts the following values:
 

@@ -131,7 +131,7 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | Nested entries, single-file collections, preview paths | `references/entries-structure.md` |
 | Summaries, thumbnails, index files, table view, sorting, grouping, filtering | `references/entries-listing.md` |
 | Create/delete/duplicate controls, entry limits, read-only content, reordering, bulk editing | `references/entries-operations.md` |
-| Built-in field type list; shared field options; fieldsets (reusable field sets) | `references/fields.md` |
+| Built-in field type list; shared field options; fieldsets (reusable field sets); field groups (`field_groups`, editor tabs) | `references/fields.md` |
 | String, Text, Number, Boolean, Select, Color, Hidden fields | `references/fields-input.md` |
 | List field | `references/fields-list.md` |
 | Object, KeyValue, SEO fields | `references/fields-structural.md` |
@@ -142,15 +142,16 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | `media_folder`, `public_folder`, internal Git media storage, asset collections, asset metadata | `references/media-internal.md` |
 | Cloudinary, Uploadcare, Azure Blob Storage, stock photos | `references/media-external.md` |
 | Amazon S3 and S3-compatible storage (R2, B2, Spaces, Bunny, Scaleway, Supabase) | `references/media-s3.md` |
-| Multilingual content, `i18n` options, translation services, AI models (`ai_providers`), AI image description and generation | `references/i18n.md` |
+| Multilingual content, `i18n` options | `references/i18n.md` |
 | I18n file structures (single file, multiple files/folders), localized slugs | `references/i18n-structures.md` |
+| AI models (`ai_providers`), AI Assistant, AI image description and generation, translation services | `references/ai.md` |
 | Moving from Netlify CMS, Decap CMS or Static CMS; version upgrades | `references/migration.md` |
 | Recipes: entry tags, raw text files, deployment config files, conditional fields, soft line breaks | `references/how-tos.md` |
 | Blank page, auth failures, build errors, CSP, FAQs | `references/troubleshooting.md` |
 | Local development, simple workflow, deploy previews | `references/workflows.md` |
 | Editorial workflow, preview workflow | `references/workflows-editorial.md` |
 | Open authoring for contributors without write access | `references/workflows-open.md` |
-| Sveltia CMS Additions: user management, password sign-in, entry locks, comments, shared API keys | `references/additions.md` |
+| Sveltia CMS Additions: user management, password sign-in, entry locks, comments, scheduled publishing, shared API keys, audit log | `references/additions.md` |
 | The admin UI: overview, themes, localization, content library, asset library, config editor | `references/admin-ui.md` |
 | The content editor: drafts, slug panel, links with default values, saving, disabling previews | `references/admin-ui-content-editor.md` |
 | `CMS.init()`, events, custom file formats | `references/api.md` |

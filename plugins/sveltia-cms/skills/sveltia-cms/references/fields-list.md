@@ -113,7 +113,7 @@ An item that doesn’t match the configuration is reported as a config validatio
 
 See the [Default Values](#default-values) example below for each shape.
 
-Note that the field can also be pre-filled with comma-separated [dynamic default values](https://sveltiacms.app/docs/ui/content-editor#dynamic-default-values) passed via URL query parameters. Dynamic values take precedence over the `default` option.
+Note that the field can also be pre-filled with comma-separated [dynamic default values](https://sveltiacms.app/docs/ui/content-editor/links#dynamic-default-values) passed via URL query parameters. Dynamic values take precedence over the `default` option.
 
 ##### `label_singular`
 

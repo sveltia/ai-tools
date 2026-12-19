@@ -1,6 +1,6 @@
-# Field Types: Common Options and Fieldsets
+# Field Types: Common Options, Fieldsets and Field Groups
 
-The list of built-in field types and how to create custom ones, options shared by every field type, and fieldsets (reusable field sets). For the simple input types, see `fields-input.md`.
+The list of built-in field types and how to create custom ones, options shared by every field type, fieldsets (reusable field sets) and field groups (tabs in the Content Editor). For the simple input types, see `fields-input.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -66,6 +66,10 @@ A field type determines how a field is rendered and interacted with in the CMS. 
 
 A [fieldset](https://sveltiacms.app/docs/fieldsets) is a set of fields you define once and include in any collection, file or singleton, or in a List, Object or SEO field. It saves you from repeating the same fields, such as a title, description and image for search engines, in every collection.
 
+### Field Groups
+
+[Field groups](https://sveltiacms.app/docs/field-groups) split the fields of a collection, file or singleton into tabs in the Content Editor, so editors see one group at a time instead of scrolling through a long form. Groups can also be read-only or hidden. They only change how the fields are shown, not where the values are saved.
+
 ### Designing Fields
 
 When designing fields for a collection, consider the following best practices:
@@ -75,6 +79,7 @@ When designing fields for a collection, consider the following best practices:
 - Utilize default values where applicable to streamline data entry.
 - Organize fields logically, especially when using nested objects or lists.
 - Use [fieldsets](https://sveltiacms.app/docs/fieldsets) to reuse the same fields across collections instead of repeating them.
+- Use [field groups](https://sveltiacms.app/docs/field-groups) to split a long form into tabs.
 - Leverage the [relation field](https://sveltiacms.app/docs/fields/relation) to create connections between different collections, enhancing data integrity and usability.
 - Consider the use of [i18n](https://sveltiacms.app/docs/i18n) for fields that require localization.
 - Take advantage of [field validation](#field-validation) to enforce data integrity.
@@ -966,3 +971,306 @@ A fieldset can’t include itself, directly or through another one, so blocks ca
 - Fieldsets hold fields only. Use [YAML anchors and aliases](https://sveltiacms.app/docs/config-basics#anchors-and-aliases) to share anything else, such as the `options` of Select fields.
 
 Source: https://sveltiacms.app/docs/fieldsets
+
+---
+
+## Field Groups
+
+Field groups split a long form into tabs. Instead of scrolling past metadata, SEO fields and other settings to reach the content, editors see one group at a time and switch between them with the tabs.
+
+Groups only change how the fields are shown. Every field is saved exactly where it would be if it were listed in the `fields` option, so you can group the fields of an existing collection without touching its content files.
+
+### Defining Field Groups
+
+Use the `field_groups` option in place of `fields`. Each group has a name, a label and its own list of [fields](https://sveltiacms.app/docs/fields):
+
+```yaml YAML
+collections:
+  - name: posts
+    label: Posts
+    folder: content/posts
+    field_groups:
+      - name: content
+        label: Content
+        fields:
+          - { name: title, label: Title }
+          - { name: body, label: Body, widget: richtext }
+      - name: meta
+        label: Metadata
+        fields:
+          - { name: date, label: Date, widget: datetime }
+          - { name: tags, label: Tags, widget: list }
+```
+
+```toml TOML
+[[collections]]
+name = "posts"
+label = "Posts"
+folder = "content/posts"
+
+[[collections.field_groups]]
+name = "content"
+label = "Content"
+
+[[collections.field_groups.fields]]
+name = "title"
+label = "Title"
+
+[[collections.field_groups.fields]]
+name = "body"
+label = "Body"
+widget = "richtext"
+
+[[collections.field_groups]]
+name = "meta"
+label = "Metadata"
+
+[[collections.field_groups.fields]]
+name = "date"
+label = "Date"
+widget = "datetime"
+
+[[collections.field_groups.fields]]
+name = "tags"
+label = "Tags"
+widget = "list"
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "posts",
+      "label": "Posts",
+      "folder": "content/posts",
+      "field_groups": [
+        {
+          "name": "content",
+          "label": "Content",
+          "fields": [
+            { "name": "title", "label": "Title" },
+            { "name": "body", "label": "Body", "widget": "richtext" }
+          ]
+        },
+        {
+          "name": "meta",
+          "label": "Metadata",
+          "fields": [
+            { "name": "date", "label": "Date", "widget": "datetime" },
+            { "name": "tags", "label": "Tags", "widget": "list" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: 'posts',
+      label: 'Posts',
+      folder: 'content/posts',
+      field_groups: [
+        {
+          name: 'content',
+          label: 'Content',
+          fields: [
+            { name: 'title', label: 'Title' },
+            { name: 'body', label: 'Body', widget: 'richtext' },
+          ],
+        },
+        {
+          name: 'meta',
+          label: 'Metadata',
+          fields: [
+            { name: 'date', label: 'Date', widget: 'datetime' },
+            { name: 'tags', label: 'Tags', widget: 'list' },
+          ],
+        },
+      ],
+    },
+  ],
+}
+```
+
+The fields of all the groups are saved together, in the order the groups list them. As a result:
+
+- Field names must be unique across the groups, not just within one.
+- Options that refer to fields, such as `summary`, `sortable_fields` and `identifier_field`, use the field names as usual, whichever group a field is in.
+- A collection or file can’t have both `fields` and `field_groups`. If it does, that’s reported as an error, and the groups are ignored.
+
+You can use `field_groups` in:
+
+- an [entry collection](https://sveltiacms.app/docs/collections/entries) and its `index_file`
+- a file of a [file collection](https://sveltiacms.app/docs/collections/files), and a [singleton](https://sveltiacms.app/docs/collections/singletons)
+
+Groups can’t be nested, and List and Object fields can’t have them.
+
+### Group Options
+
+| Option | Description |
+| --- | --- |
+| `name` | Unique identifier for the group among the groups of the collection or file. Required. |
+| `label` | Label shown on the tab. Default: the `name` option value. |
+| `fields` | Fields of the group. Required. |
+| `readonly` | Whether to make every field in the group read-only. Default: `false`. |
+| `hidden` | Whether to hide the group and its fields from the Content Editor. Default: `false`. |
+
+A field in a read-only group can’t opt out with `readonly: false`.
+
+A hidden group has no tab, and its fields aren’t shown in the editor or the preview. Otherwise, its fields work as usual:
+
+- Their values are kept when an entry is saved.
+- Their default values still apply to new entries.
+- They’re not validated, since no one can change them.
+
+This is useful for values that your site or an import script maintains. In the example below, the analytics settings are read-only and the schema version is hidden:
+
+```yaml YAML
+singletons:
+  - name: settings
+    label: Site Settings
+    file: content/settings.yml
+    field_groups:
+      - name: general
+        label: General
+        fields:
+          - { name: title, label: Site Title }
+      - name: analytics
+        label: Analytics
+        readonly: true
+        fields:
+          - { name: tracking_id, label: Tracking ID, required: false }
+      - name: internal
+        label: Internal
+        hidden: true
+        fields:
+          - { name: schema_version, label: Schema Version, default: '2' }
+```
+
+```toml TOML
+[[singletons]]
+name = "settings"
+label = "Site Settings"
+file = "content/settings.yml"
+
+[[singletons.field_groups]]
+name = "general"
+label = "General"
+
+[[singletons.field_groups.fields]]
+name = "title"
+label = "Site Title"
+
+[[singletons.field_groups]]
+name = "analytics"
+label = "Analytics"
+readonly = true
+
+[[singletons.field_groups.fields]]
+name = "tracking_id"
+label = "Tracking ID"
+required = false
+
+[[singletons.field_groups]]
+name = "internal"
+label = "Internal"
+hidden = true
+
+[[singletons.field_groups.fields]]
+name = "schema_version"
+label = "Schema Version"
+default = "2"
+```
+
+```json JSON
+{
+  "singletons": [
+    {
+      "name": "settings",
+      "label": "Site Settings",
+      "file": "content/settings.yml",
+      "field_groups": [
+        {
+          "name": "general",
+          "label": "General",
+          "fields": [{ "name": "title", "label": "Site Title" }]
+        },
+        {
+          "name": "analytics",
+          "label": "Analytics",
+          "readonly": true,
+          "fields": [{ "name": "tracking_id", "label": "Tracking ID", "required": false }]
+        },
+        {
+          "name": "internal",
+          "label": "Internal",
+          "hidden": true,
+          "fields": [{ "name": "schema_version", "label": "Schema Version", "default": "2" }]
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  singletons: [
+    {
+      name: 'settings',
+      label: 'Site Settings',
+      file: 'content/settings.yml',
+      field_groups: [
+        {
+          name: 'general',
+          label: 'General',
+          fields: [{ name: 'title', label: 'Site Title' }],
+        },
+        {
+          name: 'analytics',
+          label: 'Analytics',
+          readonly: true,
+          fields: [{ name: 'tracking_id', label: 'Tracking ID', required: false }],
+        },
+        {
+          name: 'internal',
+          label: 'Internal',
+          hidden: true,
+          fields: [{ name: 'schema_version', label: 'Schema Version', default: '2' }],
+        },
+      ],
+    },
+  ],
+}
+```
+
+### Field Groups in the Content Editor
+
+Each group that isn’t hidden and has at least one field gets a tab at the top of the edit pane, which shows the fields of the selected group. With a single group to show, there are no tabs.
+
+- The tabs stay at the top of the pane while you scroll. In a narrow pane, such as on a phone, you can scroll them sideways.
+- Both panes show the same group when you edit two locales side by side.
+- The built-in preview shows the fields of the selected group. A [custom preview template](https://sveltiacms.app/docs/api/preview-templates) still gets the whole entry.
+- The selected group is remembered for the collection or file until you reload the CMS, so the next entry opens on the same tab.
+- The folder picker of [nested entries](https://sveltiacms.app/docs/collections/entries/nested) is shown in the first group.
+- You can switch groups with the arrow keys once a tab has focus.
+
+A tab is shown in red with a dot when one of its fields is invalid in the pane’s locale. If a save fails, the editor switches to the first group with an error, unless the current group has one. Selecting an error in the [Validation panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#validation-panel) also switches to the group of the field.
+
+### Using Fieldsets in a Group
+
+A [fieldset](https://sveltiacms.app/docs/fieldsets) can be included in the fields of a group like in any other list of fields. Its fields belong to the group it’s included in, and a read-only or hidden group applies to them as well.
+
+### Editing Field Groups
+
+The [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor#field-groups) can group the fields of a collection, file or singleton, add and delete groups, and move fields between them.
+
+### Compatibility
+
+Field groups are a Sveltia CMS feature. Netlify/Decap CMS doesn’t support the `field_groups` option, so a configuration that uses it won’t work there.
+
+Source: https://sveltiacms.app/docs/field-groups

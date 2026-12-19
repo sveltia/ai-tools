@@ -6,9 +6,17 @@ Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 ## Content Editor
 
-Sveltia CMS provides a powerful Content Editor that allows users to create and modify content entries stored in their Git repository. This document outlines the key features and functionalities of the Content Editor.
+Sveltia CMS provides a powerful Content Editor that allows users to create and modify content entries stored in their Git repository. This page outlines its layout and main features.
 
 ![The Content Editor with a blog post in the Edit Pane on the left and a live preview on the right](https://sveltiacms.app/images/landing/entry-editor-light.webp?20261016)
+
+The following pages cover the rest of the Content Editor:
+
+- [Sidebar](https://sveltiacms.app/docs/ui/content-editor/sidebar): the validation, history, slug, backlinks and other panels
+- [Drafts and Revisions](https://sveltiacms.app/docs/ui/content-editor/drafts): auto-saved drafts, reverting, restoring and clearing fields, and comparing and restoring earlier revisions
+- [Saving and Deleting](https://sveltiacms.app/docs/ui/content-editor/saving): save options, conflict resolution and deleting entries
+- [Linking to the Editor](https://sveltiacms.app/docs/ui/content-editor/links): opening entries and pre-filling new ones with URL query parameters
+- [Preview Pane](https://sveltiacms.app/docs/ui/content-editor/previews): customizing or disabling previews and the second pane
 
 ### Features
 
@@ -16,7 +24,7 @@ The Content Editor includes the following features to enhance the content creati
 
 #### Two-Pane Interface
 
-If the [Preview Pane](#preview-pane) or [i18n support](#i18n-support) is enabled, the Content Editor interface splits into two panes. By default, the Edit Pane is displayed on the left side and the Preview Pane on the right, so users can see a live preview of the content while editing.
+If the [Preview Pane](https://sveltiacms.app/docs/ui/content-editor/previews) or [i18n support](#i18n-support) is enabled, the Content Editor interface splits into two panes. By default, the Edit Pane is displayed on the left side and the Preview Pane on the right, so users can see a live preview of the content while editing.
 
 If the UI language is set to a right-to-left (RTL) language, the arrangement is reversed. That’s why the CMS UI calls them the first and second panes rather than the left and right panes.
 
@@ -26,21 +34,69 @@ The two-pane interface includes the following features:
 - **Swappable Panes**: The small swap button in the middle of the divider switches the two panes around, so the Preview Pane can be on the left and the Edit Pane on the right. The arrangement is remembered per collection, along with the pane widths, and stays in effect until the panes are swapped back. So if the panes appear on the “wrong” side, this is why. Click the button again to restore the default order.
 - **Scroll Synchronization**: When editing long entries, Sveltia CMS synchronizes the scroll position between the Edit Pane and the Preview Pane. This helps users see how the content will look as they write, without having to manually scroll both sections.
 - **Click-to-Highlight**: Clicking on a field in the Preview Pane highlights the corresponding field in the Edit Pane. If the field is collapsed in the Edit Pane, it will automatically expand when clicked in the Preview Pane. This feature makes it easy to locate and edit specific fields based on their appearance in the preview. Moving the pointer over the preview shades the field that a click would highlight, so users can tell which parts of the preview are linked to a field.
-- **Optional Second Pane**: Users who prefer to edit at full width can hide the second pane with the Show Second Pane option in the editor menu. The preview is still available then, as a Preview tab in the pane header. The pane layout is remembered and restored when the pane is shown again. See [User Settings](#user-settings) for details. Developers can also turn the second pane off for everyone; see [Disabling the Second Pane](#disabling-the-second-pane).
+- **Optional Second Pane**: Users who prefer to edit at full width can hide the second pane with the Show Second Pane option in the editor menu. The preview is still available then, as a Preview tab in the pane header. The pane layout is remembered and restored when the pane is shown again. See [User Settings](#user-settings) for details. Developers can also turn the second pane off for everyone; see [Disabling the Second Pane](https://sveltiacms.app/docs/ui/content-editor/previews#disabling-the-second-pane).
+
+#### User Settings
+
+End-users can control the editor layout in the CMS UI using the menu located at the top-right corner of the editor interface. These preferences are saved in the browser, allowing users to maintain their preferred layout across sessions.
+
+- **Show Second Pane**: Shows or hides the [second pane](#two-pane-interface), giving the Edit Pane the full width of the editor when it’s off. The option is unavailable when there’s nothing to put in the second pane — that is, when the entry has neither a preview nor a second locale — or when the second pane is [disabled](https://sveltiacms.app/docs/ui/content-editor/previews#disabling-the-second-pane) in the configuration. The pane layout is remembered per collection and restored when the option is turned back on, including any width set by dragging the divider and whether the panes have been swapped.
+- **Show Preview**: Chooses whether the preview is shown. It appears in the second pane, or as a Preview tab in the pane header while the second pane is hidden. When [i18n support](#i18n-support) is enabled, turning it off puts another locale’s Edit Pane in the second pane instead.
+- **Sync Scrolling**: Turns scroll synchronization between the two panes on or off. This is enabled by default.
+
+Sync Scrolling only takes effect while the second pane is visible, so it’s unavailable when Show Second Pane is turned off.
+
+These are display preferences only. To disable previews or the second pane for everyone, use the configuration options described under [Disabling Previews](https://sveltiacms.app/docs/ui/content-editor/previews#disabling-previews) and [Disabling the Second Pane](https://sveltiacms.app/docs/ui/content-editor/previews#disabling-the-second-pane).
 
 #### Sidebar
 
-The Content Editor includes a sidebar that provides additional information and tools related to the content being edited. On a small screen, where the sidebar doesn’t fit, its panels are listed in the 3-dot menu and open in a sheet at the bottom of the screen. There are five panels:
+The Content Editor includes a sidebar that provides additional information and tools related to the content being edited. It has the following panels:
 
-- **Validation**: Shows any [field validation](https://sveltiacms.app/docs/fields#field-validation) errors in the content. Clicking an error highlights the corresponding field in the editor. Results appear when an entry is saved. The Validate button in the panel header checks the entry at any time against every rule, including the [required fields](https://sveltiacms.app/docs/workflows/editorial#required-fields) that an Editorial Workflow draft can be saved without. This way, users can see what’s still missing before the entry can be published.
-- **History**: Shows the commit history of the current content file. Each commit is listed with its author and date, and with the first line of its message when the [`prompt_commit_messages`](https://sveltiacms.app/docs/backends#prompting-for-commit-messages) option is enabled. Without it, the messages the CMS writes for an entry are all the same, so they’re not shown. Clicking a commit shows a diff view of the changes made in that commit on the Git provider. Git providers don’t follow a file across a rename, so the commits made before an entry’s slug changed are only listed if the entry redirects from its earlier URL with a [redirect property](https://sveltiacms.app/docs/collections/entries/previews#redirects), e.g. `aliases`, which the CMS adds when the slug changes and the collection has the `preview_path` option. This panel is not available while using the [local development workflow](https://sveltiacms.app/docs/workflows/local).
-- **Conversation**: Holds comments about the entry. This panel only appears when [Sveltia CMS Additions](https://sveltiacms.app/docs/additions) is installed. See [Conversation Panel](https://sveltiacms.app/docs/additions/collaboration#conversation-panel) for details.
-- **Slug**: Shows the entry’s slug and lets users edit it. See [Slug Panel](#slug-panel) for details.
-- **Backlinks**: Shows all the content files that reference the current content file via [Relation fields](https://sveltiacms.app/docs/fields/relation). Clicking a backlink opens the referenced content file in the editor. For example, users can see all blog posts that reference a specific author or tag, which can be useful for quickly navigating between related content.
+- [Validation](https://sveltiacms.app/docs/ui/content-editor/sidebar#validation-panel): shows field validation errors
+- [History](https://sveltiacms.app/docs/ui/content-editor/sidebar#history-panel): lists the commits that changed the entry
+- [Conversation](https://sveltiacms.app/docs/ui/content-editor/sidebar#conversation-panel): holds comments about the entry, with Sveltia CMS Additions
+- [Slug](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel): shows the entry’s slug and lets users edit it
+- [Backlinks](https://sveltiacms.app/docs/ui/content-editor/sidebar#backlinks-panel): lists the entries that reference this one
+- [AI Assistant](https://sveltiacms.app/docs/ui/content-editor/sidebar#ai-assistant-panel): lets users chat with an AI model about the entry
 
-More panels may be added in the future.
+See [Sidebar](https://sveltiacms.app/docs/ui/content-editor/sidebar) for details.
 
-#### Auto-Saving Drafts
+#### I18n Support
+
+If [internationalization](https://sveltiacms.app/docs/i18n) (i18n) is enabled in the Sveltia CMS configuration, the Content Editor provides support for managing translations of the content. Users can switch between different language versions of the content being edited, making it easy to create and maintain multilingual sites.
+
+- **Language Switcher**: A language switcher is available in the editor interface, allowing users to select the desired language for editing and preview. If there are any errors or missing translations, they will be indicated in the switcher.
+- **Translate Button**: A Translate button is provided to translate all or specific text-type fields using a third-party [translation service](https://sveltiacms.app/docs/integrations/ai/translation). This feature can help speed up the process of creating translations for the content.
+- **Copy Button**: A Copy button is available to copy content from one language version to another, facilitating the translation process.
+
+See also [Editor Pane Locale](https://sveltiacms.app/docs/ui/content-editor/links#editor-pane-locale) for setting the editor pane locale via URL.
+
+#### View on Live Site
+
+The 3-dot menu in the Content Editor includes a View on Live Site option. This allows users to quickly open the live version of the entry being edited, making it easy to check how the current content appears on the actual website.
+
+#### View Source
+
+When Developer Mode is enabled, the 3-dot menu in the Content Editor provides a View Source option. This allows users to quickly open the source file of the entry or asset in the Git repository, making it easy to review or edit the raw content.
+
+#### Keyboard Shortcuts
+
+Sveltia CMS includes several keyboard shortcuts to enhance productivity while editing content.
+
+- Save an entry: `Ctrl+S` (Windows/Linux) or `Command+S` (macOS)
+- Cancel entry editing: `Escape`
+
+Standard keyboard shortcuts are also available in the Markdown editor, including `Ctrl+B`/`Command+B` for bold text, `Ctrl+I`/`Command+I` for italics, `Ctrl+K`/`Command+K` to insert a link and `Tab` to indent a list item. The bold, italic and link shortcuts work in both the rich text and raw Markdown editing modes. `Ctrl+Shift+V`/`Command+Shift+V` (`Command+Option+Shift+V` in Safari) [pastes the text on the clipboard as Markdown](https://sveltiacms.app/docs/fields/richtext#editor), converting it to formatted content in the rich text mode.
+
+Source: https://sveltiacms.app/docs/ui/content-editor
+
+---
+
+## Drafts and Revisions
+
+The Content Editor keeps your work safe while you edit and lets you go back to earlier content. Unsaved changes are backed up in the browser, fields can be reverted, restored or cleared, and any earlier revision of an entry can be compared and restored.
+
+### Auto-Saving Drafts
 
 When creating or editing content, Sveltia CMS automatically saves draft backups in the browser. This ensures that work is not lost if the user accidentally navigates away from the page or the browser crashes. Drafts are saved shortly after each change, and can be restored when the user returns.
 
@@ -48,7 +104,7 @@ Backups also work [offline](https://sveltiacms.app/docs/ui#working-offline).
 
 Auto-saving drafts can be disabled in User Preferences. Unsaved drafts are then no longer listed or restored.
 
-##### Unsaved Drafts
+#### Unsaved Drafts
 
 Drafts that haven’t been saved to the repository are listed under **Unsaved Drafts** at the top of their collection’s [entry list](https://sveltiacms.app/docs/ui/content-library#entry-list), with a **Not Saved** badge. The list includes both new entries and changes to existing entries. Hover over the badge to see when the draft was last edited.
 
@@ -61,7 +117,7 @@ In a file collection, the files are listed as usual, and any file with unsaved c
 
 Drafts are only stored in the browser they were written in. They aren’t shared with your other devices or with other users.
 
-##### Restoring a Backup
+#### Restoring a Backup
 
 When you open an entry or file with a backup, a dialog asks whether to restore the backup or discard it. The dialog doesn’t hide the entry: you can drag it by its title bar to move it out of the way, then scroll through the entry as it is now to compare it with your backup. The entry is read-only until you answer, so a restore can’t overwrite any new edits. To decide later, close the editor.
 
@@ -73,7 +129,7 @@ If someone else has saved the entry since the backup was made, restoring it does
 
 If the CMS configuration has changed since the backup was made, the dialog always appears, even for drafts in the Unsaved Drafts list, and includes a warning. Some of the content may be missing or no longer fit the fields. For example, the content of a locale that has been removed is left out. Review the entry before saving it.
 
-#### Revert, Restore and Clear
+### Revert, Restore and Clear
 
 The Content Editor offers three ways to start over, side by side in the 3-dot menus:
 
@@ -99,103 +155,58 @@ The items of a [List](https://sveltiacms.app/docs/fields/list) field with the `a
 
 With [i18n](https://sveltiacms.app/docs/i18n) enabled, restoring or clearing a field in the default locale does the same in the other locales where the field is duplicated. In another locale, only the fields that can be translated there are changed.
 
-#### Slug Panel
+### Comparing and Restoring Revisions
 
-An entry’s slug is the identifier that appears in its filename and, in most setups, in its URL on the live site. It’s usually [generated from a template](https://sveltiacms.app/docs/collections/entries/slugs#entry-slugs), such as the entry’s title.
+Every commit that changed an entry is a revision of it, whether it was saved in the CMS or not. Click a commit in the [History panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#history-panel) to open the Revisions dialog, where you can see what changed and bring an earlier version back. It works with the GitHub, GitLab, Gitea and Forgejo backends.
 
-The slug is shown in the Slug panel of the [sidebar](#sidebar), which can also be opened with the Edit Slug option in the 3-dot menu.
+#### Comparing Revisions
 
-The slug is shown as read-only text, with a pencil button to edit it. While it’s being edited, it’s checked as the user types. A slug:
+The dialog opens on the commit you clicked, compared with the revision before it.
 
-- cannot contain slashes or whitespace
-- cannot already be in use by another entry in the same collection, including entries awaiting review under the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) and any other file stored in the collection folder — such as an entry the collection’s [`filter`](https://sveltiacms.app/docs/collections/entries/listings#filtering-entries) option leaves out, or one belonging to another collection sharing the folder
-- must match the collection’s [`pattern` slug option](https://sveltiacms.app/docs/collections/entries/slugs#making-slugs-editable), if any
+- Move between revisions with the slider or the **Previous** and **Next** buttons.
+- Turn on **Compare any two revisions** to choose any two with the slider’s two handles: From, the older revision, and To, the newer one.
+- The summary shows each revision’s author, date and full commit message. The revision that matches the saved entry is marked **Current revision**.
+- If you have unsaved changes, they come last, after the newest saved revision, so you can compare your edits with any revision. They’re already in the editor, so there’s nothing to restore.
+- With [Developer Mode](https://sveltiacms.app/docs/ui#developer-mode) enabled, a button next to the restore button, e.g. **View on GitHub**, opens the commit on the Git provider.
 
-Press Enter or click the check mark button to apply the slug, or press Escape to cancel. Whatever is typed is normalized with the site’s [global slug options](https://sveltiacms.app/docs/collections/entries/slugs#global-slug-options). If the collection has a [`hint` slug option](https://sveltiacms.app/docs/collections/entries/slugs#making-slugs-editable), it’s shown at the top of the panel.
+The changes are shown side by side, the older revision on the left and the newer one on the right. Each field is listed under its label, with removed words highlighted in red and added words in green.
 
-In a new entry, if the slug generated from the template is already used by another entry, a number is added to it, and a note below the slug says so. Users can edit the slug to choose another one, unless the collection’s [`editable` slug option](https://sveltiacms.app/docs/collections/entries/slugs#making-slugs-editable) prevents it.
+- Long text, such as Markdown, is compared line by line, then word by word within each changed line. Text in languages written without spaces, such as Japanese and Chinese, is compared word by word too.
+- [File](https://sveltiacms.app/docs/fields/file) and [Image](https://sveltiacms.app/docs/fields/image) fields also show a thumbnail of the file on each side, as long as the file is still in the repository.
+- Unchanged fields are hidden. Turn on **Show unchanged fields** to see them.
+- With [i18n](https://sveltiacms.app/docs/i18n) enabled, each locale is compared separately.
 
-If entry slugs are [localized](https://sveltiacms.app/docs/i18n/slugs), the panel has a section for each locale, like the Validation panel. Otherwise, there’s a single slug shared by every locale.
+#### Restoring a Revision
 
-##### New Entries
+Click **Restore This Revision** to load the revision into the editor. When comparing any two revisions, the button reads **Restore “From” Revision** and restores the older one.
 
-In a new entry, the panel shows the slug the entry will be saved with. It follows the entry’s content as it is edited.
+The values come back as unsaved changes. Check them in the preview, then save the entry to keep them, or use [Revert All Changes](#revert-restore-and-clear) to back out. Saving makes a new commit, so nothing in the history is lost. Git providers offer no way to revert a single commit, so restoring always works this way.
 
-- A slug containing a date and time, such as `{{year}}-{{month}}-{{day}}-{{slug}}`, is shown with the [entry date](https://sveltiacms.app/docs/collections/entries/slugs#slug-template-tags) once its date field is filled in. Until then, or if the collection has no such field, it’s shown with the current date and time, and gets the date and time of the save.
-- A random ID, such as `{{uuid_short}}`, is kept until the entry is saved, so the entry is saved with the slug shown.
+- If the entry has unsaved changes, you’re asked to confirm first, since restoring replaces them.
+- The current revision can’t be restored, as there’s nothing to bring back. Nor can any revision of an entry you can’t edit, e.g. a read-only entry.
+- Only the content is restored. The entry’s slug, file path and [manual sort order](https://sveltiacms.app/docs/collections/entries/operations#reordering-entries) stay as they are now.
+- With i18n enabled, a locale the revision has is turned on again if it’s been turned off since. A locale added since keeps its content, except for fields that hold the same value in every locale, which take the restored value.
+- In a [single-file collection](https://sveltiacms.app/docs/collections/entries/single-file), an entry is found in an older revision by its `identifier_field` value. If that has changed since, or other entries have the same one, the revision can’t be restored.
 
-Once a user gives a custom slug with the pencil button, it no longer follows the entry’s content. To go back to the generated slug, edit the slug and empty it.
+#### Configuration Changes
 
-If the collection is configured to [have users type the slug](https://sveltiacms.app/docs/collections/entries/slugs#having-users-type-the-slug), the panel shows a regular text field instead. It opens by itself when a user creates an entry, and the entry can’t be saved until a slug has been entered.
+The fields may have changed since a revision was saved. Restoring follows the current configuration, and a notice in the dialog lists the fields affected:
 
-##### Saved Entries
+- A field added since keeps its current value, as the revision has none.
+- A field whose type has changed keeps its current value if the old value can’t be converted to the new type.
+- A value no field holds now, e.g. that of a field or subfield removed or renamed since, isn’t restored, because saving would write it back to the file. The comparison lists it under **No longer in the configuration**, so you can still copy it.
 
-In a saved entry, the pencil button renames the entry. The new slug takes effect when the entry is saved, and saving does three things in a single commit:
+If a revision’s files can’t be read with the current configuration, e.g. after the collection’s file format has changed, the text of the files is compared instead, and the revision can’t be restored.
 
-- **Renames the file.** The entry moves to the file path matching its new slug. Git records this as a rename, so the file’s history is preserved.
+Source: https://sveltiacms.app/docs/ui/content-editor/drafts
 
-  For a nested entry, its folder is renamed instead, and everything below it moves along: the entries stored there and, with [entry-relative media](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders), the files of each [page bundle](https://sveltiacms.app/docs/collections/entries/nested#nesting-page-bundles). The entry keeps its place in the tree. Renaming never files it under a different parent; that’s what the [Parent Folder](https://sveltiacms.app/docs/collections/entries/nested#moving-entries) field is for.
+---
 
-- **Adds a redirect.** If the collection has a [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) option, the entry’s previous URL is recorded in its data so the framework can redirect visitors from the old URL to the new one. See [Redirects](https://sveltiacms.app/docs/collections/entries/previews#redirects).
-- **Updates references.** Every entry that points at this one through a [Relation field](https://sveltiacms.app/docs/fields/relation) is rewritten to reference the new slug, so no links between entries are left dangling. The Backlinks panel of the [sidebar](#sidebar) shows which entries will be updated before saving.
-
-In a collection with [nested entries](https://sveltiacms.app/docs/collections/entries/nested) where every entry is stored as an index file, the folder holding an entry is what identifies it. So the panel shows that folder’s name, rather than the path leading to it, with a Rename Folder button. The folder is shared by every locale unless the slugs are localized.
-
-A name is only in the way if another folder in the same parent already uses it, so the same name can appear elsewhere in the tree. Upper and lower case aren’t told apart in that check, because a repository is often checked out on a file system that treats `Docs` and `docs` as the same folder. The rules differ slightly from a slug’s. Spaces are allowed and become hyphens, while a name is rejected if it:
-
-- starts with a dot, which would hide the folder
-- has no letters or numbers left after normalization
-
-The slug of a saved entry is shown without the pencil button where it can’t meaningfully change:
-
-- in a collection that doesn’t allow it with the [`editable` slug option](https://sveltiacms.app/docs/collections/entries/slugs#making-slugs-editable)
-- on an entry awaiting deletion under the Editorial Workflow
-- in a collection with nested entries where entries don’t share one filename — with `subfolders: false`, or without the [`meta.path.index_file`](https://sveltiacms.app/docs/collections/entries/nested#choosing-a-parent-folder) option. There, an entry is identified by its whole path below the collection folder, and no part of that path belongs to the entry alone.
-
-The panel isn’t available for entries in [file and singleton collections](https://sveltiacms.app/docs/collections/files), whose filenames are fixed in the configuration, or for [Hugo’s special index file](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file).
-
-#### Deleting an Entry
-
-The Delete Entry option in the 3-dot menu removes a saved entry along with the files in its [entry-relative media folder](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders), if it has one. When entries are files sharing a folder, a file another entry also uses is kept, such as an image a duplicated entry still points to.
-
-Every entry that points at it through a [Relation field](https://sveltiacms.app/docs/fields/relation) is updated in the same commit, so no reference is left dangling. The confirmation dialog says how many entries will be updated. It refuses the deletion if clearing a reference would leave a required field empty or a multi-select field short of its minimum, and lists the entries and fields in the way. See [Cascading Deletions](https://sveltiacms.app/docs/fields/relation#cascading-deletions).
-
-Under the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the deletion is staged in a pull request instead of being committed right away.
-
-The option isn’t offered in [file and singleton collections](https://sveltiacms.app/docs/collections/files), or in collections where [entry deletion is disabled](https://sveltiacms.app/docs/collections/entries/operations#disabling-creation-and-deletion). To delete several entries at once, [select them in the entry list](https://sveltiacms.app/docs/ui/content-library#bulk-actions).
-
-#### View on Live Site
-
-The 3-dot menu in the Content Editor includes a View on Live Site option. This allows users to quickly open the live version of the entry being edited, making it easy to check how the current content appears on the actual website.
-
-#### View Source
-
-When Developer Mode is enabled, the 3-dot menu in the Content Editor provides a View Source option. This allows users to quickly open the source file of the entry or asset in the Git repository, making it easy to review or edit the raw content.
-
-#### I18n Support
-
-If [internationalization](https://sveltiacms.app/docs/i18n) (i18n) is enabled in the Sveltia CMS configuration, the Content Editor provides support for managing translations of the content. Users can switch between different language versions of the content being edited, making it easy to create and maintain multilingual sites.
-
-- **Language Switcher**: A language switcher is available in the editor interface, allowing users to select the desired language for editing and preview. If there are any errors or missing translations, they will be indicated in the switcher.
-- **Translate Button**: A Translate button is provided to translate all or specific text-type fields using a third-party [translation service](https://sveltiacms.app/docs/integrations/ai/translation). This feature can help speed up the process of creating translations for the content.
-- **Copy Button**: A Copy button is available to copy content from one language version to another, facilitating the translation process.
-
-See also the [Linking to Content Editor](#linking-to-content-editor) section for information on setting the editor pane locale via URL.
-
-#### Keyboard Shortcuts
-
-Sveltia CMS includes several keyboard shortcuts to enhance productivity while editing content.
-
-- Save an entry: `Ctrl+S` (Windows/Linux) or `Command+S` (macOS)
-- Cancel entry editing: `Escape`
-
-Standard keyboard shortcuts are also available in the Markdown editor, including `Ctrl+B`/`Command+B` for bold text, `Ctrl+I`/`Command+I` for italics, `Ctrl+K`/`Command+K` to insert a link and `Tab` to indent a list item. The bold, italic and link shortcuts work in both the rich text and raw Markdown editing modes. `Ctrl+Shift+V`/`Command+Shift+V` (`Command+Option+Shift+V` in Safari) [pastes the text on the clipboard as Markdown](https://sveltiacms.app/docs/fields/richtext#editor), converting it to formatted content in the rich text mode.
-
-### Linking to Content Editor
+## Linking to the Editor
 
 Sveltia CMS supports linking directly to specific states of the Content Editor using URL query parameters. This can be useful for sharing links to specific entries or pre-filling fields when creating new entries.
 
-#### Opening Specific Entries
+### Opening Specific Entries
 
 Links can point directly to the Content Editor for a specific entry in an [entry collection](https://sveltiacms.app/docs/collections/entries) using the following URL format:
 
@@ -215,7 +226,7 @@ https://YOUR_DOMAIN/admin/#/edit/COLLECTION_NAME/ENTRY_ID
 
 Sveltia CMS accepts it too and redirects to the URL above, so any link already shared keeps working. Use the full format for new links.
 
-#### Dynamic Default Values
+### Dynamic Default Values
 
 Sveltia CMS supports dynamic default values passed with URL query parameters. This allows pre-filling certain fields when creating new entries in an [entry collection](https://sveltiacms.app/docs/collections/entries).
 
@@ -323,7 +334,7 @@ The following URL will open the new entry editor with the `title`, `author.name`
 https://example.com/admin/#/collections/posts/new?title=My%20First%20Post&author.name=John%20Doe&body=Hello%2C%20world!
 ```
 
-#### Editor Pane Locale
+### Editor Pane Locale
 
 By default, Sveltia CMS uses the default locale for the Content Editor pane. However, a different locale can be specified for the editor pane using a URL query parameter when [i18n support](https://sveltiacms.app/docs/i18n) is enabled.
 
@@ -341,7 +352,7 @@ https://YOUR_DOMAIN/admin/#/collections/COLLECTION_NAME/new?_locale=fr
 
 The query parameter can be combined with [dynamic default values](#dynamic-default-values) to pre-fill field values via URL.
 
-#### Entry Slug
+### Entry Slug
 
 When creating a new entry, a slug can also be given with the `_slug` query parameter. For example:
 
@@ -351,50 +362,220 @@ https://YOUR_DOMAIN/admin/#/collections/COLLECTION_NAME/new?title=My%20First%20P
 
 The slug is only used if the collection allows users to edit the slug when creating an entry, which is the default. See [Making Slugs Editable](https://sveltiacms.app/docs/collections/entries/slugs#making-slugs-editable).
 
-It shows up in the [Slug panel](#slug-panel) like a slug typed by the user, and it’s checked the same way when the entry is saved. If slugs are localized, it applies to the default locale.
+It shows up in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel) like a slug typed by the user, and it’s checked the same way when the entry is saved. If slugs are localized, it applies to the default locale.
 
-### Saving Behavior
+Source: https://sveltiacms.app/docs/ui/content-editor/links
 
-#### Save and Publish Options
+---
 
-When the `skip_ci` backend option is enabled, the Save button in the Content Editor has a dropdown menu that allows users to choose between two saving options. See the [Disabling Automatic Deployments](https://sveltiacms.app/docs/deployments#disabling-automatic-deployments) section for more details.
+## Preview Pane
 
-#### Auto-Close Editor
+Sveltia CMS offers several options for customizing and controlling the real-time preview feature in the Content Editor.
 
-When a user saves changes, the Content Editor automatically closes the editing interface and returns to the collection or file list. This streamlines the workflow by reducing the number of clicks needed to return to the main interface after saving. Users who prefer to stay in the editor after saving can change this behavior in User Preferences.
+The options on this page apply to everyone. Users can also hide the preview or the second pane for themselves; see [User Settings](https://sveltiacms.app/docs/ui/content-editor#user-settings).
 
-#### Conflict Resolution
+### Customizing Previews
 
-Several people can work on a site at the same time. Sveltia CMS keeps an eye on the repository so that a change one of them pushes isn’t lost when another saves over it:
+Without customization, the Preview Pane uses the default styles and templates provided by Sveltia CMS. This is because the CMS cannot determine how the site is built due to its framework-agnostic, headless nature. The default preview is a basic rendering of the content and may differ from the live site’s appearance.
 
-- **When a user opens an entry**, the branch is checked for new commits, so they start from the entry as it is, not as it was when they signed in.
-- **While a user edits**, the check is repeated every minute and whenever they come back to the tab. It’s a single small request to the backend, and only files that have actually changed are fetched. So the entry and asset lists follow the repository without a reload.
+However, developers can customize it to better match the live site’s appearance and behavior. This can be done by providing custom styles and templates for the Preview Pane.
 
-  If someone changes the entry that is open, a notice appears at the top of the editor saying who changed it and when. Reload Entry starts over from their version, after asking if there are unsaved changes. Dismissing the notice lets the user carry on with their own.
+- [Custom Preview Styles](https://sveltiacms.app/docs/api/preview-styles): Register custom CSS styles for the Preview Pane, allowing for better visual fidelity with the live site.
+- [Custom Preview Templates](https://sveltiacms.app/docs/api/preview-templates): Create custom preview templates for specific collections or files, allowing for tailored preview experiences.
 
-- **When a user saves**, the branch is checked once more. If the entry has been changed or deleted since it was opened, a dialog says so, and nothing is written until the user chooses Save Anyway. Saving over a change replaces it with theirs; saving a deleted entry creates it again.
-- **On GitHub**, the commit also names the branch head it expects, so a commit against a branch that moved in the last moment is refused by GitHub rather than applied. Sveltia CMS then explains what happened, and saving again picks the other change up first.
+Currently, there is no simple way to embed the development server’s rendered pages in the Preview Pane. We are exploring the possibility of adding live preview functionality in [issue #169](https://github.com/sveltia/sveltia-cms/issues/169).
 
-Under the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), an unpublished entry lives on a branch named after the entry, not after the editor. So two people working on the same entry share it.
+### Disabling Previews
 
-That branch is checked when the entry is saved. If the entry has been changed on it since the draft was opened, the same dialog appears, and nothing is written until the user chooses Save Anyway. A push to the branch at the last moment is caught too:
+Previews are enabled by default. You can disable them at the following levels:
 
-- On GitHub, the commit names the commit the entry was loaded or saved at, so GitHub refuses the save in the same way.
-- Gitea and Forgejo can’t be told what to build on. Instead, the CMS checks that the branch still points at that commit right before saving, and refuses the save otherwise. Saving again reads the entry back first.
+#### Global
 
-A conflict with the configured branch itself, if any, is dealt with when the entry is published. Publishing also checks that the pull request holds nothing the CMS hasn’t shown; see [Checks Before Publishing](https://sveltiacms.app/docs/workflows/editorial#checks-before-publishing).
+Add the following configuration to the top level of the `config.yml` file:
 
-The checks made while an entry is open watch the configured branch only. So a colleague’s commit to a shared workflow branch is caught at the point of saving, rather than reported in the editor beforehand.
+```yaml YAML
+editor:
+  preview: false
+```
 
-Changes made to the same entry in the [local development workflow](https://sveltiacms.app/docs/workflows/local) aren’t detected at all.
+```toml TOML
+[editor]
+preview = false
+```
+
+```json JSON
+{
+  "editor": {
+    "preview": false
+  }
+}
+```
+
+```js JavaScript
+{
+  editor: {
+    preview: false,
+  },
+}
+```
+
+#### Collection-Level
+
+Add the same `editor` option to a specific collection in the `config.yml` file:
+
+```yaml YAML
+collections:
+  - name: blog
+    label: Blog
+    folder: /content/blog
+    editor:
+      preview: false
+```
+
+```toml TOML
+[[collections]]
+name = "blog"
+label = "Blog"
+folder = "/content/blog"
+[collections.editor]
+preview = false
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "blog",
+      "label": "Blog",
+      "folder": "/content/blog",
+      "editor": {
+        "preview": false
+      }
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: "blog",
+      label: "Blog",
+      folder: "/content/blog",
+      editor: {
+        preview: false,
+      },
+    },
+  ],
+}
+```
+
+#### File-Level
+
+Add the same `editor` option to a specific file in the `config.yml` file:
+
+```yaml YAML
+files:
+  - name: about
+    label: About Page
+    file: /content/about.md
+    editor:
+      preview: false
+```
+
+```toml TOML
+[[files]]
+name = "about"
+label = "About Page"
+file = "/content/about.md"
+[files.editor]
+preview = false
+```
+
+```json JSON
+{
+  "files": [
+    {
+      "name": "about",
+      "label": "About Page",
+      "file": "/content/about.md",
+      "editor": {
+        "preview": false
+      }
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  files: [
+    {
+      name: "about",
+      label: "About Page",
+      file: "/content/about.md",
+      editor: {
+        preview: false,
+      },
+    },
+  ],
+}
+```
+
+#### Field-Level
+
+Add the `preview` option to a specific field in the `config.yml` file:
+
+```yaml YAML
+fields:
+  - name: body
+    label: Body
+    widget: richtext
+    preview: false
+```
+
+```toml TOML
+[[fields]]
+name = "body"
+label = "Body"
+widget = "richtext"
+preview = false
+```
+
+```json JSON
+{
+  "fields": [
+    {
+      "name": "body",
+      "label": "Body",
+      "widget": "richtext",
+      "preview": false
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fields: [
+    {
+      name: "body",
+      label: "Body",
+      widget: "richtext",
+      preview: false,
+    },
+  ],
+}
+```
 
 ### Disabling the Second Pane
 
-By default, the Content Editor shows a [second pane](#two-pane-interface) next to the Edit Pane whenever there’s something to put in it: the preview, or another locale’s Edit Pane when [i18n support](#i18n-support) is enabled.
+By default, the Content Editor shows a [second pane](https://sveltiacms.app/docs/ui/content-editor#two-pane-interface) next to the Edit Pane whenever there’s something to put in it: the preview, or another locale’s Edit Pane when [i18n support](https://sveltiacms.app/docs/ui/content-editor#i18n-support) is enabled.
 
 To keep the editor to a single pane for everyone, set the `second_pane` option to `false`. Users then can’t turn the second pane on with the Show Second Pane option in the editor menu.
 
-The preview, unless [disabled](#disabling-previews), stays available in the single pane. A Preview tab appears in the pane header, after the locale tabs, or next to an Edit tab if the entry has a single locale. Other locales are edited by switching the pane to them with the [language switcher](#i18n-support).
+The preview, unless [disabled](#disabling-previews), stays available in the single pane. A Preview tab appears in the pane header, after the locale tabs, or next to an Edit tab if the entry has a single locale. Other locales are edited by switching the pane to them with the [language switcher](https://sveltiacms.app/docs/ui/content-editor#i18n-support).
 
 To turn off the second pane globally, add the following configuration to the top level of the `config.yml` file:
 
@@ -474,215 +655,138 @@ second_pane = false
 }
 ```
 
-### Preview Pane
+Source: https://sveltiacms.app/docs/ui/content-editor/previews
 
-Sveltia CMS offers several options for customizing and controlling the real-time preview feature in the Content Editor.
+---
 
-#### Customizing Previews
+## Saving and Deleting
 
-Without customization, the Preview Pane uses the default styles and templates provided by Sveltia CMS. This is because the CMS cannot determine how the site is built due to its framework-agnostic, headless nature. The default preview is a basic rendering of the content and may differ from the live site’s appearance.
+This page covers what happens when you save or delete an entry in the Content Editor, including how Sveltia CMS keeps one person’s changes from overwriting another’s.
 
-However, developers can customize it to better match the live site’s appearance and behavior. This can be done by providing custom styles and templates for the Preview Pane.
+### Save and Publish Options
 
-- [Custom Preview Styles](https://sveltiacms.app/docs/api/preview-styles): Register custom CSS styles for the Preview Pane, allowing for better visual fidelity with the live site.
-- [Custom Preview Templates](https://sveltiacms.app/docs/api/preview-templates): Create custom preview templates for specific collections or files, allowing for tailored preview experiences.
+When the `skip_ci` backend option is enabled, the Save button in the Content Editor has a dropdown menu that allows users to choose between two saving options. See the [Disabling Automatic Deployments](https://sveltiacms.app/docs/deployments#disabling-automatic-deployments) section for more details.
 
-Currently, there is no simple way to embed the development server’s rendered pages in the Preview Pane. We are exploring the possibility of adding live preview functionality in [issue #169](https://github.com/sveltia/sveltia-cms/issues/169).
+### Auto-Close Editor
 
-#### Disabling Previews
+When a user saves changes, the Content Editor automatically closes the editing interface and returns to the collection or file list. This streamlines the workflow by reducing the number of clicks needed to return to the main interface after saving. Users who prefer to stay in the editor after saving can change this behavior in User Preferences.
 
-Previews are enabled by default. You can disable them at the following levels:
+### Conflict Resolution
 
-##### Global
+Several people can work on a site at the same time. Sveltia CMS keeps an eye on the repository so that a change one of them pushes isn’t lost when another saves over it:
 
-Add the following configuration to the top level of the `config.yml` file:
+- **When a user opens an entry**, the branch is checked for new commits, so they start from the entry as it is, not as it was when they signed in.
+- **While a user edits**, the check is repeated every minute and whenever they come back to the tab. It’s a single small request to the backend, and only files that have actually changed are fetched. So the entry and asset lists follow the repository without a reload.
 
-```yaml YAML
-editor:
-  preview: false
-```
+  If someone changes the entry that is open, a notice appears at the top of the editor saying who changed it and when. Reload Entry starts over from their version, after asking if there are unsaved changes. Dismissing the notice lets the user carry on with their own.
 
-```toml TOML
-[editor]
-preview = false
-```
+- **When a user saves**, the branch is checked once more. If the entry has been changed or deleted since it was opened, a dialog says so, and nothing is written until the user chooses Save Anyway. Saving over a change replaces it with theirs; saving a deleted entry creates it again.
+- **On GitHub**, the commit also names the branch head it expects, so a commit against a branch that moved in the last moment is refused by GitHub rather than applied. Sveltia CMS then explains what happened, and saving again picks the other change up first.
 
-```json JSON
-{
-  "editor": {
-    "preview": false
-  }
-}
-```
+Under the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), an unpublished entry lives on a branch named after the entry, not after the editor. So two people working on the same entry share it.
 
-```js JavaScript
-{
-  editor: {
-    preview: false,
-  },
-}
-```
+That branch is checked when the entry is saved. If the entry has been changed on it since the draft was opened, the same dialog appears, and nothing is written until the user chooses Save Anyway. A push to the branch at the last moment is caught too:
 
-##### Collection-Level
+- On GitHub, the commit names the commit the entry was loaded or saved at, so GitHub refuses the save in the same way.
+- Gitea and Forgejo can’t be told what to build on. Instead, the CMS checks that the branch still points at that commit right before saving, and refuses the save otherwise. Saving again reads the entry back first.
 
-Add the same `editor` option to a specific collection in the `config.yml` file:
+A conflict with the configured branch itself, if any, is dealt with when the entry is published. Publishing also checks that the pull request holds nothing the CMS hasn’t shown; see [Checks Before Publishing](https://sveltiacms.app/docs/workflows/editorial#checks-before-publishing).
 
-```yaml YAML
-collections:
-  - name: blog
-    label: Blog
-    folder: /content/blog
-    editor:
-      preview: false
-```
+The checks made while an entry is open watch the configured branch only. So a colleague’s commit to a shared workflow branch is caught at the point of saving, rather than reported in the editor beforehand.
 
-```toml TOML
-[[collections]]
-name = "blog"
-label = "Blog"
-folder = "/content/blog"
-[collections.editor]
-preview = false
-```
+Changes made to the same entry in the [local development workflow](https://sveltiacms.app/docs/workflows/local) aren’t detected at all.
 
-```json JSON
-{
-  "collections": [
-    {
-      "name": "blog",
-      "label": "Blog",
-      "folder": "/content/blog",
-      "editor": {
-        "preview": false
-      }
-    }
-  ]
-}
-```
+### Deleting an Entry
 
-```js JavaScript
-{
-  collections: [
-    {
-      name: "blog",
-      label: "Blog",
-      folder: "/content/blog",
-      editor: {
-        preview: false,
-      },
-    },
-  ],
-}
-```
+The Delete Entry option in the 3-dot menu removes a saved entry along with the files in its [entry-relative media folder](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders), if it has one. When entries are files sharing a folder, a file another entry also uses is kept, such as an image a duplicated entry still points to.
 
-##### File-Level
+Every entry that points at it through a [Relation field](https://sveltiacms.app/docs/fields/relation) is updated in the same commit, so no reference is left dangling. The confirmation dialog says how many entries will be updated. It refuses the deletion if clearing a reference would leave a required field empty or a multi-select field short of its minimum, and lists the entries and fields in the way. See [Cascading Deletions](https://sveltiacms.app/docs/fields/relation#cascading-deletions).
 
-Add the same `editor` option to a specific file in the `config.yml` file:
+Under the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the deletion is staged in a pull request instead of being committed right away.
 
-```yaml YAML
-files:
-  - name: about
-    label: About Page
-    file: /content/about.md
-    editor:
-      preview: false
-```
+The option isn’t offered in [file and singleton collections](https://sveltiacms.app/docs/collections/files), or in collections where [entry deletion is disabled](https://sveltiacms.app/docs/collections/entries/operations#disabling-creation-and-deletion). To delete several entries at once, [select them in the entry list](https://sveltiacms.app/docs/ui/content-library#bulk-actions).
 
-```toml TOML
-[[files]]
-name = "about"
-label = "About Page"
-file = "/content/about.md"
-[files.editor]
-preview = false
-```
+Source: https://sveltiacms.app/docs/ui/content-editor/saving
 
-```json JSON
-{
-  "files": [
-    {
-      "name": "about",
-      "label": "About Page",
-      "file": "/content/about.md",
-      "editor": {
-        "preview": false
-      }
-    }
-  ]
-}
-```
+---
 
-```js JavaScript
-{
-  files: [
-    {
-      name: "about",
-      label: "About Page",
-      file: "/content/about.md",
-      editor: {
-        preview: false,
-      },
-    },
-  ],
-}
-```
+## Sidebar
 
-##### Field-Level
+The Content Editor includes a sidebar that provides additional information and tools related to the content being edited. Users can drag the edge of an open panel to resize it. On a small screen, where the sidebar doesn’t fit, its panels are listed in the 3-dot menu and open in a sheet at the bottom of the screen. It has the following panels, each covered below. More panels may be added in the future.
 
-Add the `preview` option to a specific field in the `config.yml` file:
+### Validation Panel
 
-```yaml YAML
-fields:
-  - name: body
-    label: Body
-    widget: richtext
-    preview: false
-```
+Shows any [field validation](https://sveltiacms.app/docs/fields#field-validation) errors in the content. Clicking an error highlights the corresponding field in the editor. Results appear when an entry is saved. The Validate button in the panel header checks the entry at any time against every rule, including the [required fields](https://sveltiacms.app/docs/workflows/editorial#required-fields) that an Editorial Workflow draft can be saved without. This way, users can see what’s still missing before the entry can be published.
 
-```toml TOML
-[[fields]]
-name = "body"
-label = "Body"
-widget = "richtext"
-preview = false
-```
+### History Panel
 
-```json JSON
-{
-  "fields": [
-    {
-      "name": "body",
-      "label": "Body",
-      "widget": "richtext",
-      "preview": false
-    }
-  ]
-}
-```
+Shows the commit history of the current content file. Each commit is listed with its author and date, and with the first line of its message when the [`prompt_commit_messages`](https://sveltiacms.app/docs/backends#prompting-for-commit-messages) option is enabled. Without it, the messages the CMS writes for an entry are all the same, so they’re not shown. Clicking a commit opens it in the [Revisions dialog](https://sveltiacms.app/docs/ui/content-editor/drafts#comparing-and-restoring-revisions). Git providers don’t follow a file across a rename, so the commits made before an entry’s slug changed are only listed if the entry redirects from its earlier URL with a [redirect property](https://sveltiacms.app/docs/collections/entries/previews#redirects), e.g. `aliases`, which the CMS adds when the slug changes and the collection has the `preview_path` option. This panel is not available while using the [local development workflow](https://sveltiacms.app/docs/workflows/local).
 
-```js JavaScript
-{
-  fields: [
-    {
-      name: "body",
-      label: "Body",
-      widget: "richtext",
-      preview: false,
-    },
-  ],
-}
-```
+### Conversation Panel
 
-#### User Settings
+Holds comments about the entry. This panel only appears when [Sveltia CMS Additions](https://sveltiacms.app/docs/additions) is installed. See [Conversation Panel](https://sveltiacms.app/docs/additions/collaboration#conversation-panel) for details.
 
-End-users can control the editor layout in the CMS UI using the menu located at the top-right corner of the editor interface. These preferences are saved in the browser, allowing users to maintain their preferred layout across sessions.
+### Slug Panel
 
-- **Show Second Pane**: Shows or hides the [second pane](#two-pane-interface), giving the Edit Pane the full width of the editor when it’s off. The option is unavailable when there’s nothing to put in the second pane — that is, when the entry has neither a preview nor a second locale — or when the second pane is [disabled](#disabling-the-second-pane) in the configuration. The pane layout is remembered per collection and restored when the option is turned back on, including any width set by dragging the divider and whether the panes have been swapped.
-- **Show Preview**: Chooses whether the preview is shown. It appears in the second pane, or as a Preview tab in the pane header while the second pane is hidden. When [i18n support](#i18n-support) is enabled, turning it off puts another locale’s Edit Pane in the second pane instead.
-- **Sync Scrolling**: Turns scroll synchronization between the two panes on or off. This is enabled by default.
+An entry’s slug is the identifier that appears in its filename and, in most setups, in its URL on the live site. It’s usually [generated from a template](https://sveltiacms.app/docs/collections/entries/slugs#entry-slugs), such as the entry’s title.
 
-Sync Scrolling only takes effect while the second pane is visible, so it’s unavailable when Show Second Pane is turned off.
+The Slug panel shows the slug and lets users edit it. It can also be opened with the Edit Slug option in the 3-dot menu.
 
-These are display preferences only. To disable previews or the second pane for everyone, use the configuration options described under [Disabling Previews](#disabling-previews) and [Disabling the Second Pane](#disabling-the-second-pane).
+The slug is shown as read-only text, with a pencil button to edit it. While it’s being edited, it’s checked as the user types. A slug:
 
-Source: https://sveltiacms.app/docs/ui/content-editor
+- cannot contain slashes or whitespace
+- cannot already be in use by another entry in the same collection, including entries awaiting review under the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) and any other file stored in the collection folder — such as an entry the collection’s [`filter`](https://sveltiacms.app/docs/collections/entries/listings#filtering-entries) option leaves out, or one belonging to another collection sharing the folder
+- must match the collection’s [`pattern` slug option](https://sveltiacms.app/docs/collections/entries/slugs#making-slugs-editable), if any
+
+Press Enter or click the check mark button to apply the slug, or press Escape to cancel. Whatever is typed is normalized with the site’s [global slug options](https://sveltiacms.app/docs/collections/entries/slugs#global-slug-options). If the collection has a [`hint` slug option](https://sveltiacms.app/docs/collections/entries/slugs#making-slugs-editable), it’s shown at the top of the panel.
+
+In a new entry, if the slug generated from the template is already used by another entry, a number is added to it, and a note below the slug says so. Users can edit the slug to choose another one, unless the collection’s [`editable` slug option](https://sveltiacms.app/docs/collections/entries/slugs#making-slugs-editable) prevents it.
+
+If entry slugs are [localized](https://sveltiacms.app/docs/i18n/slugs), the panel has a section for each locale, like the Validation panel. Otherwise, there’s a single slug shared by every locale.
+
+#### New Entries
+
+In a new entry, the panel shows the slug the entry will be saved with. It follows the entry’s content as it is edited.
+
+- A slug containing a date and time, such as `{{year}}-{{month}}-{{day}}-{{slug}}`, is shown with the [entry date](https://sveltiacms.app/docs/collections/entries/slugs#slug-template-tags) once its date field is filled in. Until then, or if the collection has no such field, it’s shown with the current date and time, and gets the date and time of the save.
+- A random ID, such as `{{uuid_short}}`, is kept until the entry is saved, so the entry is saved with the slug shown.
+
+Once a user gives a custom slug with the pencil button, it no longer follows the entry’s content. To go back to the generated slug, edit the slug and empty it.
+
+If the collection is configured to [have users type the slug](https://sveltiacms.app/docs/collections/entries/slugs#having-users-type-the-slug), the panel shows a regular text field instead. It opens by itself when a user creates an entry, and the entry can’t be saved until a slug has been entered.
+
+#### Saved Entries
+
+In a saved entry, the pencil button renames the entry. The new slug takes effect when the entry is saved, and saving does three things in a single commit:
+
+- **Renames the file.** The entry moves to the file path matching its new slug. Git records this as a rename, so the file’s history is preserved.
+
+  For a nested entry, its folder is renamed instead, and everything below it moves along: the entries stored there and, with [entry-relative media](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders), the files of each [page bundle](https://sveltiacms.app/docs/collections/entries/nested#nesting-page-bundles). The entry keeps its place in the tree. Renaming never files it under a different parent; that’s what the [Parent Folder](https://sveltiacms.app/docs/collections/entries/nested#moving-entries) field is for.
+
+- **Adds a redirect.** If the collection has a [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) option, the entry’s previous URL is recorded in its data so the framework can redirect visitors from the old URL to the new one. See [Redirects](https://sveltiacms.app/docs/collections/entries/previews#redirects).
+- **Updates references.** Every entry that points at this one through a [Relation field](https://sveltiacms.app/docs/fields/relation) is rewritten to reference the new slug, so no links between entries are left dangling. The [Backlinks panel](#backlinks-panel) shows which entries will be updated before saving.
+
+In a collection with [nested entries](https://sveltiacms.app/docs/collections/entries/nested) where every entry is stored as an index file, the folder holding an entry is what identifies it. So the panel shows that folder’s name, rather than the path leading to it, with a Rename Folder button. The folder is shared by every locale unless the slugs are localized.
+
+A name is only in the way if another folder in the same parent already uses it, so the same name can appear elsewhere in the tree. Upper and lower case aren’t told apart in that check, because a repository is often checked out on a file system that treats `Docs` and `docs` as the same folder. The rules differ slightly from a slug’s. Spaces are allowed and become hyphens, while a name is rejected if it:
+
+- starts with a dot, which would hide the folder
+- has no letters or numbers left after normalization
+
+The slug of a saved entry is shown without the pencil button where it can’t meaningfully change:
+
+- in a collection that doesn’t allow it with the [`editable` slug option](https://sveltiacms.app/docs/collections/entries/slugs#making-slugs-editable)
+- on an entry awaiting deletion under the Editorial Workflow
+- in a collection with nested entries where entries don’t share one filename — with `subfolders: false`, or without the [`meta.path.index_file`](https://sveltiacms.app/docs/collections/entries/nested#choosing-a-parent-folder) option. There, an entry is identified by its whole path below the collection folder, and no part of that path belongs to the entry alone.
+
+The panel isn’t available for entries in [file and singleton collections](https://sveltiacms.app/docs/collections/files), whose filenames are fixed in the configuration, or for [Hugo’s special index file](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file).
+
+### Backlinks Panel
+
+Shows all the content files that reference the current content file via [Relation fields](https://sveltiacms.app/docs/fields/relation). Clicking a backlink opens the referenced content file in the editor. For example, users can see all blog posts that reference a specific author or tag, which can be useful for quickly navigating between related content.
+
+### AI Assistant Panel
+
+Lets users chat with an AI model about the entry, and review and apply the changes it proposes. It can be [turned off](https://sveltiacms.app/docs/integrations/ai/assistant#turning-it-off). See [AI Assistant](https://sveltiacms.app/docs/integrations/ai/assistant) for details.
+
+Source: https://sveltiacms.app/docs/ui/content-editor/sidebar

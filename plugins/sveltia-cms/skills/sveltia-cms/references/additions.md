@@ -1,6 +1,6 @@
 # Sveltia CMS Additions
 
-Sveltia CMS Additions, the free, self-hosted Cloudflare Worker that adds team features: deploying and connecting it, users and roles with sign-in without a Git host account, entry locks, comments, shared credentials and the Administration page. For regular Git backend authentication, see `backends.md`.
+Sveltia CMS Additions, the free, self-hosted Cloudflare Worker that adds team features: deploying and connecting it, users and roles with sign-in without a Git host account, entry locks, comments, scheduled publishing and deletion, shared credentials, the Administration page and audit log. For regular Git backend authentication, see `backends.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -13,8 +13,9 @@ It provides:
 - [user management](https://sveltiacms.app/docs/additions/users) with admin, editor and viewer roles, and sign-in with a username and password, so people don’t need an account on the Git host
 - [entry locks](https://sveltiacms.app/docs/additions/collaboration#entry-locks), so two people don’t edit the same entry at once by accident, and a list of [who else has an entry open](https://sveltiacms.app/docs/additions/collaboration#who-else-has-an-entry-open), both updated in real time
 - a [Conversation panel](https://sveltiacms.app/docs/additions/collaboration#conversation-panel) for comments on each entry, which appear in everyone’s open tabs as they’re posted
+- [scheduled publishing](https://sveltiacms.app/docs/additions/scheduling), which publishes an unpublished entry, or deletes a published one, at a set time, even when no one has the CMS open, and [rebuilds the site](https://sveltiacms.app/docs/additions/scheduling#rebuilding-on-future-dates) when a future-dated entry’s date comes
 - [shared credentials](https://sveltiacms.app/docs/additions/administration#credentials): API keys and a deploy hook that an admin enters once for everyone
-- an [Administration page](https://sveltiacms.app/docs/additions/administration) in the CMS to manage all of it
+- an [Administration page](https://sveltiacms.app/docs/additions/administration) in the CMS to manage all of it. It also has a read-only [audit log](https://sveltiacms.app/docs/additions/administration#audit-log) of who did what
 - [multi-tenancy](https://sveltiacms.app/docs/additions/setup#several-sites-on-one-worker): several sites on one deployment, each with its own users and data — useful for agencies
 
 To get started, follow the [setup guide](https://sveltiacms.app/docs/additions/setup).
@@ -32,7 +33,8 @@ From then on, it works the same way on every Git host:
 - **Signing in:** people sign in to the service rather than to the Git host. It checks their account and role, then gives the browser a token for your site’s repository, limited to what their role allows.
 - **Editing:** the CMS uses that token to talk to the Git host directly. Content never passes through the service, so loading, editing and saving are just as fast as with any other sign-in.
 - **Staying signed in:** the CMS gets a new token from the service about once an hour.
-- **Collaborating:** each CMS tab keeps a WebSocket connection to the service, which pushes entry locks, comments and who has an entry open to every tab in real time, without a reload. Idle connections hibernate, so they cost nothing.
+- **Collaborating:** each CMS tab keeps a WebSocket connection to the service, which pushes entry locks, comments, schedules and who has an entry open to every tab in real time, without a reload. Idle connections hibernate, so they cost nothing.
+- **Publishing on schedule:** the service merges the pull request of a [scheduled entry](https://sveltiacms.app/docs/additions/scheduling) at its time, with the connection to the Git host. It’s the only time the service changes the repository itself.
 
 If the service goes down, people who are already signed in keep working until the CMS needs a new token, within an hour. Entry locks show a notice that they’re unavailable, and saving still works.
 
@@ -75,7 +77,6 @@ The [setup guide](https://sveltiacms.app/docs/additions/setup#security-checklist
 - More sign-in methods, including Google, OpenID Connect providers and Cloudflare Access
 - Passkeys and two-factor authentication
 - Granular access control for users and roles, including the ability to restrict access to specific collections and locales[^4]
-- Scheduled posts[^1]
 - Proxy for services that don’t support [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS), such as [Cloudflare Images](https://github.com/sveltia/sveltia-cms/discussions/1055), [DeepL Translate](https://github.com/sveltia/sveltia-cms/issues/437) and [Git LFS support for GitHub](https://github.com/sveltia/sveltia-cms/discussions/353)[^3]
 
 ### Showcase
@@ -83,8 +84,6 @@ The [setup guide](https://sveltiacms.app/docs/additions/setup#security-checklist
 You can find real-world examples of sites using Sveltia CMS Additions in our [showcase](https://sveltiacms.app/showcase?feature=additions).
 
 <!-- prettier-ignore-start -->
-
-[^1]: Netlify/Decap CMS [#263](https://github.com/decaporg/decap-cms/issues/263), [#2034](https://github.com/decaporg/decap-cms/issues/2034)
 
 [^3]: Netlify/Decap CMS [#1206](https://github.com/decaporg/decap-cms/issues/1206)
 
@@ -220,6 +219,12 @@ Anyone who signs in can also use a shared AI key to [describe images](https://sv
 
 A shared Google Gemini or OpenAI key can be used to [generate images](https://sveltiacms.app/docs/integrations/ai/images#image-generation) as well. You can [turn that off](https://sveltiacms.app/docs/ui/image-creation#choosing-the-methods) in the CMS configuration.
 
+### Audit Log
+
+A read-only list of what has happened in the service, newest first. Each row shows when it happened, who did it, the action, what it happened to, and any extra details as JSON. It covers events such as sign-ins, changes to users and settings, deleted comments, and emails that couldn’t be sent. A row with no user was done with the admin secret or by the service itself. Older events load as you scroll to the end of the list.
+
+This section requires Sveltia CMS v5.12.0 or later and Sveltia CMS Additions v1.4.0 or later. With an older version of the service, the section isn’t listed until you [update](https://sveltiacms.app/docs/additions/setup#updating) it.
+
 Source: https://sveltiacms.app/docs/additions/administration
 
 ---
@@ -247,7 +252,7 @@ If the CMS can’t reach the service, the editor shows a notice that locks are u
 
 **Locks don’t replace conflict detection**
 
-Locks keep people from editing the same entry by accident, but they’re handled by the CMS, not by the Git host. Sveltia CMS still checks the repository before saving, so a change made outside the CMS, or by someone who took over a lock, is never overwritten without asking. See [Conflict Resolution](https://sveltiacms.app/docs/ui/content-editor#conflict-resolution) for details.
+Locks keep people from editing the same entry by accident, but they’re handled by the CMS, not by the Git host. Sveltia CMS still checks the repository before saving, so a change made outside the CMS, or by someone who took over a lock, is never overwritten without asking. See [Conflict Resolution](https://sveltiacms.app/docs/ui/content-editor/saving#conflict-resolution) for details.
 
 ### Who Else Has an Entry Open
 
@@ -260,7 +265,7 @@ You never see yourself. Closing the editor or the tab takes you off the list at 
 
 ### Conversation Panel
 
-The Conversation panel in the [Content Editor sidebar](https://sveltiacms.app/docs/ui/content-editor#sidebar) holds comments about the entry, e.g. a note for the next person or feedback before publishing. Its tab shows how many comments the entry has.
+The Conversation panel in the [Content Editor sidebar](https://sveltiacms.app/docs/ui/content-editor/sidebar#conversation-panel) holds comments about the entry, e.g. a note for the next person or feedback before publishing. Its tab shows how many comments the entry has.
 
 - **Who can comment:** everyone who can sign in, viewers included.
 - **Formatting:** comments are written in Markdown, up to 10,000 characters each. Links open in a new tab. Images from other sites are shown as links instead, so they don’t load for everyone who reads the comment.
@@ -274,6 +279,155 @@ An entry renamed outside the CMS, e.g. with `git mv` or on GitHub, leaves its co
 New comments appear in every open tab, and the panel has a refresh button too. An entry can have up to 1,000 comments. The panel shows the latest 500, with a button to show older ones.
 
 Source: https://sveltiacms.app/docs/additions/collaboration
+
+---
+
+## Scheduled Publishing
+
+With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an unpublished entry can be published at a time you choose rather than right away, and a published one can be deleted at a set time too. The service does it at that time, even if no one has the CMS open.
+
+Scheduled publishing is a long-standing request from Netlify/Decap CMS users.[^1] The CMS alone can’t do it, as it only runs while someone has it open in a browser.
+
+### Requirements
+
+- Sveltia CMS v5.12.0 or later, and Sveltia CMS Additions v1.4.0 or later.
+- The [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) or the [Preview Workflow](https://sveltiacms.app/docs/workflows/preview), for the collections whose entries you want to schedule. An entry is scheduled by its pull request, so the [Simple Workflow](https://sveltiacms.app/docs/workflows/simple), which commits straight to the configured branch, can’t schedule entries. Switch to the Preview Workflow if you have no one to review changes.
+- On Gitea, version 1.16 or later. Every Forgejo release works.
+
+### Scheduling an Entry
+
+The **Schedule** option is in the dropdown menu of the **Publish** button in the [Content Editor](https://sveltiacms.app/docs/ui/content-editor) toolbar, for an editor or an admin, once the entry can be published. Under the Editorial Workflow, that’s when its status is **Ready**, unless you’ve changed the [review stages](https://sveltiacms.app/docs/workflows/editorial#review-stages) or enabled [direct publishing](https://sveltiacms.app/docs/workflows/editorial#direct-publishing). Viewers can see schedules but not change them.
+
+1. Save your changes. An entry with unsaved changes can’t be scheduled, as only what’s saved is published. The button reads **Save** until then.
+1. Open the dropdown menu of the **Publish** button, and select **Schedule**.
+1. Pick the date and time to publish the entry, in your own timezone.
+1. Select **Schedule** in the dialog.
+
+The CMS then checks the entry just as it would before publishing it — see [Checks Before Publishing](https://sveltiacms.app/docs/workflows/editorial#checks-before-publishing) — and hands it to the service. An entry in the drafting stage is marked Ready first, as it would be for publishing.
+
+An entry can be scheduled up to a year ahead. Each site can have up to 500 entries scheduled at once.
+
+#### Setting the Entry’s Date
+
+If the entry has a date field, the dialog offers to set it to the publish time, and does so by default. That’s handy when your site sorts or labels posts by that date.
+
+The date field is the first [DateTime](https://sveltiacms.app/docs/fields/datetime) field at the top level named `date`, `publishDate` or `publish_date`. The option isn’t offered if that field only holds a date or a time, is read-only, or is set automatically on every save with the `auto_now` option.
+
+The entry is saved with the new date right after it’s scheduled, and the schedule follows it to the new version. If the save fails, e.g. because a required field is empty, the dialog says so. The entry stays scheduled without the new date until you fix the problem and save it again.
+
+#### Scheduling a Deletion
+
+Deleting a published entry under the Editorial Workflow or the Preview Workflow opens a [pending deletion](https://sveltiacms.app/docs/workflows/editorial#deleting-a-published-entry), which can be scheduled the same way. Open the pending deletion in the Content Editor, select **Schedule** in the dropdown menu of the **Delete** button, and pick when to delete the entry. Use it to take down a limited-time offer or an event page when it’s over.
+
+The entry stays on your site until then, marked **Deletion Scheduled**. Selecting **Cancel** on the pending deletion calls the deletion off, along with its schedule.
+
+#### Rescheduling and Unscheduling
+
+Once an entry is scheduled, the menu option reads **Reschedule**. The dialog shows the time and who scheduled it, and lets you pick another time or select **Unschedule**.
+
+Nothing can be changed while the service is publishing the entry.
+
+### Badges
+
+A badge shows an entry’s schedule in the Content Editor, the entry list and on the [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial#editorial-workflow-page):
+
+| Badge | Meaning |
+| --- | --- |
+| Scheduled | The entry will be published at the time shown when you hover over the badge. |
+| Deletion Scheduled | The entry will be deleted at the time shown when you hover over the badge. |
+| Schedule Out of Date | The entry has changed since it was scheduled, e.g. on the Git host, and won’t be published. Schedule it again to publish this version. |
+| Schedule Failed | The service couldn’t publish the entry, or delete it. Schedule it again, or do it now. |
+| Schedule on Hold | The person who scheduled the entry can no longer publish or delete entries, so nothing was done. Schedule it again, or do it now. |
+
+The badges update in every open tab as soon as a schedule changes.
+
+### Changing a Scheduled Entry
+
+A schedule is tied to the version of the entry that was checked when it was scheduled, so a change that hasn’t been checked is never published.
+
+- **Saving again:** saving the entry in the CMS checks it again and moves the schedule to the new version, at the same time.
+- **Changing it elsewhere:** a change pushed to the entry’s branch outside the CMS, e.g. on the Git host, isn’t published. The entry shows **Schedule Out of Date** until someone schedules it again.
+- **Moving it back:** moving a scheduled entry back to Draft or In Review, in the Content Editor or on the Editorial Workflow page, unschedules it. You’re asked first.
+- **Discarding or deleting it:** discarding the entry, or deleting it, unschedules it as well.
+
+### How It’s Published
+
+At the time you chose, the service merges the entry’s pull request, as **Publish Entry** or **Delete** would, and deletes its branch. The merge is pinned to the version that was checked, so the Git host refuses it if anything has been pushed to the branch since.
+
+- **Merge method:** the pull request is squash-merged if the [`squash_merges`](https://sveltiacms.app/docs/workflows/editorial#squash-merges) option is enabled, and merged with a merge commit otherwise.
+- **Required checks:** if the Git host doesn’t allow the merge yet, e.g. while [required checks](https://sveltiacms.app/docs/workflows/editorial#waiting-for-required-checks) are running, or if the Git host is unavailable, the service tries again for up to an hour, then gives up.
+- **Permissions:** the service checks that the person who scheduled the entry can still publish entries. If they have been disabled, deleted or made a viewer, or have left the organization or group whose sign-up rule let them in, the entry is put on hold rather than published.
+- **Missed times:** an entry the service couldn’t get to within an hour of its time, e.g. during an outage, isn’t published that late. It’s marked as failed instead.
+- **Email:** if an entry fails or is put on hold, the person who scheduled it gets an email saying why, if [email](https://sveltiacms.app/docs/additions/setup#sending-email) is set up for the site and they have an address.
+
+The merge goes to the configured branch like any other, so your site is built and deployed as usual. The service keeps a completed schedule for a week, and one that failed or is on hold for 30 days, unless the entry is scheduled again.
+
+### Rebuilding on Future Dates
+
+Some site builders leave out entries dated in the future until their date comes, e.g. [Hugo](https://gohugo.io/configuration/all/#buildfuture) and [Jekyll](https://jekyllrb.com/docs/configuration/options/#build-command-options) by default. On such a site, a post can be published ahead of time with a future date, and it appears on its own once that date comes — as long as the site is rebuilt then.
+
+With the `rebuild_on_future_dates` backend option, Sveltia CMS Additions rebuilds the site at each future date for you:
+
+```yaml YAML
+backend:
+  name: github
+  repo: owner/repo
+  auth_type: additions
+  base_url: https://sveltia-cms-additions.example.workers.dev
+  rebuild_on_future_dates: true
+```
+
+```toml TOML
+[backend]
+name = "github"
+repo = "owner/repo"
+auth_type = "additions"
+base_url = "https://sveltia-cms-additions.example.workers.dev"
+rebuild_on_future_dates = true
+```
+
+```json JSON
+{
+  "backend": {
+    "name": "github",
+    "repo": "owner/repo",
+    "auth_type": "additions",
+    "base_url": "https://sveltia-cms-additions.example.workers.dev",
+    "rebuild_on_future_dates": true
+  }
+}
+```
+
+```js JavaScript
+{
+  backend: {
+    name: "github",
+    repo: "owner/repo",
+    auth_type: "additions",
+    base_url: "https://sveltia-cms-additions.example.workers.dev",
+    rebuild_on_future_dates: true,
+  },
+}
+```
+
+The service calls the deploy hook set under [Credentials](https://sveltiacms.app/docs/additions/administration#credentials) on the Administration page, so one is required. Without it, nothing is rebuilt, and the browser console says so.
+
+- **Which entries:** every entry dated in the future, in every entry collection. The date is read from the [DateTime](https://sveltiacms.app/docs/fields/datetime) field at the top level named `publishDate` or `publish_date`, or `date` if the entry has no value there, in the default locale. Hugo goes by the same order.
+- **Timezones:** a date without a time, or a date and time without a UTC offset, is read in UTC, as Hugo and Jekyll do by default, unless the field sets a timezone with the [`input_timezone`](https://sveltiacms.app/docs/fields/datetime#custom-timezone-with-input-timezone) option.
+- **Keeping up:** the CMS tells the service whenever an entry’s date changes, including changes made outside the CMS, which it picks up as usual. Moving the date moves the rebuild, and a date that’s no longer in the future cancels it.
+- **Workflows:** only entries on the configured branch count. Under the Editorial Workflow or the Preview Workflow, an entry counts once it’s published.
+- **Several entries:** entries dated at the same time share one rebuild. If the deploy hook fails, it’s tried again for up to an hour.
+
+The rebuilds are kept in step by the CMS tabs of editors and admins, so they only change while someone has the CMS open. Dates more than two years ahead are picked up once they come within reach. An entry deleted with a future date may still cause one extra rebuild at that date, which does no harm.
+
+### Limitations
+
+- The `prePublish` and `postPublish` [event hooks](https://sveltiacms.app/docs/api/events) don’t run for an entry published on schedule, nor do `preUnpublish` and `postUnpublish` for a deletion carried out on schedule, as no CMS is open at that time to run them.
+- Times are to the minute.
+
+[^1]: Netlify/Decap CMS [#263](https://github.com/decaporg/decap-cms/issues/263), [#2034](https://github.com/decaporg/decap-cms/issues/2034)
+
+Source: https://sveltiacms.app/docs/additions/scheduling
 
 ---
 

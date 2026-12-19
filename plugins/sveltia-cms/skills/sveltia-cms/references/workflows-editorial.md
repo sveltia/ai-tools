@@ -205,6 +205,10 @@ The option isn’t offered:
 - to an [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributor
 - to a user who can’t push to the configured branch or merge the pull request
 
+#### Scheduled Publishing
+
+With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an entry can also be [scheduled to be published](https://sveltiacms.app/docs/additions/scheduling) at a set time, rather than right away. So can a [pending deletion](#deleting-a-published-entry).
+
 ### How It Works
 
 Nothing an editor does in the CMS touches the configured branch until the change is published. Each entry with unsaved work lives on its own branch with an open pull request, so making a change and releasing it are two separate steps.
@@ -220,6 +224,8 @@ Nothing an editor does in the CMS touches the configured branch until the change
 
 On GitLab the same applies, with merge requests in place of pull requests. Gitea and Forgejo call them pull requests, like GitHub.
 
+Once an entry can be published, the entry editor has a single button for saving and publishing. It reads **Save** while there are unsaved changes, as only what’s saved is published, and **Publish** once they’re saved. The other action is listed in its dropdown menu.
+
 With the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) option, the directory comes after `cms/` in the branch name, e.g. `cms/apps/blog/posts/hello-world`, so the sites of a monorepo keep their branches apart.
 
 **Pull CMS Changes to Your Local Repository**
@@ -234,7 +240,7 @@ Because of this, the CMS checks the branch before saving, as described below. Pu
 
 ##### Saving over Other Changes
 
-Saving compares the branch with the draft first. If the entry has been changed on the branch since it was opened, a dialog says who changed it and when. Nothing is written until the user chooses Save Anyway. See [Conflict Resolution](https://sveltiacms.app/docs/ui/content-editor#conflict-resolution).
+Saving compares the branch with the draft first. If the entry has been changed on the branch since it was opened, a dialog says who changed it and when. Nothing is written until the user chooses Save Anyway. See [Conflict Resolution](https://sveltiacms.app/docs/ui/content-editor/saving#conflict-resolution).
 
 A push may also land at the last moment. The CMS makes sure a save is never built on top of something the user hasn’t seen:
 
@@ -628,6 +634,8 @@ Editorial Workflow adds four [event types](https://sveltiacms.app/docs/api/event
 
 The `preUnpublish` and `postUnpublish` hooks fire when a deletion is **published**, not when it’s requested — that’s the point at which the entry actually leaves the configured branch. Publishing a deletion fires these instead of `prePublish` and `postPublish`, because nothing is being published.
 
+None of these fire for an entry published or deleted [on schedule](https://sveltiacms.app/docs/additions/scheduling) by Sveltia CMS Additions, as no CMS is open at that time to run them.
+
 Source: https://sveltiacms.app/docs/workflows/editorial
 
 ---
@@ -643,6 +651,7 @@ Saving an entry commits it to a branch of its own and opens a pull request, just
 - Individual bloggers or small teams who want to check a change on a real build before it goes live.
 - Sites whose pages are hard to judge from the editor’s preview pane alone, such as ones with complex layouts or data pulled from elsewhere.
 - Teams that want to save work in progress without publishing it, but have no one to review it.
+- Sites that want to [schedule entries](#scheduled-publishing) without a review process.
 
 ### Requirements
 
@@ -706,11 +715,17 @@ direct_publish = true
 }
 ```
 
+#### Scheduled Publishing
+
+With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an entry can also be [scheduled to be published](https://sveltiacms.app/docs/additions/scheduling) at a set time, even when no one has the CMS open. There are no review stages to go through first: save the entry, open the dropdown menu of the **Publish** button in the entry editor, and select **Schedule**. A [pending deletion](https://sveltiacms.app/docs/workflows/editorial#deleting-a-published-entry) can be scheduled the same way.
+
+Scheduling needs a pull request, so this is the workflow to use for it if you have no one to review changes. It isn’t available with the [Simple Workflow](https://sveltiacms.app/docs/workflows/simple).
+
 ### How It Works
 
 Preview Workflow is Editorial Workflow with a single stage, Draft, so everything described under [How It Works](https://sveltiacms.app/docs/workflows/editorial#how-it-works) for Editorial Workflow applies, including the checks made before publishing. The differences are:
 
-- An entry can be published as soon as it’s saved, with the Publish Entry button in the entry editor or on the Drafts page.
+- An entry can be published as soon as it’s saved, with the Publish button in the entry editor or on the Drafts page.
 - The entry editor shows a Draft badge rather than a status menu, and the CMS doesn’t ask to send a saved entry for review.
 - The Editorial Workflow page is called **Drafts**, and lays the unpublished entries out in a single column. If another collection uses Editorial Workflow with more than one stage, the page is a board with a column for each stage again, and an Open Authoring contributor always gets the board.
 - Every pull request counts as a draft, whatever its label says. One labeled In Review or Ready by Editorial Workflow, by [Decap CMS](https://sveltiacms.app/docs/migration/netlify-decap-cms) or by hand can be published straight away, and its label is left alone.

@@ -647,7 +647,7 @@ By default, Sveltia CMS uses the `title` field as the slug (filename) for entrie
 
 If a collection only has the Markdown `body` field, an entry slug will be generated from a header in the `body`, if one exists. This aims to support a typical [VitePress](https://sveltiacms.app/docs/frameworks/vitepress) or [Docusaurus](https://sveltiacms.app/docs/frameworks/docusaurus) setup. If no title or header is found, a part of a random UUID will be used to ensure uniqueness.
 
-If the generated slug is already used by another entry in the same collection, a number is added to the end to make it unique, e.g. `hello-world-1`, as in Netlify/Decap CMS. The [Slug panel](https://sveltiacms.app/docs/ui/content-editor#slug-panel) shows the slug the entry will be saved with, along with a note explaining why the number is added. Users can type another slug instead, unless the [`editable` option](#making-slugs-editable) prevents editing the slug on creation.
+If the generated slug is already used by another entry in the same collection, a number is added to the end to make it unique, e.g. `hello-world-1`, as in Netlify/Decap CMS. The [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel) shows the slug the entry will be saved with, along with a note explaining why the number is added. Users can type another slug instead, unless the [`editable` option](#making-slugs-editable) prevents editing the slug on creation.
 
 #### Specifying an Identifier Field
 
@@ -843,10 +843,10 @@ Additionally, the following unique identifier tags are available. These tags gen
 
 #### Making Slugs Editable
 
-Entry slugs are shown and edited in the Slug panel of the Content Editor’s [sidebar](https://sveltiacms.app/docs/ui/content-editor#slug-panel). By default, users can edit the slug both while creating an entry and once it has been saved:
+Entry slugs are shown and edited in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel) of the Content Editor’s sidebar. By default, users can edit the slug both while creating an entry and once it has been saved:
 
 - In a new entry, the panel shows the slug the entry will be saved with, which follows the `slug` template as the entry is edited. The pencil button lets users change it, and emptying it goes back to the template.
-- In a saved entry, the pencil button renames the entry. Renaming moves the entry’s file and rewrites every reference to it when the entry is saved. See [Slug Panel](https://sveltiacms.app/docs/ui/content-editor#slug-panel) for details.
+- In a saved entry, the pencil button renames the entry. Renaming moves the entry’s file and rewrites every reference to it when the entry is saved. See [Slug Panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel) for details.
 
 To control this, set the `slug` option to an object instead of a template string. The object accepts the following options:
 
@@ -993,7 +993,7 @@ label = "Native Name"
 
 Without the `editable` option, a collection without a `template` generates the slug from the identifier field as usual, and users can still change it in the Slug panel if they like.
 
-A slug can also be given to a new entry with the `_slug` query parameter when [linking to the Content Editor](https://sveltiacms.app/docs/ui/content-editor#entry-slug).
+A slug can also be given to a new entry with the `_slug` query parameter when [linking to the Content Editor](https://sveltiacms.app/docs/ui/content-editor/links#entry-slug).
 
 ##### Numbering Slugs Automatically
 

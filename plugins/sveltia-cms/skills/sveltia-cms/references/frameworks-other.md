@@ -138,7 +138,7 @@ The Hidden field adds `layout: post` to every new post without showing it in the
 
 The filename is set when a post is first saved. If an editor changes the date of an existing post later, the `date` property in the front matter takes precedence. However, the filename and the post URL derived from it keep the original date.
 
-To keep them in sync, update the date in the slug from the [Slug panel](https://sveltiacms.app/docs/ui/content-editor#slug-panel), which renames the file. Since Jekyll’s default post URLs include the date, consider setting up [entry redirects](https://sveltiacms.app/docs/collections/entries/previews#customizing-the-redirect-property) with the `jekyll-redirect-from` plugin so the old URL keeps working.
+To keep them in sync, update the date in the slug from the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel), which renames the file. Since Jekyll’s default post URLs include the date, consider setting up [entry redirects](https://sveltiacms.app/docs/collections/entries/previews#customizing-the-redirect-property) with the `jekyll-redirect-from` plugin so the old URL keeps working.
 
 #### Drafts
 
@@ -228,7 +228,7 @@ The post date is taken from the filename. If you also want editors to set the da
 slug: "{{date | date('YYYY-MM-DD')}}-{{slug}}"
 ```
 
-Keep in mind that middleman-blog stops the build if the date in the front matter doesn’t match the one in the filename. The filename is set when a post is first saved. If an editor changes the date of an existing post, they also need to update the date in the slug from the [Slug panel](https://sveltiacms.app/docs/ui/content-editor#slug-panel), which renames the file.
+Keep in mind that middleman-blog stops the build if the date in the front matter doesn’t match the one in the filename. The filename is set when a post is first saved. If an editor changes the date of an existing post, they also need to update the date in the slug from the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel), which renames the file.
 
 Source: https://sveltiacms.app/docs/frameworks/middleman
 

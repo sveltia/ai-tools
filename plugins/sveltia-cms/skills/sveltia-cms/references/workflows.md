@@ -396,6 +396,10 @@ When the user signs out, the deploy hook URL and its authorization header are re
 
 With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin can instead [share the deploy hook](https://sveltiacms.app/docs/additions/administration#credentials) with everyone who signs in, so nobody has to enter it.
 
+### Rebuilding on Future Dates
+
+If your site builder leaves out entries dated in the future, e.g. Hugo and Jekyll by default, the site has to be rebuilt when such an entry’s date comes for it to appear. With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), the `rebuild_on_future_dates` backend option does this for you with the shared deploy hook. See [Rebuilding on Future Dates](https://sveltiacms.app/docs/additions/scheduling#rebuilding-on-future-dates).
+
 Source: https://sveltiacms.app/docs/deployments
 
 ---

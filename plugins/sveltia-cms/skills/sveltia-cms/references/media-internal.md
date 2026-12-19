@@ -1136,7 +1136,7 @@ Metadata can’t be edited here by an [Open Authoring](https://sveltiacms.app/do
 
 ##### In the Content Editor
 
-Each image or file in a File or Image field has an **Edit Metadata** button before **Replace** and **Remove**. In the dialog, click **Done** to keep the changes with the entry. They’re saved along with the entry, in the same commit. Until then, they’re part of the draft, so a [draft backup](https://sveltiacms.app/docs/ui/content-editor#auto-saving-drafts) keeps them as well. This also works for a file you’ve just uploaded and haven’t saved yet.
+Each image or file in a File or Image field has an **Edit Metadata** button before **Replace** and **Remove**. In the dialog, click **Done** to keep the changes with the entry. They’re saved along with the entry, in the same commit. Until then, they’re part of the draft, so a [draft backup](https://sveltiacms.app/docs/ui/content-editor/drafts#auto-saving-drafts) keeps them as well. This also works for a file you’ve just uploaded and haven’t saved yet.
 
 The button isn’t shown:
 

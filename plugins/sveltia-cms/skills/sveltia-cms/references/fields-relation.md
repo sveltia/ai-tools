@@ -11,7 +11,7 @@ The Relation field type enables users to create relationships between entries in
 - Entries in an [entry collection](https://sveltiacms.app/docs/collections/entries)
 - List items in a specific file in a [file collection](https://sveltiacms.app/docs/collections/files)
 
-The Content Editor comes with the [Backlinks sidebar panel](https://sveltiacms.app/docs/ui/content-editor#sidebar) that shows all entries that reference the current entry via Relation fields. This makes it easy to see how entries are connected and navigate between them, for example, to see all blog posts that are tagged with a specific tag.
+The Content Editor comes with the [Backlinks sidebar panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#backlinks-panel) that shows all entries that reference the current entry via Relation fields. This makes it easy to see how entries are connected and navigate between them, for example, to see all blog posts that are tagged with a specific tag.
 
 ### User Interface
 
@@ -44,7 +44,7 @@ Until then, the entry only exists in the draft:
 - If the user adds two entries with the same title, the second one gets a distinct slug, e.g. `svelte-1`, the same way it would if they were created one after another.
 - The dialog can be nested: a Relation field in the new entry has its own **Add** button, and the entries created there are saved along with everything else, as long as they are still referenced.
 - Files attached to the new entry, such as an author’s avatar, are uploaded in the same commit.
-- The pending entries are part of the [auto-saved draft](https://sveltiacms.app/docs/ui/content-editor#auto-saving-drafts), so they survive a page reload along with the rest of the changes.
+- The pending entries are part of the [auto-saved draft](https://sveltiacms.app/docs/ui/content-editor/drafts#auto-saving-drafts), so they survive a page reload along with the rest of the changes.
 
 With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the new entry goes into the **pull request** of the entry being edited. It’s reviewed and published along with that entry, in the same merge, so an article and the section created for it can’t go live one without the other.
 
@@ -104,7 +104,7 @@ If the `required` option is set to `false` and no related entries are selected, 
 
 #### Cascading Updates
 
-Like a relational database that cascades an update of a referenced key, Sveltia CMS keeps Relation field values pointing at the right entry when the entry they reference is renamed. Renaming a related entry in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor#slug-panel) rewrites every entry referencing it, in the same commit as the rename, so no references are left dangling.
+Like a relational database that cascades an update of a referenced key, Sveltia CMS keeps Relation field values pointing at the right entry when the entry they reference is renamed. Renaming a related entry in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel) rewrites every entry referencing it, in the same commit as the rename, so no references are left dangling.
 
 This applies whenever the stored value is derived from the related entry’s identity:
 
@@ -132,7 +132,7 @@ A reference is never removed at the cost of the referencing entry’s validity, 
 
 The dialog then lists the entries and fields standing in the way, so that the user can update them first. The check covers the whole selection: deleting two entries at once may be refused where deleting either on its own would go through.
 
-The [Backlinks sidebar panel](https://sveltiacms.app/docs/ui/content-editor#sidebar) shows what references an entry, so users can see what a deletion would touch before they start.
+The [Backlinks sidebar panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#backlinks-panel) shows what references an entry, so users can see what a deletion would touch before they start.
 
 ### Data Validation
 

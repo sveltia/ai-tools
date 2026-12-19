@@ -361,7 +361,7 @@ Choosing a different folder for an existing entry moves its file, keeping the na
 
 In the `subfolders` mode, everything below the entry’s folder moves with it in the same commit: its child entries, as well as any [entry-relative media](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders) stored alongside them. A whole section can therefore be reorganized in one save.
 
-To change the entry’s name instead of the folder it sits in, use the [Slug panel](https://sveltiacms.app/docs/ui/content-editor#slug-panel). It renames the entry’s own folder and takes everything below it along the same way.
+To change the entry’s name instead of the folder it sits in, use the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel). It renames the entry’s own folder and takes everything below it along the same way.
 
 Source: https://sveltiacms.app/docs/collections/entries/nested
 
@@ -669,7 +669,7 @@ The `preview_path` option does more than link to the live site. Once it’s set,
 - [Deploy previews](https://sveltiacms.app/docs/deployments/previews): An unpublished entry links to its own page on the build made for it, rather than to the root of the build.
 - [Link suggestions](https://sveltiacms.app/docs/fields/richtext#link-suggestions): The rich text editor suggests the pages of your site when you add or edit a link.
 - [Redirects](#redirects): When you change an entry’s slug, its previous path is recorded, so your framework can keep old links working.
-- [History](https://sveltiacms.app/docs/ui/content-editor#sidebar): The commits made before an entry was renamed are still listed, as long as the entry redirects from its earlier URL and the `preview_path` contains the `{{slug}}` tag. [Comments](https://sveltiacms.app/docs/additions/collaboration#conversation-panel) on an entry renamed outside the CMS are found the same way.
+- [History](https://sveltiacms.app/docs/ui/content-editor/sidebar#history-panel): The commits made before an entry was renamed are still listed, as long as the entry redirects from its earlier URL and the `preview_path` contains the `{{slug}}` tag. [Comments](https://sveltiacms.app/docs/additions/collaboration#conversation-panel) on an entry renamed outside the CMS are found the same way.
 - [SEO fields](https://sveltiacms.app/docs/fields/seo#preview): The search result preview shows the URL of the page.
 
 [Permalinks](#permalinks) use it as well, to tell your framework where to build an entry, but you need to turn them on with the `permalink_field` option.
@@ -805,7 +805,7 @@ This requires the [`preview_path` option](#preview-paths), because that option i
 - If the property doesn’t exist yet, it’s created as a list with a single item.
 - If the property already exists as a list, the previous path is appended to it, so redirects accumulate as an entry is renamed over time.
 
-Entry slugs can be changed in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor#slug-panel) of the Content Editor’s sidebar.
+Entry slugs can be changed in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel) of the Content Editor’s sidebar.
 
 With the `preview_path` configuration shown under [Preview Paths](#preview-paths), renaming a June 2025 blog post from `my-first-post` to `hello-world` results in the following front matter:
 

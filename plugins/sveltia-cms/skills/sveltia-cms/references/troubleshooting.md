@@ -675,7 +675,7 @@ Yes. There are two ways:
 - **With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions):** our free server-side component provides [user management with roles](https://sveltiacms.app/docs/additions/users). You add people on the Administration page, and they sign in with a username and password, so they don’t need an account on your Git host. It also adds [entry locks and comments](https://sveltiacms.app/docs/additions/collaboration) for working together. It works with the GitHub, GitLab and Gitea/Forgejo backends.
 - **With your Git service provider:** ask users to create an account with your chosen Git service provider (e.g. GitHub) and invite them to your repository. They don’t need to know anything about the service or Git workflow, as Sveltia CMS handles that for them.
 
-When several people edit content at the same time, Sveltia CMS checks the repository when an entry is opened, while it’s being edited and before it’s saved. A change someone else has pushed is noticed and never overwritten without asking. See [Conflict Resolution](https://sveltiacms.app/docs/ui/content-editor#conflict-resolution) for details.
+When several people edit content at the same time, Sveltia CMS checks the repository when an entry is opened, while it’s being edited and before it’s saved. A change someone else has pushed is noticed and never overwritten without asking. See [Conflict Resolution](https://sveltiacms.app/docs/ui/content-editor/saving#conflict-resolution) for details.
 
 ### Security and Privacy
 
