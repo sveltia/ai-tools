@@ -106,7 +106,7 @@ Auto-saving drafts can be disabled in User Preferences. Unsaved drafts are then 
 
 #### Unsaved Drafts
 
-Drafts that haven’t been saved to the repository are listed under **Unsaved Drafts** at the top of their collection’s [entry list](https://sveltiacms.app/docs/ui/content-library#entry-list), with a **Not Saved** badge. The list includes both new entries and changes to existing entries. Hover over the badge to see when the draft was last edited.
+Drafts that haven’t been saved to the repository are listed under **Unsaved Drafts** at the top of their collection’s [entry list](https://sveltiacms.app/docs/ui/content-library#entry-list), with a **Not Saved** badge. The list includes both new entries and changes to existing entries. Hover over the badge to see when the draft was last edited. With Editorial Workflow or Preview Workflow, the drafts are [listed on the workflow page](#unsaved-drafts-in-a-workflow) as well.
 
 - Click a draft to open it and continue where you left off. It stays in the list until you save it.
 - Click the trash can button to discard a draft. You’re asked to confirm, because a discarded draft can’t be recovered.
@@ -117,17 +117,23 @@ In a file collection, the files are listed as usual, and any file with unsaved c
 
 Drafts are only stored in the browser they were written in. They aren’t shared with your other devices or with other users.
 
+#### Unsaved Drafts in a Workflow
+
+With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) or [Preview Workflow](https://sveltiacms.app/docs/workflows/preview), the unsaved drafts of all collections and files are also listed together on the workflow page, so you can see everything you’re working on in one place. On the single-column **Drafts** page of Preview Workflow, they come first, above the drafts saved to the repository. On a board with a column for each stage, they’re listed below the columns.
+
+Click a draft to open it, or click the trash can button to discard it. Closing the editor takes you back to the workflow page.
+
 #### Restoring a Backup
 
 When you open an entry or file with a backup, a dialog asks whether to restore the backup or discard it. The dialog doesn’t hide the entry: you can drag it by its title bar to move it out of the way, then scroll through the entry as it is now to compare it with your backup. The entry is read-only until you answer, so a restore can’t overwrite any new edits. To decide later, close the editor.
 
-If you open a draft from the Unsaved Drafts list, the backup is restored right away without the dialog.
+If you open a draft from an Unsaved Drafts list, the backup is restored right away without the dialog.
 
 A backup also keeps the folder chosen with the [path editor](https://sveltiacms.app/docs/collections/entries/nested#choosing-a-parent-folder). A new index file has a backup of its own, separate from those of new entries.
 
 If someone else has saved the entry since the backup was made, restoring it doesn’t silently undo their change. The editor tells you about it, and saving asks before overwriting it, as if the draft had been open all along.
 
-If the CMS configuration has changed since the backup was made, the dialog always appears, even for drafts in the Unsaved Drafts list, and includes a warning. Some of the content may be missing or no longer fit the fields. For example, the content of a locale that has been removed is left out. Review the entry before saving it.
+If the CMS configuration has changed since the backup was made, the dialog always appears, even for drafts in an Unsaved Drafts list, and includes a warning. Some of the content may be missing or no longer fit the fields. For example, the content of a locale that has been removed is left out. Review the entry before saving it.
 
 ### Revert, Restore and Clear
 

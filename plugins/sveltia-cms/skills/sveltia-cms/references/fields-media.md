@@ -507,6 +507,8 @@ A provider that only takes files through its own widget, like [Cloudinary](https
 
 Unsaved files can be renamed.
 
+Each file is shown with a thumbnail if it’s an image, a video, or a PDF document that’s either in the repository or not yet saved. Other files get an icon. For an image, audio, video, PDF or plaintext file, users can click the thumbnail or icon to open the file in a dialog over the editor and check its content without leaving the entry.
+
 The CMS prevents the same file from being uploaded twice. It compares the hashes and selects an existing asset instead.
 
 #### Selecting a Folder

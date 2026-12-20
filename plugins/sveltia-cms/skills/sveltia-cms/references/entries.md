@@ -102,6 +102,7 @@ The remaining entry collection options are documented on the following pages:
 - [Entry Operations](https://sveltiacms.app/docs/collections/entries/operations): Disable creation, deletion or duplication, limit the entry count, hide the collection and enable manual reordering.
 - [Entry Listings](https://sveltiacms.app/docs/collections/entries/listings): Customize entry summaries and thumbnails, manage Hugo’s index file, and include or exclude entries.
 - [Entry Views](https://sveltiacms.app/docs/collections/entries/views): Define sorting, grouping and filtering options for the listing view.
+- [Content Search](https://sveltiacms.app/docs/ui/content-library#limiting-the-searched-fields): Choose the fields to search with the `search_fields` option.
 
 Source: https://sveltiacms.app/docs/collections/entries
 

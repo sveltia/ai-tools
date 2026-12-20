@@ -622,7 +622,7 @@ The `view` options are converted as follows. See [Entry Listings](https://svelti
 | `view.fields` | [`table_columns`](https://sveltiacms.app/docs/collections/entries/views#choosing-columns), e.g. `[title, date]`, for the columns of the table view, the default view of the entry list. A column can also be a template like `'{{locales}}'`. For the list view, which shows a single line per entry, a [`summary`](https://sveltiacms.app/docs/collections/entries/listings#summaries) template like `'{{title}} ({{date}})'` can combine the fields as well |
 | `view.sort` | [`sortable_fields`](https://sveltiacms.app/docs/collections/entries/views#sorting) |
 | `view.default.sort`, `view.default.order` | `sortable_fields.default.field`, `sortable_fields.default.direction` (`ascending` or `descending`) |
-| `view.search` | Not needed, as all entries are searchable |
+| `view.search` | [`search_fields`](https://sveltiacms.app/docs/ui/content-library#limiting-the-searched-fields). Omit it if every field should be searched |
 | `view.layout: tree`, `view.node` | [Nested entries](https://sveltiacms.app/docs/collections/entries/nested) |
 
 #### Fields

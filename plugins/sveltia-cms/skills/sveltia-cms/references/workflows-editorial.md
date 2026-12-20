@@ -187,6 +187,8 @@ A pull request may be labeled with a stage its collection doesn’t use, because
 
 With `direct_publish: true`, the Save button in the entry editor turns into a split button. Save keeps the entry as a draft for review, as usual, while **Save and Publish** in its menu puts the change live right away. That’s handy for a quick fix, such as correcting a phone number, that doesn’t need a review or a deploy preview.
 
+With [Preview Workflow](https://sveltiacms.app/docs/workflows/preview), the two actions have buttons of their own instead: **Save Draft** and **Publish**. Publish asks you to confirm, then saves any changes and puts them live. Save and Publish stays in the menu on a small screen, and while it’s disabled because [related entries need a review](#entries-added-or-edited-from-a-relation-field).
+
 - If the entry has no pull request, the change is committed straight to the configured branch, as with the [Simple Workflow](https://sveltiacms.app/docs/workflows/simple). No branch or pull request is created. The commit triggers a deployment even when [automatic deployments are disabled](https://sveltiacms.app/docs/deployments#disabling-automatic-deployments) with the `skip_ci` option, as the change is meant to go live.
 - If the entry already has a pull request, the change is saved to it, and the pull request is then merged. A draft pull request is marked ready first, as the Git service won’t merge a draft. Anything saved to the pull request earlier is published along with it. If the merge fails, the change stays saved to the pull request and the error is shown.
 
@@ -224,7 +226,7 @@ Nothing an editor does in the CMS touches the configured branch until the change
 
 On GitLab the same applies, with merge requests in place of pull requests. Gitea and Forgejo call them pull requests, like GitHub.
 
-Once an entry can be published, the entry editor has a single button for saving and publishing. It reads **Save** while there are unsaved changes, as only what’s saved is published, and **Publish** once they’re saved. The other action is listed in its dropdown menu.
+Once an entry can be published, the entry editor has a single button for saving and publishing. It reads **Save** (**Save Draft** with Preview Workflow) while there are unsaved changes, as only what’s saved is published, and **Publish** once they’re saved. The other action is listed in its dropdown menu. With [Preview Workflow](https://sveltiacms.app/docs/workflows/preview) and [direct publishing](#direct-publishing), there are two separate buttons instead.
 
 With the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) option, the directory comes after `cms/` in the branch name, e.g. `cms/apps/blog/posts/hello-world`, so the sites of a monorepo keep their branches apart.
 
@@ -726,6 +728,8 @@ Scheduling needs a pull request, so this is the workflow to use for it if you ha
 Preview Workflow is Editorial Workflow with a single stage, Draft, so everything described under [How It Works](https://sveltiacms.app/docs/workflows/editorial#how-it-works) for Editorial Workflow applies, including the checks made before publishing. The differences are:
 
 - An entry can be published as soon as it’s saved, with the Publish button in the entry editor or on the Drafts page.
+- The Save button in the entry editor reads **Save Draft**. With [`direct_publish`](https://sveltiacms.app/docs/workflows/editorial#direct-publishing), a **Publish** button sits next to it.
+- [Unsaved drafts](https://sveltiacms.app/docs/ui/content-editor/drafts#unsaved-drafts-in-a-workflow), which are only stored in your browser, are listed at the top of the Drafts page.
 - The entry editor shows a Draft badge rather than a status menu, and the CMS doesn’t ask to send a saved entry for review.
 - The Editorial Workflow page is called **Drafts**, and lays the unpublished entries out in a single column. If another collection uses Editorial Workflow with more than one stage, the page is a board with a column for each stage again, and an Open Authoring contributor always gets the board.
 - Every pull request counts as a draft, whatever its label says. One labeled In Review or Ready by Editorial Workflow, by [Decap CMS](https://sveltiacms.app/docs/migration/netlify-decap-cms) or by hand can be published straight away, and its label is left alone.

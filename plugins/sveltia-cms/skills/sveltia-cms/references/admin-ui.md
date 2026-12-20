@@ -372,6 +372,98 @@ A search starts in the collection you’re viewing. Use the dropdown next to the
 
 Your choice is kept in the URL, so it survives a page reload. It’s reset once you clear the search terms.
 
+##### Limiting the Searched Fields
+
+By default, the search looks into every text and number field of an entry, along with its [summary](https://sveltiacms.app/docs/collections/entries/listings#summaries). If matches in long body text clutter the results, use the `search_fields` option to list the fields to search in an entry collection:
+
+```yaml YAML
+collections:
+  - name: releases
+    label: Releases
+    folder: /content/releases
+    search_fields: [product, channel, version]
+    fields:
+      - { name: product, label: Product }
+      - { name: channel, label: Channel }
+      - { name: version, label: Version }
+      - { name: notes, label: Notes, widget: richtext }
+```
+
+```toml TOML
+[[collections]]
+name = "releases"
+label = "Releases"
+folder = "/content/releases"
+search_fields = ["product", "channel", "version"]
+
+[[collections.fields]]
+name = "product"
+label = "Product"
+
+[[collections.fields]]
+name = "channel"
+label = "Channel"
+
+[[collections.fields]]
+name = "version"
+label = "Version"
+
+[[collections.fields]]
+name = "notes"
+label = "Notes"
+widget = "richtext"
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "releases",
+      "label": "Releases",
+      "folder": "/content/releases",
+      "search_fields": ["product", "channel", "version"],
+      "fields": [
+        { "name": "product", "label": "Product" },
+        { "name": "channel", "label": "Channel" },
+        { "name": "version", "label": "Version" },
+        { "name": "notes", "label": "Notes", "widget": "richtext" }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: "releases",
+      label: "Releases",
+      folder: "/content/releases",
+      search_fields: ["product", "channel", "version"],
+      fields: [
+        { name: "product", label: "Product" },
+        { name: "channel", label: "Channel" },
+        { name: "version", label: "Version" },
+        { name: "notes", label: "Notes", widget: "richtext" },
+      ],
+    },
+  ],
+}
+```
+
+Only what you list is searched. The collection name no longer matches, and the entry summary only does if you list `_summary`. The list can contain:
+
+- field names, including nested ones like `author.name`
+- subfields of List items with a `*` wildcard, like `authors.*.name`
+- Object and List field names, which cover everything inside those fields
+- `_summary` for the entry summary
+- `slug` for the entry slug
+
+The search looks at stored values. A [Relation](https://sveltiacms.app/docs/fields/relation) or [Select](https://sveltiacms.app/docs/fields/select) field is therefore matched by its value, not the label shown for it.
+
+The option isn’t available for file collections or singletons. A Hugo [index file](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file) with its own fields is searched in full.
+
 Source: https://sveltiacms.app/docs/ui/content-library
 
 ---

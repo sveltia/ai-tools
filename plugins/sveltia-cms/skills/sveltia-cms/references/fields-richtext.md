@@ -34,7 +34,7 @@ Tables can be inserted and edited with the [`table`](#editor-components) editor 
 
 Blocks, such as paragraphs, lists, images and editor components, can be reordered with the handle that appears beside them. Drag it, or click it and choose Move Up or Move Down, which also works on a touch screen. With the keyboard, press `Alt+Up`/`Down` (`Option+Up`/`Down` on macOS) to move the current block; in a code block, these keys move lines instead. The handle and shortcuts aren’t available with the [`minimal`](#minimal) option or in a [single-line](#multiline) field.
 
-To write with fewer distractions, or to have more room for long text, click the Fullscreen button at the end of the toolbar. The editor then fills the whole page. To go back to the form, click the close (×) button that replaces it, or press the Escape key. Your changes, cursor position and undo history are kept. The button isn’t available with the [`minimal`](#minimal) option or in a [single-line](#multiline) field.
+To write with fewer distractions, or to have more room for long text, click the Fullscreen button at the end of the toolbar. The editor then fills the whole page. To go back to the form, click the Exit Fullscreen button that replaces it, or press the Escape key. Your changes, cursor position and undo history are kept. The button isn’t available with the [`minimal`](#minimal) option or in a [single-line](#multiline) field.
 
 Local/remote images can be pasted or dropped into the editor to insert them. Note: pasting multiple images is [not supported in Firefox](https://bugzilla.mozilla.org/show_bug.cgi?id=864052).
 
@@ -91,6 +91,35 @@ field_defaults:
 - In a new entry, if the collection’s [`path`](https://sveltiacms.app/docs/collections/entries/slugs#file-paths) option uses a field, fill that field in before adding links, as it decides which folder the entry is saved to.
 - A relative link can’t be opened from the link popup or the preview pane in the CMS, as only your site generator can turn it into a URL.
 - Eleventy looks for a path like `./team.md` in its input directory before the folder of the current file, so a file of the same name at the top of the input directory takes precedence.
+
+##### Equations
+
+With the [`math`](#math) option, content can have [TeX](https://en.wikipedia.org/wiki/TeX) equations between dollar signs. Put an equation that’s part of a sentence between single dollar signs. Put a block equation between double dollar signs, on lines of their own:
+
+```markdown
+The area of a circle is $\pi r^2$.
+
+$$
+\int_0^1 x^2 \, dx = \frac{1}{3}
+$$
+```
+
+Amounts of money, like `$5 and $10`, aren’t taken as equations. A dollar sign after a backslash, `\$`, is always an ordinary character.
+
+The equations are saved exactly as written, so characters that mean something in Markdown, such as `_`, `*` and `\`, aren’t escaped or removed.
+
+In the rich text mode, an equation is shown as its TeX. There are two ways to write one:
+
+- Click the Insert Equation button on the toolbar. In the dialog, type the TeX without dollar signs, choose Inline or Block, and check the result below. Text selected in the editor is filled in as the TeX.
+- Type it in the text along with its dollar signs, such as `$x^2$`. It becomes an equation when you type the closing dollar sign, unless [`use_markdown_shortcuts`](#use-markdown-shortcuts) is `false`.
+
+Click an equation to change it in the same dialog. The button also works in `raw` mode, where it inserts the equation’s Markdown, or changes the equation the cursor is in.
+
+The preview pane typesets equations with [Temml](https://temml.org/). See its [list of supported functions](https://temml.org/docs/en/supported). It’s only loaded when a field needs it.
+
+**Your Site Has to Render Them Too**
+
+The CMS saves the TeX, not the typeset result, so your framework needs math support to show equations on your website. See, for example, the guides for [Hugo](https://gohugo.io/content-management/mathematics/) and [Docusaurus](https://docusaurus.io/docs/markdown-features/math-equations), or the [remark-math](https://github.com/remarkjs/remark-math) plugin. Check that your renderer reads the dollar sign delimiters.
 
 #### Preview
 
@@ -402,12 +431,13 @@ Custom menus on the editor toolbar. Use them to group a long list of editor comp
 The following items can be placed in a menu:
 
 - Inline formatting buttons: `bold`, `italic`, `underline`, `strikethrough`, `code` and `link`
+- `math`: the Insert Equation button of the [`math`](#math) option. A custom component with the `id` `math` takes its place.
 - Built-in editor components: `image`, `table`, `hr` and `more`
 - [Custom editor components](https://sveltiacms.app/docs/api/editor-components), by their `id`
 
 Block type buttons, such as headings and lists, and `code-block` stay in the block type selector, and `align` has its own menu.
 
-A menu only changes where an item appears, so the item still has to be enabled with the [`buttons`](#buttons) or [`editor_components`](#editor-components) option. An item listed in a menu is moved there from its usual place, even if it’s a custom component with the `trigger` option set to `button`. Any other item stays where it is.
+A menu only changes where an item appears, so the item still has to be enabled with the [`buttons`](#buttons), [`editor_components`](#editor-components) or [`math`](#math) option. An item listed in a menu is moved there from its usual place, even if it’s a custom component with the `trigger` option set to `button`. Any other item stays where it is.
 
 The menus are placed in the given order, before the Insert button. A menu with no available item is hidden, and so is the Insert button once all its items have been moved. If an item is listed more than once, only the first one is used. Such an item, or one that can’t be placed in a menu, is reported with a warning in the browser console.
 
@@ -471,6 +501,15 @@ See the [example](#image-size-and-alignment) below.
 
 What a [link suggestion](#link-suggestions) fills in the URL field with: `url` for the path of the page on your site, such as `/about/team`, or `file` for the path of its source file relative to the file being edited, such as `../pages/team.md`. See [Linking to Source Files](#linking-to-source-files).
 
+##### `math`
+
+- **Type**: `boolean`
+- **Default**: `false`
+
+Whether the content can have TeX equations, written between dollar signs. See [Equations](#equations) for details. The option has no effect with the `html` [format](#format).
+
+A RichText field within an [editor component](#editor-components) follows the field it’s in, unless it sets the option itself.
+
 ##### `use_emoji_autocomplete`
 
 - **Type**: `boolean`
@@ -520,6 +559,7 @@ The following options can be defined globally:
 - `linked_images`
 - `captioned_images`
 - `image_fields`
+- `math`
 - `use_emoji_autocomplete`
 - `use_markdown_shortcuts`
 - `sanitize_preview`
@@ -679,6 +719,43 @@ buttons = ["bold", "italic", "link"]
   default: "To get started, write your **Markdown** content here.",
   minimal: true,
   buttons: ["bold", "italic", "link"],
+}
+```
+
+#### Field with Equations
+
+This example turns on [equations](#equations) for a body field.
+
+```yaml YAML
+- name: body
+  label: Body
+  widget: richtext
+  math: true
+```
+
+```toml TOML
+[[fields]]
+name = "body"
+label = "Body"
+widget = "richtext"
+math = true
+```
+
+```json JSON
+{
+  "name": "body",
+  "label": "Body",
+  "widget": "richtext",
+  "math": true
+}
+```
+
+```js JavaScript
+{
+  name: 'body',
+  label: 'Body',
+  widget: 'richtext',
+  math: true,
 }
 ```
 

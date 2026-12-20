@@ -91,6 +91,7 @@ Currently, the following methods are available on the `CMS` object:
 | [Custom Preview Styles](https://sveltiacms.app/docs/api/preview-styles) | `registerPreviewStyle` |
 | [Custom Preview Templates](https://sveltiacms.app/docs/api/preview-templates) | `registerPreviewTemplate` |
 | [Custom Editor Components](https://sveltiacms.app/docs/api/editor-components) | `registerEditorComponent` |
+| [Editor Syntaxes](https://sveltiacms.app/docs/api/editor-syntaxes) | `registerEditorSyntax` |
 | [Custom Field Types](https://sveltiacms.app/docs/api/field-types) | `registerFieldType` (alias: `registerWidget`)<br />`getFieldType` (alias: `getWidget`) |
 | [Custom File Formats](https://sveltiacms.app/docs/api/file-formats) | `registerCustomFormat` |
 | [Custom String Transformations](https://sveltiacms.app/docs/api/string-transformations) | `registerStringTransformation` |
