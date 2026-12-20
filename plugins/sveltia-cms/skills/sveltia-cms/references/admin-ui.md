@@ -366,7 +366,11 @@ With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), 
 
 #### Content Search
 
-Instant full-text search across all entries and files helps users find content quickly. Search results are ranked by relevance to ensure the most pertinent results come first.
+Instant full-text search helps users find content quickly. Search results are ranked by relevance to ensure the most pertinent results come first.
+
+A search starts in the collection you’re viewing. Use the dropdown next to the **Search Results** heading (above the results on small screens) to search another collection, **All Contents** or, if your site has [singletons](https://sveltiacms.app/docs/collections/singletons), **Files**. If nothing matches, a **Search All Contents** button appears to widen the search.
+
+Your choice is kept in the URL, so it survives a page reload. It’s reset once you clear the search terms.
 
 Source: https://sveltiacms.app/docs/ui/content-library
 
@@ -568,7 +572,9 @@ To add an image without having a file, click **New** next to the **Upload** butt
 
 #### Asset Search
 
-Use the search functionality to quickly find specific assets. Assets can also be filtered by name or file type to narrow down results. The search also matches an asset’s [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata), such as the credit, alternative text, description, tags and custom properties. Files on [external locations](#external-locations) are searched with the search box in the location’s own toolbar instead.
+Use the search functionality to quickly find specific assets. A search starts in the folder you’re viewing, including its subfolders. Use the dropdown next to the **Search Results** heading (above the results on small screens) to search another folder or **All Assets**. If nothing matches, a **Search All Assets** button appears to widen the search.
+
+Assets can also be filtered by name or file type to narrow down results. The search also matches an asset’s [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata), such as the credit, alternative text, description, tags and custom properties. Files on [external locations](#external-locations) are searched with the search box in the location’s own toolbar instead.
 
 #### Asset Details
 

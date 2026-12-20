@@ -8,7 +8,7 @@ Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 A custom editor component allows you to create reusable, complex block-level or inline components available in the [rich text editor](https://sveltiacms.app/docs/fields/richtext).
 
-By default, registered components appear under the Insert button on the editor toolbar. You can also place them directly on the toolbar with the `trigger` option. When clicked, they insert a predefined template into the editor at the current cursor position.
+By default, registered components appear under the Insert button on the editor toolbar. When clicked, they insert a predefined template into the editor at the current cursor position. You can also place them directly on the toolbar with the `trigger` option, or group them into your own menus with the [`toolbar_menus`](https://sveltiacms.app/docs/fields/richtext#toolbar-menus) field option.
 
 ### Overview
 

@@ -54,7 +54,7 @@ Remark plugins are not supported because Sveltia CMS uses the Lexical framework 
 
 When you add or edit a link, the URL field suggests the pages of your site, so you can link to an entry without looking up its path. This also works in the `raw` mode, except with the `html` [format](#format).
 
-Suggestions need no option of their own. They’re available once at least one collection, collection file or singleton has the [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) option, which tells the CMS where its entries live on the site.
+Suggestions are on by default, with no option needed. They’re available once at least one collection, collection file or singleton has the [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) option, which tells the CMS where its entries live on the site.
 
 Type a few words of a page’s title or path to list the matching pages, then pick one with the arrow keys and Enter, or with a click. Its path is filled in for you.
 
@@ -64,11 +64,29 @@ Any other URL can still be entered. If what you want to enter happens to match a
 
 Keep the following in mind:
 
-- The link is the path filled from `preview_path`, with a leading slash, like `/blog/hello-world`. It doesn’t include anything from `site_url`, so if your site is served from a subfolder, your framework has to add the subfolder to the link.
+- By default, the link is the path filled from `preview_path`, with a leading slash, like `/blog/hello-world`. It doesn’t include anything from `site_url`, so if your site is served from a subfolder, your framework has to add the subfolder to the link.
 - In a multilingual entry, the links lead to the pages in the language you’re editing. If a page isn’t available in that language, the link leads to the one in the default language.
 - In the dialog, picking a page also fills in the link text with its title, unless you’ve entered your own.
-- Entries that haven’t been published yet aren’t listed. Neither are entries in a [hidden collection](https://sveltiacms.app/docs/collections/entries/operations#hiding-the-collection), nor those whose `preview_path` can’t be filled in, e.g. because the date is empty.
+- Entries that haven’t been published yet aren’t listed. Neither are entries in a [hidden collection](https://sveltiacms.app/docs/collections/entries/operations#hiding-the-collection), nor those whose `preview_path` can’t be filled in, e.g. because the date is empty, unless you’re [linking to source files](#linking-to-source-files).
 - Up to 50 pages are listed at once. Type more to narrow them down.
+
+###### Linking to Source Files
+
+Set the [`link_format`](#link-format) option to `file` to fill in the path of the entry’s source file instead, relative to the file you’re editing, such as `./team.md` or `../pages/team.md`. Such links can be followed on GitHub and other Git services, as well as in a code editor, and your static site generator can turn them into the URLs of the pages. Make sure that yours does: Eleventy needs the [`InputPathToUrlTransformPlugin`](https://www.11ty.dev/docs/plugins/inputpath-to-url/), while Docusaurus and VitePress support relative Markdown links as they are.
+
+```yaml
+field_defaults:
+  richtext:
+    link_format: file
+```
+
+- As with URLs, only entries in a collection, collection file or singleton with the `preview_path` option are suggested. A Markdown or HTML entry is listed even if its `preview_path` can’t be filled in.
+- A link to an entry stored in a data file, such as a YAML or JSON file, uses the path on the site. So do all links added while you’re editing such a file, as site generators don’t turn relative links in data into URLs.
+- You can search by title, path on the site or file path.
+- Links aren’t updated when a file is moved or renamed, whether it’s the linked file or the one containing the link.
+- In a new entry, if the collection’s [`path`](https://sveltiacms.app/docs/collections/entries/slugs#file-paths) option uses a field, fill that field in before adding links, as it decides which folder the entry is saved to.
+- A relative link can’t be opened from the link popup or the preview pane in the CMS, as only your site generator can turn it into a URL.
+- Eleventy looks for a path like `./team.md` in its input directory before the folder of the current file, so a file of the same name at the top of the input directory takes precedence.
 
 #### Preview
 
@@ -342,6 +360,31 @@ Merged cells and cell background colors are not supported. Tables can be read fr
 
 Developers can create [custom editor components](https://sveltiacms.app/docs/api/editor-components) to extend the functionality of the rich text editor. Custom components can be registered globally in Sveltia CMS.
 
+##### `toolbar_menus`
+
+- **Type**: `array`
+- **Default**: none
+
+Custom menus on the editor toolbar. Use them to group a long list of editor components, or to move rarely used buttons out of the way. Each menu is an object with the following options:
+
+- `label` (required): The label of the menu button.
+- `icon`: A [Material Symbols](https://fontsource.org/fonts/material-symbols-outlined/glyphs) icon name. The button then shows the icon instead of the label.
+- `items` (required): The names of the buttons and editor components in the menu, in order.
+
+The following items can be placed in a menu:
+
+- Inline formatting buttons: `bold`, `italic`, `underline`, `strikethrough`, `code` and `link`
+- Built-in editor components: `image`, `table` and `hr`
+- [Custom editor components](https://sveltiacms.app/docs/api/editor-components), by their `id`
+
+Block type buttons, such as headings and lists, and `code-block` stay in the block type selector, and `align` has its own menu.
+
+A menu only changes where an item appears, so the item still has to be enabled with the [`buttons`](#buttons) or [`editor_components`](#editor-components) option. An item listed in a menu is moved there from its usual place, even if it’s a custom component with the `trigger` option set to `button`. Any other item stays where it is.
+
+The menus are placed in the given order, before the Insert button. A menu with no available item is hidden, and so is the Insert button once all its items have been moved. If an item is listed more than once, only the first one is used. Such an item, or one that can’t be placed in a menu, is reported with a warning in the browser console.
+
+Keyboard shortcuts still work for the buttons moved into a menu. See the [example](#grouping-toolbar-items-into-menus) below.
+
 ##### `allow_nested_components`
 
 - **Type**: `boolean | 'exclude_self'`
@@ -393,6 +436,13 @@ The list must include `src`. It takes the place of the `linked_images` and `capt
 
 See the [example](#image-size-and-alignment) below.
 
+##### `link_format`
+
+- **Type**: `string`
+- **Default**: `url`
+
+What a [link suggestion](#link-suggestions) fills in the URL field with: `url` for the path of the page on your site, such as `/about/team`, or `file` for the path of its source file relative to the file being edited, such as `../pages/team.md`. See [Linking to Source Files](#linking-to-source-files).
+
 ##### `use_emoji_autocomplete`
 
 - **Type**: `boolean`
@@ -437,6 +487,7 @@ The following options can be defined globally:
 - `modes`
 - `buttons`
 - `editor_components`
+- `toolbar_menus`
 - `allow_nested_components`
 - `linked_images`
 - `captioned_images`
@@ -719,6 +770,66 @@ editor_components = ["code-block", "image", "table", "hr"]
   label: "Content",
   widget: "richtext",
   editor_components: ["code-block", "image", "table", "hr"],
+}
+```
+
+#### Grouping Toolbar Items into Menus
+
+This example enables tables and horizontal rules, and adds three menus: one for block components, one for section components, and one for less frequently used items. It assumes that custom components named `note`, `youtube` and `hero` have been [registered](https://sveltiacms.app/docs/api/editor-components).
+
+```yaml YAML
+- name: content
+  label: Content
+  widget: richtext
+  editor_components: [code-block, image, table, hr, note, youtube, hero]
+  toolbar_menus:
+    - label: Blocks
+      items: [note, youtube]
+    - label: Sections
+      icon: view_agenda
+      items: [hero]
+    - label: More
+      items: [strikethrough, code, table, hr]
+```
+
+```toml TOML
+[[fields]]
+name = "content"
+label = "Content"
+widget = "richtext"
+editor_components = ["code-block", "image", "table", "hr", "note", "youtube", "hero"]
+toolbar_menus = [
+  { label = "Blocks", items = ["note", "youtube"] },
+  { label = "Sections", icon = "view_agenda", items = ["hero"] },
+  { label = "More", items = ["strikethrough", "code", "table", "hr"] },
+]
+```
+
+```json JSON
+{
+  "name": "content",
+  "label": "Content",
+  "widget": "richtext",
+  "editor_components": ["code-block", "image", "table", "hr", "note", "youtube", "hero"],
+  "toolbar_menus": [
+    { "label": "Blocks", "items": ["note", "youtube"] },
+    { "label": "Sections", "icon": "view_agenda", "items": ["hero"] },
+    { "label": "More", "items": ["strikethrough", "code", "table", "hr"] }
+  ]
+}
+```
+
+```js JavaScript
+{
+  name: "content",
+  label: "Content",
+  widget: "richtext",
+  editor_components: ["code-block", "image", "table", "hr", "note", "youtube", "hero"],
+  toolbar_menus: [
+    { label: "Blocks", items: ["note", "youtube"] },
+    { label: "Sections", icon: "view_agenda", items: ["hero"] },
+    { label: "More", items: ["strikethrough", "code", "table", "hr"] },
+  ],
 }
 ```
 

@@ -620,6 +620,14 @@ A text input field that only accepts numeric values. It includes up and down arr
 
 Additional text can be displayed before or after the input field using the `before_input` and `after_input` options.
 
+When both the [`min`](#min) and [`max`](#max) options are set, a slider is also shown for picking a number. It moves in increments of [`step`](#step), starting from `min`, and a number that falls between two increments can still be typed in the input field. There is no slider in the following cases:
+
+- The range has fewer than 2 or more than 1,000 increments, e.g. `0` to `1` with the default `step`.
+- Stepping is disabled with `step: -1`.
+- The [`value_type`](#value-type) takes integers, and `min`, `max` or `step` has a fraction.
+- The [`auto_increment`](#auto-increment) option is enabled.
+- The field is in the [bulk editor](https://sveltiacms.app/docs/collections/entries/operations#bulk-editing-entries), or is shown within a line of text in a rich text editor component.
+
 A field with the [`auto_increment`](#auto-increment) option is read-only, as its value is assigned automatically. The field is hidden while a new entry is being created.
 
 #### Preview
