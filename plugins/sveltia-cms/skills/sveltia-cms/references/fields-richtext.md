@@ -32,6 +32,10 @@ With the `html` [format](#format), both the floating link editor and the dialog 
 
 Tables can be inserted and edited with the [`table`](#editor-components) editor component, and text can be underlined and aligned with the [`underline` and `align`](#buttons) buttons in HTML content. All three are disabled by default.
 
+Blocks, such as paragraphs, lists, images and editor components, can be reordered with the handle that appears beside them. Drag it, or click it and choose Move Up or Move Down, which also works on a touch screen. With the keyboard, press `Alt+Up`/`Down` (`Option+Up`/`Down` on macOS) to move the current block; in a code block, these keys move lines instead. The handle and shortcuts aren’t available with the [`minimal`](#minimal) option or in a [single-line](#multiline) field.
+
+To write with fewer distractions, or to have more room for long text, click the Fullscreen button at the end of the toolbar. The editor then fills the whole page. To go back to the form, click the close (×) button that replaces it, or press the Escape key. Your changes, cursor position and undo history are kept. The button isn’t available with the [`minimal`](#minimal) option or in a [single-line](#multiline) field.
+
 Local/remote images can be pasted or dropped into the editor to insert them. Note: pasting multiple images is [not supported in Firefox](https://bugzilla.mozilla.org/show_bug.cgi?id=864052).
 
 This also works in the `raw` mode, except with the `html` [format](#format). The image’s Markdown is inserted, like `![](/uploads/photo.jpg)`, and a dropped image goes where it’s dropped. Text copied or dragged along with an image, like a passage from a web page or cells from a spreadsheet, is inserted as text instead.
@@ -137,9 +141,11 @@ Also, Sveltia CMS does not support the deprecated camelCase `editorComponents` o
 ##### `format`
 
 - **Type**: `string`
-- **Default**: `mdx` for the body of an `.mdx` file, or `markdown` otherwise
+- **Default**: `mdx` for the body of an `.mdx` file, the [registered syntax](https://sveltiacms.app/docs/api/editor-syntaxes) that lists the file’s extension for the body of such a file, or `markdown` otherwise
 
-Specifies the data format of the content. Possible values are `markdown`, `mdx` and `html`. This option is not available for the [Markdown](https://sveltiacms.app/docs/fields/markdown) field type, which saves MDX in the body of an `.mdx` file and Markdown anywhere else.
+Specifies the data format of the content. Possible values are `markdown`, `mdx`, `html` and the name of a [registered editor syntax](https://sveltiacms.app/docs/api/editor-syntaxes). This option is not available for the [Markdown](https://sveltiacms.app/docs/fields/markdown) field type, which saves MDX in the body of an `.mdx` file and Markdown anywhere else.
+
+With the name of a registered syntax, such as Hugo shortcodes or Liquid tags, its code is kept as written. The value is still Markdown.
 
 With the `mdx` format, JSX components, expressions and `import` and `export` statements are kept as they are, and any other `{` or `<` in the text is escaped. See [MDX](https://sveltiacms.app/docs/mdx) for details.
 
@@ -246,7 +252,7 @@ These edits can be undone with the browser’s standard undo command, just like 
 ##### `editor_components`
 
 - **Type**: `array`
-- **Default**: `[code-block, image]` plus the names of all the registered [custom components](https://sveltiacms.app/docs/api/editor-components). The `table` and `hr` components are not included.
+- **Default**: `[code-block, image]` plus the names of all the registered [custom components](https://sveltiacms.app/docs/api/editor-components). The `table`, `hr` and `more` components are not included.
 
 The editor component names to include in the rich text editor.
 
@@ -258,8 +264,9 @@ Sveltia CMS includes the following built-in editor components for the RichText f
 - `image`: Enables users to add images to their content, with support for uploading and selecting images from the media storage. The Image button opens the Select Image dialog first and inserts an image for each one selected there. The image can be linked or unlinked based on the `linked_images` option, and it can have a caption unless `captioned_images` is `false`. See [Image Captions](#image-captions) below for details. The size, focal point, CSS class and other properties can be added with the `image_fields` option. See [Image Properties](#image-properties).
 - `table`: Allows users to insert and edit tables. See [Tables](#tables) below for details.
 - `hr`: Allows users to insert a horizontal rule (thematic break), saved as `***` in Markdown or `<hr>` in HTML. A horizontal rule can be selected with a click and removed with the Backspace or Delete key.
+- `more`: Allows users to insert a More Tag, which marks where the excerpt of an entry ends. See [More Tag](#more-tag) below for details.
 
-The `code-block` and `image` components are enabled by default. You can disable them by omitting them from the `editor_components` option. The `table` and `hr` components are disabled by default. To enable them, list them in the option along with the other components you want. See the [example](#enabling-tables-and-horizontal-rules) below.
+The `code-block` and `image` components are enabled by default. You can disable them by omitting them from the `editor_components` option. The `table`, `hr` and `more` components are disabled by default. To enable them, list them in the option along with the other components you want. See the [example](#enabling-tables-and-horizontal-rules) below.
 
 Editor components, including custom ones, can also be inserted in `raw` mode. Clicking a component button or menu item inserts the component’s Markdown at the cursor, so users can fill in the values directly in the text. The Image button asks for the image first, as in the rich text mode, and inserts its Markdown, like `![](/uploads/photo.jpg)`. This is not available with the `html` [format](#format).
 
@@ -272,6 +279,27 @@ The built-in `image` component holds a single image. Selecting several images wi
 **Note for Netlify/Decap CMS users**
 
 Unlike Netlify/Decap CMS, the `code-block` component in Sveltia CMS is implemented as a block type. Users can insert it using the block type selector rather than the insert button. Also, the `image` component is displayed as a separate button in the toolbar for easier access.
+
+###### More Tag
+
+The `more` component adds a More Tag item to the Insert menu, like the [More block](https://wordpress.com/support/wordpress-editor/blocks/more-block/) in WordPress. Many static site generators, including [Hugo](https://gohugo.io/content-management/summaries/), [Hexo](https://hexo.io/docs/tag-plugins#Post-Excerpt) and [Zola](https://www.getzola.org/documentation/content/page/#summary), use the text before it as the summary of a page, for example in a list of blog posts.
+
+```yaml
+- name: body
+  label: Body
+  widget: richtext
+  editor_components: [code-block, image, more]
+```
+
+The tag is shown as a divider in the editor and hidden in the preview. To remove it, click the divider and press the Backspace or Delete key. A new tag is saved as `<!--more-->` on a line of its own, or as `{/* more */}` in [MDX](#format), which has no HTML comments. A tag already in the content is kept as written, such as `<!-- more -->`.
+
+The following are left as text:
+
+- A tag within a line, a list, a quote, a code block or an HTML block or comment
+- The `{/* more */}` form outside MDX
+- A tag with a custom link text, like WordPress’s `<!--more Keep reading-->`
+
+The component is not available with the `html` [format](#format). Some generators look for another marker: Docusaurus uses `<!-- truncate -->` by default, so either change its `truncateMarker` option or use a [custom component](https://sveltiacms.app/docs/api/editor-components).
 
 ###### Image Captions
 
@@ -374,7 +402,7 @@ Custom menus on the editor toolbar. Use them to group a long list of editor comp
 The following items can be placed in a menu:
 
 - Inline formatting buttons: `bold`, `italic`, `underline`, `strikethrough`, `code` and `link`
-- Built-in editor components: `image`, `table` and `hr`
+- Built-in editor components: `image`, `table`, `hr` and `more`
 - [Custom editor components](https://sveltiacms.app/docs/api/editor-components), by their `id`
 
 Block type buttons, such as headings and lists, and `code-block` stay in the block type selector, and `align` has its own menu.
@@ -1243,7 +1271,7 @@ Your own components aren’t rendered, because the CMS doesn’t have their code
 
 Register a [custom editor component](https://sveltiacms.app/docs/api/editor-components) for each component your editors should be able to add or change. It then appears in the Insert menu of the editor, and existing instances open as a form instead of code.
 
-With the `jsx` option, you only have to name the element. The CMS reads and writes the JSX for you, so you don’t need the `pattern`, `fromBlock` and `toBlock` options.
+With the `jsx` option, you only have to name the element. The CMS reads and writes the JSX for you, so you don’t need the `pattern`, `fromBlock` and `toBlock` options. It’s the MDX counterpart of the [`tag` option](https://sveltiacms.app/docs/api/editor-components#supporting-other-syntaxes) for other syntaxes.
 
 #### Component without Content
 
@@ -1327,12 +1355,13 @@ An attribute can be a string, number, boolean, array or object. The element stay
 - the value of an attribute is any other expression, such as `{items.length}`
 - the value doesn’t suit the field type, such as `size="5"` for a Number field, which holds `size={5}`
 - it has content, but there is no `children` field
+- its closing tag has anything besides the name, such as a comment
 - it’s a block, but its tags aren’t on lines of their own
 - it’s a block that is indented, or within a list item or quote
 - it’s an inline element that runs over more than one line
 - its content is indented and has a string that runs over several lines, as the indentation is part of the string
 
-Once the content is changed in the rich text mode, the attributes are written in the order of the fields. Empty values are left out, and so is `false`, unless the `default` of the field is `true`.
+An element you haven’t edited is saved as written. If you only change its content, its opening tag is kept. Otherwise, the attributes are written in the order of the fields. Empty values are left out, and so is `false`, unless the `default` of the field is `true`.
 
 If you need a syntax of your own, use the `pattern`, `fromBlock` and `toBlock` options instead. The output of `toBlock` is saved as is, so it has to be valid MDX.
 

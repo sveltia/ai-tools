@@ -172,6 +172,13 @@ Some notes on authors and tags:
 - [Authors](https://docusaurus.io/docs/blog#blog-post-authors) are defined inline in the example above. If you maintain the authors in `blog/authors.yml` instead, the front matter refers to them by key, such as `authors: [jane]`. Since the file is a map keyed by author, it can’t be edited easily in the CMS. However, a Select field with the keys as `options` and `multiple: true` lets editors pick authors from the list.
 - [Tags](https://docusaurus.io/docs/blog#blog-post-tags) can be free-form strings, as in the example above. If you predefine tags in `blog/tags.yml`, Docusaurus warns about tags that are not in the file by default, so use a Select field with the same keys as `options` and `multiple: true` instead of a List field.
 
+To let editors mark where a post’s summary ends, enable the [More Tag](https://sveltiacms.app/docs/fields/richtext#more-tag) component on the `body` field, for example with `editor_components: [code-block, image, more]`, adding any custom components you use. Docusaurus looks for `<!-- truncate -->` instead by default, so change the [`truncateMarker`](https://docusaurus.io/docs/api/plugins/@docusaurus/plugin-content-blog#truncateMarker) option of the blog. The following pattern accepts both markers, in Markdown and MDX:
+
+```js docusaurus.config.js
+// In the options of the blog plugin, or `blog` in the options of the classic preset
+truncateMarker: /<!--\s*(truncate|more)\s*-->|\{\/\*\s*(truncate|more)\s*\*\/\}/,
+```
+
 #### Docs
 
 Every Markdown file in the `docs` folder becomes a [doc page](https://docusaurus.io/docs/create-doc), and the folder structure becomes the sidebar structure. A collection of [nested entries](https://sveltiacms.app/docs/collections/entries/nested) in the `subfolders: false` mode manages this structure as a folder tree:
@@ -280,6 +287,17 @@ Some notes on this configuration:
 - The `images` media folder also needs a passthrough file copy, such as `addPassthroughCopy('images')`, to be included in the output.
 - The layout and the `posts` tag shared by all posts are usually defined in a [directory data file](https://www.11ty.dev/docs/data-template-dir/) like `posts/posts.json` instead of the front matter of each post. Eleventy merges the `tags` in the front matter with the ones in the data file, so editors only need to add extra tags. The data file itself can be managed in the same collection, as explained below.
 - Eleventy uses the filename as the URL of a post by default, such as `/posts/hello-world/`. Each post can override it with a [`permalink`](https://www.11ty.dev/docs/permalinks/) property, which can be added as a String field if needed, or [filled in by the CMS](https://sveltiacms.app/docs/collections/entries/previews#permalinks).
+
+To let editors mark where a post’s summary ends, enable the [More Tag](https://sveltiacms.app/docs/fields/richtext#more-tag) component on the `body` field, for example with `editor_components: [code-block, image, more]`, adding any custom components you use. Eleventy doesn’t read the tag by default, so [configure it as the excerpt separator](https://www.11ty.dev/docs/data-frontmatter-customize/#example-parse-excerpts-from-content). The excerpt is then available as `page.excerpt`:
+
+```js eleventy.config.js
+export default function (eleventyConfig) {
+  eleventyConfig.setFrontMatterParsingOptions({
+    excerpt: true,
+    excerpt_separator: '<!--more-->',
+  });
+}
+```
 
 ### Support for Eleventy
 
@@ -438,6 +456,8 @@ collections:
 
 The [`omit_empty_optional_fields`](https://sveltiacms.app/docs/data-output#controlling-data-output) output option keeps empty optional fields out of the front matter. Without it, empty fields are saved as an empty string, an empty array or `null` depending on the field type, which may not pass your schema. For example, `z.string().optional()` accepts a missing property but rejects `null`.
 
+To let editors mark where a post’s summary ends, enable the [More Tag](https://sveltiacms.app/docs/fields/richtext#more-tag) component on the `body` field, for example with `editor_components: [code-block, image, more]`, adding any custom components you use. It inserts `<!--more-->`, which Nuxt Content uses to make the [excerpt](https://content.nuxt.com/docs/files/markdown#excerpt). To use it, define an `excerpt` field in the collection schema, as the Nuxt Content documentation describes.
+
 ### Loading Content
 
 Query a collection with [`queryCollection`](https://content.nuxt.com/docs/utils/query-collection) and render the Markdown body with the [`<ContentRenderer>`](https://content.nuxt.com/docs/components/content-renderer) component. For example, a catch-all page like `app/pages/[...slug].vue` can find the entry whose path matches the current route.
@@ -594,6 +614,10 @@ collections:
       - { name: description, label: Description, required: false }
       - { name: body, label: Body, widget: markdown }
 ```
+
+### Using mdsvex
+
+If you write Svelte code in Markdown with [mdsvex](https://mdsvex.pngwn.io/), [register an editor syntax](https://sveltiacms.app/docs/api/editor-syntaxes) so the rich text editor keeps that code as written.
 
 ### Loading Content
 

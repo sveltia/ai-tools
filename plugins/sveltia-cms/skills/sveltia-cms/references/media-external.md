@@ -594,7 +594,7 @@ Source: https://sveltiacms.app/docs/media/imagekit
 
 Sveltia CMS uses the Uploadcare API to integrate the service instead of the deprecated [jQuery File Uploader](https://uploadcare.com/docs/uploads/file-uploader/). This change resolves several issues present in Netlify/Decap CMS, including the ability to select existing files from Uploadcare storage and support for signed uploads.
 
-However, some features available in the previous integration, such as image editing, camera capture and external sources, are not currently supported in Sveltia CMS. We’ll consider adding these features in future releases.
+However, some features available in the previous integration, such as external sources, are not currently supported in Sveltia CMS. We’ll consider adding these features in future releases.
 
 Also, in the `config` object, only the `publicKey`, `multiple` and `cdnBase` options are supported at this time. Please refer to the [Configuration](#configuration) section for more details.
 

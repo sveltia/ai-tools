@@ -1,6 +1,6 @@
-# JavaScript API: Editor Components and Markdown Rendering
+# JavaScript API: Editor Components, Editor Syntaxes and Markdown Rendering
 
-Custom editor components for the RichText field and how Markdown is rendered in previews. For the RichText field options themselves, see `fields-richtext.md`.
+Custom editor components for the RichText field, editor syntaxes for template code such as shortcodes, and how Markdown is rendered in previews. For the RichText field options themselves, see `fields-richtext.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -26,7 +26,7 @@ These properties describe a field-based component, which is edited with its fiel
 
 - `id` (string): A unique identifier for the component. This is the name you will use to reference this component in the `editor_components` option for a [RichText](https://sveltiacms.app/docs/fields/richtext) or [Markdown](https://sveltiacms.app/docs/fields/markdown) field. It should be unique and not conflict with built-in component IDs (`code-block`, `image`).
 - `fields` (array of field definitions): An array defining the [fields](https://sveltiacms.app/docs/fields) to be displayed in the component.
-- `pattern` (RegExp): A regular expression used to identify existing instances of the component in the Markdown content. Leave out `pattern`, `fromBlock` and `toBlock` if you use the [`jsx` property](#supporting-mdx).
+- `pattern` (RegExp): A regular expression used to identify existing instances of the component in the Markdown content. Leave out `pattern`, `fromBlock` and `toBlock` if you use the [`jsx`](#supporting-mdx) or [`tag`](#supporting-other-syntaxes) property.
   - It’s recommended to use [named capture groups](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group) corresponding to the field names so that `fromBlock` can be omitted if no additional processing is needed.
   - Matching could be either block (multiline) or inline, depending on the component. To match block content, use the `s` (dotAll) or `m` (multiline) flag, or include `[\s\S]` in the pattern. Otherwise, the component is treated as an inline component that matches text within a paragraph. Only an inline component can be inserted into a Markdown [table](https://sveltiacms.app/docs/fields/richtext#tables) cell.
   - The `g` (global) flag is ignored.
@@ -58,6 +58,7 @@ These properties describe a field-based component, which is edited with its fiel
   - It’s not called in the plain text mode.
 - `htmlSelector` (string), `fromBlockHTML` (function) and `toBlockHTML` (function): The HTML counterparts of `pattern`, `fromBlock` and `toBlock`, which make the component available in a RichText field with the [`html` format](https://sveltiacms.app/docs/fields/richtext#format). All three are required to support HTML. See [Supporting HTML](#supporting-html) below.
 - `jsx` (object): The JSX element to read and write in MDX, in place of `pattern`, `fromBlock` and `toBlock`. See [Supporting MDX](#supporting-mdx) below.
+- `tag` (object): The tag to read and write in a [registered editor syntax](https://sveltiacms.app/docs/api/editor-syntaxes), in place of `pattern`, `fromBlock` and `toBlock`. See [Supporting Other Syntaxes](#supporting-other-syntaxes) below.
 
 #### Preview Output
 
@@ -207,6 +208,21 @@ CMS.registerEditorComponent({
 ```
 
 See [Adding Forms for Your Components](https://sveltiacms.app/docs/mdx#adding-forms-for-your-components) for the options and more examples.
+
+#### Supporting Other Syntaxes
+
+For template code such as shortcodes, [register an editor syntax](https://sveltiacms.app/docs/api/editor-syntaxes), then use the `tag` property to name the tag the component reads and writes:
+
+```js
+CMS.registerEditorComponent({
+  id: 'video',
+  label: 'Video',
+  tag: { syntax: 'shortcodes', name: 'video', positional: ['id'] },
+  fields: [{ name: 'id', label: 'Video ID' }],
+});
+```
+
+See [Editing Tags with Forms](https://sveltiacms.app/docs/api/editor-syntaxes#editing-tags-with-forms) for the options.
 
 ### Pattern-Based Inline Components
 
@@ -1068,6 +1084,277 @@ A few things to note:
 Real-world examples of editor components can be found in our [showcase](https://sveltiacms.app/showcase?feature=editor-components).
 
 Source: https://sveltiacms.app/docs/api/editor-components
+
+---
+
+## Editor Syntaxes
+
+Many static site generators let you write template code in Markdown, such as [Hugo shortcodes](https://gohugo.io/content-management/shortcodes/) or [Liquid tags](https://shopify.github.io/liquid/). The rich text editor doesn’t know that code, so it may escape or reformat it.
+
+With `CMS.registerEditorSyntax()`, you can tell the editor where that code starts and ends. It’s then handled like [MDX](https://sveltiacms.app/docs/mdx), which is built in:
+
+- the code is shown as source in the rich text mode, where it can be removed but not edited
+- it’s saved as written
+- a warning is shown if a tag isn’t closed
+- its tags can be edited with [forms](#editing-tags-with-forms)
+
+### Using a Syntax
+
+Register the syntax with a name, then set the [`format`](https://sveltiacms.app/docs/fields/richtext#format) option of a RichText field to that name:
+
+```yaml YAML
+- name: body
+  label: Body
+  widget: richtext
+  format: shortcodes
+```
+
+```toml TOML
+[[fields]]
+name = "body"
+label = "Body"
+widget = "richtext"
+format = "shortcodes"
+```
+
+```json JSON
+{
+  "fields": [
+    {
+      "name": "body",
+      "label": "Body",
+      "widget": "richtext",
+      "format": "shortcodes"
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fields: [
+    {
+      name: "body",
+      label: "Body",
+      widget: "richtext",
+      format: "shortcodes",
+    },
+  ],
+}
+```
+
+To use it in every RichText field, set the option in the [global field defaults](https://sveltiacms.app/docs/fields/richtext#global-field-defaults).
+
+You can register a syntax at any time before the field is shown. A field whose `format` isn’t registered is edited as plain Markdown, and the browser console says so.
+
+The names `markdown`, `mdx`, `html`, `hugo`, `mdsvex` and `liquid` are reserved.
+
+### Registering a Syntax
+
+This example reads shortcodes in the style of Hugo, such as `{{< video "abc" >}}`, along with paired ones like `{{< note >}}…{{< /note >}}`. It’s shortened for clarity, so test it with your own content before relying on it:
+
+```js
+const PAIRED = ['note'];
+const TAG = /\{\{<\s*(\/)?([\w-]+)((?:"(?:\\.|[^"\\\n])*"|(?!\}\})[^"])*?)\s*>\}\}/y;
+const ARGUMENT = /\s*(?:(\w+)=)?("(?:\\.|[^"\\\n])*"|-?\d+\b)/y;
+
+CMS.registerEditorSyntax('shortcodes', {
+  label: 'Shortcode',
+  startCharacters: '{',
+  escapeCharacters: '{',
+  allowSplitTags: true,
+
+  readToken: (text, index) => {
+    if (!text.startsWith('{{', index)) {
+      return null;
+    }
+
+    TAG.lastIndex = index;
+
+    const [source, isClose, name] = TAG.exec(text) ?? [];
+
+    if (!source) {
+      return undefined;
+    }
+
+    return {
+      type: 'tag',
+      start: index,
+      end: index + source.length,
+      name,
+      kind: isClose ? 'close' : PAIRED.includes(name) ? 'open' : 'self-closing',
+    };
+  },
+
+  formatTag: (name, kind) => `{{< ${kind === 'close' ? '/' : ''}${name} >}}`,
+});
+```
+
+#### Properties
+
+- `startCharacters` (string, required): The characters a piece of code can start with, such as `<{`.
+- `readToken` (function, required): Reads the code at an index of the text. It receives the text, the index and `{ isBlockStart }`, which is `true` at the start of a block, and returns one of:
+  - a token, as described below
+  - `null` if there is no code at the index
+  - `undefined` if there is code that can’t be read, such as a tag without its closing bracket. The field can then only be edited in the raw mode. Throwing an error has the same effect.
+- `label` (string): The name shown in messages. Defaults to the registered name.
+- `escapeCharacters` (string): Characters that are escaped with a backslash when an editor types them as text.
+- `escape` (function): Escapes what a backslash can’t. It receives the Markdown of a piece of text that has a start or escape character, and returns it escaped.
+- `formatTag` (function): Returns a tag as shown in warnings, from its name, `open` or `close`, and variant.
+- `hasHtml` (boolean): Whether a `<` in the Markdown can start HTML. The default is `true`.
+- `allowSplitTags` (boolean): Whether an opening tag and its closing tag can be in different paragraphs. The default is `false`.
+- `readsLinkDestinations` (boolean): Whether a link or an image can have code as its destination, such as `[Guide]({{< ref "guide.md" >}})`. The default is `false`.
+- `extensions` (array): File extensions, without a dot, whose body gets the syntax without the `format` option, such as `['svx']`. Data file extensions such as `yaml` can’t be used.
+- `onInsertComponent` (function): Adds what a component needs to the field. See [Adding Statements](#adding-statements).
+- `tags` (object): How to read and write a tag. See [Editing Tags with Forms](#editing-tags-with-forms).
+
+A token is an object with the following properties:
+
+- `type`: `statement` for a block such as an `import` line, `expression` for inline code, `comment` or `tag`.
+- `start` and `end`: The index of the first character, which must be the one passed to `readToken`, and the index after the last one.
+- `name` and `kind`: The name of a tag, and `open`, `close` or `self-closing`.
+- `variant` (optional): The form of a tag, if the syntax has more than one, such as `<` and `%` in Hugo.
+
+Code within code blocks and inline code isn’t read.
+
+### Editing Tags with Forms
+
+Add a `tags` object to the syntax to let [custom editor components](https://sveltiacms.app/docs/api/editor-components) read and write its tags:
+
+- `read(source)` returns `{ name, kind, attributes, content, variant }` for a whole element, or `undefined` if it can’t be edited. `kind` is `open` for an element with a closing tag, or `self-closing`. A parameter without a name is keyed by its position, starting with `0`. `content` is the source between the tags.
+- `write({ name, attributes, children, inline, variant })` returns the source.
+- `escapeContent(text, { inline })` and `unescapeContent(text)` are optional, for content edited as plain text.
+
+For the example above, the object looks like this:
+
+```js
+const tags = {
+  read: (source) => {
+    TAG.lastIndex = 0;
+
+    const [open, isClose, name, args] = TAG.exec(source) ?? [];
+
+    if (!open || isClose) {
+      return undefined;
+    }
+
+    const attributes = {};
+    let index = 0;
+    let position = 0;
+
+    while (args.slice(index).trim()) {
+      ARGUMENT.lastIndex = index;
+
+      const [match, key, value] = ARGUMENT.exec(args) ?? [];
+
+      if (!match) {
+        return undefined;
+      }
+
+      attributes[key ?? position] = JSON.parse(value);
+      position += key ? 0 : 1;
+      index += match.length;
+    }
+
+    if (open === source) {
+      return { name, kind: 'self-closing', attributes };
+    }
+
+    const close = `{{< /${name} >}}`;
+
+    return source.endsWith(close)
+      ? { name, kind: 'open', attributes, content: source.slice(open.length, -close.length) }
+      : undefined;
+  },
+
+  write: ({ name, attributes, children, inline }) => {
+    const args = Object.entries(attributes)
+      .filter(([, value]) => value !== undefined)
+      .map(([key, value]) => (/^\d+$/.test(key) ? '' : `${key}=`) + JSON.stringify(value));
+
+    const open = `{{< ${[name, ...args].join(' ')} >}}`;
+    const close = `{{< /${name} >}}`;
+
+    if (!children) {
+      return PAIRED.includes(name) ? `${open}${close}` : open;
+    }
+
+    return inline ? `${open}${children}${close}` : `${open}\n${children}\n${close}`;
+  },
+};
+```
+
+Then register a component with the `tag` property in place of `pattern`, `fromBlock` and `toBlock`. Each field is an attribute with the same name, and a field named `children` is the content between the tags:
+
+```js
+CMS.registerEditorComponent({
+  id: 'video',
+  label: 'Video',
+  tag: { syntax: 'shortcodes', name: 'video', positional: ['id'] },
+  fields: [{ name: 'id', label: 'Video ID' }],
+});
+```
+
+The `tag` object has the following properties:
+
+- `syntax` (string, required): The name of the syntax. The component is only offered in fields with that syntax.
+- `name` (string, required): The name of the tag.
+- `inline` (boolean): Whether the tag is part of a line of text. The default is `false`.
+- `variant` (string): The form a new tag is written in. A tag already in the content keeps its own. Set it for a syntax whose `read` always returns a variant, or its tags can’t be opened as forms.
+- `positional` (array): Names of the fields written as parameters without a name, in their order. It can’t be used with `mdx`.
+
+A tag opens as a form only if all of it can be edited there. Otherwise it stays as code, so nothing is lost. A component can contain other components, including another instance of itself.
+
+A tag you haven’t edited is saved as written. If you only change its content, its opening tag is kept.
+
+### Adding Statements
+
+Some components need a statement in the field, like an `import` line. The `onInsertComponent` function is called when a component is inserted into a multi-line field. It receives the `component` definition and `statements`, the source of each `statement` block at the top level of the field.
+
+Return the source of every block there should be, or `undefined` to change nothing. The blocks are matched by position, so keep the existing ones in order and add new ones at the end:
+
+```js
+onInsertComponent: ({ component, statements }) => {
+  const statement = '{{ use note }}';
+
+  if (component.tag?.name !== 'note' || statements.includes(statement)) {
+    return undefined;
+  }
+
+  return [...statements, statement];
+},
+```
+
+For this to work, `readToken` has to return a `statement` token for such a line, only at the start of a block. For the example above, add `{ isBlockStart }` as the third parameter of `readToken`, then add this before `TAG.lastIndex = index`:
+
+```js
+const statement = /\{\{ use [\w-]+ \}\}/y;
+
+statement.lastIndex = index;
+
+if (isBlockStart && statement.test(text)) {
+  return { type: 'statement', start: index, end: statement.lastIndex };
+}
+```
+
+Undoing the insertion removes the statement too.
+
+### Errors
+
+If `escape`, a `tags` function or `onInsertComponent` throws an error, it’s logged to the browser console, and the rest of the field keeps working:
+
+- a tag that can’t be read stays as code
+- text that `escape` fails on only gets the backslashes of `escapeCharacters`
+- an edited component that can’t be written keeps its old source
+- a component whose statements can’t be added is still inserted
+
+A newly inserted component that can’t be written has no old source, so it’s left out of the saved file.
+
+### Preview
+
+The Preview Pane doesn’t run any code. Statements and comments are hidden, and tags and expressions are shown as code, or as `#` in the destination of a link or an image. Use the `toPreview` option of a [component](https://sveltiacms.app/docs/api/editor-components#preview-output) to show what it looks like.
+
+Source: https://sveltiacms.app/docs/api/editor-syntaxes
 
 ---
 
