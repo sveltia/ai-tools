@@ -51,19 +51,23 @@ For backward compatibility with Netlify/Decap CMS, the `registerWidget` method i
 
 #### Parameters
 
-- `name` (string, required): The name of the custom field type. This is the name you will use in your collection configuration to reference this type. It cannot be the name of a [built-in field type](https://sveltiacms.app/docs/field-types#built-in-field-types), or an error is thrown. Registering a field type with the same name again replaces the previous one.
-- `control` (React component or string, required): A [React component](https://sveltiacms.app/docs/api#writing-react-components) that defines the control (input) part of the field. Alternatively, the name of another registered custom field type whose control should be reused. Built-in field type names are not supported here: the field shows no control, and a warning is logged to the browser console. To reuse a built-in control, use [`getFieldType`](#getting-a-field-type) instead.
-- `preview` (React component, optional): A [React component](https://sveltiacms.app/docs/api#writing-react-components) that defines how the field’s value is previewed in the CMS preview pane. If not provided, no preview will be shown.
-- `schema` (object, optional): A [JSON schema](https://json-schema.org/) (draft-07) object that defines the configuration options for the field type. See [Field Schema](#field-schema) below.
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | string | Required | The name of the custom field type. This is the name you will use in your collection configuration to reference this type. It cannot be the name of a [built-in field type](https://sveltiacms.app/docs/field-types#built-in-field-types), or an error is thrown. Registering a field type with the same name again replaces the previous one. |
+| `control` | React component or string | Required | A [React component](https://sveltiacms.app/docs/api#writing-react-components) that defines the control (input) part of the field. Alternatively, the name of another registered custom field type whose control should be reused. Built-in field type names are not supported here: the field shows no control, and a warning is logged to the browser console. To reuse a built-in control, use [`getFieldType`](#getting-a-field-type) instead. |
+| `preview` | React component | — | A [React component](https://sveltiacms.app/docs/api#writing-react-components) that defines how the field’s value is previewed in the CMS preview pane. If not provided, no preview will be shown. |
+| `schema` | object | — | A [JSON schema](https://json-schema.org/) (draft-07) object that defines the configuration options for the field type. See [Field Schema](#field-schema) below. |
 
 The definition object takes the same options, some under different names, plus `summaryComponent` and `default`:
 
-- `name` (string, required): Same as the `name` parameter.
-- `controlComponent` (React component or string, required): Same as the `control` parameter.
-- `previewComponent` (React component, optional): Same as the `preview` parameter.
-- `summaryComponent` (React component, optional): A [React component](https://sveltiacms.app/docs/api#writing-react-components) that draws a collapsed List field item. See [Summary Component](#summary-component) below.
-- `schema` (object, optional): Same as the `schema` parameter.
-- `default` (any value or function, optional): The default value for fields that use the field type. See [Default Value](#default-value) below.
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | string | Required | Same as the `name` parameter. |
+| `controlComponent` | React component or string | Required | Same as the `control` parameter. |
+| `previewComponent` | React component | — | Same as the `preview` parameter. |
+| `summaryComponent` | React component | — | A [React component](https://sveltiacms.app/docs/api#writing-react-components) that draws a collapsed List field item. See [Summary Component](#summary-component) below. |
+| `schema` | object | — | Same as the `schema` parameter. |
+| `default` | any value or function | — | The default value for fields that use the field type. See [Default Value](#default-value) below. |
 
 When a definition object is given, any other arguments are ignored. The Netlify/Decap CMS `registerWidget` method accepts the same format, so existing code works as is. The only exception is the undocumented `globalStyles` and `allowMapValue` options, which are ignored.
 
@@ -73,15 +77,17 @@ You can write the components with [HTM](https://sveltiacms.app/docs/api#using-ht
 
 The control component receives the following props:
 
-- `value` (any): The current field value. Your component should display this value and call `onChange` when the user modifies it.
-- `field` ([Immutable Map](https://immutable-js.com/docs/v5/Map/)): An Immutable Map of the current field configuration from the CMS config. Contains all field properties including `name`, `label`, `widget` and any custom properties you define in your schema. Access properties using methods like `field.get('name')` or `field.getIn(['custom', 'property'])`.
-- `forID` (string): The HTML `id` attribute that should be used for the main input element. This enables proper label association and accessibility.
-- `classNameWrapper` (string): A CSS class name that can be applied to your input element for consistent styling with built-in field controls.
-- `entry` ([Immutable Map](https://immutable-js.com/docs/v5/Map/)): The data of the entry being edited. Read the content with `entry.getIn(['data', 'fieldName'])`. This lets your control display values derived from other fields in the same entry, such as dynamically generated select options. The prop is updated whenever any field in the entry is modified, so your control always sees the latest content. See the [Dependent Select](#dependent-select) example below.
-- `getAsset` (function): Returns an asset object for a given file path, or `undefined` if not found, just like the [`getAsset` prop](#preview-component-props) of a preview component. Use its `url` property to display a file stored in the value, such as an image the user picked with the [`pickFile` prop](#picking-files). See the [Image with Derived Files](#image-with-derived-files) example below.
-- `onChange` (function): A callback function that must be called with the new value whenever the user modifies the field. This updates the entry draft in the CMS.
-- `addFile` (function): A function that adds a file to the entry draft, so that the file is uploaded along with the entry when it’s saved. It returns a Promise that resolves to a temporary URL to be stored in the field value. See [Uploading Files](#uploading-files) below.
-- `pickFile` (function): A function that opens the same file selection dialog as a built-in File or Image field, so the user can pick an existing file, upload a new one, enter a URL or choose a stock photo. It returns a Promise that resolves to the picked file, with the value to be stored in the field. See [Picking Files](#picking-files) below.
+| Prop | Type | Description |
+| --- | --- | --- |
+| `value` | any | The current field value. Your component should display this value and call `onChange` when the user modifies it. |
+| `field` | [Immutable Map](https://immutable-js.com/docs/v5/Map/) | An Immutable Map of the current field configuration from the CMS config. Contains all field properties including `name`, `label`, `widget` and any custom properties you define in your schema. Access properties using methods like `field.get('name')` or `field.getIn(['custom', 'property'])`. |
+| `forID` | string | The HTML `id` attribute that should be used for the main input element. This enables proper label association and accessibility. |
+| `classNameWrapper` | string | A CSS class name that can be applied to your input element for consistent styling with built-in field controls. |
+| `entry` | [Immutable Map](https://immutable-js.com/docs/v5/Map/) | The data of the entry being edited. Read the content with `entry.getIn(['data', 'fieldName'])`. This lets your control display values derived from other fields in the same entry, such as dynamically generated select options. The prop is updated whenever any field in the entry is modified, so your control always sees the latest content. See the [Dependent Select](#dependent-select) example below. |
+| `getAsset` | function | Returns an asset object for a given file path, or `undefined` if not found, just like the [`getAsset` prop](#preview-component-props) of a preview component. Use its `url` property to display a file stored in the value, such as an image the user picked with the [`pickFile` prop](#picking-files). See the [Image with Derived Files](#image-with-derived-files) example below. |
+| `onChange` | function | A callback function that must be called with the new value whenever the user modifies the field. This updates the entry draft in the CMS. |
+| `addFile` | function | A function that adds a file to the entry draft, so that the file is uploaded along with the entry when it’s saved. It returns a Promise that resolves to a temporary URL to be stored in the field value. See [Uploading Files](#uploading-files) below. |
+| `pickFile` | function | A function that opens the same file selection dialog as a built-in File or Image field, so the user can pick an existing file, upload a new one, enter a URL or choose a stock photo. It returns a Promise that resolves to the picked file, with the value to be stored in the field. See [Picking Files](#picking-files) below. |
 
 ##### Uploading Files
 
@@ -91,9 +97,11 @@ A control that produces files — an image editor, a control that downloads a re
 const url = await this.props.addFile(file, options);
 ```
 
-- `file` (`File` or `Blob`, required): The file to be added.
-- `options.name` (string): The filename, including the extension. It’s required when a `Blob` is given, because a `Blob` has no name of its own. When a `File` is given, the option overrides its name.
-- `options.replace` (boolean): Whether the file replaces an existing file with the same name in the target folder, rather than being saved with a unique name next to it. See [Replacing Files](#replacing-files) below. Default: `false`.
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `file` | `File` or `Blob` | Required | The file to be added. |
+| `options.name` | string | — | The filename, including the extension. It’s required when a `Blob` is given, because a `Blob` has no name of its own. When a `File` is given, the option overrides its name. |
+| `options.replace` | boolean | `false` | Whether the file replaces an existing file with the same name in the target folder, rather than being saved with a unique name next to it. See [Replacing Files](#replacing-files) below. |
 
 The function resolves to a temporary `blob:` URL. Store it in the field value with `onChange`, either as the value itself or anywhere within an object or array value, just like the [Image with Derived Files](#image-with-derived-files) example below does. The URL can also be used to display the file in the control and the preview pane while the entry is being edited.
 
@@ -141,19 +149,26 @@ const picked = await this.props.pickFile(options);
 
 All the options are optional:
 
-- `options.kind` (`image` or `file`): The kind of file to pick. With `image`, the dialog is limited to images, just like an Image field. If omitted, the dialog is limited to images when `accept` only lists image types, and offers any file otherwise.
-- `options.accept` (string): A comma-separated list of accepted file types, such as `image/*` or `.pdf,.docx`, applied to files uploaded through the dialog. Same as the [`accept` option](https://sveltiacms.app/docs/fields/file#options) of a File field.
-- `options.multiple` (boolean): Whether to let the user pick several files at once. Default: `false`.
-- `options.allowURL` (boolean): Whether to let the user enter a URL instead of picking a file. Same as the [`choose_url` option](https://sveltiacms.app/docs/fields/file#options) of a File field. Default: `true`.
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `options.kind` | `image` or `file` | — | The kind of file to pick. With `image`, the dialog is limited to images, just like an Image field. If omitted, the dialog is limited to images when `accept` only lists image types, and offers any file otherwise. |
+| `options.accept` | string | — | A comma-separated list of accepted file types, such as `image/*` or `.pdf,.docx`, applied to files uploaded through the dialog. Same as the [`accept` option](https://sveltiacms.app/docs/fields/file#options) of a File field. |
+| `options.multiple` | boolean | `false` | Whether to let the user pick several files at once. |
+| `options.allowURL` | boolean | `true` | Whether to let the user enter a URL instead of picking a file. Same as the [`choose_url` option](https://sveltiacms.app/docs/fields/file#options) of a File field. |
 
 When the dialog is closed with the Insert button, the function resolves to an object with the following properties. When `multiple` is enabled, it resolves to an array of such objects:
 
-- `value` (string): The value to be stored in the field. Store it with `onChange`, either as the value itself or anywhere within an object or array value. A temporary URL is handled like one returned from `addFile`: the file is uploaded when the entry is saved, and the URL is replaced with the public path. The value is exactly what a built-in File or Image field would store for the same pick:
-  - the public path of an existing file
-  - a temporary `blob:` URL for a file uploaded through the dialog
-  - an external URL
-- `file` (`Blob`): The contents of the file, for a control that needs the bytes, such as one deriving a thumbnail like the [Image with Derived Files](#image-with-derived-files) example below. It’s `undefined` for an external URL.
-- `credit` (string): Attribution HTML for a stock photo, including the photographer and service links. It’s `undefined` otherwise.
+| Property | Type | Description |
+| --- | --- | --- |
+| `value` | string | The value to be stored in the field. Store it with `onChange`, either as the value itself or anywhere within an object or array value. A temporary URL is handled like one returned from `addFile`: the file is uploaded when the entry is saved, and the URL is replaced with the public path. See below. |
+| `file` | `Blob` | The contents of the file, for a control that needs the bytes, such as one deriving a thumbnail like the [Image with Derived Files](#image-with-derived-files) example below. It’s `undefined` for an external URL. |
+| `credit` | string | Attribution HTML for a stock photo, including the photographer and service links. It’s `undefined` otherwise. |
+
+The `value` is exactly what a built-in File or Image field would store for the same pick:
+
+- the public path of an existing file
+- a temporary `blob:` URL for a file uploaded through the dialog
+- an external URL
 
 It resolves to `null` when the dialog is dismissed, or when none of the picked files can be used, so a control can simply return early:
 
@@ -273,12 +288,14 @@ const NumberControl = ({ forID, classNameWrapper, value, onChange, ref }) => {
 
 The preview component receives the following props:
 
-- `value` (any): The current field value to display in the preview.
-- `field` ([Immutable Map](https://immutable-js.com/docs/v5/Map/)): An Immutable Map of the current field configuration. Use `field.get('name')` to access properties.
-- `metadata` (Immutable Map): Any available metadata for the current field, looked up in `fieldsMetaData` by the names of the field and its parent fields, so it works for a field nested in an Object or List field too. For relation fields, it contains referenced entry data. Use Immutable Map methods to access nested data.
-- `entry` ([Immutable Map](https://immutable-js.com/docs/v5/Map/)): The data of the entry being edited, with the same structure as the [`entry` prop](https://sveltiacms.app/docs/api/preview-templates#component-props) of a custom preview template. Read the content with `entry.getIn(['data', 'fieldName'])`.
-- `getAsset` (function): Returns an asset object for a given file path, or `undefined` if not found. Use its `url` property to display an image. The path can also be a temporary `blob:` URL returned from the [`addFile`](#uploading-files) or [`pickFile`](#picking-files) prop. See the [`getAsset` prop](https://sveltiacms.app/docs/api/preview-templates#component-props) of a custom preview template for the object’s properties.
-- `fieldsMetaData` (Immutable Map): Metadata for each field in the entry, keyed by the field’s name, with the names of its parent fields first for a nested field. It’s the same as the [`fieldsMetaData` prop](https://sveltiacms.app/docs/api/preview-templates#component-props) of a custom preview template. `metadata` is the item of this map for the current field.
+| Prop | Type | Description |
+| --- | --- | --- |
+| `value` | any | The current field value to display in the preview. |
+| `field` | [Immutable Map](https://immutable-js.com/docs/v5/Map/) | An Immutable Map of the current field configuration. Use `field.get('name')` to access properties. |
+| `metadata` | Immutable Map | Any available metadata for the current field, looked up in `fieldsMetaData` by the names of the field and its parent fields, so it works for a field nested in an Object or List field too. For relation fields, it contains referenced entry data. Use Immutable Map methods to access nested data. |
+| `entry` | [Immutable Map](https://immutable-js.com/docs/v5/Map/) | The data of the entry being edited, with the same structure as the [`entry` prop](https://sveltiacms.app/docs/api/preview-templates#component-props) of a custom preview template. Read the content with `entry.getIn(['data', 'fieldName'])`. |
+| `getAsset` | function | Returns an asset object for a given file path, or `undefined` if not found. Use its `url` property to display an image. The path can also be a temporary `blob:` URL returned from the [`addFile`](#uploading-files) or [`pickFile`](#picking-files) prop. See the [`getAsset` prop](https://sveltiacms.app/docs/api/preview-templates#component-props) of a custom preview template for the object’s properties. |
+| `fieldsMetaData` | Immutable Map | Metadata for each field in the entry, keyed by the field’s name, with the names of its parent fields first for a nested field. It’s the same as the [`fieldsMetaData` prop](https://sveltiacms.app/docs/api/preview-templates#component-props) of a custom preview template. `metadata` is the item of this map for the current field. |
 
 #### Summary Component
 
@@ -406,10 +423,12 @@ For backward compatibility with Netlify/Decap CMS, the `getWidget` method is ava
 
 The method returns an object with the following properties, or `undefined` if the field type is unavailable:
 
-- `control` (React component): The control component of the field type.
-- `preview` (React component): The preview component of the field type, if any.
-- `summary` (React component): The [summary component](#summary-component) of the field type, if any. Built-in field types don’t provide a summary component.
-- `schema` (object): The field schema, if any. Built-in field types don’t provide a schema.
+| Property | Type | Description |
+| --- | --- | --- |
+| `control` | React component | The control component of the field type. |
+| `preview` | React component | The preview component of the field type, if any. |
+| `summary` | React component | The [summary component](#summary-component) of the field type, if any. Built-in field types don’t provide a summary component. |
+| `schema` | object | The field schema, if any. Built-in field types don’t provide a schema. |
 
 This is mainly useful for building a custom field type on top of an existing one, so you don’t have to reimplement a control from scratch. For example, you can reuse the built-in [Select](https://sveltiacms.app/docs/fields/select) control while providing your own dynamically generated options. See the [Dependent Select](#dependent-select) example below.
 

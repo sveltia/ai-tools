@@ -22,57 +22,89 @@ CMS.registerPreviewTemplate(name, component);
 
 #### Parameters
 
-- `name` (string, required): The name of the [entry collection](https://sveltiacms.app/docs/collections/entries), or the name of the file in a [file collection](https://sveltiacms.app/docs/collections/files) or [singleton collection](https://sveltiacms.app/docs/collections/singletons), for which the preview template is being registered. Registering a template with the same name again replaces the previous one.
-- `component` (React component, required): A [React component](https://sveltiacms.app/docs/api#writing-react-components) that defines the preview template. This component receives the entry data as props and should render the preview accordingly. You can write the component with [HTM](https://sveltiacms.app/docs/api#using-htm), JSX or `h()` calls — see the [Writing React Components](https://sveltiacms.app/docs/api#writing-react-components) section for more details.
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | string | Required | The name of the [entry collection](https://sveltiacms.app/docs/collections/entries), or the name of the file in a [file collection](https://sveltiacms.app/docs/collections/files) or [singleton collection](https://sveltiacms.app/docs/collections/singletons), for which the preview template is being registered. Registering a template with the same name again replaces the previous one. |
+| `component` | React component | Required | A [React component](https://sveltiacms.app/docs/api#writing-react-components) that defines the preview template. This component receives the entry data as props and should render the preview accordingly. You can write the component with [HTM](https://sveltiacms.app/docs/api#using-htm), JSX or `h()` calls — see the [Writing React Components](https://sveltiacms.app/docs/api#writing-react-components) section for more details. |
 
 ### Component Props
 
 The component you register receives the following props during render:
 
-- `entry` ([Immutable Map](https://immutable-js.com/docs/v5/Map/)): Contains the entry data with the following structure:
-  ```js
-  {
-    data: { ... },      // Data of the locale being previewed
-    i18n: {             // Data of the other locales (if i18n is enabled)
-      [locale]: {
-        data: { ... }
-      }
-    },
-    slug,               // Entry slug, or an empty string for a new entry
-    path,               // Entry file path, or an empty string for a new entry
-    newRecord,          // Always `false` in a preview
-    collection,         // Collection name, or `_singletons` for a singleton
-    mediaFiles,         // Array of all the media files in the collection's media folder
-  }
-  ```
-- `widgetFor` (function): Returns a React element rendering a Svelte field preview for a given field key path. Useful for rendering individual field previews.
-- `widgetsFor` (function): Returns widget data for a given top-level field name: an array of Immutable Maps for a List field, a single Immutable Map for an Object field or the raw value for any other field. Each Map has:
-  ```js
-  {
-    data: { ... },              // Raw values of the list item or object
-    widgets: { ... }            // Immutable Map of React preview elements keyed by subfield name
-  }
-  ```
-  `widgets` is empty for a list item that is a primitive value, such as a string.
-- `getAsset` (function): Takes a file path and returns an asset object, or `undefined` if no matching asset is found. The path is typically a File or Image field value, including the temporary `blob:` URL the field holds for a file that hasn’t been saved yet. The asset object has the following properties:
-  - `url` (string): A URL to display the file in the preview, typically a `blob:` URL. The public path is used until the blob URL is available.
-  - `path` (string): The public path of the file, or the temporary `blob:` URL of a file that hasn’t been saved yet.
-  - `fileObj` (`File` or `undefined`): The file selected by the user, if the file hasn’t been saved yet.
-  - `field` (`undefined`): Always `undefined`. It’s included only for compatibility with Netlify/Decap CMS.
-  - `toString()` (function): Returns `url`, so Netlify/Decap CMS code like `getAsset(path).toString()` keeps working. Use optional chaining (`getAsset(path)?.toString()`) to handle a missing asset.
-  - `toBase64()` (function): Async function that resolves to the file content as a Base64-encoded string, without the `data:` URL prefix. It rejects with an error if the file can’t be retrieved.
-- `getCollection` (function): Async function that returns entries from a specified collection. Each entry is an Immutable Map with the same structure as `entry`, where `data` holds the default locale’s content. Takes parameters:
-  - `collectionName` (string): Name of the collection to query. Use `_singletons` for [singletons](https://sveltiacms.app/docs/collections/singletons#referencing-singleton-files). The Promise is rejected if the collection is not found.
-  - `slug` (string, optional): Entry slug to fetch a specific entry, or the filename in a file collection or the singleton collection. If omitted, returns all entries. If no entry matches, an entry with empty `data` and `slug` is returned.
-- `fieldsMetaData` (Immutable Map): Metadata for each field keyed by the field’s name, as in Netlify/Decap CMS. Useful for accessing related entry data from relation fields: `fieldsMetaData.getIn([fieldName, collectionName, value])` returns the referenced entry’s content. For a field inside an Object or List field, start the path with the names of the parent fields. List item indexes are not part of the path, so the metadata of all the items is merged. Examples of paths for a relation field referencing the `authors` collection:
-  - `['author', 'authors', value]` for a top-level field, with or without the `multiple` option
-  - `['details', 'author', 'authors', value]` for a field nested in an Object field named `details`
-  - `['books', 'author', 'authors', value]` for one in the items of a List field named `books`
-  - `['tags', 'tag', 'authors', value]` for the single `field` named `tag` of a List field named `tags`
+| Prop | Type | Description |
+| --- | --- | --- |
+| `entry` | [Immutable Map](https://immutable-js.com/docs/v5/Map/) | Contains the entry data. See [Entry Structure](#entry-structure) below. |
+| `widgetFor` | function | Returns a React element rendering a Svelte field preview for a given field key path. Useful for rendering individual field previews. |
+| `widgetsFor` | function | Returns widget data for a given top-level field name: an array of Immutable Maps for a List field, a single Immutable Map for an Object field or the raw value for any other field. See [`widgetsFor` Return Value](#widgetsfor-return-value) below. |
+| `getAsset` | function | Takes a file path and returns an asset object, or `undefined` if no matching asset is found. The path is typically a File or Image field value, including the temporary `blob:` URL the field holds for a file that hasn’t been saved yet. See [Asset Object](#asset-object) below. |
+| `getCollection` | function | Async function that returns entries from a specified collection. Each entry is an Immutable Map with the same structure as `entry`, where `data` holds the default locale’s content. See [`getCollection` Parameters](#getcollection-parameters) below. |
+| `fieldsMetaData` | Immutable Map | Metadata for each field keyed by the field’s name, as in Netlify/Decap CMS. Useful for accessing related entry data from relation fields: `fieldsMetaData.getIn([fieldName, collectionName, value])` returns the referenced entry’s content. See [`fieldsMetaData` Paths](#fieldsmetadata-paths) below. |
+| `document` | Document | The preview pane iframe’s Document object. Use this instead of the global `document` to manipulate the preview DOM. |
+| `window` | Window | The preview pane iframe’s Window object. Use this instead of the global `window` to access the preview window context. |
 
-  The metadata of a nested field is also available under its key path without a trailing index, e.g. `details.author`, `books.0.author` or `tags` for the single `field` of a List field, for compatibility with earlier versions of Sveltia CMS. These keys are deprecated and will be removed in a future release.
-- `document` (Document): The preview pane iframe’s Document object. Use this instead of the global `document` to manipulate the preview DOM.
-- `window` (Window): The preview pane iframe’s Window object. Use this instead of the global `window` to access the preview window context.
+#### Entry Structure
+
+The `entry` prop contains the entry data with the following structure:
+
+```js
+{
+  data: { ... },      // Data of the locale being previewed
+  i18n: {             // Data of the other locales (if i18n is enabled)
+    [locale]: {
+      data: { ... }
+    }
+  },
+  slug,               // Entry slug, or an empty string for a new entry
+  path,               // Entry file path, or an empty string for a new entry
+  newRecord,          // Always `false` in a preview
+  collection,         // Collection name, or `_singletons` for a singleton
+  mediaFiles,         // Array of all the media files in the collection's media folder
+}
+```
+
+#### `widgetsFor` Return Value
+
+Each Map returned by `widgetsFor` has:
+
+```js
+{
+  data: { ... },              // Raw values of the list item or object
+  widgets: { ... }            // Immutable Map of React preview elements keyed by subfield name
+}
+```
+
+`widgets` is empty for a list item that is a primitive value, such as a string.
+
+#### Asset Object
+
+The asset object returned by `getAsset` has the following properties:
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `url` | string | A URL to display the file in the preview, typically a `blob:` URL. The public path is used until the blob URL is available. |
+| `path` | string | The public path of the file, or the temporary `blob:` URL of a file that hasn’t been saved yet. |
+| `fileObj` | `File` or `undefined` | The file selected by the user, if the file hasn’t been saved yet. |
+| `field` | `undefined` | Always `undefined`. It’s included only for compatibility with Netlify/Decap CMS. |
+| `toString()` | function | Returns `url`, so Netlify/Decap CMS code like `getAsset(path).toString()` keeps working. Use optional chaining (`getAsset(path)?.toString()`) to handle a missing asset. |
+| `toBase64()` | function | Async function that resolves to the file content as a Base64-encoded string, without the `data:` URL prefix. It rejects with an error if the file can’t be retrieved. |
+
+#### `getCollection` Parameters
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `collectionName` | string | Required | Name of the collection to query. Use `_singletons` for [singletons](https://sveltiacms.app/docs/collections/singletons#referencing-singleton-files). The Promise is rejected if the collection is not found. |
+| `slug` | string | — | Entry slug to fetch a specific entry, or the filename in a file collection or the singleton collection. If omitted, returns all entries. If no entry matches, an entry with empty `data` and `slug` is returned. |
+
+#### `fieldsMetaData` Paths
+
+For a field inside an Object or List field, start the path with the names of the parent fields. List item indexes are not part of the path, so the metadata of all the items is merged. Examples of paths for a relation field referencing the `authors` collection:
+
+- `['author', 'authors', value]` for a top-level field, with or without the `multiple` option
+- `['details', 'author', 'authors', value]` for a field nested in an Object field named `details`
+- `['books', 'author', 'authors', value]` for one in the items of a List field named `books`
+- `['tags', 'tag', 'authors', value]` for the single `field` named `tag` of a List field named `tags`
+
+The metadata of a nested field is also available under its key path without a trailing index, e.g. `details.author`, `books.0.author` or `tags` for the single `field` of a List field, for compatibility with earlier versions of Sveltia CMS. These keys are deprecated and will be removed in a future release.
 
 ### Working with Immutable Data
 
@@ -895,12 +927,19 @@ There are two ways to register custom preview styles in Sveltia CMS: by providin
 
 #### Parameters
 
-- `filePath` (string): The path to the CSS file containing the custom styles. This file should be accessible from the CMS admin interface. It can be a relative path, which is resolved against the current page URL, or an absolute URL.
-- `cssString` (string): A string containing the raw CSS styles to be applied to the preview pane.
-- `options` (object, optional): An options object that can contain the following properties:
-  - `raw` (boolean): Set this to `true` if you are providing a raw CSS string. Defaults to `false`.
-  - `collection` (string): The name of the collection whose entries the style applies to. Use `_singletons` for [singletons](https://sveltiacms.app/docs/collections/singletons#referencing-singleton-files). If omitted, the style applies to all collections.
-  - `file` (string): The name of the file the style applies to, in the file collection or singleton collection given with the `collection` option. If omitted, the style applies to all the files in the collection. This option requires `collection`.
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `filePath` | string | — | The path to the CSS file containing the custom styles. Use this or `cssString`. This file should be accessible from the CMS admin interface. It can be a relative path, which is resolved against the current page URL, or an absolute URL. |
+| `cssString` | string | — | A string containing the raw CSS styles to be applied to the preview pane. Use this or `filePath`. |
+| `options` | object | — | An options object that can contain the properties below. |
+
+The `options` object can contain the following properties:
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `raw` | boolean | `false` | Set this to `true` if you are providing a raw CSS string. |
+| `collection` | string | — | The name of the collection whose entries the style applies to. Use `_singletons` for [singletons](https://sveltiacms.app/docs/collections/singletons#referencing-singleton-files). If omitted, the style applies to all collections. |
+| `file` | string | — | The name of the file the style applies to, in the file collection or singleton collection given with the `collection` option. If omitted, the style applies to all the files in the collection. This option requires `collection`. |
 
 The function throws a `TypeError` if a parameter is invalid, e.g. if `filePath` is not a valid URL or file path, or if `file` is given without `collection`.
 
@@ -1120,8 +1159,10 @@ You can customize the logo displayed in the Sveltia CMS admin interface by speci
 
 The `logo` configuration option, defined at the root level of the configuration file, accepts an object with the following properties:
 
-- `src`: The URL or path to the custom logo image. If omitted, the deprecated `logo_url` option is used, if defined, and the Sveltia CMS logo otherwise. (Optional)
-- `show_in_header`: A boolean indicating whether to display the logo in the header. It has no effect without a custom logo. (Optional, default: `true`)
+| Property | Default | Description |
+| --- | --- | --- |
+| `src` | The `logo_url` value, or the Sveltia CMS logo | The URL or path to the custom logo image. The deprecated `logo_url` option is used if `src` is omitted. |
+| `show_in_header` | `true` | Whether to display the logo in the header. It has no effect without a custom logo. |
 
 Configuration example:
 
@@ -1201,9 +1242,11 @@ With the `theme` configuration option, you can change the colors, fonts and corn
 
 The `theme` object accepts the following options, all of which are optional:
 
-- `colors`: the [colors](#colors) of the interface.
-- `fonts`: the [fonts](#fonts) of the interface.
-- `border_radius`: how round the corners of buttons, fields, menus and dialogs are, as a number of pixels without a unit. Use `0` for square corners. The default is `4`, or `5` on touch devices.
+| Option | Default | Description |
+| --- | --- | --- |
+| `colors` | — | The [colors](#colors) of the interface. |
+| `fonts` | — | The [fonts](#fonts) of the interface. |
+| `border_radius` | `4` (`5` on touch devices) | How round the corners of buttons, fields, menus and dialogs are, as a number of pixels without a unit. Use `0` for square corners. |
 
 Configuration example:
 
@@ -1279,9 +1322,11 @@ If you use a [private configuration file](https://sveltiacms.app/docs/config-bas
 
 #### Colors
 
-- `accent`: the color of primary buttons, links, selected controls and so on. The default is blue.
-- `neutral`: the tint of the grays used for text, backgrounds and borders. Only its hue and saturation matter, and the saturation is limited to 15%, so even a vivid color gives a subtle tint. The default is slightly blue.
-- `background`: the color behind the header, the sidebar and the sign-in page. The page content keeps its own background. The title bar of the browser or the installed app has this color as well, if the browser supports it. The default is a shade of gray.
+| Option | Default | Description |
+| --- | --- | --- |
+| `accent` | Blue | The color of primary buttons, links, selected controls and so on. |
+| `neutral` | Slightly blue | The tint of the grays used for text, backgrounds and borders. Only its hue and saturation matter, and the saturation is limited to 15%, so even a vivid color gives a subtle tint. |
+| `background` | A shade of gray | The color behind the header, the sidebar and the sign-in page. The page content keeps its own background. The title bar of the browser or the installed app has this color as well, if the browser supports it. |
 
 Each color can be in any CSS format, such as `#7c3aed` or `rgb(124 58 237)`. Use opaque colors, because transparency isn’t taken into account when the text color is chosen.
 
@@ -1339,9 +1384,11 @@ dark = "#a78bfa"
 
 #### Fonts
 
-- `body`: the fonts used throughout the interface. The default is Source Sans 3.
-- `heading`: the fonts used for headings. The default is the same as `body`.
-- `monospace`: the fonts used for code. The default is Noto Sans Mono.
+| Option | Default | Description |
+| --- | --- | --- |
+| `body` | Source Sans 3 | The fonts used throughout the interface. |
+| `heading` | The `body` value | The fonts used for headings. |
+| `monospace` | Noto Sans Mono | The fonts used for code. |
 
 Each option is a font name, or a list of them separated by commas, as in the CSS `font-family` property. If none of the fonts is available, the default is used. A generic name like `sans-serif` is always available, so leave it out if you’d rather fall back to the default.
 

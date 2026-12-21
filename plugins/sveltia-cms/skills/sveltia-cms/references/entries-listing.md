@@ -82,12 +82,14 @@ summary = "{{title}} - {{date | date('DD MMM YYYY')}} {{published | ternary('', 
 
 The following template tags are supported in the `summary` option, in addition to [slug template tags](https://sveltiacms.app/docs/collections/entries/slugs#slug-template-tags) except date-related ones:
 
-- `{{dirname}}`: The name of the directory containing the entry file, relative to the collection `folder`. It never includes the locale folder of an [i18n structure](https://sveltiacms.app/docs/i18n/structures) with a folder per locale, so it’s the same in every locale.
-- `{{filename}}`: The entry filename without the extension.
-- `{{extension}}`: The entry file extension.
-- `{{commit_author}}`: The last commit author of the entry file from Git history (if available).
-- `{{commit_date}}`: The last commit date of the entry file from Git history (if available).
-- `{{locales}}`: The enabled locales for the entry when using [i18n support](https://sveltiacms.app/docs/i18n).
+| Tag | Description |
+| --- | --- |
+| `{{dirname}}` | The name of the directory containing the entry file, relative to the collection `folder`. It never includes the locale folder of an [i18n structure](https://sveltiacms.app/docs/i18n/structures) with a folder per locale, so it’s the same in every locale. |
+| `{{filename}}` | The entry filename without the extension. |
+| `{{extension}}` | The entry file extension. |
+| `{{commit_author}}` | The last commit author of the entry file from Git history (if available). |
+| `{{commit_date}}` | The last commit date of the entry file from Git history (if available). |
+| `{{locales}}` | The enabled locales for the entry when using [i18n support](https://sveltiacms.app/docs/i18n). |
 
 Each file in a [file collection](https://sveltiacms.app/docs/collections/files#summaries) can have a `summary` option of its own, and so can an entry collection’s [special index file](#managing-hugo-s-special-index-file).
 
@@ -596,11 +598,16 @@ With the `filter` option, you can limit the entries displayed in the Sveltia CMS
 
 This option takes an object with two properties:
 
-- `field`: The name of the field to filter by.
-- `value` or `pattern`: The value that the field must match for an entry to be included.
-  - The `value` property checks for exact matches, while the `pattern` property allows for regular expression matching.
-  - The `value` can be a single value or an array of values. If an array is provided, entries matching any of the values will be included. If `null` is provided as a value, entries where the field is not set will be included.
-  - The `pattern` property should be a string representing a valid regular expression. An entry where the field is not set never matches a pattern.
+| Property | Description |
+| --- | --- |
+| `field` | The name of the field to filter by. |
+| `value` or `pattern` | The value that the field must match for an entry to be included. See the notes below. |
+
+Notes on `value` and `pattern`:
+
+- The `value` property checks for exact matches, while the `pattern` property allows for regular expression matching.
+- The `value` can be a single value or an array of values. If an array is provided, entries matching any of the values will be included. If `null` is provided as a value, entries where the field is not set will be included.
+- The `pattern` property should be a string representing a valid regular expression. An entry where the field is not set never matches a pattern.
 
 The example below shows how to create two separate collections for English and French blog posts, filtering entries based on the `lang` field:
 
@@ -1025,9 +1032,11 @@ widget = "richtext"
 
 Each item in the `sortable_fields` list can also be an object with the following options, as in [Decap CMS](https://decapcms.org/docs/configuration-options/#sortable_fields). Objects and field names can be mixed in the same list.
 
-- `field`: The field name or special key to sort by. Required.
-- `label`: The text shown in the Sort menu. Defaults to the field’s label.
-- `default_sort`: Makes the field the default sort key. Use `asc` or `true` for ascending order, or `desc` for descending order.
+| Option | Default | Description |
+| --- | --- | --- |
+| `field` | Required | The field name or special key to sort by. |
+| `label` | The field’s label | The text shown in the Sort menu. |
+| `default_sort` | — | Makes the field the default sort key. Use `asc` or `true` for ascending order, or `desc` for descending order. |
 
 The example below sorts the entries by `published_date` in descending order by default, and shows the field as “Publish date” in the Sort menu:
 
@@ -1412,17 +1421,17 @@ In this syntax, each filter needs a `name`, so that the `default` option can ref
 
 A view filter can compare the field value with a given value instead of, or in addition to, matching a `pattern`. This makes it possible to filter entries by a date, such as upcoming and past events, or by a number, such as products above a certain price. The following options are available:
 
-| Option   | Description                                                                         |
-| -------- | ----------------------------------------------------------------------------------- |
-| `eq`     | The field value has to be equal to the given value.                                 |
-| `ne`     | The field value has to be different from the given value.                           |
-| `lt`     | The field value has to be less than the given value.                                |
-| `lte`    | The field value has to be less than or equal to the given value.                    |
-| `gt`     | The field value has to be greater than the given value.                             |
-| `gte`    | The field value has to be greater than or equal to the given value.                 |
-| `in`     | The field value has to be equal to one of the given values, defined as an array.    |
+| Option | Description |
+| --- | --- |
+| `eq` | The field value has to be equal to the given value. |
+| `ne` | The field value has to be different from the given value. |
+| `lt` | The field value has to be less than the given value. |
+| `lte` | The field value has to be less than or equal to the given value. |
+| `gt` | The field value has to be greater than the given value. |
+| `gte` | The field value has to be greater than or equal to the given value. |
+| `in` | The field value has to be equal to one of the given values, defined as an array. |
 | `not_in` | The field value has to be different from all the given values, defined as an array. |
-| `empty`  | The field value has to be empty (`true`) or not (`false`).                          |
+| `empty` | The field value has to be empty (`true`) or not (`false`). |
 
 The value of a DateTime field is compared as a date, so the given value has to be in the same format as the field value, or one of the following template tags:
 

@@ -303,7 +303,7 @@ For read-only content, Sveltia CMS:
 - Opens entries and files with every field locked. The Save button, the slug and parent folder editors, the translation and copy options, and the reset options are not available.
 - Hides the Editorial Workflow controls for the entry, so it can’t be moved through the review stages, published or discarded.
 - Disables uploading, replacing, editing, renaming and deleting assets in the media folders of the read-only collection or file, as well as creating, renaming and deleting subfolders there. The global media folder is only read-only along with the whole CMS or the Asset Library.
-- Disables changing files and folders on [cloud storage services](https://sveltiacms.app/docs/ui/asset-library#cloud-storage-services) in the Asset Library while the whole CMS is read-only. Cloudinary and ImageKit are the exceptions, as their files are managed in their own widgets.
+- Disables changing files and folders on [cloud storage services](https://sveltiacms.app/docs/ui/asset-library/folders#cloud-storage-services) in the Asset Library while the whole CMS is read-only. Cloudinary and ImageKit are the exceptions, as their files are managed in their own widgets.
 
 Read-only entries also stay intact when other content changes. Sveltia CMS normally updates the entries that refer to an entry or asset when it’s renamed or deleted, but it can’t update a read-only entry. Instead, it refuses to delete or rename an entry or asset that a read-only entry refers to, and tells the editor which read-only entries are in the way.
 

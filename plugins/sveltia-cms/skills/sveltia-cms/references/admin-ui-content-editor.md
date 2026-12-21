@@ -696,7 +696,7 @@ That branch is checked when the entry is saved. If the entry has been changed on
 - On GitHub, the commit names the commit the entry was loaded or saved at, so GitHub refuses the save in the same way.
 - Gitea and Forgejo can’t be told what to build on. Instead, the CMS checks that the branch still points at that commit right before saving, and refuses the save otherwise. Saving again reads the entry back first.
 
-A conflict with the configured branch itself, if any, is dealt with when the entry is published. Publishing also checks that the pull request holds nothing the CMS hasn’t shown; see [Checks Before Publishing](https://sveltiacms.app/docs/workflows/editorial#checks-before-publishing).
+A conflict with the configured branch itself, if any, is dealt with when the entry is published. Publishing also checks that the pull request holds nothing the CMS hasn’t shown; see [Checks Before Publishing](https://sveltiacms.app/docs/workflows/editorial/publishing#checks-before-publishing).
 
 The checks made while an entry is open watch the configured branch only. So a colleague’s commit to a shared workflow branch is caught at the point of saving, rather than reported in the editor beforehand.
 
@@ -704,7 +704,7 @@ Changes made to the same entry in the [local development workflow](https://svelt
 
 ### Deleting an Entry
 
-The Delete Entry option in the 3-dot menu removes a saved entry along with the files in its [entry-relative media folder](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders), if it has one. When entries are files sharing a folder, a file another entry also uses is kept, such as an image a duplicated entry still points to.
+The Delete Entry option in the 3-dot menu removes a saved entry along with the files in its [entry-relative media folder](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders), if it has one. When entries are files sharing a folder, a file another entry also uses is kept, such as an image a duplicated entry still points to.
 
 Every entry that points at it through a [Relation field](https://sveltiacms.app/docs/fields/relation) is updated in the same commit, so no reference is left dangling. The confirmation dialog says how many entries will be updated. It refuses the deletion if clearing a reference would leave a required field empty or a multi-select field short of its minimum, and lists the entries and fields in the way. See [Cascading Deletions](https://sveltiacms.app/docs/fields/relation#cascading-deletions).
 
@@ -722,7 +722,7 @@ The Content Editor includes a sidebar that provides additional information and t
 
 ### Validation Panel
 
-Shows any [field validation](https://sveltiacms.app/docs/fields#field-validation) errors in the content. Clicking an error highlights the corresponding field in the editor. Results appear when an entry is saved. The Validate button in the panel header checks the entry at any time against every rule, including the [required fields](https://sveltiacms.app/docs/workflows/editorial#required-fields) that an Editorial Workflow draft can be saved without. This way, users can see what’s still missing before the entry can be published.
+Shows any [field validation](https://sveltiacms.app/docs/fields#field-validation) errors in the content. Clicking an error highlights the corresponding field in the editor. Results appear when an entry is saved. The Validate button in the panel header checks the entry at any time against every rule, including the [required fields](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) that an Editorial Workflow draft can be saved without. This way, users can see what’s still missing before the entry can be published.
 
 ### History Panel
 
@@ -767,7 +767,7 @@ In a saved entry, the pencil button renames the entry. The new slug takes effect
 
 - **Renames the file.** The entry moves to the file path matching its new slug. Git records this as a rename, so the file’s history is preserved.
 
-  For a nested entry, its folder is renamed instead, and everything below it moves along: the entries stored there and, with [entry-relative media](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders), the files of each [page bundle](https://sveltiacms.app/docs/collections/entries/nested#nesting-page-bundles). The entry keeps its place in the tree. Renaming never files it under a different parent; that’s what the [Parent Folder](https://sveltiacms.app/docs/collections/entries/nested#moving-entries) field is for.
+  For a nested entry, its folder is renamed instead, and everything below it moves along: the entries stored there and, with [entry-relative media](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders), the files of each [page bundle](https://sveltiacms.app/docs/collections/entries/nested#nesting-page-bundles). The entry keeps its place in the tree. Renaming never files it under a different parent; that’s what the [Parent Folder](https://sveltiacms.app/docs/collections/entries/nested#moving-entries) field is for.
 
 - **Adds a redirect.** If the collection has a [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) option, the entry’s previous URL is recorded in its data so the framework can redirect visitors from the old URL to the new one. See [Redirects](https://sveltiacms.app/docs/collections/entries/previews#redirects).
 - **Updates references.** Every entry that points at this one through a [Relation field](https://sveltiacms.app/docs/fields/relation) is rewritten to reference the new slug, so no links between entries are left dangling. The [Backlinks panel](#backlinks-panel) shows which entries will be updated before saving.

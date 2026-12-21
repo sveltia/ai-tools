@@ -1251,18 +1251,20 @@ A [custom field type](https://sveltiacms.app/docs/api/field-types) can’t have 
 
 The [properties](#properties) to save. Each item is the name of a property, an [ordinary field](#other-fields), or an object with the following options:
 
-- `name` (required): The key the property is saved under, e.g. `metaTitle`.
-- `property`: The property to save, e.g. `title`. It can be omitted if `name` is a property name.
-- `label`: The label of the input. The default is the localized property name.
-- `hint`: A help message displayed below the input.
-- `required`: Whether the property has to be filled in. The default is `false`. The option is ignored for a read-only property.
-- `readonly`: Whether to prevent users from editing the property. The default is `false`.
-- `i18n`: The [i18n strategy](https://sveltiacms.app/docs/i18n/options) of the property. The default is that of the SEO field.
-- `pattern`: The validation format of a text property, as an array of a regular expression and an error message.
-- `length`: The recommended length of the `title` or `description`. See [below](#length).
-- `use_ai`: Whether to show a button that [generates the text with AI](#generating-text-with-ai). It’s for `title` and `description` only. The button isn’t shown for a read-only property. The default is `false`.
-- `fallback`: The fields your site uses when the `title` or `description` is empty. See [Fallbacks](#fallbacks).
-- `fields`, `media_folder` and `public_folder`: The same as the options of the [Image field](https://sveltiacms.app/docs/fields/image), for the `image` property only. For example, `fields: [src, alt]` saves the alt text along with the image.
+| Option | Default | Description |
+| --- | --- | --- |
+| `name` | Required | The key the property is saved under, e.g. `metaTitle`. |
+| `property` | — | The property to save, e.g. `title`. It can be omitted if `name` is a property name. |
+| `label` | The localized property name | The label of the input. |
+| `hint` | — | A help message displayed below the input. |
+| `required` | `false` | Whether the property has to be filled in. Ignored for a read-only property. |
+| `readonly` | `false` | Whether to prevent users from editing the property. |
+| `i18n` | That of the SEO field | The [i18n strategy](https://sveltiacms.app/docs/i18n/options) of the property. |
+| `pattern` | — | The validation format of a text property, as an array of a regular expression and an error message. |
+| `length` | — | The recommended length of the `title` or `description`. See [below](#length). |
+| `use_ai` | `false` | Whether to show a button that [generates the text with AI](#generating-text-with-ai). It’s for `title` and `description` only. The button isn’t shown for a read-only property. |
+| `fallback` | — | The fields your site uses when the `title` or `description` is empty. See [Fallbacks](#fallbacks). |
+| `fields`, `media_folder`, `public_folder` | — | The same as the options of the [Image field](https://sveltiacms.app/docs/fields/image), for the `image` property only. For example, `fields: [src, alt]` saves the alt text along with the image. |
 
 The `label_localized` and `hint_localized` [options](https://sveltiacms.app/docs/i18n/options#localized-field-options) are also available. A property can’t be listed more than once.
 

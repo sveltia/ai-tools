@@ -204,7 +204,7 @@ Changing the instance URL, e.g. to move from a self-managed GitLab to GitLab.com
 Holds API keys and the deploy hook for everyone who signs in, so nobody has to enter them separately. Keys can be shared for every service that takes one:
 
 - [AI services](https://sveltiacms.app/docs/integrations/ai)
-- [cloud storage](https://sveltiacms.app/docs/media#external-storage) providers
+- [cloud storage](https://sveltiacms.app/docs/media/external) providers
 - [stock photo](https://sveltiacms.app/docs/integrations/stock-photos) providers
 
 The groups appear when the CMS configuration turns the services on. The deploy hook works like one entered in the [settings](https://sveltiacms.app/docs/deployments#other-ci-cd-providers).
@@ -303,7 +303,7 @@ The **Schedule** option is in the dropdown menu of the **Publish** button in the
 1. Pick the date and time to publish the entry, in your own timezone.
 1. Select **Schedule** in the dialog.
 
-The CMS then checks the entry just as it would before publishing it — see [Checks Before Publishing](https://sveltiacms.app/docs/workflows/editorial#checks-before-publishing) — and hands it to the service. An entry in the drafting stage is marked Ready first, as it would be for publishing.
+The CMS then checks the entry just as it would before publishing it — see [Checks Before Publishing](https://sveltiacms.app/docs/workflows/editorial/publishing#checks-before-publishing) — and hands it to the service. An entry in the drafting stage is marked Ready first, as it would be for publishing.
 
 An entry can be scheduled up to a year ahead. Each site can have up to 500 entries scheduled at once.
 
@@ -317,7 +317,7 @@ The entry is saved with the new date right after it’s scheduled, and the sched
 
 #### Scheduling a Deletion
 
-Deleting a published entry under the Editorial Workflow or the Preview Workflow opens a [pending deletion](https://sveltiacms.app/docs/workflows/editorial#deleting-a-published-entry), which can be scheduled the same way. Open the pending deletion in the Content Editor, select **Schedule** in the dropdown menu of the **Delete** button, and pick when to delete the entry. Use it to take down a limited-time offer or an event page when it’s over.
+Deleting a published entry under the Editorial Workflow or the Preview Workflow opens a [pending deletion](https://sveltiacms.app/docs/workflows/editorial/publishing#deleting-a-published-entry), which can be scheduled the same way. Open the pending deletion in the Content Editor, select **Schedule** in the dropdown menu of the **Delete** button, and pick when to delete the entry. Use it to take down a limited-time offer or an event page when it’s over.
 
 The entry stays on your site until then, marked **Deletion Scheduled**. Selecting **Cancel** on the pending deletion calls the deletion off, along with its schedule.
 
@@ -354,8 +354,8 @@ A schedule is tied to the version of the entry that was checked when it was sche
 
 At the time you chose, the service merges the entry’s pull request, as **Publish Entry** or **Delete** would, and deletes its branch. The merge is pinned to the version that was checked, so the Git host refuses it if anything has been pushed to the branch since.
 
-- **Merge method:** the pull request is squash-merged if the [`squash_merges`](https://sveltiacms.app/docs/workflows/editorial#squash-merges) option is enabled, and merged with a merge commit otherwise.
-- **Required checks:** if the Git host doesn’t allow the merge yet, e.g. while [required checks](https://sveltiacms.app/docs/workflows/editorial#waiting-for-required-checks) are running, or if the Git host is unavailable, the service tries again for up to an hour, then gives up.
+- **Merge method:** the pull request is squash-merged if the [`squash_merges`](https://sveltiacms.app/docs/workflows/editorial/branches#squash-merges) option is enabled, and merged with a merge commit otherwise.
+- **Required checks:** if the Git host doesn’t allow the merge yet, e.g. while [required checks](https://sveltiacms.app/docs/workflows/editorial/publishing#waiting-for-required-checks) are running, or if the Git host is unavailable, the service tries again for up to an hour, then gives up.
 - **Permissions:** the service checks that the person who scheduled the entry can still publish entries. If they have been disabled, deleted or made a viewer, or have left the organization or group whose sign-up rule let them in, the entry is put on hold rather than published.
 - **Missed times:** an entry the service couldn’t get to within an hour of its time, e.g. during an outage, isn’t published that late. It’s marked as failed instead.
 - **Email:** if an entry fails or is put on hold, the person who scheduled it gets an email saying why, if [email](https://sveltiacms.app/docs/additions/setup#sending-email) is set up for the site and they have an address.

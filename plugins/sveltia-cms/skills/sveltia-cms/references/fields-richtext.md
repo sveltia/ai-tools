@@ -20,6 +20,18 @@ A [Lexical](https://lexical.dev/)-based rich text editor, including headings, li
 
 The built-in toolbar includes buttons for common formatting options, which can be customized using the `buttons` option. The editor also supports different modes, including a raw Markdown or HTML editing mode, which can be configured using the `modes` option. Additional editor components can be added to enhance the editing experience using the `editor_components` option.
 
+Tables and text alignment are disabled by default. Enable them with the [`table`](#editor-components) editor component and, for HTML content, the [`underline` and `align`](#buttons) buttons.
+
+**Paragraphs and Line Breaks**
+
+In the editor, pressing Enter inserts a new paragraph, while pressing Shift+Enter inserts a line break within the current paragraph.
+
+**Breaking change from Netlify/Decap CMS**
+
+Remark plugins are not supported because Sveltia CMS uses the Lexical framework instead of Slate. The `CMS.registerRemarkPlugin` API method is a no-op in Sveltia CMS.
+
+##### Links
+
 Links are edited in a floating link editor:
 
 - Placing the cursor in a link shows its URL along with buttons to edit or remove the link.
@@ -29,30 +41,6 @@ Links are edited in a floating link editor:
 The URL field can also [suggest the pages of your site](#link-suggestions).
 
 With the `html` [format](#format), both the floating link editor and the dialog offer an “Open in New Tab” option, which adds `target="_blank"` to the link.
-
-Tables can be inserted and edited with the [`table`](#editor-components) editor component, and text can be underlined and aligned with the [`underline` and `align`](#buttons) buttons in HTML content. All three are disabled by default.
-
-Blocks, such as paragraphs, lists, images and editor components, can be reordered with the handle that appears beside them. Drag it, or click it and choose Move Up or Move Down, which also works on a touch screen. With the keyboard, press `Alt+Up`/`Down` (`Option+Up`/`Down` on macOS) to move the current block; in a code block, these keys move lines instead. The handle and shortcuts aren’t available with the [`minimal`](#minimal) option or in a [single-line](#multiline) field.
-
-To write with fewer distractions, or to have more room for long text, click the Fullscreen button at the end of the toolbar. The editor then fills the whole page. To go back to the form, click the Exit Fullscreen button that replaces it, or press the Escape key. Your changes, cursor position and undo history are kept. The button isn’t available with the [`minimal`](#minimal) option or in a [single-line](#multiline) field.
-
-Local/remote images can be pasted or dropped into the editor to insert them. Note: pasting multiple images is [not supported in Firefox](https://bugzilla.mozilla.org/show_bug.cgi?id=864052).
-
-This also works in the `raw` mode, except with the `html` [format](#format). The image’s Markdown is inserted, like `![](/uploads/photo.jpg)`, and a dropped image goes where it’s dropped. Text copied or dragged along with an image, like a passage from a web page or cells from a spreadsheet, is inserted as text instead.
-
-Pasted text keeps the formatting it was copied with, except what the field can’t hold: underlines in a Markdown field, as Markdown has no syntax for them, and task lists without the [`task-list`](#buttons) button, which become bulleted lists. Text copied from a code editor or a terminal becomes a code block, and Markdown copied as plain text, like `- item`, is inserted as literal text.
-
-To paste text as Markdown instead, converting it to formatted content such as a list, use the browser’s shortcut to paste plain text: `Ctrl+Shift+V` (Windows/Linux) or `Command+Shift+V` (macOS). In Safari, use `Command+Option+Shift+V`.
-
-Emoji autocomplete is enabled by default. Typing a colon followed by one or more characters, such as `:smi`, brings up a list of matching emojis, the same way it works on GitHub, Slack and other apps. Use the arrow keys to move through the list, the Enter or Tab key to insert the selected emoji, and the Escape key to dismiss the list. This can be turned off with the `use_emoji_autocomplete` option.
-
-**Paragraphs and Line Breaks**
-
-In the editor, pressing Enter inserts a new paragraph, while pressing Shift+Enter inserts a line break within the current paragraph.
-
-**Breaking change from Netlify/Decap CMS**
-
-Remark plugins are not supported because Sveltia CMS uses the Lexical framework instead of Slate. The `CMS.registerRemarkPlugin` API method is a no-op in Sveltia CMS.
 
 ##### Link Suggestions
 
@@ -91,6 +79,37 @@ field_defaults:
 - In a new entry, if the collection’s [`path`](https://sveltiacms.app/docs/collections/entries/slugs#file-paths) option uses a field, fill that field in before adding links, as it decides which folder the entry is saved to.
 - A relative link can’t be opened from the link popup or the preview pane in the CMS, as only your site generator can turn it into a URL.
 - Eleventy looks for a path like `./team.md` in its input directory before the folder of the current file, so a file of the same name at the top of the input directory takes precedence.
+
+##### Pasting and Dropping Images
+
+Local/remote images can be pasted or dropped into the editor to insert them. Note: pasting multiple images is [not supported in Firefox](https://bugzilla.mozilla.org/show_bug.cgi?id=864052).
+
+This also works in the `raw` mode, except with the `html` [format](#format). The image’s Markdown is inserted, like `![](/uploads/photo.jpg)`, and a dropped image goes where it’s dropped. Text copied or dragged along with an image, like a passage from a web page or cells from a spreadsheet, is inserted as text instead.
+
+##### Pasting Text
+
+Pasted text keeps the formatting it was copied with, except what the field can’t hold: underlines in a Markdown field, as Markdown has no syntax for them, and task lists without the [`task-list`](#buttons) button, which become bulleted lists. Text copied from a code editor or a terminal becomes a code block, and Markdown copied as plain text, like `- item`, is inserted as literal text.
+
+To paste text as Markdown instead, converting it to formatted content such as a list, use the browser’s shortcut to paste plain text: `Ctrl+Shift+V` (Windows/Linux) or `Command+Shift+V` (macOS). In Safari, use `Command+Option+Shift+V`.
+
+##### Moving Blocks
+
+Blocks, such as paragraphs, lists, images and editor components, can be reordered in two ways:
+
+- **Handle:** Drag the handle that appears beside a block, or click it and choose Move Up or Move Down, which also works on a touch screen.
+- **Keyboard:** Press `Alt+Up`/`Down` (`Option+Up`/`Down` on macOS) to move the current block. In a code block, these keys move lines instead.
+
+The handle and shortcuts aren’t available with the [`minimal`](#minimal) option or in a [single-line](#multiline) field.
+
+##### Fullscreen Mode
+
+To write with fewer distractions, or to have more room for long text, click the Fullscreen button at the end of the toolbar. The editor then fills the whole page. To go back to the form, click the Exit Fullscreen button that replaces it, or press the Escape key. Your changes, cursor position and undo history are kept.
+
+The button isn’t available with the [`minimal`](#minimal) option or in a [single-line](#multiline) field.
+
+##### Emoji Autocomplete
+
+Emoji autocomplete is enabled by default. Typing a colon followed by one or more characters, such as `:smi`, brings up a list of matching emojis, the same way it works on GitHub, Slack and other apps. Use the arrow keys to move through the list, the Enter or Tab key to insert the selected emoji, and the Escape key to dismiss the list. This can be turned off with the `use_emoji_autocomplete` option.
 
 ##### Equations
 
@@ -424,9 +443,11 @@ Developers can create [custom editor components](https://sveltiacms.app/docs/api
 
 Custom menus on the editor toolbar. Use them to group a long list of editor components, or to move rarely used buttons out of the way. Each menu is an object with the following options:
 
-- `label` (required): The label of the menu button.
-- `icon`: A [Material Symbols](https://fontsource.org/fonts/material-symbols-outlined/glyphs) icon name. The button then shows the icon instead of the label.
-- `items` (required): The names of the buttons and editor components in the menu, in order.
+| Option | Default | Description |
+| --- | --- | --- |
+| `label` | Required | The label of the menu button. |
+| `icon` | — | A [Material Symbols](https://fontsource.org/fonts/material-symbols-outlined/glyphs) icon name. The button then shows the icon instead of the label. |
+| `items` | Required | The names of the buttons and editor components in the menu, in order. |
 
 The following items can be placed in a menu:
 
@@ -479,16 +500,18 @@ Whether the built-in `image` component has a Caption field. When set to `true`, 
 
 The [properties](#image-properties) the built-in `image` component can hold. Each item is either the name of a property or an object with the following options:
 
-- `name` (required): The name of the property, e.g. `alt`.
-- `property`: The property to edit. It can be omitted if `name` is a property name.
-- `label`: The label of the input. The default is the localized property name.
-- `hint`: A help message displayed below the input.
-- `required`: Whether the property has to be filled in. The default is `false`.
-- `readonly`: Whether to prevent users from editing the property. It’s still filled in when an image is selected. The default is `false`.
-- `use_ai`: Whether to show a button that [generates the property with AI](https://sveltiacms.app/docs/fields/image#generating-properties-with-ai). It’s for `alt`, `description` and `focus` only. The button isn’t shown for a read-only property. The default is `false`.
-- `pattern`: The validation format of a text property, as an array of a regular expression and an error message.
-- `format`: The storage format of `created_date`, written in [Day.js tokens](https://day.js.org/docs/en/display/format). The default is the ISO 8601 format.
-- `options`: The values to choose from, for `class` only, in the same format as the [`options`](https://sveltiacms.app/docs/fields/select#options) of the Select field. Without it, users can enter any class names.
+| Option | Default | Description |
+| --- | --- | --- |
+| `name` | Required | The name of the property, e.g. `alt`. |
+| `property` | — | The property to edit. It can be omitted if `name` is a property name. |
+| `label` | The localized property name | The label of the input. |
+| `hint` | — | A help message displayed below the input. |
+| `required` | `false` | Whether the property has to be filled in. |
+| `readonly` | `false` | Whether to prevent users from editing the property. It’s still filled in when an image is selected. |
+| `use_ai` | `false` | Whether to show a button that [generates the property with AI](https://sveltiacms.app/docs/fields/image#generating-properties-with-ai). It’s for `alt`, `description` and `focus` only. The button isn’t shown for a read-only property. |
+| `pattern` | — | The validation format of a text property, as an array of a regular expression and an error message. |
+| `format` | ISO 8601 | The storage format of `created_date`, written in [Day.js tokens](https://day.js.org/docs/en/display/format). |
+| `options` | — | The values to choose from, for `class` only, in the same format as the [`options`](https://sveltiacms.app/docs/fields/select#options) of the Select field. Without it, users can enter any class names. |
 
 The list must include `src`. It takes the place of the `linked_images` and `captioned_images` options, so list `link` and `caption` to keep those fields. If you set either option as well, it’s ignored with a warning in the browser console.
 
@@ -537,7 +560,7 @@ The preview of a new entry opened with a link that fills in field values is alwa
 
 **Security Risk**
 
-Setting the `sanitize_preview` option to `false` can expose your CMS to XSS vulnerabilities if untrusted users have access to the CMS, especially when using [Open Authoring](https://sveltiacms.app/docs/workflows/open). Malicious users could inject harmful scripts into the content, which would then be executed in the browsers of anyone viewing the preview. With Open Authoring, that includes maintainers [reviewing a contribution](https://sveltiacms.app/docs/workflows/open#reviewing-in-sveltia-cms) from their Editorial Workflow board, whose sign-in has write access to the repository.
+Setting the `sanitize_preview` option to `false` can expose your CMS to XSS vulnerabilities if untrusted users have access to the CMS, especially when using [Open Authoring](https://sveltiacms.app/docs/workflows/open). Malicious users could inject harmful scripts into the content, which would then be executed in the browsers of anyone viewing the preview. With Open Authoring, that includes maintainers [reviewing a contribution](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms) from their Editorial Workflow board, whose sign-in has write access to the repository.
 
 We recommend keeping this option enabled unless disabling it fixes a broken preview and you fully trust all users of your CMS or you’re the sole user.
 
@@ -1414,9 +1437,11 @@ A component can contain other components, including another instance of itself. 
 
 The `jsx` option is an object with the following properties:
 
-- `name` (string, required): The name of the element, such as `Callout` or `Tabs.Item`.
-- `import` (string): The `import` statement the element needs, on a single line. See [Importing Components](#importing-components) below.
-- `inline` (boolean): Whether the element is part of the text, like a badge or icon, rather than a block on lines of its own. The default is `false`. The content of an inline element is limited to a single line.
+| Property | Default | Description |
+| --- | --- | --- |
+| `name` | Required | A string for the name of the element, such as `Callout` or `Tabs.Item`. |
+| `import` | — | A string for the `import` statement the element needs, on a single line. See [Importing Components](#importing-components) below. |
+| `inline` | `false` | A boolean for whether the element is part of the text, like a badge or icon, rather than a block on lines of its own. The content of an inline element is limited to a single line. |
 
 Each field name must be a valid attribute name, so it can’t have a space or start with a number.
 

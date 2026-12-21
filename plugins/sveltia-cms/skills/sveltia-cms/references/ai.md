@@ -16,7 +16,7 @@ More integration options, including stock video providers and analytics tools, m
 
 Sveltia CMS can be connected to external media storage providers such as cloud storage services or digital asset management systems to manage and utilize media assets.
 
-See the [Media Storage](https://sveltiacms.app/docs/media#external-storage) guide for available media storage options and instructions on how to set up and use external media storage providers with Sveltia CMS.
+See the [Media Storage](https://sveltiacms.app/docs/media/external) guide for available media storage options and instructions on how to set up and use external media storage providers with Sveltia CMS.
 
 ### Stock Photo Providers
 
@@ -575,13 +575,13 @@ An AI model can look at an image and generate the following:
 - Alternative text
 - A description
 - Up to five tags, which are added to the existing ones
-- The [focal point](https://sveltiacms.app/docs/media/internal#image-focal-point)
+- The [focal point](https://sveltiacms.app/docs/media/internal/metadata#image-focal-point)
 
 Click the Generate button, which has a sparkle icon, next to the label of the item you want. The result replaces the current text or focal point, and you can edit it before saving. If you change the item yourself while waiting, your change is kept and the result is ignored.
 
 The button is available in these places:
 
-- **The [Edit Metadata dialog](https://sveltiacms.app/docs/media/internal#generating-metadata-with-ai) of an image**, whenever the `metadata` option is enabled. The text is written in all the site’s languages at once.
+- **The [Edit Metadata dialog](https://sveltiacms.app/docs/media/internal/metadata#generating-metadata-with-ai) of an image**, whenever the `metadata` option is enabled. The text is written in all the site’s languages at once.
 - **The [Image](https://sveltiacms.app/docs/fields/image#generating-properties-with-ai) and [RichText](https://sveltiacms.app/docs/fields/richtext#image-fields) fields**, for each image property with the `use_ai` option. The text is written in the language of the locale you’re editing. Tags aren’t available here.
 
 In the Edit Metadata dialog, the **Generate All with AI** button fills in everything that’s still empty and leaves the rest as it is. It sends the image only once, so it uses fewer tokens than generating the items one by one.

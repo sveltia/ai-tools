@@ -24,41 +24,64 @@ These properties describe a field-based component, which is edited with its fiel
 
 #### Required Properties
 
-- `id` (string): A unique identifier for the component. This is the name you will use to reference this component in the `editor_components` option for a [RichText](https://sveltiacms.app/docs/fields/richtext) or [Markdown](https://sveltiacms.app/docs/fields/markdown) field. It should be unique and not conflict with built-in component IDs (`code-block`, `image`).
-- `fields` (array of field definitions): An array defining the [fields](https://sveltiacms.app/docs/fields) to be displayed in the component.
-- `pattern` (RegExp): A regular expression used to identify existing instances of the component in the Markdown content. Leave out `pattern`, `fromBlock` and `toBlock` if you use the [`jsx`](#supporting-mdx) or [`tag`](#supporting-other-syntaxes) property.
-  - It’s recommended to use [named capture groups](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group) corresponding to the field names so that `fromBlock` can be omitted if no additional processing is needed.
-  - Matching could be either block (multiline) or inline, depending on the component. To match block content, use the `s` (dotAll) or `m` (multiline) flag, or include `[\s\S]` in the pattern. Otherwise, the component is treated as an inline component that matches text within a paragraph. Only an inline component can be inserted into a Markdown [table](https://sveltiacms.app/docs/fields/richtext#tables) cell.
-  - The `g` (global) flag is ignored.
-- `fromBlock` (function): A function that takes a regex match array and returns an object mapping field names to their values.
-  - This property can be omitted if the `pattern` regular expression contains named capture groups corresponding to the field names, and no additional processing like type conversion is needed.
-  - Otherwise, this property is required. You must provide a function to extract field values from the regex match.
-- `toBlock` (function): A function that takes an object mapping field names to their values and returns a string representing the Markdown content to be inserted. It’s also called once with an empty object while the editor is being initialized, so it must handle missing values.
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | string | Required | A unique identifier for the component. This is the name you will use to reference this component in the `editor_components` option for a [RichText](https://sveltiacms.app/docs/fields/richtext) or [Markdown](https://sveltiacms.app/docs/fields/markdown) field. It should be unique and not conflict with built-in component IDs (`code-block`, `image`). |
+| `fields` | array | Required | An array defining the [fields](https://sveltiacms.app/docs/fields) to be displayed in the component. |
+| `pattern` | RegExp | Required | A regular expression used to identify existing instances of the component in the Markdown content. Leave out `pattern`, `fromBlock` and `toBlock` if you use the [`jsx`](#supporting-mdx) or [`tag`](#supporting-other-syntaxes) property. See the notes below. |
+| `fromBlock` | function | Required | A function that takes a regex match array and returns an object mapping field names to their values. See the notes below. |
+| `toBlock` | function | Required | A function that takes an object mapping field names to their values and returns a string representing the Markdown content to be inserted. It’s also called once with an empty object while the editor is being initialized, so it must handle missing values. |
+
+Notes on `pattern`:
+
+- It’s recommended to use [named capture groups](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group) corresponding to the field names so that `fromBlock` can be omitted if no additional processing is needed.
+- Matching could be either block (multiline) or inline, depending on the component. To match block content, use the `s` (dotAll) or `m` (multiline) flag, or include `[\s\S]` in the pattern. Otherwise, the component is treated as an inline component that matches text within a paragraph. Only an inline component can be inserted into a Markdown [table](https://sveltiacms.app/docs/fields/richtext#tables) cell.
+- The `g` (global) flag is ignored.
+
+Notes on `fromBlock`:
+
+- This property can be omitted if the `pattern` regular expression contains named capture groups corresponding to the field names, and no additional processing like type conversion is needed.
+- Otherwise, this property is required. You must provide a function to extract field values from the regex match.
 
 #### Optional Properties
 
-- `label` (string): The text label displayed on the toolbar button. Defaults to the `id` value.
-- `icon` (string): A [Material Symbols](https://fontsource.org/fonts/material-symbols-outlined/glyphs) icon name to display on the toolbar button.
-- `trigger` (string): The trigger UI of the component, either `menuitem` (default) or `button`. A menu item is placed under the Insert menu, while a button is placed directly on the toolbar.
-- `toPreview` (function): A function that takes an object mapping field names to their values and returns the preview of the component to be displayed in the editor. It can return a string, a DOM element or a React element. See [Preview Output](#preview-output) below. If omitted, or if it returns another type of value, no preview is shown. As in Netlify/Decap CMS, the function also receives a `getAsset` function and the component’s `fields` as the second and third arguments. See [Displaying Assets](#displaying-assets).
-- `mode` (string): Editing mode for the component:
-  - `block` (default): Renders the component within the rich text editor as an expandable field list.
-  - `dialog`: Renders a compact placeholder that opens a dialog when clicked. A newly inserted component opens its dialog right away. Canceling that dialog removes the component and brings back any text it replaced.
-  - `inline`: Renders the field’s own control, such as a select box or a date picker, right within the text, without a label or dialog. See [Status Select](#status-select-inline-mode) below.
-- `summary` (string): Template for the placeholder text when `mode` is `dialog`, e.g. `{{title}} - {{videoId}}`. Like the Object field’s `summary` option, it supports nested field names and transformations. Text without placeholders is shown as is. If the summary is empty, the placeholder falls back to the first String or Text field value, then to the component label.
-- `thumbnail` (string): The name of an [Image](https://sveltiacms.app/docs/fields/image) or [File](https://sveltiacms.app/docs/fields/file) field whose image is displayed as a small thumbnail next to the summary in the placeholder when `mode` is `dialog`, e.g. `icon`. A nested field can be named with a key path like `media.src`. If there is no text to show, only the thumbnail is displayed, without the component label. The label is shown instead if the field is empty, the file is not an image or the image fails to load. See [Icon with Thumbnail](#icon-with-thumbnail-dialog-mode) below.
-- `collapsed` (boolean): If true, the component’s fields panel is collapsed by default when inserted (`block` mode only).
-- `onInsert` (function): A function called when the component is inserted from the toolbar. The component replaces the content selected in the editor. The function receives that content as an object with the two properties below, and returns the field values the new component starts with, e.g. `{ text: selectedText }` to put the selected text in the `text` field. See [Inline Link](#inline-link-dialog-mode) and [Collapsible Note](#collapsible-note) below.
-  - `selectedText` (string): The selected content as plain text, without formatting. Use it for a String or Text field.
-  - `selectedMarkdown` (string): The same content as Markdown, including formatting, links and any components in it. Use it for a RichText or Markdown field. It’s Markdown even if the content is selected in a field with the `html` format. If the selection is within a single block, such as a heading or list item, the block syntax is left out.
-  - Both are empty strings if nothing is selected.
-  - If the selection spans multiple paragraphs, both include line breaks. Remove them for a component with a single-line `pattern`, or the component won’t be recognized once saved.
-  - A field left out of the returned object gets its default value, and so does every field if the function returns `null` or `undefined`.
-  - Unlike the `onInsert` function of a [pattern-based inline component](#pattern-based-inline-components), it must be synchronous and can’t cancel the insertion. Users edit the values in the component’s own fields, and can cancel the dialog in the `dialog` mode.
-  - It’s not called in the plain text mode.
-- `htmlSelector` (string), `fromBlockHTML` (function) and `toBlockHTML` (function): The HTML counterparts of `pattern`, `fromBlock` and `toBlock`, which make the component available in a RichText field with the [`html` format](https://sveltiacms.app/docs/fields/richtext#format). All three are required to support HTML. See [Supporting HTML](#supporting-html) below.
-- `jsx` (object): The JSX element to read and write in MDX, in place of `pattern`, `fromBlock` and `toBlock`. See [Supporting MDX](#supporting-mdx) below.
-- `tag` (object): The tag to read and write in a [registered editor syntax](https://sveltiacms.app/docs/api/editor-syntaxes), in place of `pattern`, `fromBlock` and `toBlock`. See [Supporting Other Syntaxes](#supporting-other-syntaxes) below.
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | The `id` value | The text label displayed on the toolbar button. |
+| `icon` | string | — | A [Material Symbols](https://fontsource.org/fonts/material-symbols-outlined/glyphs) icon name to display on the toolbar button. |
+| `trigger` | string | `menuitem` | The trigger UI of the component, either `menuitem` or `button`. A menu item is placed under the Insert menu, while a button is placed directly on the toolbar. |
+| `toPreview` | function | — | A function that takes an object mapping field names to their values and returns the preview of the component to be displayed in the editor. It can return a string, a DOM element or a React element. See [Preview Output](#preview-output) below. If omitted, or if it returns another type of value, no preview is shown. As in Netlify/Decap CMS, the function also receives a `getAsset` function and the component’s `fields` as the second and third arguments. See [Displaying Assets](#displaying-assets). |
+| `mode` | string | `block` | The editing mode for the component: `block`, `dialog` or `inline`. See below. |
+| `summary` | string | — | Template for the placeholder text when `mode` is `dialog`, e.g. `{{title}} - {{videoId}}`. Like the Object field’s `summary` option, it supports nested field names and transformations. Text without placeholders is shown as is. If the summary is empty, the placeholder falls back to the first String or Text field value, then to the component label. |
+| `thumbnail` | string | — | The name of an [Image](https://sveltiacms.app/docs/fields/image) or [File](https://sveltiacms.app/docs/fields/file) field whose image is displayed as a small thumbnail next to the summary in the placeholder when `mode` is `dialog`, e.g. `icon`. A nested field can be named with a key path like `media.src`. See below and [Icon with Thumbnail](#icon-with-thumbnail-dialog-mode). |
+| `collapsed` | boolean | `false` | If true, the component’s fields panel is collapsed by default when inserted (`block` mode only). |
+| `onInsert` | function | — | A function called when the component is inserted from the toolbar. The component replaces the content selected in the editor. It receives that content and returns the field values the new component starts with, e.g. `{ text: selectedText }` to put the selected text in the `text` field. See below, [Inline Link](#inline-link-dialog-mode) and [Collapsible Note](#collapsible-note). |
+| `htmlSelector`, `fromBlockHTML`, `toBlockHTML` | string, function, function | — | The HTML counterparts of `pattern`, `fromBlock` and `toBlock`, which make the component available in a RichText field with the [`html` format](https://sveltiacms.app/docs/fields/richtext#format). All three are required to support HTML. See [Supporting HTML](#supporting-html) below. |
+| `jsx` | object | — | The JSX element to read and write in MDX, in place of `pattern`, `fromBlock` and `toBlock`. See [Supporting MDX](#supporting-mdx) below. |
+| `tag` | object | — | The tag to read and write in a [registered editor syntax](https://sveltiacms.app/docs/api/editor-syntaxes), in place of `pattern`, `fromBlock` and `toBlock`. See [Supporting Other Syntaxes](#supporting-other-syntaxes) below. |
+
+The `mode` option accepts the following values:
+
+- `block` (default): Renders the component within the rich text editor as an expandable field list.
+- `dialog`: Renders a compact placeholder that opens a dialog when clicked. A newly inserted component opens its dialog right away. Canceling that dialog removes the component and brings back any text it replaced.
+- `inline`: Renders the field’s own control, such as a select box or a date picker, right within the text, without a label or dialog. See [Status Select](#status-select-inline-mode) below.
+
+Notes on `thumbnail`: if there is no text to show, only the thumbnail is displayed, without the component label. The label is shown instead if the field is empty, the file is not an image or the image fails to load.
+
+The `onInsert` function receives an object with the two properties below:
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `selectedText` | string | The selected content as plain text, without formatting. Use it for a String or Text field. |
+| `selectedMarkdown` | string | The same content as Markdown, including formatting, links and any components in it. Use it for a RichText or Markdown field. It’s Markdown even if the content is selected in a field with the `html` format. If the selection is within a single block, such as a heading or list item, the block syntax is left out. |
+
+Notes on `onInsert`:
+
+- Both are empty strings if nothing is selected.
+- If the selection spans multiple paragraphs, both include line breaks. Remove them for a component with a single-line `pattern`, or the component won’t be recognized once saved.
+- A field left out of the returned object gets its default value, and so does every field if the function returns `null` or `undefined`.
+- Unlike the `onInsert` function of a [pattern-based inline component](#pattern-based-inline-components), it must be synchronous and can’t cancel the insertion. Users edit the values in the component’s own fields, and can cancel the dialog in the `dialog` mode.
+- It’s not called in the plain text mode.
 
 #### Preview Output
 
@@ -96,7 +119,7 @@ For anything else, such as a path your component transforms or a CSS background 
 
 `getAsset` takes a file path and returns an asset object, or `undefined` if the file is not found. Its `url` property is the URL to display, and the object also turns into the URL when used as a string. See the [`getAsset` prop](https://sveltiacms.app/docs/api/preview-templates#component-props) of a custom preview template for the other properties of the asset object.
 
-The path is resolved just like an image in the preview. A file in the entry folder, a [field-level media folder](https://sveltiacms.app/docs/media/internal#field-level-configuration) of the component, or one the user has just picked is found as well. A complete URL, such as `https://example.com/photo.jpg`, is returned as is.
+The path is resolved just like an image in the preview. A file in the entry folder, a [field-level media folder](https://sveltiacms.app/docs/media/internal/folders#field-level-configuration) of the component, or one the user has just picked is found as well. A complete URL, such as `https://example.com/photo.jpg`, is returned as is.
 
 ```js
 CMS.registerEditorComponent({
@@ -127,11 +150,16 @@ Immutable.js is loaded on demand when a component whose `toPreview` function tak
 
 A RichText field with the [`format`](https://sveltiacms.app/docs/fields/richtext#format) option set to `html` saves its content as HTML, so the Markdown syntax defined with `pattern`, `fromBlock` and `toBlock` doesn’t apply there. A component is only available in such a field if it also defines its HTML syntax with the following properties:
 
-- `htmlSelector` (string): A [CSS selector](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_selectors) to identify existing instances of the component in the HTML content, such as `aside.note`. The outermost matching element is the component, including its content.
-  - Each selector in a selector list has to name the element type it matches, such as `figure` or `a:has(> img), img`, because the editor finds the component by those types. A selector like `.note` is invalid.
-  - An element of those types that isn’t an instance of the component, such as an `<aside>` without the class for `aside.note`, is handled as if there were no component. The editor imports it if it can, such as a link for `a`. Otherwise, the field can only be edited in `raw` mode.
-- `fromBlockHTML` (function): A function that takes a matching element and returns an object mapping field names to their values. For example, read attributes with `getAttribute()`, which returns decoded values, or text with `textContent`. It can return `undefined` if the element turns out not to be an instance of the component. A selector cannot always tell, as with a link that has text besides an image.
-- `toBlockHTML` (function): A function that takes an object mapping field names to their values and returns a single element matching `htmlSelector`. It can return either an HTML string or an [`HTMLElement`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement) created with `document.createElement()`. We recommend the latter: values set with `setAttribute()` or `textContent` don’t have to be escaped, while in a string you must escape them yourself. The output is also used when the component is copied to the clipboard in the editor, in a Markdown field as well.
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `htmlSelector` | string | Required | A [CSS selector](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_selectors) to identify existing instances of the component in the HTML content, such as `aside.note`. The outermost matching element is the component, including its content. See the notes below. |
+| `fromBlockHTML` | function | Required | A function that takes a matching element and returns an object mapping field names to their values. For example, read attributes with `getAttribute()`, which returns decoded values, or text with `textContent`. It can return `undefined` if the element turns out not to be an instance of the component. A selector cannot always tell, as with a link that has text besides an image. |
+| `toBlockHTML` | function | Required | A function that takes an object mapping field names to their values and returns a single element matching `htmlSelector`. It can return either an HTML string or an [`HTMLElement`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement) created with `document.createElement()`. We recommend the latter: values set with `setAttribute()` or `textContent` don’t have to be escaped, while in a string you must escape them yourself. The output is also used when the component is copied to the clipboard in the editor, in a Markdown field as well. |
+
+Notes on `htmlSelector`:
+
+- Each selector in a selector list has to name the element type it matches, such as `figure` or `a:has(> img), img`, because the editor finds the component by those types. A selector like `.note` is invalid.
+- An element of those types that isn’t an instance of the component, such as an `<aside>` without the class for `aside.note`, is handled as if there were no component. The editor imports it if it can, such as a link for `a`. Otherwise, the field can only be edited in `raw` mode.
 
 The `toPreview` function works the same way in an HTML field. If it’s omitted, the component’s HTML itself is shown in the preview.
 
@@ -234,23 +262,30 @@ To edit the data, the component provides its own UI, such as a dialog for pickin
 
 The following properties are required:
 
-- `id` (string): A unique identifier for the component, like that of a field-based component.
-- `type` (string): Must be `inline`.
-- `pattern` (RegExp): A regular expression that matches an instance within a paragraph.
-  - A leading `^` is ignored, and so are the `g` and `y` flags.
-  - Use a non-greedy quantifier like `.+?`, or a specific character class like `[^\]]+`, so a match doesn’t run on to the next instance on the same line.
-  - A pattern with the `m` or `s` flag, or one that contains `[\s\S]`, causes a configuration warning, as an inline component can’t span lines.
-- `toInline` (function): A function that takes the component data and returns its Markdown. It’s called with an empty object for a component inserted without `onInsert`, so it must handle missing values.
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | string | Required | A unique identifier for the component, like that of a field-based component. |
+| `type` | string | Required | Must be `inline`. |
+| `pattern` | RegExp | Required | A regular expression that matches an instance within a paragraph. See the notes below. |
+| `toInline` | function | Required | A function that takes the component data and returns its Markdown. It’s called with an empty object for a component inserted without `onInsert`, so it must handle missing values. |
+
+Notes on `pattern`:
+
+- A leading `^` is ignored, and so are the `g` and `y` flags.
+- Use a non-greedy quantifier like `.+?`, or a specific character class like `[^\]]+`, so a match doesn’t run on to the next instance on the same line.
+- A pattern with the `m` or `s` flag, or one that contains `[\s\S]`, causes a configuration warning, as an inline component can’t span lines.
 
 The following properties are optional:
 
-- `label` (string): The label of the item in the Insert menu. Defaults to the `id` value.
-- `icon` (string): A [Material Symbols](https://fontsource.org/fonts/material-symbols-outlined/glyphs) icon name for the menu item.
-- `fromInline` (function): A function that takes a regex match array and returns the component data. It can be omitted if the `pattern` has [named capture groups](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group), which are then used as the data.
-- `toPreview` (function): A function that takes the component data and returns its preview, which is shown both in the editor and in the Preview Pane. It can return a string, a DOM element or a React element, like the [preview output](#preview-output) of a field-based component. Without it, the editor shows the Markdown returned by `toInline` as plain text.
-- `trigger` (string): Literal text every instance starts with, e.g. `[[` or `@`. If given, the editor only matches the `pattern` where this text is found, instead of running the pattern across the paragraph. Unlike the `trigger` option of a field-based component, it doesn’t choose the toolbar UI. A pattern-based inline component always appears under the Insert menu.
-- `onInsert` (function): An async function called when the component is inserted from the toolbar. It receives an object with `selectedText`, the text selected in the editor, and `selectedMarkdown`, the same content as Markdown, including the formatting. It returns the data of the new component, which replaces the selected text. Return `null` or `undefined` to cancel the insertion and leave the text as is. Without this function, the component is inserted with empty data.
-- `onEdit` (function): An async function called when the component is clicked, or activated with the Enter or Space key. It receives an object with `data`, the current data, and returns the new data. Return `null` or `undefined` to leave the component unchanged. Without this function, the component can only be removed.
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | The `id` value | The label of the item in the Insert menu. |
+| `icon` | string | — | A [Material Symbols](https://fontsource.org/fonts/material-symbols-outlined/glyphs) icon name for the menu item. |
+| `fromInline` | function | — | A function that takes a regex match array and returns the component data. It can be omitted if the `pattern` has [named capture groups](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group), which are then used as the data. |
+| `toPreview` | function | — | A function that takes the component data and returns its preview, which is shown both in the editor and in the Preview Pane. It can return a string, a DOM element or a React element, like the [preview output](#preview-output) of a field-based component. Without it, the editor shows the Markdown returned by `toInline` as plain text. |
+| `trigger` | string | — | Literal text every instance starts with, e.g. `[[` or `@`. If given, the editor only matches the `pattern` where this text is found, instead of running the pattern across the paragraph. Unlike the `trigger` option of a field-based component, it doesn’t choose the toolbar UI. A pattern-based inline component always appears under the Insert menu. |
+| `onInsert` | function | — | An async function called when the component is inserted from the toolbar. It receives an object with `selectedText`, the text selected in the editor, and `selectedMarkdown`, the same content as Markdown, including the formatting. It returns the data of the new component, which replaces the selected text. Return `null` or `undefined` to cancel the insertion and leave the text as is. Without this function, the component is inserted with empty data. |
+| `onEdit` | function | — | An async function called when the component is clicked, or activated with the Enter or Space key. It receives an object with `data`, the current data, and returns the new data. Return `null` or `undefined` to leave the component unchanged. Without this function, the component can only be removed. |
 
 As in Decap CMS, `fromBlock` and `toBlock` are accepted in place of `fromInline` and `toInline`.
 
@@ -1192,28 +1227,37 @@ CMS.registerEditorSyntax('shortcodes', {
 
 #### Properties
 
-- `startCharacters` (string, required): The characters a piece of code can start with, such as `<{`.
-- `readToken` (function, required): Reads the code at an index of the text. It receives the text, the index and `{ isBlockStart }`, which is `true` at the start of a block, and returns one of:
-  - a token, as described below
-  - `null` if there is no code at the index
-  - `undefined` if there is code that can’t be read, such as a tag without its closing bracket. The field can then only be edited in the raw mode. Throwing an error has the same effect.
-- `label` (string): The name shown in messages. Defaults to the registered name.
-- `escapeCharacters` (string): Characters that are escaped with a backslash when an editor types them as text.
-- `escape` (function): Escapes what a backslash can’t. It receives the Markdown of a piece of text that has a start or escape character, and returns it escaped.
-- `formatTag` (function): Returns a tag as shown in warnings, from its name, `open` or `close`, and variant.
-- `hasHtml` (boolean): Whether a `<` in the Markdown can start HTML. The default is `true`.
-- `allowSplitTags` (boolean): Whether an opening tag and its closing tag can be in different paragraphs. The default is `false`.
-- `readsLinkDestinations` (boolean): Whether a link or an image can have code as its destination, such as `[Guide]({{< ref "guide.md" >}})`. The default is `false`.
-- `extensions` (array): File extensions, without a dot, whose body gets the syntax without the `format` option, such as `['svx']`. Data file extensions such as `yaml` can’t be used.
-- `onInsertComponent` (function): Adds what a component needs to the field. See [Adding Statements](#adding-statements).
-- `tags` (object): How to read and write a tag. See [Editing Tags with Forms](#editing-tags-with-forms).
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `startCharacters` | string | Required | The characters a piece of code can start with, such as `<{`. |
+| `readToken` | function | Required | Reads the code at an index of the text. It receives the text, the index and `{ isBlockStart }`, which is `true` at the start of a block. See below for what it returns. |
+| `label` | string | The registered name | The name shown in messages. |
+| `escapeCharacters` | string | — | Characters that are escaped with a backslash when an editor types them as text. |
+| `escape` | function | — | Escapes what a backslash can’t. It receives the Markdown of a piece of text that has a start or escape character, and returns it escaped. |
+| `formatTag` | function | — | Returns a tag as shown in warnings, from its name, `open` or `close`, and variant. |
+| `hasHtml` | boolean | `true` | Whether a `<` in the Markdown can start HTML. |
+| `allowSplitTags` | boolean | `false` | Whether an opening tag and its closing tag can be in different paragraphs. |
+| `readsLinkDestinations` | boolean | `false` | Whether a link or an image can have code as its destination, such as `[Guide]({{< ref "guide.md" >}})`. |
+| `extensions` | array | — | File extensions, without a dot, whose body gets the syntax without the `format` option, such as `['svx']`. Data file extensions such as `yaml` can’t be used. |
+| `onInsertComponent` | function | — | Adds what a component needs to the field. See [Adding Statements](#adding-statements). |
+| `tags` | object | — | How to read and write a tag. See [Editing Tags with Forms](#editing-tags-with-forms). |
+
+The `readToken` function returns one of:
+
+- a token, as described below
+- `null` if there is no code at the index
+- `undefined` if there is code that can’t be read, such as a tag without its closing bracket. The field can then only be edited in the raw mode. Throwing an error has the same effect.
 
 A token is an object with the following properties:
 
-- `type`: `statement` for a block such as an `import` line, `expression` for inline code, `comment` or `tag`.
-- `start` and `end`: The index of the first character, which must be the one passed to `readToken`, and the index after the last one.
-- `name` and `kind`: The name of a tag, and `open`, `close` or `self-closing`.
-- `variant` (optional): The form of a tag, if the syntax has more than one, such as `<` and `%` in Hugo.
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `type` | string | Required | `statement` for a block such as an `import` line, `expression` for inline code, `comment` or `tag`. |
+| `start` | number | Required | The index of the first character, which must be the one passed to `readToken`. |
+| `end` | number | Required | The index after the last character. |
+| `name` | string | — | The name of a tag. |
+| `kind` | string | — | `open`, `close` or `self-closing`, for a tag. |
+| `variant` | string | — | The form of a tag, if the syntax has more than one, such as `<` and `%` in Hugo. |
 
 Code within code blocks and inline code isn’t read.
 
@@ -1297,11 +1341,13 @@ CMS.registerEditorComponent({
 
 The `tag` object has the following properties:
 
-- `syntax` (string, required): The name of the syntax. The component is only offered in fields with that syntax.
-- `name` (string, required): The name of the tag.
-- `inline` (boolean): Whether the tag is part of a line of text. The default is `false`.
-- `variant` (string): The form a new tag is written in. A tag already in the content keeps its own. Set it for a syntax whose `read` always returns a variant, or its tags can’t be opened as forms.
-- `positional` (array): Names of the fields written as parameters without a name, in their order. It can’t be used with `mdx`.
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `syntax` | string | Required | The name of the syntax. The component is only offered in fields with that syntax. |
+| `name` | string | Required | The name of the tag. |
+| `inline` | boolean | `false` | Whether the tag is part of a line of text. |
+| `variant` | string | — | The form a new tag is written in. A tag already in the content keeps its own. Set it for a syntax whose `read` always returns a variant, or its tags can’t be opened as forms. |
+| `positional` | array | — | Names of the fields written as parameters without a name, in their order. It can’t be used with `mdx`. |
 
 A tag opens as a form only if all of it can be edited there. Otherwise it stays as code, so nothing is lost. A component can contain other components, including another instance of itself.
 

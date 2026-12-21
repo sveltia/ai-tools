@@ -55,7 +55,7 @@ collections:
 
 Some notes on this configuration:
 
-- The `path` option saves a post as `content/posts/my-post/index.md`, and the empty `media_folder` and `public_folder` options store its images in the same folder. See [Using Entry-Relative Folders](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders) for details. If you prefer single files like `content/posts/my-post.md`, remove these three options, and images are saved in the `static/images` folder defined at the top level instead.
+- The `path` option saves a post as `content/posts/my-post/index.md`, and the empty `media_folder` and `public_folder` options store its images in the same folder. See [Using Entry-Relative Folders](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders) for details. If you prefer single files like `content/posts/my-post.md`, remove these three options, and images are saved in the `static/images` folder defined at the top level instead.
 - Posts with `draft: true` are not published unless Hugo runs with the `--buildDrafts` option. The default value above makes new posts drafts, so editors need to turn the option off to publish them. Alternatively, use the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) to review posts before they’re published.
 - Hugo supports YAML, TOML and JSON [front matter](https://gohugo.io/content-management/front-matter/). Sveltia CMS detects the format of existing files automatically and saves new files with YAML front matter by default. Set the collection’s [`format`](https://sveltiacms.app/docs/collections/entries/formats#format) option to `toml-frontmatter` if your site uses TOML.
 - Hugo’s `_index.md` files, which hold the content of section list pages, can be managed along with the regular entries using the [`index_file`](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file) collection option.
@@ -65,7 +65,7 @@ Some notes on this configuration:
 
 We have implemented specific features to enhance the integration of Sveltia CMS with Hugo:
 
-- [Entry-relative media folders](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders): Store media files in folders relative to their associated entries, which is a common practice in Hugo projects called [page bundles](https://gohugo.io/content-management/page-bundles/).
+- [Entry-relative media folders](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders): Store media files in folders relative to their associated entries, which is a common practice in Hugo projects called [page bundles](https://gohugo.io/content-management/page-bundles/).
 - [Nested entries](https://sveltiacms.app/docs/collections/entries/nested): Manage a tree of [sections](https://gohugo.io/content-management/sections/) as a folder tree in the sidebar, where each entry is stored as an `_index.md` file in its own folder and can be moved along with its children.
 - [Entry redirects](https://sveltiacms.app/docs/collections/entries/previews#redirects): Out-of-the-box support for Hugo’s [`aliases` front matter property](https://gohugo.io/content-management/urls/#aliases), which is updated when the entry slug is changed in Sveltia CMS.
 - [Permalinks](https://sveltiacms.app/docs/collections/entries/previews#permalinks): Set the `permalink_field` option to `url` to fill Hugo’s [`url` front matter property](https://gohugo.io/content-management/urls/#url) from the `preview_path` option each time an entry is saved.
@@ -448,7 +448,7 @@ Some notes on this configuration:
 
 We have implemented specific features to enhance the integration of Sveltia CMS with Zola:
 
-- [Entry-relative media folders](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders): Store media files in folders relative to their associated entries, following Zola’s [asset colocation](https://www.getzola.org/documentation/content/overview/#asset-colocation) convention.
+- [Entry-relative media folders](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders): Store media files in folders relative to their associated entries, following Zola’s [asset colocation](https://www.getzola.org/documentation/content/overview/#asset-colocation) convention.
 - [Nested entries](https://sveltiacms.app/docs/collections/entries/nested): Manage a tree of [sections](https://www.getzola.org/documentation/content/section/) as a folder tree in the sidebar, where each entry is stored as an `_index.md` file in its own folder and can be moved along with its children.
 - [Entry redirects](https://sveltiacms.app/docs/collections/entries/previews#redirects): Out-of-the-box support for Zola’s [`aliases` front matter property](https://www.getzola.org/documentation/content/page/#front-matter), which is updated when the entry slug is changed in Sveltia CMS.
 - [Permalinks](https://sveltiacms.app/docs/collections/entries/previews#permalinks): Set the `permalink_field` option to `path` to fill Zola’s [`path` front matter property](https://www.getzola.org/documentation/content/page/#front-matter) from the `preview_path` option each time an entry is saved.

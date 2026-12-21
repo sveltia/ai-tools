@@ -1,6 +1,6 @@
 # Media Storage
 
-The `media_libraries` option and the features shared by all storage providers: image optimization, file size limits, filename templates and creating images in the CMS. For media folders and asset metadata, see `media-internal.md`. For third-party services, see `media-external.md` and `media-s3.md`.
+The `media_libraries` option and the media features shared by the storage providers: image optimization, file size limits, filename templates and creating images in the CMS. For media folders and asset metadata, see `media-internal.md`. For third-party services, see `media-external.md` and `media-s3.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -18,33 +18,11 @@ The [internal media storage](https://sveltiacms.app/docs/media/internal) allows 
 
 ### External Storage
 
-Sveltia CMS supports integrations with popular cloud-based media storage providers for enhanced capabilities such as automatic image transformations, CDN delivery and more. Sveltia CMS currently supports the following external media storage providers:
+Sveltia CMS supports integrations with popular cloud-based media storage providers for enhanced capabilities such as automatic image transformations, CDN delivery and more. You can use multiple storage providers simultaneously, unlike backends. See [External Media Storage](https://sveltiacms.app/docs/media/external) for the supported providers, including Amazon S3 and S3-compatible services, Azure Blob Storage, Cloudinary, ImageKit and Uploadcare.
 
-- [Amazon S3](https://sveltiacms.app/docs/media/amazon-s3) and S3-compatible providers:
-  - [Backblaze B2](https://sveltiacms.app/docs/media/backblaze-b2)
-  - [Bunny Storage](https://sveltiacms.app/docs/media/bunny-storage)
-  - [Cloudflare R2](https://sveltiacms.app/docs/media/cloudflare-r2)
-  - [DigitalOcean Spaces](https://sveltiacms.app/docs/media/digitalocean-spaces)
-  - [Neon Object Storage](https://sveltiacms.app/docs/media/neon-object-storage)
-  - [Scaleway Object Storage](https://sveltiacms.app/docs/media/scaleway-object-storage)
-  - [Supabase Storage](https://sveltiacms.app/docs/media/supabase-storage)
-  - Any other S3-compatible service, including self-hosted servers such as [Garage](https://garagehq.deuxfleurs.fr/) and [MinIO](https://www.min.io/), through the Amazon S3 integration’s `endpoint` option. See [Self-Hosted Storage](https://sveltiacms.app/docs/media/amazon-s3#self-hosted-storage) for details.
-- [Azure Blob Storage](https://sveltiacms.app/docs/media/azure-blob-storage)
-- [Cloudinary](https://sveltiacms.app/docs/media/cloudinary)
-- [ImageKit](https://sveltiacms.app/docs/media/imagekit)
-- [Uploadcare](https://sveltiacms.app/docs/media/uploadcare)
+### Media Features
 
-Unlike backends, you can use multiple storage providers simultaneously in Sveltia CMS. Each media storage provider integration includes its own configuration instructions.
-
-**Breaking changes from Netlify/Decap CMS**
-
-Sveltia CMS does not support the deprecated **Netlify Large Media** service. If you’re using it with Netlify/Decap CMS, you will need to migrate your assets to one of the supported providers mentioned above.
-
-Also, Sveltia CMS does not support the undocumented custom media storage provider API. The `CMS.registerMediaLibrary` method is a no-op in Sveltia CMS. We may add support for custom storage providers in future releases, though compatibility with existing Netlify/Decap CMS custom media libraries is not guaranteed.
-
-**Future Plans**
-
-More integration options may be added in the future.
+Image optimization, file size limits, filename slugification and renaming, and image creation are available for the internal media storage and for most external providers. See [Media Features](https://sveltiacms.app/docs/media/features) for details.
 
 ### Configuration
 
@@ -255,13 +233,13 @@ The option can also be set in the `media_libraries` option of a File or Image fi
 
 The option only applies to the dialogs. The Asset Library still opens on All Assets, and files dropped directly on a File or Image field aren’t affected. The legacy `media_library` option doesn’t support it.
 
-### Creating Images
+Source: https://sveltiacms.app/docs/media
 
-Instead of uploading a file, users can create an image in the CMS: a QR code, a photo, a screenshot or an AI-generated image. See [Creating Images](https://sveltiacms.app/docs/ui/image-creation) for details, including how to turn this off.
+---
 
-### Additional Features
+## Media Features
 
-A couple of additional features are available to enhance media management. These features apply to the internal media storage and to files uploaded to external storage providers, except for Cloudinary and ImageKit, which use their own Media Library widgets.
+Sveltia CMS includes features that enhance media management, such as image optimization, file size limits and filename handling. These features apply to the internal media storage and to files uploaded to external storage providers, except for Cloudinary and ImageKit, which use their own Media Library widgets.
 
 The configuration goes in the `media_libraries` option, under the `all` key. For the internal media storage, these options can be overridden by the same options in `media_libraries.default.config`. A File or Image field can also have its own `media_libraries.all` options, which are merged into the global ones.
 
@@ -274,7 +252,7 @@ For the internal media storage, the options are applied in this order, each over
 
 So a field-level `all` option takes precedence over the same option in the top-level `default.config`.
 
-#### Image Optimization
+### Image Optimization
 
 You can enable automatic image optimization by configuring the `transformations` option in the `media_libraries` configuration. This allows you to specify how uploaded images should be processed and optimized before being stored.
 
@@ -358,7 +336,7 @@ In case you’re not aware, [WebP](https://developers.google.com/speed/webp) off
 - Animated GIF, WebP and PNG images are uploaded as they are, without conversion, resizing or cropping, because only their first frame would be kept otherwise.
 - Exif metadata is stripped from raster images to reduce file size. If you want to keep it, upload the original files without optimization and use the framework to process them later.
 
-##### Image Fit
+#### Image Fit
 
 By default, images are only scaled down to fit within the `width` and `height`. Use the `fit` option of a raster image transformation to resize or crop them in another way. The values work like those of [Cloudflare Images](https://developers.cloudflare.com/images/optimization/features/#fit). In the table, the target size is the `width` and `height` you set.
 
@@ -439,11 +417,11 @@ fit = "aspect-crop"
 }
 ```
 
-Images are cropped around their center. To keep another part, users can first crop the image to the same aspect ratio with the [image editor](https://sveltiacms.app/docs/ui/asset-library#editing-images), so that there’s nothing left to crop automatically.
+Images are cropped around their center. To keep another part, users can first crop the image to the same aspect ratio with the [image editor](https://sveltiacms.app/docs/ui/asset-library/managing#editing-images), so that there’s nothing left to crop automatically.
 
 Only new uploads are transformed. An existing asset selected for the field keeps its own size and aspect ratio.
 
-##### HEIC Photos
+#### HEIC Photos
 
 Photos taken on an iPhone or a recent Android phone are often saved in HEIC (HEIF) format, which only Safari can display. When the `raster_image` or `heic` transformation is configured, HEIC photos are accepted by Image fields and the Asset Library, and converted on upload like any other raster image:
 
@@ -461,7 +439,7 @@ Thumbnails of HEIC photos already in the repository are generated with the same 
 
 We may add more transformation options in the future.
 
-#### File Size Limits
+### File Size Limits
 
 To restrict the maximum file size for uploads, set the `max_file_size` option (in bytes) in the `media_libraries` configuration, either at the top level or in a File/Image field. The default value is `Infinity`, meaning there is no limit. The legacy field-level `media_library.config.max_file_size` option from Netlify/Decap CMS is also supported for the internal media storage.
 
@@ -498,7 +476,7 @@ max_file_size = 1024000
 }
 ```
 
-#### Slugification of Filenames
+### Slugification of Filenames
 
 Some frameworks and static site generators have restrictions on filenames, such as not allowing spaces or special characters. To ensure compatibility, you can enable filename slugification by setting the `slugify_filename` option to `true` in the `media_libraries` configuration.
 
@@ -535,7 +513,7 @@ slugify_filename = true
 
 Once enabled, any uploaded file will have its filename converted to a URL-friendly format, according to the [global slug options](https://sveltiacms.app/docs/collections/entries/slugs#global-slug-options). The same applies to a file renamed in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library), or in a [File](https://sveltiacms.app/docs/fields/file) or [Image](https://sveltiacms.app/docs/fields/image) field before the entry is saved. The resulting filename is shown below the input. For example, `Blog Photo 1.jpg` is saved as `blog-photo-1.jpg`.
 
-#### Renaming Uploaded Files
+### Renaming Uploaded Files
 
 Files are uploaded with their original names by default, which are often meaningless, like `IMG_1234.jpg`, or may reveal private information. To give uploaded files consistent names, set the `filename_template` option to a template for the new filename.
 
@@ -609,156 +587,11 @@ collections:
               filename_template: '{{slug}}-cover'
 ```
 
-### Cloud Storage Options
+### Creating Images
 
-The following options apply to Amazon S3, S3-compatible providers and Azure Blob Storage.
+Instead of uploading a file, users can create an image in the CMS: a QR code, a photo, a screenshot or an AI-generated image. See [Creating Images](https://sveltiacms.app/docs/ui/image-creation) for details, including how to turn this off.
 
-#### Custom Storage Name
-
-Each cloud storage provider appears in the CMS under its own name. To show another name, set the `label` option. This is useful when the [Amazon S3 integration](https://sveltiacms.app/docs/media/amazon-s3#self-hosted-storage) connects to a self-hosted server, where “Amazon S3” would mislead your editors.
-
-```yaml YAML
-media_libraries:
-  aws_s3:
-    label: Garage
-    endpoint: https://s3.example.com
-    region: garage
-    access_key_id: YOUR_ACCESS_KEY_ID
-    bucket: my-website-assets
-```
-
-```toml TOML
-[media_libraries.aws_s3]
-label = "Garage"
-endpoint = "https://s3.example.com"
-region = "garage"
-access_key_id = "YOUR_ACCESS_KEY_ID"
-bucket = "my-website-assets"
-```
-
-```json JSON
-{
-  "media_libraries": {
-    "aws_s3": {
-      "label": "Garage",
-      "endpoint": "https://s3.example.com",
-      "region": "garage",
-      "access_key_id": "YOUR_ACCESS_KEY_ID",
-      "bucket": "my-website-assets"
-    }
-  }
-}
-```
-
-```js JavaScript
-{
-  media_libraries: {
-    aws_s3: {
-      label: 'Garage',
-      endpoint: 'https://s3.example.com',
-      region: 'garage',
-      access_key_id: 'YOUR_ACCESS_KEY_ID',
-      bucket: 'my-website-assets',
-    },
-  },
-}
-```
-
-The name appears in the Asset Library, the Select File and Select Image dialogs, and the Settings dialog. The `label` option isn’t localized, and it’s only read from the top-level options, so it’s ignored in the `media_libraries` option of a field.
-
-#### Entry-Based Folders
-
-A File or Image field can use template tags in the `prefix` option to keep the files of each entry in a folder of their own. Editors then don’t have to create the folder themselves. For example, the following field stores its files in a folder named after the entry’s `release` field, such as `12/`:
-
-```yaml YAML
-fields:
-  - name: release
-    label: Episode Number
-    widget: number
-    value_type: int
-  - name: audio
-    label: Audio
-    widget: file
-    media_libraries:
-      aws_s3:
-        prefix: '{{fields.release}}/'
-```
-
-```toml TOML
-[[fields]]
-name = "release"
-label = "Episode Number"
-widget = "number"
-value_type = "int"
-
-[[fields]]
-name = "audio"
-label = "Audio"
-widget = "file"
-
-[fields.media_libraries.aws_s3]
-prefix = "{{fields.release}}/"
-```
-
-```json JSON
-{
-  "fields": [
-    {
-      "name": "release",
-      "label": "Episode Number",
-      "widget": "number",
-      "value_type": "int"
-    },
-    {
-      "name": "audio",
-      "label": "Audio",
-      "widget": "file",
-      "media_libraries": {
-        "aws_s3": {
-          "prefix": "{{fields.release}}/"
-        }
-      }
-    }
-  ]
-}
-```
-
-```js JavaScript
-{
-  fields: [
-    {
-      name: 'release',
-      label: 'Episode Number',
-      widget: 'number',
-      value_type: 'int',
-    },
-    {
-      name: 'audio',
-      label: 'Audio',
-      widget: 'file',
-      media_libraries: {
-        aws_s3: {
-          prefix: '{{fields.release}}/',
-        },
-      },
-    },
-  ],
-}
-```
-
-The other options of the provider, including the required ones such as `bucket`, are taken from the top-level `media_libraries` option, so the field only needs to set `prefix`.
-
-Keep the following in mind:
-
-- **Tags:** Use `{{fields.name}}` for a field value. The `{{slug}}` tag and date/time tags such as `{{year}}` work too, as do [string transformations](https://sveltiacms.app/docs/string-transformations). A tag can’t refer to the list item a file belongs to, so a field in a list item needs its full path, e.g. `{{fields.episodes.0.release}}`.
-- **Field level only:** The top-level `prefix` option can’t contain template tags, because there’s no entry to read the values from. The CMS shows a warning if they’re used there.
-- **Values:** Each value is slugified, so it always stands for a single folder. For example, `Season 1/Pilot` becomes `season-1-pilot`.
-- **Empty fields:** Until the fields used in the prefix have values, the dialog asks the editor to fill them in, and files can’t be listed or uploaded. This keeps files from ending up in the wrong folder.
-- **Browsing:** The dialog only lists the files under the prefix, so an editor can’t pick a file from another entry’s folder there. The Asset Library has no entry to read from, so it uses the provider’s top-level options.
-- **Later changes:** Changing a field value doesn’t move files that have already been uploaded. Their URLs stay valid, and new uploads go to the new folder.
-- **Not access control:** The prefix organizes files, but it doesn’t restrict them. An editor’s credentials still have the access you gave them.
-
-Source: https://sveltiacms.app/docs/media
+Source: https://sveltiacms.app/docs/media/features
 
 ---
 
@@ -812,7 +645,7 @@ See [Image Generation](https://sveltiacms.app/docs/integrations/ai/images#image-
 
 The camera starts when the panel opens, once the user has allowed the browser to use it. Click **Take Photo**, then:
 
-- click the pencil button to [crop, rotate or resize](https://sveltiacms.app/docs/ui/asset-library#editing-images) the photo
+- click the pencil button to [crop, rotate or resize](https://sveltiacms.app/docs/ui/asset-library/managing#editing-images) the photo
 - click **Retake** to take another one
 - click **Done** to use it
 
@@ -979,9 +812,9 @@ methods = ["qr_code"]
 
 ### File Processing
 
-An image created in the CMS is handled like an uploaded file, so the [additional features](https://sveltiacms.app/docs/media#additional-features) apply to it, including image optimization and filename templates.
+An image created in the CMS is handled like an uploaded file, so the [additional features](https://sveltiacms.app/docs/media/features) apply to it, including image optimization and filename templates.
 
-If an image exceeds the [file size limit](https://sveltiacms.app/docs/media#file-size-limits), it stays on the panel, so you can crop or resize it, or create another one. If [image optimization](https://sveltiacms.app/docs/media#image-optimization) applies to the image, its size is checked after it’s optimized instead, as for an uploaded file.
+If an image exceeds the [file size limit](https://sveltiacms.app/docs/media/features#file-size-limits), it stays on the panel, so you can crop or resize it, or create another one. If [image optimization](https://sveltiacms.app/docs/media/features#image-optimization) applies to the image, its size is checked after it’s optimized instead, as for an uploaded file.
 
 The [`accept` option](https://sveltiacms.app/docs/fields/file#accept) of a field applies as well. For example, a QR code in SVG format is rejected by a field that only accepts PNG images, so choose PNG instead. The AI panel only offers the formats the field accepts.
 

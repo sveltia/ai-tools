@@ -539,7 +539,7 @@ A few things worth knowing:
 
 - The `depth` option counts the path segments below the collection folder, and the locale is not one of them. A locale folder or filename suffix therefore never uses up part of the depth budget.
 - Moving an entry with the [path editor](https://sveltiacms.app/docs/collections/entries/nested#moving-entries) moves every locale’s file in the same commit. In the `subfolders` mode it takes the entry’s child entries along, in every locale.
-- [Entry-relative media](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders) is stored once, not once per locale. Some setups give each locale a folder of its own: the `multiple_folders` and `multiple_root_folders` structures, and a `folder` with the `{{locale}}` placeholder. With these, the file is saved in the default locale’s folder and every locale’s entry refers to it by the same relative path. The other structures keep each locale’s file in the folder holding the entry, so the media already sits beside all of them.
+- [Entry-relative media](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders) is stored once, not once per locale. Some setups give each locale a folder of its own: the `multiple_folders` and `multiple_root_folders` structures, and a `folder` with the `{{locale}}` placeholder. With these, the file is saved in the default locale’s folder and every locale’s entry refers to it by the same relative path. The other structures keep each locale’s file in the folder holding the entry, so the media already sits beside all of them.
 
 ##### Localized Folder Names
 
@@ -574,7 +574,7 @@ A [page bundle](https://gohugo.io/content-management/page-bundles/) keeps an ent
 - To store each entry as a leaf bundle, give a collection a [`path`](https://sveltiacms.app/docs/collections/entries/slugs#using-subfolders) option ending in a fixed filename.
 - To store each one as a branch bundle, use the `subfolders` mode of a collection with [nested entries](https://sveltiacms.app/docs/collections/entries/nested#nesting-page-bundles).
 
-Combined with [entry-relative media](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders), uploads land in the bundle instead of a shared media folder.
+Combined with [entry-relative media](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders), uploads land in the bundle instead of a shared media folder.
 
 The examples below use a `posts` collection with `path: '{{slug}}/index'`, `media_folder: ''` and `public_folder: ''`, holding a `my-first-post` entry with a `cover` image.
 

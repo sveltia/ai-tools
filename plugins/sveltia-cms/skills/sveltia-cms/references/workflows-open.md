@@ -23,70 +23,7 @@ It builds on top of [Editorial Workflow](https://sveltiacms.app/docs/workflows/e
 - The [`editorial_workflow`](https://sveltiacms.app/docs/workflows/editorial#configuration) or [`preview`](https://sveltiacms.app/docs/workflows/preview) publish mode must be enabled. Without it, the CMS reports a configuration error, because there would be nowhere for a contribution to go.
 - The repository must allow forks, and contributors must be able to read it. A public repository needs nothing set up; a private one has requirements that differ between the backends, described below.
 
-#### GitHub
-
-For a private repository, contributors must have `read` access, the repository must be owned by an **organization** (see below) and the [authentication scope](#authentication-scope) must be `repo`.
-
-**A private repository has to belong to an organization**
-
-GitHub doesn’t offer read-only collaborators on repositories owned by a personal account: [“In a private repository, repository owners can only grant write access to collaborators. Collaborators can’t have read-only access to repositories owned by a personal account.”](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/permission-levels-for-a-personal-account-repository#collaborator-access-for-a-repository-owned-by-a-personal-account)
-
-That leaves nobody for Open Authoring to serve on a private personal repository. Everyone you invite can write to it and keeps working on it directly, and everyone else can’t read it at all. Transfer the repository to an organization, where the **Read** role exists, and invite contributors with that role.
-
-A **public** repository owned by a personal account is fine. Contributors there aren’t collaborators at all — anyone with a GitHub account can read it, and Open Authoring takes over from there.
-
-##### Allowing Forks of a Private Repository
-
-Contributors work in a fork of your repository, so it has to allow forks. A public repository already does. A **private** one owned by an organization doesn’t, because forking is off by default. Turning it on takes two steps, in this order.
-
-**1. Allow it for the organization.** Go to your organization’s **Settings** → **Access** → **Member privileges**, find **Repository forking**, tick **Allow forking of private repositories** and save.
-
-**2. Allow it for the repository.** Go to the repository’s **Settings**, and under **Features**, tick **Allow forking**.
-
-Until both are on, a contributor’s sign-in stops with a message saying the repository doesn’t allow forks, rather than failing part-way through creating one.
-
-#### GitLab
-
-For a private project, contributors must be members with the **Reporter** role. The role matters in both directions:
-
-- A **Guest** can’t read a private project’s repository at all, so the CMS has nothing to show them.
-- A **Developer** and above can push branches, so the CMS treats them as a maintainer and they keep working on the project directly.
-
-That leaves Reporter as the role for a contributor. On a **public** project no membership is needed: anyone with a GitLab account can read it, and Open Authoring takes over from there.
-
-Unlike GitHub, GitLab has no organization-level restriction on forking a private project. A project owned by a personal namespace is fine either way, because GitLab’s Reporter role works there too.
-
-##### Allowing Forks of a Private Project
-
-Contributors work in a fork of your project, so it has to allow forks. Go to the project’s **Settings** → **General**, expand **Visibility, project features, permissions**, and make sure **Forks** is turned on. If it isn’t, a contributor’s sign-in stops with a message saying the project doesn’t allow forks, rather than failing part-way through creating one.
-
-Contributors also need permission to create projects in their own namespace, which is the default on GitLab.com and on a stock self-hosted instance.
-
-#### Gitea/Forgejo
-
-For a private repository, contributors must be collaborators with the **Read** permission. As on the other backends, the level matters in both directions:
-
-- Someone without access can’t read the repository at all.
-- Someone with **Write** can push to it, so the CMS treats them as a maintainer and they keep working on it directly.
-
-On a **public** repository no collaborator entry is needed. Anyone with an account on the instance can read it, and Open Authoring takes over from there.
-
-Unlike GitHub, Gitea and Forgejo have no organization-level restriction on forking a private repository, and a repository owned by a personal account is fine either way, because the **Read** permission exists there too.
-
-##### Allowing Forks
-
-Contributors work in a fork of your repository. Unlike GitHub and GitLab, Gitea and Forgejo have no per-repository switch for this, so there’s nothing to turn on: anyone who can read a repository can fork it.
-
-Forgejo can turn forking off for the whole instance with [`DISABLE_FORKS`](https://forgejo.org/docs/latest/admin/config-cheat-sheet/#repository-repository). In that case, the CMS says so rather than asking the contributor whether to fork.
-
-Otherwise, the instance’s own limits can get in the way:
-
-- An administrator can cap how many repositories a user may create with [`MAX_CREATION_LIMIT`](https://docs.gitea.com/administration/config-cheat-sheet#repository-repository). Forks are exempt from the cap, though, unless `FORK_WITHOUT_MAXIMUM_LIMIT` has been turned off.
-- An administrator may have disabled repository creation for the contributor’s user account.
-
-If a contributor already has an unrelated repository of the same name, the instance refuses the fork rather than picking another name the way GitHub does. Sveltia CMS retries with `[REPOSITORY_OWNER]-[REPOSITORY_NAME]`, so the fork is created regardless.
-
-Gitea and Forgejo don’t say why a fork couldn’t be created, so the CMS can only report that it failed. If a contributor’s sign-in stops there, check those limits first.
+How to let contributors fork the repository on each Git service, and which sign-in scope they need, is described on the [Repository Setup](https://sveltiacms.app/docs/workflows/open/setup) page.
 
 ### Configuration
 
@@ -158,123 +95,6 @@ backend:
 publish_mode: editorial_workflow
 ```
 
-#### Authentication Scope
-
-**GitHub only**
-
-This section applies to the GitHub backend. The GitLab backend always requests GitLab’s single `api` scope, and the Gitea/Forgejo backend asks for the repository, issue and user scopes it actually uses. Neither leaves anything to choose.
-
-By default, Sveltia CMS requests the `repo` OAuth scope, which grants access to **every repository the contributor owns, including their private ones**. That’s a lot to ask of someone who just wants to fix a typo. A public repository doesn’t need it, as the narrower `public_repo` scope is enough. Set the scope explicitly with the `auth_scope` option:
-
-```yaml YAML
-backend:
-  name: github
-  repo: user/repo
-  open_authoring: true
-  auth_scope: public_repo
-```
-
-```toml TOML
-[backend]
-name = "github"
-repo = "user/repo"
-open_authoring = true
-auth_scope = "public_repo"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "github",
-    "repo": "user/repo",
-    "open_authoring": true,
-    "auth_scope": "public_repo"
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: 'github',
-    repo: 'user/repo',
-    open_authoring: true,
-    auth_scope: 'public_repo',
-  },
-}
-```
-
-A private repository always needs the full `repo` scope, so set `auth_scope: repo` in that case.
-
-The CMS can’t tell whether your repository is public until someone signs in, so it can’t choose for you. Instead, it logs a configuration warning when `open_authoring` is enabled and `auth_scope` is left unset, so the broader scope is never requested by accident. Setting either value silences it.
-
-##### Keeping Forks in Sync with Workflow Changes
-
-Without GitHub’s `workflow` scope, a contributor’s sign-in can’t bring changes to your GitHub Actions workflow files into their fork. So once you change a workflow, the CMS can no longer [bring the fork up to date](#contributors-work-in-a-fork) on sign-in. A fork that falls behind can lead to merge conflicts in a contributor’s pull requests.
-
-If your workflows change often, you can add the scope by giving `auth_scope` as a list, which must include `repo` or `public_repo`:
-
-```yaml YAML
-backend:
-  name: github
-  repo: user/repo
-  open_authoring: true
-  auth_scope: [public_repo, workflow]
-```
-
-```toml TOML
-[backend]
-name = "github"
-repo = "user/repo"
-open_authoring = true
-auth_scope = ["public_repo", "workflow"]
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "github",
-    "repo": "user/repo",
-    "open_authoring": true,
-    "auth_scope": ["public_repo", "workflow"]
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: 'github',
-    repo: 'user/repo',
-    open_authoring: true,
-    auth_scope: ['public_repo', 'workflow'],
-  },
-}
-```
-
-**Consider the trade-off**
-
-The `workflow` scope lets the token create and change GitHub Actions workflows in **every repository the contributor can push to**, not only their fork, and workflows can read a repository’s secrets. GitHub shows this on the sign-in page, which may put some contributors off. Leave it out unless keeping forks in sync matters to you: the CMS still saves a contributor’s changes without it.
-
-Whether the scope reaches GitHub depends on your OAuth client:
-
-- Netlify’s OAuth, which the CMS uses when `base_url` isn’t set, passes the scope on to GitHub as is, so the option is all you need there.
-- [Sveltia CMS Authenticator](https://github.com/sveltia/sveltia-cms-auth) used with an OAuth app only requests the scope if its `GITHUB_ALLOW_WORKFLOW_SCOPE` environment variable is set to `true`, and leaves it out of the request otherwise. With a GitHub App, which is now recommended, scopes don’t apply, and Open Authoring isn’t supported, as the app would have to be installed on each contributor’s fork.
-
-A contributor who signed in before you added the scope keeps their old token until they sign out and sign in again.
-
-**Your OAuth client has to honor the option**
-
-The CMS passes `auth_scope` to your OAuth client, and the client decides what it actually asks GitHub for. [Sveltia CMS Authenticator](https://github.com/sveltia/sveltia-cms-auth) honors it when used with an OAuth app, falling back to the default if it doesn’t recognize the value. A third-party client written for Netlify/Decap CMS may ignore it altogether, so check yours before relying on the narrower scope.
-
-The option only applies to the [OAuth sign-in flow](https://sveltiacms.app/docs/backends/github#authorization-code-flow); it has no effect on access token sign-in.
-
-**Access tokens and private repositories**
-
-A contributor can sign in with a [personal access token](https://sveltiacms.app/docs/backends/github#access-token) instead of OAuth, but it has to be a **classic** token with the `repo` scope, because the CMS creates the fork of the repository on their behalf.
-
-A fine-grained token won’t work for a private repository owned by someone else. Fine-grained tokens are limited to resources owned by a single account, and GitHub [doesn’t support](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) using them as an outside or repository collaborator. Reading the repository fails with a “not found” error, exactly as though the repository didn’t exist. OAuth is the smoother option for community contributors.
-
 ### How It Works
 
 **Pull requests and merge requests**
@@ -283,7 +103,7 @@ The rest of this page says “pull request”, the name GitHub, Gitea and Forgej
 
 #### Maintainers Are Unaffected
 
-When someone who can push to the configured repository signs in, they work on the repository directly, as they always have, and get the full [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) experience, including the Ready stage and the publishing controls. Their Editorial Workflow board also lists the pull requests contributors have opened, so they can review them there. See [Reviewing in Sveltia CMS](#reviewing-in-sveltia-cms).
+When someone who can push to the configured repository signs in, they work on the repository directly, as they always have, and get the full [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) experience, including the Ready stage and the publishing controls. Their Editorial Workflow board also lists the pull requests contributors have opened, so they can review them there. See [Reviewing in Sveltia CMS](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms).
 
 Open Authoring only kicks in for users without write access. On GitLab, that means anyone below the **Developer** role, and on Gitea/Forgejo anyone without the **Write** permission.
 
@@ -304,7 +124,7 @@ There’s one exception on GitHub. A sign-in without the [`workflow` scope](http
 
 The workflow branch then starts instead from the last commit your branch shares with the fork’s copy of it. If the fork has no copy, such as for a branch you created after the fork was made, it starts from the last commit your branch shares with the fork’s default branch.
 
-The pull request still only contains the entry. But an edit to an entry that has changed in your repository since that commit can show up as a merge conflict. To avoid that, either sync the fork on GitHub, where the contributor’s own sign-in can update workflow files, or [add the `workflow` scope](#keeping-forks-in-sync-with-workflow-changes) to the CMS sign-in.
+The pull request still only contains the entry. But an edit to an entry that has changed in your repository since that commit can show up as a merge conflict. To avoid that, either sync the fork on GitHub, where the contributor’s own sign-in can update workflow files, or [add the `workflow` scope](https://sveltiacms.app/docs/workflows/open/setup#keeping-forks-in-sync-with-workflow-changes) to the CMS sign-in.
 
 **Gitea and Forgejo** can’t create a branch in a fork from a commit that isn’t in it, so the workflow branch starts from the fork’s own copy of your branch. That makes keeping the copy current important, so the CMS brings it up to date on sign-in. It uses each service’s own API for this: [`merge-upstream`](https://docs.gitea.com/api/next/#tag/repository/operation/repoMergeUpstream) on Gitea and [`sync_fork`](https://codeberg.org/api/swagger#/repository/repoSyncForkBranch) on Forgejo.
 
@@ -353,11 +173,11 @@ There’s no Ready stage, because marking an entry ready to publish is only mean
 
 **Different from Editorial Workflow**
 
-Editorial Workflow records the status in a [pull request label](https://sveltiacms.app/docs/workflows/editorial#statuses). Labeling requires write access to the repository, which a contributor doesn’t have, so their status is read from the pull request itself instead. Nothing has to be configured for this — the CMS picks the right approach based on the signed-in user.
+Editorial Workflow records the status in a [pull request label](https://sveltiacms.app/docs/workflows/editorial/branches#statuses). Labeling requires write access to the repository, which a contributor doesn’t have, so their status is read from the pull request itself instead. Nothing has to be configured for this — the CMS picks the right approach based on the signed-in user.
 
 Only a pull request the contributor opened themselves counts. One that someone else opened from the contributor’s branch is ignored, so its title doesn’t end up on their entry.
 
-A contributor’s pull request carries no CMS label, but it still shows up on your own Editorial Workflow board, where you can review and edit the entry. You merge it on your Git service, the same as any other community contribution. See [Reviewing Contributions](#reviewing-contributions) and [Reviewing in Sveltia CMS](#reviewing-in-sveltia-cms) below.
+A contributor’s pull request carries no CMS label, but it still shows up on your own Editorial Workflow board, where you can review and edit the entry. You merge it on your Git service, the same as any other community contribution. See [Reviewing Contributions](https://sveltiacms.app/docs/workflows/open/reviewing) and [Reviewing in Sveltia CMS](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms) below.
 
 #### Collections That Skip the Workflow
 
@@ -429,7 +249,53 @@ https://YOUR_DOMAIN/admin/#/collections/COLLECTION_NAME/entries/ENTRY_ID
 
 See [Linking to the Editor](https://sveltiacms.app/docs/ui/content-editor/links) for the details, including the shorthand Netlify/Decap CMS uses and how to pre-fill fields for a new entry. An “Edit this page” link in your site’s footer is a common way to put this in front of readers.
 
-### Reviewing Contributions
+How you review what contributors send is described on the [Reviewing Contributions](https://sveltiacms.app/docs/workflows/open/reviewing) page.
+
+### Deleting Entries
+
+A contributor can delete their own unpublished work. The Delete button closes their pull request, if there is one, and deletes the branch from their fork. Nothing was ever merged, so nothing is left behind. If the entry updates one that’s already live, the button is labeled **Discard** instead and the published version is untouched.
+
+Taking a published entry off the site is a maintainer’s job, so contributors aren’t offered it. The Delete control is hidden for them in the entry editor, and in the entry list a selection that includes a published entry can’t be deleted. Deleting a published entry yourself works as it does in [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial/publishing#deleting-a-published-entry).
+
+### Security Considerations
+
+Open Authoring opens your CMS to a wider audience:
+
+- On a public repository, **anyone with an account on your Git service can sign in** and read every entry the CMS is configured to show. That’s the same content the repository already makes public.
+- On a private repository, only the people you’ve granted read access to can get in — GitHub’s `read` permission, GitLab’s **Reporter** role or the **Read** permission on Gitea/Forgejo.
+
+In neither case can a contributor change anything on your site without your review.
+
+**Keep previews sanitized**
+
+Keep the [`sanitize_preview` option](https://sveltiacms.app/docs/fields/richtext#sanitize-preview) at its default of `true`. Turning it off lets a contributor inject scripts into the preview pane, which then run in the browser of anyone who opens that entry — including yours while you review it. That happens as soon as you open a contribution from your [Editorial Workflow board](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms), and the script runs with your sign-in, which has write access to your repository.
+
+See the [security guide](https://sveltiacms.app/docs/security) for more on hardening a Sveltia CMS deployment.
+
+### Trying It Out
+
+To see what contributors see, sign in with an account that has no write access to the repository — a second account of your own works well. A maintainer account always takes the regular path, so signing in as yourself won’t show the contributor experience.
+
+How you arrange that depends on the backend and on who owns the repository:
+
+- **Public repository, any backend:** simply sign in with an account that isn’t a collaborator or member. Nothing to set up.
+- **Private GitHub repository owned by an organization:** invite the account with the **Read** role.
+- **Private GitHub repository owned by a personal account:** not possible, for the reason given under [Requirements](#requirements). Inviting the account grants it write access, so the CMS treats it as a maintainer and never offers to make a fork.
+- **Private GitLab project:** invite the account with the **Reporter** role. Developer and above are treated as maintainers, and a Guest can’t read the repository at all.
+- **Private Gitea/Forgejo repository:** add the account as a collaborator with the **Read** permission. **Write** and above are treated as maintainers.
+
+### Differences from Netlify/Decap CMS
+
+- Netlify/Decap CMS closes a contributor’s pull request when they move an entry back to Draft. Sveltia CMS marks it as a draft instead, which preserves the review discussion.
+- Netlify/Decap CMS supports Open Authoring on GitHub only. Sveltia CMS supports it on GitLab and Gitea/Forgejo as well.
+- Netlify/Decap CMS doesn’t show contributors’ pull requests to maintainers, who review them on the Git service only. Sveltia CMS lists them on the maintainers’ Editorial Workflow board, where the entry can be viewed and edited before the pull request is merged on the Git service. See [Reviewing in Sveltia CMS](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms).
+- Git Gateway is [not supported](https://sveltiacms.app/docs/migration/netlify-decap-cms#features-not-to-be-implemented) in Sveltia CMS, so the Git Gateway alternative for external contributors described in the Decap CMS documentation doesn’t apply.
+
+Source: https://sveltiacms.app/docs/workflows/open
+
+---
+
+## Reviewing Contributions
 
 A contribution reaches you as an ordinary pull request from a fork, so everything your Git service offers applies: reviews, comments, required checks or pipelines, deploy previews from your CI/CD provider, and protected branches.
 
@@ -455,13 +321,13 @@ If you leave the branch, the CMS deletes it from the contributor’s fork the ne
 
 Sveltia CMS commits changes to the remote repository, not to the copy on your computer. To see content published in the CMS on your local development server, run `git pull` first. Pulling before you make your own changes also helps avoid merge conflicts when you push. This doesn’t apply to the [local development workflow](https://sveltiacms.app/docs/workflows/local), where the CMS writes to your local files instead.
 
-#### Reviewing in Sveltia CMS
+### Reviewing in Sveltia CMS
 
 You don’t have to leave the CMS to look at a contribution. The pull requests contributors have opened to your configured branch are listed on your own [Editorial Workflow board](https://sveltiacms.app/docs/workflows/editorial#editorial-workflow-page), each card marked **From a fork**:
 
 - **A draft pull request** is in the Draft column, and **one ready for review** in In Review. A contributor’s draft that hasn’t been sent for review has no pull request yet, so it isn’t listed. Dragging a card between columns labels the pull request as it does for your own, and moves it in or out of the draft state.
 - **Clicking a card** opens the entry in the editor, with a notice at the top saying where your changes go. When the contributor allows edits from maintainers, saving commits your changes to their branch in their fork, so they show up in the pull request. When they don’t, the entry can only be viewed.
-- **Publishing happens on your Git service.** In place of the Publish button, the card and the editor offer **Review on GitHub**, **Review on GitLab**, **Review on Gitea** or **Review on Forgejo**, which opens the pull request. The CMS only shows you the entry, while merging takes everything on the contributor’s branch, so review the whole pull request there before merging it. For the same reason, moving a card to Ready doesn’t [approve](https://sveltiacms.app/docs/workflows/editorial#approvals) the pull request.
+- **Publishing happens on your Git service.** In place of the Publish button, the card and the editor offer **Review on GitHub**, **Review on GitLab**, **Review on Gitea** or **Review on Forgejo**, which opens the pull request. The CMS only shows you the entry, while merging takes everything on the contributor’s branch, so review the whole pull request there before merging it. For the same reason, moving a card to Ready doesn’t [approve](https://sveltiacms.app/docs/workflows/editorial/publishing#approvals) the pull request.
 - **Discarding** closes the pull request but leaves the branch in the contributor’s fork. The entry goes back to the Draft column of their board, so they can keep working on it or discard it themselves.
 
 A contribution is kept apart from your own work, as anyone can open one:
@@ -472,44 +338,194 @@ A contribution is kept apart from your own work, as anyone can open one:
 
 Only pull requests from branches named the way the CMS names its workflow branches, such as `cms/[FORK_OWNER]/[FORK_NAME]/[COLLECTION_NAME]/[SLUG]`, are listed. Other pull requests from forks, such as code changes, aren’t shown. On GitHub and GitLab, the CMS looks for contributions among the 100 most recently updated open pull requests to your configured branch, so on a busy repository the oldest ones may not show up on the board. They’re still on your Git service.
 
-### Deleting Entries
+Source: https://sveltiacms.app/docs/workflows/open/reviewing
 
-A contributor can delete their own unpublished work. The Delete button closes their pull request, if there is one, and deletes the branch from their fork. Nothing was ever merged, so nothing is left behind. If the entry updates one that’s already live, the button is labeled **Discard** instead and the published version is untouched.
+---
 
-Taking a published entry off the site is a maintainer’s job, so contributors aren’t offered it. The Delete control is hidden for them in the entry editor, and in the entry list a selection that includes a published entry can’t be deleted. Deleting a published entry yourself works as it does in [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial#deleting-a-published-entry).
+## Repository Setup
 
-### Security Considerations
+This page describes what the repository needs for [Open Authoring](https://sveltiacms.app/docs/workflows/open) to work, and the sign-in scope contributors are asked for.
 
-Open Authoring opens your CMS to a wider audience:
+### GitHub
 
-- On a public repository, **anyone with an account on your Git service can sign in** and read every entry the CMS is configured to show. That’s the same content the repository already makes public.
-- On a private repository, only the people you’ve granted read access to can get in — GitHub’s `read` permission, GitLab’s **Reporter** role or the **Read** permission on Gitea/Forgejo.
+For a private repository, contributors must have `read` access, the repository must be owned by an **organization** (see below) and the [authentication scope](#authentication-scope) must be `repo`.
 
-In neither case can a contributor change anything on your site without your review.
+**A private repository has to belong to an organization**
 
-**Keep previews sanitized**
+GitHub doesn’t offer read-only collaborators on repositories owned by a personal account: [“In a private repository, repository owners can only grant write access to collaborators. Collaborators can’t have read-only access to repositories owned by a personal account.”](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/permission-levels-for-a-personal-account-repository#collaborator-access-for-a-repository-owned-by-a-personal-account)
 
-Keep the [`sanitize_preview` option](https://sveltiacms.app/docs/fields/richtext#sanitize-preview) at its default of `true`. Turning it off lets a contributor inject scripts into the preview pane, which then run in the browser of anyone who opens that entry — including yours while you review it. That happens as soon as you open a contribution from your [Editorial Workflow board](#reviewing-in-sveltia-cms), and the script runs with your sign-in, which has write access to your repository.
+That leaves nobody for Open Authoring to serve on a private personal repository. Everyone you invite can write to it and keeps working on it directly, and everyone else can’t read it at all. Transfer the repository to an organization, where the **Read** role exists, and invite contributors with that role.
 
-See the [security guide](https://sveltiacms.app/docs/security) for more on hardening a Sveltia CMS deployment.
+A **public** repository owned by a personal account is fine. Contributors there aren’t collaborators at all — anyone with a GitHub account can read it, and Open Authoring takes over from there.
 
-### Trying It Out
+#### Allowing Forks of a Private Repository
 
-To see what contributors see, sign in with an account that has no write access to the repository — a second account of your own works well. A maintainer account always takes the regular path, so signing in as yourself won’t show the contributor experience.
+Contributors work in a fork of your repository, so it has to allow forks. A public repository already does. A **private** one owned by an organization doesn’t, because forking is off by default. Turning it on takes two steps, in this order.
 
-How you arrange that depends on the backend and on who owns the repository:
+**1. Allow it for the organization.** Go to your organization’s **Settings** → **Access** → **Member privileges**, find **Repository forking**, tick **Allow forking of private repositories** and save.
 
-- **Public repository, any backend:** simply sign in with an account that isn’t a collaborator or member. Nothing to set up.
-- **Private GitHub repository owned by an organization:** invite the account with the **Read** role.
-- **Private GitHub repository owned by a personal account:** not possible, for the reason given under [Requirements](#requirements). Inviting the account grants it write access, so the CMS treats it as a maintainer and never offers to make a fork.
-- **Private GitLab project:** invite the account with the **Reporter** role. Developer and above are treated as maintainers, and a Guest can’t read the repository at all.
-- **Private Gitea/Forgejo repository:** add the account as a collaborator with the **Read** permission. **Write** and above are treated as maintainers.
+**2. Allow it for the repository.** Go to the repository’s **Settings**, and under **Features**, tick **Allow forking**.
 
-### Differences from Netlify/Decap CMS
+Until both are on, a contributor’s sign-in stops with a message saying the repository doesn’t allow forks, rather than failing part-way through creating one.
 
-- Netlify/Decap CMS closes a contributor’s pull request when they move an entry back to Draft. Sveltia CMS marks it as a draft instead, which preserves the review discussion.
-- Netlify/Decap CMS supports Open Authoring on GitHub only. Sveltia CMS supports it on GitLab and Gitea/Forgejo as well.
-- Netlify/Decap CMS doesn’t show contributors’ pull requests to maintainers, who review them on the Git service only. Sveltia CMS lists them on the maintainers’ Editorial Workflow board, where the entry can be viewed and edited before the pull request is merged on the Git service. See [Reviewing in Sveltia CMS](#reviewing-in-sveltia-cms).
-- Git Gateway is [not supported](https://sveltiacms.app/docs/migration/netlify-decap-cms#features-not-to-be-implemented) in Sveltia CMS, so the Git Gateway alternative for external contributors described in the Decap CMS documentation doesn’t apply.
+### GitLab
 
-Source: https://sveltiacms.app/docs/workflows/open
+For a private project, contributors must be members with the **Reporter** role. The role matters in both directions:
+
+- A **Guest** can’t read a private project’s repository at all, so the CMS has nothing to show them.
+- A **Developer** and above can push branches, so the CMS treats them as a maintainer and they keep working on the project directly.
+
+That leaves Reporter as the role for a contributor. On a **public** project no membership is needed: anyone with a GitLab account can read it, and Open Authoring takes over from there.
+
+Unlike GitHub, GitLab has no organization-level restriction on forking a private project. A project owned by a personal namespace is fine either way, because GitLab’s Reporter role works there too.
+
+#### Allowing Forks of a Private Project
+
+Contributors work in a fork of your project, so it has to allow forks. Go to the project’s **Settings** → **General**, expand **Visibility, project features, permissions**, and make sure **Forks** is turned on. If it isn’t, a contributor’s sign-in stops with a message saying the project doesn’t allow forks, rather than failing part-way through creating one.
+
+Contributors also need permission to create projects in their own namespace, which is the default on GitLab.com and on a stock self-hosted instance.
+
+### Gitea/Forgejo
+
+For a private repository, contributors must be collaborators with the **Read** permission. As on the other backends, the level matters in both directions:
+
+- Someone without access can’t read the repository at all.
+- Someone with **Write** can push to it, so the CMS treats them as a maintainer and they keep working on it directly.
+
+On a **public** repository no collaborator entry is needed. Anyone with an account on the instance can read it, and Open Authoring takes over from there.
+
+Unlike GitHub, Gitea and Forgejo have no organization-level restriction on forking a private repository, and a repository owned by a personal account is fine either way, because the **Read** permission exists there too.
+
+#### Allowing Forks
+
+Contributors work in a fork of your repository. Unlike GitHub and GitLab, Gitea and Forgejo have no per-repository switch for this, so there’s nothing to turn on: anyone who can read a repository can fork it.
+
+Forgejo can turn forking off for the whole instance with [`DISABLE_FORKS`](https://forgejo.org/docs/latest/admin/config-cheat-sheet/#repository-repository). In that case, the CMS says so rather than asking the contributor whether to fork.
+
+Otherwise, the instance’s own limits can get in the way:
+
+- An administrator can cap how many repositories a user may create with [`MAX_CREATION_LIMIT`](https://docs.gitea.com/administration/config-cheat-sheet#repository-repository). Forks are exempt from the cap, though, unless `FORK_WITHOUT_MAXIMUM_LIMIT` has been turned off.
+- An administrator may have disabled repository creation for the contributor’s user account.
+
+If a contributor already has an unrelated repository of the same name, the instance refuses the fork rather than picking another name the way GitHub does. Sveltia CMS retries with `[REPOSITORY_OWNER]-[REPOSITORY_NAME]`, so the fork is created regardless.
+
+Gitea and Forgejo don’t say why a fork couldn’t be created, so the CMS can only report that it failed. If a contributor’s sign-in stops there, check those limits first.
+
+### Authentication Scope
+
+**GitHub only**
+
+This section applies to the GitHub backend. The GitLab backend always requests GitLab’s single `api` scope, and the Gitea/Forgejo backend asks for the repository, issue and user scopes it actually uses. Neither leaves anything to choose.
+
+By default, Sveltia CMS requests the `repo` OAuth scope, which grants access to **every repository the contributor owns, including their private ones**. That’s a lot to ask of someone who just wants to fix a typo. A public repository doesn’t need it, as the narrower `public_repo` scope is enough. Set the scope explicitly with the `auth_scope` option:
+
+```yaml YAML
+backend:
+  name: github
+  repo: user/repo
+  open_authoring: true
+  auth_scope: public_repo
+```
+
+```toml TOML
+[backend]
+name = "github"
+repo = "user/repo"
+open_authoring = true
+auth_scope = "public_repo"
+```
+
+```json JSON
+{
+  "backend": {
+    "name": "github",
+    "repo": "user/repo",
+    "open_authoring": true,
+    "auth_scope": "public_repo"
+  }
+}
+```
+
+```js JavaScript
+{
+  backend: {
+    name: 'github',
+    repo: 'user/repo',
+    open_authoring: true,
+    auth_scope: 'public_repo',
+  },
+}
+```
+
+A private repository always needs the full `repo` scope, so set `auth_scope: repo` in that case.
+
+The CMS can’t tell whether your repository is public until someone signs in, so it can’t choose for you. Instead, it logs a configuration warning when `open_authoring` is enabled and `auth_scope` is left unset, so the broader scope is never requested by accident. Setting either value silences it.
+
+#### Keeping Forks in Sync with Workflow Changes
+
+Without GitHub’s `workflow` scope, a contributor’s sign-in can’t bring changes to your GitHub Actions workflow files into their fork. So once you change a workflow, the CMS can no longer [bring the fork up to date](https://sveltiacms.app/docs/workflows/open#contributors-work-in-a-fork) on sign-in. A fork that falls behind can lead to merge conflicts in a contributor’s pull requests.
+
+If your workflows change often, you can add the scope by giving `auth_scope` as a list, which must include `repo` or `public_repo`:
+
+```yaml YAML
+backend:
+  name: github
+  repo: user/repo
+  open_authoring: true
+  auth_scope: [public_repo, workflow]
+```
+
+```toml TOML
+[backend]
+name = "github"
+repo = "user/repo"
+open_authoring = true
+auth_scope = ["public_repo", "workflow"]
+```
+
+```json JSON
+{
+  "backend": {
+    "name": "github",
+    "repo": "user/repo",
+    "open_authoring": true,
+    "auth_scope": ["public_repo", "workflow"]
+  }
+}
+```
+
+```js JavaScript
+{
+  backend: {
+    name: 'github',
+    repo: 'user/repo',
+    open_authoring: true,
+    auth_scope: ['public_repo', 'workflow'],
+  },
+}
+```
+
+**Consider the trade-off**
+
+The `workflow` scope lets the token create and change GitHub Actions workflows in **every repository the contributor can push to**, not only their fork, and workflows can read a repository’s secrets. GitHub shows this on the sign-in page, which may put some contributors off. Leave it out unless keeping forks in sync matters to you: the CMS still saves a contributor’s changes without it.
+
+Whether the scope reaches GitHub depends on your OAuth client:
+
+- Netlify’s OAuth, which the CMS uses when `base_url` isn’t set, passes the scope on to GitHub as is, so the option is all you need there.
+- [Sveltia CMS Authenticator](https://github.com/sveltia/sveltia-cms-auth) used with an OAuth app only requests the scope if its `GITHUB_ALLOW_WORKFLOW_SCOPE` environment variable is set to `true`, and leaves it out of the request otherwise. With a GitHub App, which is now recommended, scopes don’t apply, and Open Authoring isn’t supported, as the app would have to be installed on each contributor’s fork.
+
+A contributor who signed in before you added the scope keeps their old token until they sign out and sign in again.
+
+**Your OAuth client has to honor the option**
+
+The CMS passes `auth_scope` to your OAuth client, and the client decides what it actually asks GitHub for. [Sveltia CMS Authenticator](https://github.com/sveltia/sveltia-cms-auth) honors it when used with an OAuth app, falling back to the default if it doesn’t recognize the value. A third-party client written for Netlify/Decap CMS may ignore it altogether, so check yours before relying on the narrower scope.
+
+The option only applies to the [OAuth sign-in flow](https://sveltiacms.app/docs/backends/github#authorization-code-flow); it has no effect on access token sign-in.
+
+**Access tokens and private repositories**
+
+A contributor can sign in with a [personal access token](https://sveltiacms.app/docs/backends/github#access-token) instead of OAuth, but it has to be a **classic** token with the `repo` scope, because the CMS creates the fork of the repository on their behalf.
+
+A fine-grained token won’t work for a private repository owned by someone else. Fine-grained tokens are limited to resources owned by a single account, and GitHub [doesn’t support](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) using them as an outside or repository collaborator. Reading the repository fails with a “not found” error, exactly as though the repository didn’t exist. OAuth is the smoother option for community contributors.
+
+Source: https://sveltiacms.app/docs/workflows/open/setup

@@ -368,20 +368,22 @@ Each file in the collection is defined with a `name`, `label`, `file` path and a
 
 A file collection supports the following options:
 
-- `name`: A unique identifier for the collection. Required.
-- `label`: A human-readable name for the collection. Optional.
-- `label_singular`: A human-readable singular name for the collection. Optional. Used in the editor title when a file that doesn’t exist yet is being created.
-- `description`: A brief description of the collection, displayed in the UI. Optional. Basic Markdown formatting is supported.
-- `icon`: A Material Symbols icon name to represent the collection in the CMS UI. Optional.
-- `files`: An array of file definitions within the collection. Required.
-- `hide`: Whether to hide the collection from the UI. Optional. See [Hiding the Collection](https://sveltiacms.app/docs/collections/entries/operations#hiding-the-collection).
-- `format`, `frontmatter_delimiter`, `body_field`: The default file format options for the files in the collection. Optional. Each file can override them. [See below](#file-format-and-extension) for details.
-- `media_folder`, `public_folder`: Media folder options for the collection. Optional. See [Collection-Level Configuration](https://sveltiacms.app/docs/media/internal#collection-level-configuration).
-- `i18n`: I18n options for the collection. Optional. Each file also needs its own `i18n` option to be localized. See [Collection-Level Configuration](https://sveltiacms.app/docs/i18n/options#collection-level-configuration).
-- `editor`: Content Editor options, such as `preview: false` to disable the preview pane and `second_pane: false` to keep the editor to a single pane. Optional. See [Disabling Previews](https://sveltiacms.app/docs/ui/content-editor/previews#collection-level) and [Disabling the Second Pane](https://sveltiacms.app/docs/ui/content-editor/previews#disabling-the-second-pane).
-- `publish_mode`: The publish mode for the collection, overriding the top-level option. Optional. See [Enabling the Workflow per Collection](https://sveltiacms.app/docs/workflows/editorial#enabling-the-workflow-per-collection).
-- `publish`: Set to `false` to hide the publishing controls in Editorial Workflow. Optional. See [Restricting Publishing and Deletion](https://sveltiacms.app/docs/workflows/editorial#restricting-publishing-and-deletion).
-- `readonly`: Set to `true` to make every file in the collection read-only. Optional. See [Making Content Read-Only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only).
+| Option | Default | Description |
+| --- | --- | --- |
+| `name` | Required | A unique identifier for the collection. |
+| `label` | — | A human-readable name for the collection. |
+| `label_singular` | — | A human-readable singular name for the collection. Used in the editor title when a file that doesn’t exist yet is being created. |
+| `description` | — | A brief description of the collection, displayed in the UI. Basic Markdown formatting is supported. |
+| `icon` | — | A Material Symbols icon name to represent the collection in the CMS UI. |
+| `files` | Required | An array of file definitions within the collection. |
+| `hide` | `false` | Whether to hide the collection from the UI. See [Hiding the Collection](https://sveltiacms.app/docs/collections/entries/operations#hiding-the-collection). |
+| `format`, `frontmatter_delimiter`, `body_field` | — | The default file format options for the files in the collection. Each file can override them. [See below](#file-format-and-extension) for details. |
+| `media_folder`, `public_folder` | — | Media folder options for the collection. See [Collection-Level Configuration](https://sveltiacms.app/docs/media/internal/folders#collection-level-configuration). |
+| `i18n` | — | I18n options for the collection. Each file also needs its own `i18n` option to be localized. See [Collection-Level Configuration](https://sveltiacms.app/docs/i18n/options#collection-level-configuration). |
+| `editor` | — | Content Editor options, such as `preview: false` to disable the preview pane and `second_pane: false` to keep the editor to a single pane. See [Disabling Previews](https://sveltiacms.app/docs/ui/content-editor/previews#collection-level) and [Disabling the Second Pane](https://sveltiacms.app/docs/ui/content-editor/previews#disabling-the-second-pane). |
+| `publish_mode` | — | The publish mode for the collection, overriding the top-level option. See [Enabling the Workflow per Collection](https://sveltiacms.app/docs/workflows/editorial#enabling-the-workflow-per-collection). |
+| `publish` | `true` | Set to `false` to hide the publishing controls in Editorial Workflow. See [Restricting Publishing and Deletion](https://sveltiacms.app/docs/workflows/editorial/publishing#restricting-publishing-and-deletion). |
+| `readonly` | `false` | Set to `true` to make every file in the collection read-only. See [Making Content Read-Only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only). |
 
 Unlike entry collections, the collection-level `preview_path` and `preview_path_date_field` options don’t apply to file collections. Set them on each file instead.
 
@@ -389,20 +391,22 @@ Unlike entry collections, the collection-level `preview_path` and `preview_path_
 
 A file definition within a file collection supports the following options:
 
-- `name`: A unique identifier for the file within the collection. Required.
-- `label`: A human-readable name for the file. Optional.
-- `icon`: A Material Symbols icon name to represent the file in the CMS UI. Optional.
-- `summary`: A template for the text shown in place of the label in the file list. Optional. [See below](#summaries) for details.
-- `file`: The path to the file in the content repository. Required.
-- `format`: The file format (e.g. `yaml`, `json`, `toml`, `yaml-frontmatter`, etc.). Optional. [See below](#file-format-and-extension) for details.
-- `frontmatter_delimiter`: The front matter delimiter. Optional. [See below](#front-matter-delimiter) for details.
-- `body_field`: The body field options for front matter formats. Optional. [See below](#body-field-for-front-matter-formats) for details.
-- `fields`: An array of field definitions for the file content. Required.
-- `media_folder`, `public_folder`: Media folder options for the file, overriding the top-level and collection-level options. Optional. See [File-Level Configuration](https://sveltiacms.app/docs/media/internal#file-level-configuration).
-- `i18n`: I18n options for the file. Optional. See [File-Level Configuration](https://sveltiacms.app/docs/i18n/options#file-level-configuration).
-- `editor`: Content Editor options for the file, overriding the collection-level options. Optional. See [Disabling Previews](https://sveltiacms.app/docs/ui/content-editor/previews#file-level) and [Disabling the Second Pane](https://sveltiacms.app/docs/ui/content-editor/previews#disabling-the-second-pane).
-- `readonly`: Set to `true` to make the file read-only, while the other files in the collection stay editable. Optional. See [Making Content Read-Only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only).
-- `preview_path`, `preview_path_date_field`: The file’s URL path on the live site. Optional. [See below](#preview-path) for details.
+| Option | Default | Description |
+| --- | --- | --- |
+| `name` | Required | A unique identifier for the file within the collection. |
+| `label` | — | A human-readable name for the file. |
+| `icon` | — | A Material Symbols icon name to represent the file in the CMS UI. |
+| `summary` | — | A template for the text shown in place of the label in the file list. [See below](#summaries) for details. |
+| `file` | Required | The path to the file in the content repository. |
+| `format` | — | The file format (e.g. `yaml`, `json`, `toml`, `yaml-frontmatter`, etc.). [See below](#file-format-and-extension) for details. |
+| `frontmatter_delimiter` | — | The front matter delimiter. [See below](#front-matter-delimiter) for details. |
+| `body_field` | — | The body field options for front matter formats. [See below](#body-field-for-front-matter-formats) for details. |
+| `fields` | Required | An array of field definitions for the file content. |
+| `media_folder`, `public_folder` | — | Media folder options for the file, overriding the top-level and collection-level options. See [File-Level Configuration](https://sveltiacms.app/docs/media/internal/folders#file-level-configuration). |
+| `i18n` | — | I18n options for the file. See [File-Level Configuration](https://sveltiacms.app/docs/i18n/options#file-level-configuration). |
+| `editor` | — | Content Editor options for the file, overriding the collection-level options. See [Disabling Previews](https://sveltiacms.app/docs/ui/content-editor/previews#file-level) and [Disabling the Second Pane](https://sveltiacms.app/docs/ui/content-editor/previews#disabling-the-second-pane). |
+| `readonly` | `false` | Set to `true` to make the file read-only, while the other files in the collection stay editable. See [Making Content Read-Only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only). |
+| `preview_path`, `preview_path_date_field` | — | The file’s URL path on the live site. [See below](#preview-path) for details. |
 
 A listed file doesn’t have to exist in the repository. If it’s missing, the Content Editor opens with empty fields (or their default values), and the file is created when the editor saves it.
 

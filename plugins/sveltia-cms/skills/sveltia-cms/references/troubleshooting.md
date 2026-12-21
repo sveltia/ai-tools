@@ -266,7 +266,7 @@ Replace the img-src origin with your custom domain if configured.
 
 ##### HEIC Conversion
 
-Required if [HEIC photos](https://sveltiacms.app/docs/media#heic-photos) are converted on upload: the decoder runs in a Web Worker created from a `blob:` URL. Not required for the npm package, which serves the worker from your site.
+Required if [HEIC photos](https://sveltiacms.app/docs/media/features#heic-photos) are converted on upload: the decoder runs in a Web Worker created from a `blob:` URL. Not required for the npm package, which serves the worker from your site.
 
 - `worker-src`
   ```
@@ -441,7 +441,7 @@ The [UNPKG](https://unpkg.com/) CDN is used for the following purposes in Svelti
 - Check for the latest version of the CMS
 - Retrieve locale files for the admin interface other than English (US)
 - Retrieve additional dependencies such as [PDF.js](https://github.com/mozilla/pdf.js), [Leaflet](https://github.com/Leaflet/Leaflet) and [SVGO](https://github.com/SVG/svgo)
-- Retrieve the WebAssembly decoder for [HEIC photos](https://sveltiacms.app/docs/media#heic-photos) when image optimization is enabled
+- Retrieve the WebAssembly decoder for [HEIC photos](https://sveltiacms.app/docs/media/features#heic-photos) when image optimization is enabled
 - Retrieve emoji data for the `:shortcode:` suggestions in rich text editors
 - Retrieve [Shiki](https://shiki.style/) language definitions and themes for syntax highlighting in code editors
 - Retrieve [Day.js](https://day.js.org/) locale data for DateTime fields with the [`localize_format`](https://sveltiacms.app/docs/fields/datetime#localize-format) option

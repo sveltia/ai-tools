@@ -169,7 +169,7 @@ The following features will not be implemented in Sveltia CMS due to various rea
   - Backend: [`use_graphql`](https://decapcms.org/reference/config/backends/github/#graphql-api)
   - Relation field: `options_length`
 - An absolute URL in the [`public_folder`](https://decapcms.org/docs/configuration-options/#public-folder) option: Such configuration is not recommended, as stated in the Netlify/Decap CMS document.
-- The [`media_processing`](https://decapcms.org/docs/configuration-options/#media-processing) option: Sveltia CMS has already implemented a [built-in image optimizer](https://sveltiacms.app/docs/media#image-optimization) that supports both raster and SVG images and will be further enhanced. Use that feature instead.
+- The [`media_processing`](https://decapcms.org/docs/configuration-options/#media-processing) option: Sveltia CMS has already implemented a [built-in image optimizer](https://sveltiacms.app/docs/media/features#image-optimization) that supports both raster and SVG images and will be further enhanced. Use that feature instead.
 - The theme and keymap inline settings for the Code field, along with support for some languages. Instead of [CodeMirror](https://codemirror.net/), we use Lexical’s code block functionality powered by [Shiki](https://shiki.style/).
 - The `allow_multiple` option for the File and Image fields: It’s a confusing option that defaults to `true`, and there is a separate option called `media_library.config.multiple`. We have added the new [`multiple`](https://sveltiacms.app/docs/fields/file#multiple) option instead, which is more intuitive and works with all media storage providers.
 - Remark plugins for the Markdown field: Not compatible with our Lexical-based rich text editor. The `CMS.registerRemarkPlugin` method is a no-op in Sveltia CMS.
@@ -196,7 +196,7 @@ It’s a managed hosting service, not a core feature. While we don’t offer an 
 
 - Performance: Sveltia CMS uses the efficient GraphQL API to retrieve multiple files at once, so it’s already fast, and the rate limit is typically not a concern.
 - User management: [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), our free serverless solution, provides [users and roles](https://sveltiacms.app/docs/additions/users).
-- Media library: Sveltia CMS already implements [S3-compatible storage providers](https://sveltiacms.app/docs/media#external-storage) as a standard feature. Sveltia CMS Additions enables [shared credentials](https://sveltiacms.app/docs/additions/administration#credentials).
+- Media library: Sveltia CMS already implements [S3-compatible storage providers](https://sveltiacms.app/docs/media/external) as a standard feature. Sveltia CMS Additions enables [shared credentials](https://sveltiacms.app/docs/additions/administration#credentials).
 - Deploy status: Sveltia CMS partially implements it as part of [deploy previews](https://sveltiacms.app/docs/deployments/previews).
 - Features on their [roadmap](https://decapcms.org/features/#roadmap): We already provide a free [MCP server](https://sveltiacms.app/docs/working-with-ai) to everyone. [Real-time editing visibility](https://sveltiacms.app/docs/additions/collaboration#who-else-has-an-entry-open) is also available with Sveltia CMS Additions.
 
@@ -205,7 +205,7 @@ It’s a managed hosting service, not a core feature. While we don’t offer an 
 There are some differences in behavior between Sveltia CMS and Netlify/Decap CMS that may affect your existing configuration or content.
 
 - [Decap CMS 3.1.1](https://github.com/decaporg/decap-cms/releases/tag/decap-cms%403.1.1) replaced Moment.js with Day.js for date handling, and Sveltia CMS followed suit. Since [Day.js tokens](https://day.js.org/docs/en/display/format) are not 100% compatible with [Moment.js tokens](https://momentjs.com/docs/#/displaying/format/), this could be a breaking change in certain cases. Check your `format`, `date_format` and `time_format` options for DateTime fields, as well as any date formatting in [string transformations](https://sveltiacms.app/docs/string-transformations#date).
-- By default, Sveltia CMS does not slugify uploaded filenames, as mentioned in the [asset management](https://sveltiacms.app/docs/successor-to-netlify-cms#better-asset-management) section. If your site generator expects hyphenated filenames, you can enable the `slugify_filename` [internal media storage option](https://sveltiacms.app/docs/media#slugification-of-filenames).
+- By default, Sveltia CMS does not slugify uploaded filenames, as mentioned in the [asset management](https://sveltiacms.app/docs/successor-to-netlify-cms#better-asset-management) section. If your site generator expects hyphenated filenames, you can enable the `slugify_filename` [internal media storage option](https://sveltiacms.app/docs/media/features#slugification-of-filenames).
 - In some cases, the [data output](https://sveltiacms.app/docs/data-output) of Sveltia CMS may differ from that of Netlify/Decap CMS. Notably, Sveltia CMS does not omit empty optional fields by default. If you have data validation in your site generator, this could cause issues. Use the `omit_empty_optional_fields` [output option](https://sveltiacms.app/docs/data-output#controlling-data-output) if needed.
 - Sveltia CMS requires a [secure context](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts), meaning it only works with HTTPS, `localhost`, `127.0.0.1` or `[::1]` URLs. If you’re running your own remote server and serving content over HTTP, the CMS will not work. We recommend obtaining a TLS certificate from [Let’s Encrypt](https://letsencrypt.org/).
 - In Sveltia CMS, the `sanitize_preview` option for the [Markdown](https://sveltiacms.app/docs/fields/markdown) field type is set to `true` by default to prevent potential XSS attacks via entry previews. Decap CMS made the same change in version 3.13.0, so this only affects sites migrating from Netlify CMS or an earlier version of Decap CMS. We recommend keeping this option enabled unless disabling it fixes a broken preview and you fully trust all users of the CMS.
@@ -467,7 +467,7 @@ The following Pages CMS features have no direct equivalent in Sveltia CMS:
 - **Random filenames**: The `rename: random` media option is not supported. The `rename: safe` option is supported as `slugify_filename`.
 - **Nested sidebar groups**: The `group` content type is not supported. Use [dividers](https://sveltiacms.app/docs/collections#dividers) to separate the collection list, or put related files into one [file collection](https://sveltiacms.app/docs/collections/files).
 
-On the other hand, Sveltia CMS offers many features that are not available in Pages CMS, including [internationalization](https://sveltiacms.app/docs/i18n), [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), [entry previews](https://sveltiacms.app/docs/ui/content-editor), [external media storage](https://sveltiacms.app/docs/media#external-storage), [image optimization](https://sveltiacms.app/docs/media#image-optimization), [local development](https://sveltiacms.app/docs/workflows/local) without a server and [GitLab, Gitea and Forgejo](https://sveltiacms.app/docs/backends) support. See [Features](https://sveltiacms.app/features) for the full list.
+On the other hand, Sveltia CMS offers many features that are not available in Pages CMS, including [internationalization](https://sveltiacms.app/docs/i18n), [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), [entry previews](https://sveltiacms.app/docs/ui/content-editor), [external media storage](https://sveltiacms.app/docs/media/external), [image optimization](https://sveltiacms.app/docs/media/features#image-optimization), [local development](https://sveltiacms.app/docs/workflows/local) without a server and [GitLab, Gitea and Forgejo](https://sveltiacms.app/docs/backends) support. See [Features](https://sveltiacms.app/features) for the full list.
 
 ### Converting the Configuration
 
@@ -567,10 +567,10 @@ The `media` option is converted as follows. See [Internal Media Storage](https:/
 | `input` | `media_folder` |
 | `output` | `public_folder` |
 | `extensions`, `categories` | The [`accept`](https://sveltiacms.app/docs/fields/file#accept) option of each File/Image field, e.g. `accept: .pdf,.docx` or `image/*` |
-| `rename: true` or `rename: safe` | `slugify_filename: true` under [`media_libraries.default.config`](https://sveltiacms.app/docs/media#slugification-of-filenames) |
+| `rename: true` or `rename: safe` | `slugify_filename: true` under [`media_libraries.default.config`](https://sveltiacms.app/docs/media/features#slugification-of-filenames) |
 | `rename: random` | Not supported |
 | Multiple named media sources | [Asset collections](https://sveltiacms.app/docs/media/internal#asset-collections) |
-| `media` and `path` options of a field | [Field-level `media_folder` and `public_folder`](https://sveltiacms.app/docs/media/internal#field-level-configuration) |
+| `media` and `path` options of a field | [Field-level `media_folder` and `public_folder`](https://sveltiacms.app/docs/media/internal/folders#field-level-configuration) |
 
 #### Content Types
 
@@ -741,7 +741,7 @@ Pages CMS saves the full path of the referenced file by default, such as `conten
 
 ##### Image and File
 
-The `options.multiple` option becomes `multiple`, and `options.multiple.max` becomes `max`. The `options.extensions` and `options.categories` options become the `accept` option, e.g. `accept: .pdf` or `accept: image/*`. The `options.media` and `options.path` options become [field-level `media_folder` and `public_folder`](https://sveltiacms.app/docs/media/internal#field-level-configuration).
+The `options.multiple` option becomes `multiple`, and `options.multiple.max` becomes `max`. The `options.extensions` and `options.categories` options become the `accept` option, e.g. `accept: .pdf` or `accept: image/*`. The `options.media` and `options.path` options become [field-level `media_folder` and `public_folder`](https://sveltiacms.app/docs/media/internal/folders#field-level-configuration).
 
 ##### UUID
 
@@ -881,7 +881,7 @@ Static CMS made [some breaking changes](https://staticjscms.netlify.app/docs/dec
 
 - Sveltia CMS supports the [`sortable_fields`](https://sveltiacms.app/docs/collections/entries/views#sorting), [`view_filters`](https://sveltiacms.app/docs/collections/entries/views#filtering) and [`view_groups`](https://sveltiacms.app/docs/collections/entries/views#grouping) options with the new `default` option. We still support the legacy Netlify/Decap CMS format as well, so you can use either format for these options.
 - The `summary_fields` option is supported as an alias of [`table_columns`](https://sveltiacms.app/docs/collections/entries/views#choosing-columns), which chooses the columns of the entry list’s table view. As in Static CMS, `summary` stands for the entry summary. Sveltia CMS’s own `table_columns` option also accepts custom column labels and templates like `{{locales}}`.
-- Directory navigation is supported in the Asset Library and the Select File/Image dialog. If you define [collection-specific `media_folder`s](https://sveltiacms.app/docs/media/internal#collection-level-configuration), these folders are displayed as separate locations. The [subfolders](https://sveltiacms.app/docs/ui/asset-library#subfolders) within a configured folder are listed and can be browsed in both places. They can be created from either, and renamed or deleted in the Asset Library. Folders are enabled by default, so the `folder_support` option for `media_library` is not supported, nor is the `display_in_navigation` option.
+- Directory navigation is supported in the Asset Library and the Select File/Image dialog. If you define [collection-specific `media_folder`s](https://sveltiacms.app/docs/media/internal/folders#collection-level-configuration), these folders are displayed as separate locations. The [subfolders](https://sveltiacms.app/docs/ui/asset-library/folders#subfolders) within a configured folder are listed and can be browsed in both places. They can be created from either, and renamed or deleted in the Asset Library. Folders are enabled by default, so the `folder_support` option for `media_library` is not supported, nor is the `display_in_navigation` option.
 - The `logo_link` global option will not be supported. Use `display_url` or `site_url` instead.
 - The `yaml` global option will not be supported, as Sveltia CMS does not expose underlying `yaml` library options for forward compatibility reasons. However, we do have some [data output options](https://sveltiacms.app/docs/data-output#controlling-data-output), including YAML indentation and quotes.
 

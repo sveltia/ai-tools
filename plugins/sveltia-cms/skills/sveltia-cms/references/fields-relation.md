@@ -48,7 +48,7 @@ Until then, the entry only exists in the draft:
 
 With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the new entry goes into the **pull request** of the entry being edited. It’s reviewed and published along with that entry, in the same merge, so an article and the section created for it can’t go live one without the other.
 
-The new entry doesn’t get a card of its own on the Editorial Workflow page. Instead, the card of the entry it was created from lists it, e.g. “Also adds Section: Guides”. See [Entries Added or Edited from a Relation Field](https://sveltiacms.app/docs/workflows/editorial#entries-added-or-edited-from-a-relation-field) for details.
+The new entry doesn’t get a card of its own on the Editorial Workflow page. Instead, the card of the entry it was created from lists it, e.g. “Also adds Section: Guides”. See [Entries Added or Edited from a Relation Field](https://sveltiacms.app/docs/workflows/editorial/branches#entries-added-or-edited-from-a-relation-field) for details.
 
 The button is not offered in the following cases:
 
@@ -76,7 +76,7 @@ A few things to note:
 - If the user deselects the edited entry before saving, the changes are dropped.
 - Changes that would move the entry to another file path, e.g. through a [`path`](https://sveltiacms.app/docs/collections/entries/slugs#file-paths) template using one of its fields, can’t be made in the dialog, because moving an entry may also move its assets and nested entries. Edit the entry on its own instead.
 
-With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the changes go into the **pull request** of the entry being edited. They’re reviewed and published along with that entry, in the same merge. The card of that entry on the Editorial Workflow page lists the edited entry, e.g. “Also changes Author: Ada Lovelace”. See [Entries Added or Edited from a Relation Field](https://sveltiacms.app/docs/workflows/editorial#entries-added-or-edited-from-a-relation-field) for details.
+With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the changes go into the **pull request** of the entry being edited. They’re reviewed and published along with that entry, in the same merge. The card of that entry on the Editorial Workflow page lists the edited entry, e.g. “Also changes Author: Ada Lovelace”. See [Entries Added or Edited from a Relation Field](https://sveltiacms.app/docs/workflows/editorial/branches#entries-added-or-edited-from-a-relation-field) for details.
 
 Besides the cases where the **Add** button is not offered because of the field, such as a [file collection](https://sveltiacms.app/docs/collections/files) or a read-only field, the **Edit** button is not offered for an existing entry in the following cases:
 
@@ -308,16 +308,22 @@ The maximum number of related entries allowed. This enables validation to preven
 
 An array of filter objects to limit the related entries shown in the Relation field UI. Each filter object has the following properties:
 
-- `field`: The field name in the **related** collection to filter on. Use `slug` to filter by entry slug, or `fields.fieldName` to filter by a content field named `fieldName`. The `fields.` prefix is required when the field is literally named `slug`, to tell it apart from the entry slug.
-  - A `slug` filter matches the same form the value takes. In a collection with nested entries, it’s the entry’s path without the shared index filename.
-  - If the field holds multiple values, such as a [Select](https://sveltiacms.app/docs/fields/select) field with `multiple: true` or a [List](https://sveltiacms.app/docs/fields/list) field without subfields, an entry matches when any of its values is included in `values`.
-- `values`: An array of strings or numbers representing the values to match. A value may be one of the following template tags, which are resolved from the **current** entry being edited. The tag has to be the whole value, not part of a longer string like `tag-{{slug}}`:
-  - `{{slug}}`: Resolved to the current entry’s slug.
-  - `{{fields.fieldName}}`: Resolved to the value of a field named `fieldName` in the current entry. If the field holds multiple values, the template is expanded to all of them, so an entry matches when it shares any of them with the current entry.
+| Property | Default | Description |
+| --- | --- | --- |
+| `field` | Required | The field name in the **related** collection to filter on. Use `slug` to filter by entry slug, or `fields.fieldName` to filter by a content field named `fieldName`. The `fields.` prefix is required when the field is literally named `slug`, to tell it apart from the entry slug. |
+| `values` | Required | An array of strings or numbers representing the values to match. A value may be a template tag, as described below. |
+| `exclude` | `false` | If `true`, entries **matching** the filter are excluded instead of included. An entry whose field holds multiple values is excluded when any of them matches. |
 
-  Unresolvable templates (e.g. `{{slug}}` for a new, unsaved entry, or `{{fields.fieldName}}` for a field with no values) are ignored, causing the filter to be skipped.
+A `slug` filter matches the same form the value takes. In a collection with nested entries, it’s the entry’s path without the shared index filename.
 
-- `exclude` _(optional)_: If `true`, entries **matching** the filter are excluded instead of included. An entry whose field holds multiple values is excluded when any of them matches. Default: `false`.
+If the field holds multiple values, such as a [Select](https://sveltiacms.app/docs/fields/select) field with `multiple: true` or a [List](https://sveltiacms.app/docs/fields/list) field without subfields, an entry matches when any of its values is included in `values`.
+
+A value in `values` may be one of the following template tags, which are resolved from the **current** entry being edited. The tag has to be the whole value, not part of a longer string like `tag-{{slug}}`:
+
+- `{{slug}}`: Resolved to the current entry’s slug.
+- `{{fields.fieldName}}`: Resolved to the value of a field named `fieldName` in the current entry. If the field holds multiple values, the template is expanded to all of them, so an entry matches when it shares any of them with the current entry.
+
+Unresolvable templates (e.g. `{{slug}}` for a new, unsaved entry, or `{{fields.fieldName}}` for a field with no values) are ignored, causing the filter to be skipped.
 
 Example — show only published entries in a specific category:
 
@@ -416,8 +422,10 @@ exclude = true
 
 Defines the order of the related entries in the Relation field UI. The object has the following properties:
 
-- `field`: The field name in the **related** collection to sort by. Nested fields can be specified with dot notation, like `meta.date`. The field type is respected: [DateTime](https://sveltiacms.app/docs/fields/datetime) fields are sorted by date, [Number](https://sveltiacms.app/docs/fields/number) fields numerically and others alphabetically. You can also use `slug` (entry slug), `commit_author`, `commit_date` or `_manual` (the manual order of a collection with the [`reorder`](https://sveltiacms.app/docs/collections/entries/operations#reordering-entries) option).
-- `direction` _(optional)_: `ascending` or `descending`. Default: `ascending`.
+| Property | Default | Description |
+| --- | --- | --- |
+| `field` | Required | The field name in the **related** collection to sort by. Nested fields can be specified with dot notation, like `meta.date`. The field type is respected: [DateTime](https://sveltiacms.app/docs/fields/datetime) fields are sorted by date, [Number](https://sveltiacms.app/docs/fields/number) fields numerically and others alphabetically. You can also use `slug` (entry slug), `commit_author`, `commit_date` or `_manual` (the manual order of a collection with the [`reorder`](https://sveltiacms.app/docs/collections/entries/operations#reordering-entries) option). |
+| `direction` | `ascending` | `ascending` or `descending`. |
 
 Entries without a value come last in either direction. Entries with the same value are sorted by their labels. With [i18n](https://sveltiacms.app/docs/i18n) enabled, the values are read from the current locale, falling back to the default locale.
 

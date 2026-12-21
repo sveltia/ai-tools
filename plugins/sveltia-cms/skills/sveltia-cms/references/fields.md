@@ -18,27 +18,71 @@ The functionality and configuration options remain the same. The `widget` proper
 
 Sveltia CMS includes the following field types out of the box:
 
-- [Boolean](https://sveltiacms.app/docs/fields/boolean): A toggle switch for true/false values.
-- [Code](https://sveltiacms.app/docs/fields/code): A code editor for various programming languages.
-- [Color](https://sveltiacms.app/docs/fields/color): A color picker.
-- [Compute](https://sveltiacms.app/docs/fields/compute): A read-only field that computes its value based on other fields.
-- [DateTime](https://sveltiacms.app/docs/fields/datetime): A date and time picker.
-- [File](https://sveltiacms.app/docs/fields/file): A file uploader and selector.
-- [Hidden](https://sveltiacms.app/docs/fields/hidden): A hidden field that is not displayed in the UI.
-- [Image](https://sveltiacms.app/docs/fields/image): A variant of [File](https://sveltiacms.app/docs/fields/file) with image-specific features.
-- [KeyValue](https://sveltiacms.app/docs/fields/keyvalue): A field for storing key-value pairs.
-- [List](https://sveltiacms.app/docs/fields/list): A list of items, which can be of any field type.
-- [Map](https://sveltiacms.app/docs/fields/map): A geo-location picker.
-- [Markdown](https://sveltiacms.app/docs/fields/markdown): An alias of [RichText](https://sveltiacms.app/docs/fields/richtext) with no HTML support.
-- [Number](https://sveltiacms.app/docs/fields/number): A numeric input field.
-- [Object](https://sveltiacms.app/docs/fields/object): A field for storing nested objects.
-- [Relation](https://sveltiacms.app/docs/fields/relation): A field for creating relationships between entries in different collections.
-- [RichText](https://sveltiacms.app/docs/fields/richtext): A rich text editor with Markdown and HTML support.
-- [Select](https://sveltiacms.app/docs/fields/select): A dropdown or multi-select field.
-- [SEO](https://sveltiacms.app/docs/fields/seo): A group of inputs for search engines, such as the title and description, with a search result preview.
-- [String](https://sveltiacms.app/docs/fields/string): A single-line text input.
-- [Text](https://sveltiacms.app/docs/fields/text): A multi-line text input.
-- [UUID](https://sveltiacms.app/docs/fields/uuid): A field that generates a unique identifier.
+<CardGroup cols={3}>
+  <Card title="Boolean" href="/docs/fields/boolean" icon="toggle-right">
+    A toggle switch for true/false values.
+  </Card>
+  <Card title="Code" href="/docs/fields/code" icon="code">
+    A code editor for various programming languages.
+  </Card>
+  <Card title="Color" href="/docs/fields/color" icon="palette">
+    A color picker.
+  </Card>
+  <Card title="Compute" href="/docs/fields/compute" icon="calculator">
+    A read-only field that computes its value based on other fields.
+  </Card>
+  <Card title="DateTime" href="/docs/fields/datetime" icon="calendar-clock">
+    A date and time picker.
+  </Card>
+  <Card title="File" href="/docs/fields/file" icon="file-up">
+    A file uploader and selector.
+  </Card>
+  <Card title="Hidden" href="/docs/fields/hidden" icon="eye-off">
+    A hidden field that is not displayed in the UI.
+  </Card>
+  <Card title="Image" href="/docs/fields/image" icon="image">
+    A variant of File with image-specific features.
+  </Card>
+  <Card title="KeyValue" href="/docs/fields/keyvalue" icon="list-tree">
+    A field for storing key-value pairs.
+  </Card>
+  <Card title="List" href="/docs/fields/list" icon="list">
+    A list of items, which can be of any field type.
+  </Card>
+  <Card title="Map" href="/docs/fields/map" icon="map-pin">
+    A geo-location picker.
+  </Card>
+  <Card title="Markdown" href="/docs/fields/markdown" icon="file-text">
+    An alias of RichText with no HTML support.
+  </Card>
+  <Card title="Number" href="/docs/fields/number" icon="hash">
+    A numeric input field.
+  </Card>
+  <Card title="Object" href="/docs/fields/object" icon="braces">
+    A field for storing nested objects.
+  </Card>
+  <Card title="Relation" href="/docs/fields/relation" icon="link">
+    A field for creating relationships between entries in different collections.
+  </Card>
+  <Card title="RichText" href="/docs/fields/richtext" icon="pen-line">
+    A rich text editor with Markdown and HTML support.
+  </Card>
+  <Card title="Select" href="/docs/fields/select" icon="list-filter">
+    A dropdown or multi-select field.
+  </Card>
+  <Card title="SEO" href="/docs/fields/seo" icon="search">
+    A group of inputs for search engines, such as the title and description, with a search result preview.
+  </Card>
+  <Card title="String" href="/docs/fields/string" icon="type">
+    A single-line text input.
+  </Card>
+  <Card title="Text" href="/docs/fields/text" icon="align-left">
+    A multi-line text input.
+  </Card>
+  <Card title="UUID" href="/docs/fields/uuid" icon="fingerprint">
+    A field that generates a unique identifier.
+  </Card>
+</CardGroup>
 
 **Breaking change from Netlify CMS**
 
@@ -180,7 +224,7 @@ A boolean indicating whether **data input** is required for the field. Unless ex
 
 If [i18n](https://sveltiacms.app/docs/i18n) is enabled, the option accepts an array of locale codes to specify which locales require input. For example, `required: [en, fr]` means that input is required for English and French locales only.
 
-With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) enabled, an entry in draft can be saved with its required fields left empty, so unfinished work isn’t held up. They’re enforced again once the entry moves on from the drafting stage. See [Required Fields](https://sveltiacms.app/docs/workflows/editorial#required-fields).
+With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) enabled, an entry in draft can be saved with its required fields left empty, so unfinished work isn’t held up. They’re enforced again once the entry moves on from the drafting stage. See [Required Fields](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields).
 
 If the `omit_empty_optional_fields` [output option](https://sveltiacms.app/docs/data-output#controlling-data-output) is enabled, this option affects **data output** as well. The default value is `true`, meaning optional fields left empty will be omitted from the output. If set to `false`, optional fields left empty will be included in the output with a value of `null`, empty string or empty array/object, depending on the field type.
 
@@ -1111,13 +1155,13 @@ Groups can’t be nested, and List and Object fields can’t have them.
 
 ### Group Options
 
-| Option | Description |
-| --- | --- |
-| `name` | Unique identifier for the group among the groups of the collection or file. Required. |
-| `label` | Label shown on the tab. Default: the `name` option value. |
-| `fields` | Fields of the group. Required. |
-| `readonly` | Whether to make every field in the group read-only. Default: `false`. |
-| `hidden` | Whether to hide the group and its fields from the Content Editor. Default: `false`. |
+| Option | Default | Description |
+| --- | --- | --- |
+| `name` | Required | Unique identifier for the group among the groups of the collection or file. |
+| `label` | The `name` option value | Label shown on the tab. |
+| `fields` | Required | Fields of the group. |
+| `readonly` | `false` | Whether to make every field in the group read-only. |
+| `hidden` | `false` | Whether to hide the group and its fields from the Content Editor. |
 
 A field in a read-only group can’t opt out with `readonly: false`.
 

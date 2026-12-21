@@ -115,11 +115,16 @@ widget = "markdown"
 
 The `nested` option accepts the following properties:
 
-- `depth`: The maximum number of path segments below the collection `folder`, counting the filename itself. A file stored deeper than this is not part of the collection. The default is unlimited.
-  - In the default `subfolders` mode, where the last segment is always the index file, `depth: 3` allows up to two folder levels, such as `products/hardware/_index.md`.
-  - The segments of a [`path`](https://sveltiacms.app/docs/collections/entries/slugs#using-subfolders) template are part of the count, too.
-- `summary`: A [summary template](https://sveltiacms.app/docs/collections/entries/listings#summaries) used to label the folders in the tree. It overrides the collection’s own `summary` option, which continues to be used in the entry list. The default is the collection’s `summary` option value.
-- `subfolders`: Whether each entry is stored as an index file in its own folder. The default is `true`. See below for what changes when it’s `false`.
+| Property | Default | Description |
+| --- | --- | --- |
+| `depth` | Unlimited | The maximum number of path segments below the collection `folder`, counting the filename itself. A file stored deeper than this is not part of the collection. See the notes below. |
+| `summary` | The collection’s `summary` value | A [summary template](https://sveltiacms.app/docs/collections/entries/listings#summaries) used to label the folders in the tree. It overrides the collection’s own `summary` option, which continues to be used in the entry list. |
+| `subfolders` | `true` | Whether each entry is stored as an index file in its own folder. See below for what changes when it’s `false`. |
+
+Notes on `depth`:
+
+- In the default `subfolders` mode, where the last segment is always the index file, `depth: 3` allows up to two folder levels, such as `products/hardware/_index.md`.
+- The segments of a [`path`](https://sveltiacms.app/docs/collections/entries/slugs#using-subfolders) template are part of the count, too.
 
 ### Storing Nested Entries
 
@@ -165,7 +170,7 @@ The mode also decides what happens when an entry is filed elsewhere with the [pa
 
 ### Nesting Page Bundles
 
-Because the `subfolders` mode gives each entry a folder of its own, a relative [`media_folder`](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders) is enough to turn the collection into a tree of [page bundles](https://sveltiacms.app/docs/collections/entries/slugs#creating-page-bundles), where each entry keeps its media beside its index file. Adding the `path` option on top restricts the collection to those index files, so that other files stored in the same folders are left alone:
+Because the `subfolders` mode gives each entry a folder of its own, a relative [`media_folder`](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders) is enough to turn the collection into a tree of [page bundles](https://sveltiacms.app/docs/collections/entries/slugs#creating-page-bundles), where each entry keeps its media beside its index file. Adding the `path` option on top restricts the collection to those index files, so that other files stored in the same folders are left alone:
 
 ```yaml YAML
 collections:
@@ -322,7 +327,9 @@ Each folder in the tree is labeled with the summary of its index file, falling b
 
 The `meta.path` option adds a Parent Folder field above the other fields in the Content Editor. It shows the folder the entry is filed in and opens a folder tree for choosing a different one. The option accepts the following property:
 
-- `index_file`: The filename, without an extension, that every entry in the collection is saved as, such as `_index` or `index`. The `subfolders` mode needs it, because a folder’s own entry has to have a fixed name. Without it, each entry is named after its slug and stored as a regular file in the chosen folder. It has no effect with `subfolders: false`, where entries always keep their own names.
+| Property | Description |
+| --- | --- |
+| `index_file` | The filename, without an extension, that every entry in the collection is saved as, such as `_index` or `index`. The `subfolders` mode needs it, because a folder’s own entry has to have a fixed name. Without it, each entry is named after its slug and stored as a regular file in the chosen folder. It has no effect with `subfolders: false`, where entries always keep their own names. |
 
 **Note for Netlify/Decap CMS users**
 
@@ -359,7 +366,7 @@ The button isn’t shown in the `subfolders` mode, because creating an entry the
 
 Choosing a different folder for an existing entry moves its file, keeping the name it already has. The Save button is enabled by the folder change alone, so an entry can be moved without touching its content. The CMS rejects a folder that is already taken by another entry.
 
-In the `subfolders` mode, everything below the entry’s folder moves with it in the same commit: its child entries, as well as any [entry-relative media](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders) stored alongside them. A whole section can therefore be reorganized in one save.
+In the `subfolders` mode, everything below the entry’s folder moves with it in the same commit: its child entries, as well as any [entry-relative media](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders) stored alongside them. A whole section can therefore be reorganized in one save.
 
 To change the entry’s name instead of the folder it sits in, use the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel). It renames the entry’s own folder and takes everything below it along the same way.
 

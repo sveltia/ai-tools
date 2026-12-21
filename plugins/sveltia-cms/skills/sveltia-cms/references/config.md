@@ -1321,7 +1321,32 @@ block_quote = true # or "literal", "folded" or false
 }
 ```
 
-For JSON, `indent_size` is the number of spaces or tabs per indent level; it defaults to `2` with `indent_style: space` and `1` with `indent_style: tab`. For YAML, `quote: none` leaves string values unquoted unless quotes are required, while `single` and `double` wrap them in single or double quotes.
+#### General Options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `omit_empty_optional_fields` | `false` | Whether to leave out fields with `required: false` and an empty value from data output. See [Empty Values](#empty-values). |
+| `encode_file_path` | `false` | Whether to URL-encode the file path in File and Image fields, e.g. `Hello World (1).webp` becomes `Hello%20World%20%281%29.webp`. |
+| `json` | — | [JSON options](#json-options). |
+| `yaml` | — | [YAML options](#yaml-options). |
+
+Leave `encode_file_path` off in most cases. A File or Image field should hold the original file path, and web-specific encoding is best done in your front-end code. Turn it on only if a path with special characters, such as spaces and parentheses, must be URL-encoded in the data.
+
+#### JSON Options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `indent_style` | `space` | The indent style: `space` or `tab`. |
+| `indent_size` | `2` for `space`, `1` for `tab` | The number of spaces or tabs per indent level. |
+
+#### YAML Options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `quote` | `none` | The quote type for string values. `none` leaves strings unquoted unless quotes are required, while `single` and `double` wrap them in single or double quotes. |
+| `indent_size` | `2` | The number of spaces per indent level. |
+| `indent_sequences` | `true` | Whether to indent block sequences under their key. Set it to `false` for the compact style. |
+| `block_quote` | `true` | How to write a string with line breaks when `quote` is `none`: `true` or `literal`, `folded` or `false`. See [Multi-Line Strings in YAML](#multi-line-strings-in-yaml). |
 
 #### Multi-Line Strings in YAML
 

@@ -68,7 +68,7 @@ const blog = defineCollection({
 export const collections = { blog };
 ```
 
-The matching Sveltia CMS entry collection uses the `base` folder of the loader. The following example stores each post in a folder of its own as `index.md`, with [entry-relative media folders](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders), so the hero image is saved next to the post and can be [optimized by Astro](https://docs.astro.build/en/guides/images/#images-in-content-collections) with the `image()` schema helper:
+The matching Sveltia CMS entry collection uses the `base` folder of the loader. The following example stores each post in a folder of its own as `index.md`, with [entry-relative media folders](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders), so the hero image is saved next to the post and can be [optimized by Astro](https://docs.astro.build/en/guides/images/#images-in-content-collections) with the `image()` schema helper:
 
 ```yaml public/admin/config.yml
 media_folder: public/images
@@ -137,7 +137,7 @@ The admin page is not part of the Docusaurus route system, so a regular link to 
 
 #### Blog Posts
 
-The [blog plugin](https://docusaurus.io/docs/blog) reads posts from the `blog` folder and takes the date and slug from date-prefixed names. A post can be a single file like `2026-10-01-hello-world.md`, or a folder like `2026-10-01-hello-world/index.md` that also holds the post’s images. The following example uses the folder style with [entry-relative media folders](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders), so images inserted into a post are stored next to its `index.md` file:
+The [blog plugin](https://docusaurus.io/docs/blog) reads posts from the `blog` folder and takes the date and slug from date-prefixed names. A post can be a single file like `2026-10-01-hello-world.md`, or a folder like `2026-10-01-hello-world/index.md` that also holds the post’s images. The following example uses the folder style with [entry-relative media folders](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders), so images inserted into a post are stored next to its `index.md` file:
 
 ```yaml static/admin/config.yml
 media_folder: static/img

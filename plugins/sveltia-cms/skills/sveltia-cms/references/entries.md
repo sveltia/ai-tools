@@ -82,13 +82,15 @@ widget = "richtext"
 
 The following options are commonly used when defining an entry collection:
 
-- `name`: (required) A unique identifier for the collection. Should not contain spaces or special characters.
-- `label`: A human-readable name for the collection. If omitted, the `name` value is used.
-- `label_singular`: A human-readable singular name for the collection. If omitted, the `label` value is used. Used in some parts of the UI like the “Create new” button.
-- `description`: A brief description of the collection, displayed in the UI. Basic Markdown formatting is supported, including bold, italic, strikethrough, code and links.
-- `folder`: (required unless `file` is used) The folder path where the entries are stored, relative to the repository’s root directory. It can be an empty string (or `.` or `/`) to store entries in the root folder. With i18n enabled, it can contain the `{{locale}}` placeholder as a folder name, e.g. `content/{{locale}}/posts`, to say where the locale folder goes. See [Custom Locale Folder Placement](https://sveltiacms.app/docs/i18n/structures#custom-locale-folder-placement).
-- `file`: The path to a JSON file storing all the entries as an array of objects, used instead of `folder`. See [Single-File Collections](https://sveltiacms.app/docs/collections/entries/single-file).
-- `fields`: (required) An array defining the [fields](https://sveltiacms.app/docs/fields) for each entry in the collection. Each field has a `name`, `label` and optional `widget` type.
+| Option | Default | Description |
+| --- | --- | --- |
+| `name` | Required | A unique identifier for the collection. Should not contain spaces or special characters. |
+| `label` | The `name` value | A human-readable name for the collection. |
+| `label_singular` | The `label` value | A human-readable singular name for the collection. Used in some parts of the UI like the “Create new” button. |
+| `description` | — | A brief description of the collection, displayed in the UI. Basic Markdown formatting is supported, including bold, italic, strikethrough, code and links. |
+| `folder` | Required unless `file` is used | The folder path where the entries are stored, relative to the repository’s root directory. It can be an empty string (or `.` or `/`) to store entries in the root folder. With i18n enabled, it can contain the `{{locale}}` placeholder as a folder name, e.g. `content/{{locale}}/posts`, to say where the locale folder goes. See [Custom Locale Folder Placement](https://sveltiacms.app/docs/i18n/structures#custom-locale-folder-placement). |
+| `file` | — | The path to a JSON file storing all the entries as an array of objects, used instead of `folder`. See [Single-File Collections](https://sveltiacms.app/docs/collections/entries/single-file). |
+| `fields` | Required | An array defining the [fields](https://sveltiacms.app/docs/fields) for each entry in the collection. Each field has a `name`, `label` and optional `widget` type. |
 
 ### Configuration Guides
 
@@ -251,14 +253,18 @@ The output file for a post created with this configuration would look like this:
 
 The following file formats are supported for entry collections. You can specify the desired format using the `format` option to define how entries are parsed and saved. If omitted, the format is determined by the extension, as explained in [Default Format and Extension](#default-format-and-extension).
 
-- `yml` or `yaml`: YAML files with the `yml` extension by default.
-- `toml`: TOML files with the `toml` extension by default.
-- `json`: JSON files with the `json` extension by default.
-- `yaml-frontmatter`: Markdown files with YAML front matter, the `md` extension and the `---` delimiter by default.
-- `toml-frontmatter`: Markdown files with TOML front matter, the `md` extension and the `+++` delimiter by default.
-- `json-frontmatter`: Markdown files with JSON front matter, the `md` extension and the `{` / `}` delimiter by default.
-- `frontmatter`: Markdown files with front matter in any of the supported formats. The format is automatically detected based on the front matter delimiters, and an existing entry is saved back in the format it was read in. However, when creating new entries, the format defaults to `yaml-frontmatter`. The `md` extension and `---` delimiter are used by default.
-- `raw`: Raw text files with the `txt` extension by default. When using this format, make sure to have only one field named `body` with the `widget` type set to `code`, `markdown`, `richtext` or `text`. This is useful for a file collection that manages plain text files without any front matter, such as JSON, XML or CSV files.
+| Format | Extension | Delimiter | Description |
+| --- | --- | --- | --- |
+| `yml` or `yaml` | `yml` | — | YAML files. |
+| `toml` | `toml` | — | TOML files. |
+| `json` | `json` | — | JSON files. |
+| `yaml-frontmatter` | `md` | `---` | Markdown files with YAML front matter. |
+| `toml-frontmatter` | `md` | `+++` | Markdown files with TOML front matter. |
+| `json-frontmatter` | `md` | `{` / `}` | Markdown files with JSON front matter. |
+| `frontmatter` | `md` | `---` | Markdown files with front matter in any of the supported formats. The format is automatically detected based on the front matter delimiters, and an existing entry is saved back in the format it was read in. However, when creating new entries, the format defaults to `yaml-frontmatter`. |
+| `raw` | `txt` | — | Raw text files. When using this format, make sure to have only one field named `body` with the `widget` type set to `code`, `markdown`, `richtext` or `text`. This is useful for a file collection that manages plain text files without any front matter, such as JSON, XML or CSV files. |
+
+The extension and delimiter shown are the defaults.
 
 The JSON and YAML formats can be customized via the [global `output` option](https://sveltiacms.app/docs/data-output#controlling-data-output).
 
@@ -574,7 +580,7 @@ Sveltia CMS provides several ways to customize the slug (filename) of an entry i
 
 #### Global Slug Options
 
-The `slug` option defined at the top level of the configuration file applies to all collections, including the names of entry folders created or renamed in a collection with [nested entries](https://sveltiacms.app/docs/collections/entries/nested). It also applies to the names of uploaded asset files and new asset folders when [filename slugification](https://sveltiacms.app/docs/media#slugification-of-filenames) is enabled. The default settings are as follows:
+The `slug` option defined at the top level of the configuration file applies to all collections, including the names of entry folders created or renamed in a collection with [nested entries](https://sveltiacms.app/docs/collections/entries/nested). It also applies to the names of uploaded asset files and new asset folders when [filename slugification](https://sveltiacms.app/docs/media/features#slugification-of-filenames) is enabled. The default settings are as follows:
 
 ```yaml YAML
 slug:
@@ -624,23 +630,35 @@ timezone = "utc"
 
 The available options are:
 
-- `encoding`: Specifies the encoding method for slugs. Supported values are `unicode` (default) and `ascii`.
+| Option | Default | Description |
+| --- | --- | --- |
+| `encoding` | `unicode` | The encoding method for slugs, `unicode` or `ascii`. See the notes below. |
+| `clean_accents` | `false` | Whether to remove accents from characters in slugs. If enabled, accented characters are converted to their unaccented equivalents (e.g. `é` becomes `e`). Also, certain characters like German umlauts are [transliterated](https://en.wikipedia.org/wiki/Transliteration) to their ASCII equivalents (e.g. `ß` becomes `ss`). See the notes below. |
+| `transliterate_locale` | — | A locale code, such as `sv` or `de-AT`, whose transliteration rules `clean_accents` uses for a slug that has no locale of its own. That’s the case on a site or in a collection without [i18n support](https://sveltiacms.app/docs/i18n), and for a slug shared by every locale. It also applies to uploaded filenames slugified with the [`slugify_filename` option](https://sveltiacms.app/docs/media/features#slugification-of-filenames). It has no effect unless `clean_accents` is enabled, and an entry’s own locale takes precedence. If not set, the library’s generic rules are used. |
+| `sanitize_replacement` | `-` | A string used to substitute invalid characters. See the notes below for what it can contain. |
+| `maxlength` | — | The maximum number of characters in a generated slug. A longer slug is truncated, then any dots and `sanitize_replacement` characters left at the end are removed, though the replacement characters are kept if `trim` is `false`. This is useful for CI/CD services or filesystems that impose filename length restrictions. Without it, a slug is limited to 200 bytes in UTF-8 instead. See the notes below. |
+| `trim` | `true` | Whether to trim leading and trailing `sanitize_replacement` characters from the slug. Leading and trailing dots are always removed, whatever this option is set to: a leading dot would make a hidden file, and a Git branch name can’t end with a dot. |
+| `lowercase` | `true` | Whether to convert the slug to lowercase. Changing this to `false` preserves the original casing of the title or identifier field. |
+| `timezone` | `utc` | The timezone to use when generating date-based slugs with [template tags](#slug-template-tags) like `{{day}}` and `{{hour}}`. Set it to `local` to use the local timezone of the user. It applies to the [entry date](#slug-template-tags) taken from a DateTime field as well, unless the field stores a date only. |
+
+Some options need more explanation:
+
+- `encoding` values:
   - `unicode`: Allows Unicode characters in slugs, preserving non-Latin scripts.
   - `ascii`: Sanitizes slugs to ASCII characters only. The allowed characters are 0-9, a-z, A-Z, hyphen (`-`), underscore (`_`) and tilde (`~`). Other characters are replaced with the value specified in the `sanitize_replacement` option.
-- `clean_accents`: A boolean value indicating whether to remove accents from characters in slugs. If enabled, accented characters are converted to their unaccented equivalents (e.g. `é` becomes `e`). Also, certain characters like German umlauts are [transliterated](https://en.wikipedia.org/wiki/Transliteration) to their ASCII equivalents (e.g. `ß` becomes `ss`). The default value is `false`.
-  - See the `transliterate` library’s [replacements list](https://github.com/sindresorhus/transliterate/blob/main/replacements.js) for details on how specific characters are transliterated. [Additional rules](https://github.com/sindresorhus/transliterate/blob/main/locale-replacements.js) are applied for [specific locales](https://github.com/sindresorhus/transliterate#supported-locales): an entry’s locale when [i18n support](https://sveltiacms.app/docs/i18n) is enabled, or the `transliterate_locale` option below.
+- `clean_accents`:
+  - See the `transliterate` library’s [replacements list](https://github.com/sindresorhus/transliterate/blob/main/replacements.js) for details on how specific characters are transliterated. [Additional rules](https://github.com/sindresorhus/transliterate/blob/main/locale-replacements.js) are applied for [specific locales](https://github.com/sindresorhus/transliterate#supported-locales): an entry’s locale when [i18n support](https://sveltiacms.app/docs/i18n) is enabled, or the `transliterate_locale` option.
   - The CDN version of Sveltia CMS loads the library from [UNPKG](https://unpkg.com/) when the option is enabled. If it can’t be loaded, e.g. because a [Content Security Policy](https://sveltiacms.app/docs/security#setting-up-content-security-policy) blocks UNPKG, accents are still removed, but other characters, such as `ß`, aren’t transliterated, and an error is logged in the browser console. The [npm package](https://sveltiacms.app/docs/releases#cdn-or-npm-package) includes the library.
-- `transliterate_locale`: A locale code, such as `sv` or `de-AT`, whose transliteration rules the `clean_accents` option uses for a slug that has no locale of its own. That’s the case on a site or in a collection without [i18n support](https://sveltiacms.app/docs/i18n), and for a slug shared by every locale. The option also applies to uploaded filenames slugified with the [`slugify_filename` option](https://sveltiacms.app/docs/media#slugification-of-filenames). It has no effect unless `clean_accents` is enabled, and an entry’s own locale takes precedence. There is no default value, so the library’s generic rules are used.
+- `transliterate_locale`:
   - For example, with `transliterate_locale: sv`, `Björk` becomes `bjork` rather than `bjoerk`.
   - Only the [supported locales](https://github.com/sindresorhus/transliterate#supported-locales) have rules of their own. A locale with a region, like `de-AT`, uses the rules for its language. Other locales are ignored.
-- `sanitize_replacement`: A string used to substitute invalid characters. The default value is a hyphen (`-`).
+- `sanitize_replacement`:
   - The replacement can’t contain a character that slugs can’t have, such as a slash (`/`) or a question mark (`?`), because it would end up in every slug.
   - The only exception is a plain space. It keeps the words of a filename apart for people and tools that read filenames rather than URLs, e.g. `Sourdough focaccia.md` for an [Obsidian](https://obsidian.md/) vault that links to entries by filename. Combine it with `lowercase: false` to keep the original casing. When the replacement contains a space, users can also type spaces when [editing a slug](#making-slugs-editable).
   - Filenames with spaces aren’t URL-friendly. If you use the `{{slug}}` template tag in the [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) option, make sure your site builds the same URL.
-- `maxlength`: An integer specifying the maximum number of characters in a generated slug. If the generated slug exceeds this length, it will be truncated. Any dots and `sanitize_replacement` characters left at the end are then removed, though the replacement characters are kept if `trim` is `false`. This is useful for CI/CD services or filesystems that impose filename length restrictions. The default value is `undefined`. Without it, a generated slug is limited to 200 bytes in UTF-8 instead, like Decap CMS, so the filename stays within the 255-byte limit of most filesystems and the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) branch name stays valid. The limit is lower if the collection name is very long. A Chinese, Japanese or Korean character takes 3 bytes, so a slug written in one of these languages can have about 66 characters. Existing entries are never renamed.
-- `trim`: A boolean value indicating whether to trim leading and trailing `sanitize_replacement` characters from the slug. The default value is `true`. Leading and trailing dots are always removed, whatever this option is set to: a leading dot would make a hidden file, and a Git branch name can’t end with a dot.
-- `lowercase`: A boolean value indicating whether to convert the slug to lowercase. The default value is `true`. Changing this to `false` will preserve the original casing of the title or identifier field.
-- `timezone`: A string specifying the timezone to use when generating date-based slugs with [template tags](#slug-template-tags) like `{{day}}` and `{{hour}}`. The default value is `utc`. You can set this to `local` to use the local timezone of the user. It applies to the [entry date](#slug-template-tags) taken from a DateTime field as well, unless the field stores a date only.
+- `maxlength`:
+  - Without the option, the 200-byte limit, like Decap CMS, keeps the filename within the 255-byte limit of most filesystems and the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) branch name valid. The limit is lower if the collection name is very long.
+  - A Chinese, Japanese or Korean character takes 3 bytes, so a slug written in one of these languages can have about 66 characters. Existing entries are never renamed.
 
 #### How Slugs Are Generated
 
@@ -824,13 +842,15 @@ The `slug` option can also be an object, whose `template` option specifies the t
 
 The following template tags are supported in the `slug` option:
 
-- `{{slug}}`: The slugified version of the entry’s `title` field (or the field defined with the [`identifier_field` option](#specifying-an-identifier-field)).
-- `{{year}}`: 4-digit year of the entry date.
-- `{{month}}`: 2-digit month of the entry date.
-- `{{day}}`: 2-digit day of the entry date.
-- `{{hour}}`: 2-digit hour of the entry date.
-- `{{minute}}`: 2-digit minute of the entry date.
-- `{{second}}`: 2-digit second of the entry date.
+| Tag | Description |
+| --- | --- |
+| `{{slug}}` | The slugified version of the entry’s `title` field (or the field defined with the [`identifier_field` option](#specifying-an-identifier-field)). |
+| `{{year}}` | 4-digit year of the entry date. |
+| `{{month}}` | 2-digit month of the entry date. |
+| `{{day}}` | 2-digit day of the entry date. |
+| `{{hour}}` | 2-digit hour of the entry date. |
+| `{{minute}}` | 2-digit minute of the entry date. |
+| `{{second}}` | 2-digit second of the entry date. |
 
 The entry date is the value of the first DateTime field named `date`, `publishDate` or `publish_date`, so a backdated post is named after its own date. In a multilingual collection, the value in the default locale is used. If the collection has no such field, or it’s left empty, the date and time the entry is first saved are used instead. The slug is only generated when the entry is first saved, so changing the date later doesn’t rename the file.
 
@@ -838,9 +858,11 @@ By default, the entry date is based on the UTC timezone for compatibility with N
 
 Additionally, the following unique identifier tags are available. These tags generate random values for each entry, ensuring uniqueness. This is particularly useful when the entry title may change later or when the title contains characters that are not suitable for filenames, such as non-Latin scripts.
 
-- `{{uuid}}`: A random UUID v4, e.g. `4fc0917c-8aea-4ad5-a476-392bdcf3b642`.
-- `{{uuid_short}}`: The last 12 characters of a random UUID v4, e.g. `392bdcf3b642`.
-- `{{uuid_shorter}}`: The first 8 characters of a random UUID v4, e.g. `4fc0917c`.
+| Tag | Description |
+| --- | --- |
+| `{{uuid}}` | A random UUID v4, e.g. `4fc0917c-8aea-4ad5-a476-392bdcf3b642`. |
+| `{{uuid_short}}` | The last 12 characters of a random UUID v4, e.g. `392bdcf3b642`. |
+| `{{uuid_shorter}}` | The first 8 characters of a random UUID v4, e.g. `4fc0917c`. |
 
 #### Making Slugs Editable
 
@@ -851,12 +873,14 @@ Entry slugs are shown and edited in the [Slug panel](https://sveltiacms.app/docs
 
 To control this, set the `slug` option to an object instead of a template string. The object accepts the following options:
 
-- `template`: The [slug template](#defining-entry-slugs), which is what a string `slug` option specifies. The default is the [identifier field](#specifying-an-identifier-field), like `{{title}}`.
-- `editable`: Whether users can edit the slug. `true` (default) allows it both when an entry is created and once it has been saved, and `false` allows neither. An array picks the stages: `[create]` for new entries only, or `[update]` for saved entries only.
-- `hint`: A short description shown in the Slug panel, e.g. to explain what the slug is used for.
-- `pattern`: A regular expression the slug has to match, along with an error message, e.g. `['^[a-z-]+$', 'Use lowercase letters and hyphens only']`. It works like the [`pattern` field option](https://sveltiacms.app/docs/fields#pattern) and applies to a slug typed in by the user.
-- `i18n`: Whether each locale has a slug of its own. See [Localizing Entry Slugs](https://sveltiacms.app/docs/i18n/slugs#making-slugs-editable).
-- `auto_increment`: Whether to number new entries automatically instead of filling the template. See [Numbering Slugs Automatically](#numbering-slugs-automatically).
+| Option | Default | Description |
+| --- | --- | --- |
+| `template` | The [identifier field](#specifying-an-identifier-field), like `{{title}}` | The [slug template](#defining-entry-slugs), which is what a string `slug` option specifies. |
+| `editable` | `true` | Whether users can edit the slug. `true` allows it both when an entry is created and once it has been saved, and `false` allows neither. An array picks the stages: `[create]` for new entries only, or `[update]` for saved entries only. |
+| `hint` | — | A short description shown in the Slug panel, e.g. to explain what the slug is used for. |
+| `pattern` | — | A regular expression the slug has to match, along with an error message, e.g. `['^[a-z-]+$', 'Use lowercase letters and hyphens only']`. It works like the [`pattern` field option](https://sveltiacms.app/docs/fields#pattern) and applies to a slug typed in by the user. |
+| `i18n` | `duplicate` | Whether each locale has a slug of its own. See [Localizing Entry Slugs](https://sveltiacms.app/docs/i18n/slugs#making-slugs-editable). |
+| `auto_increment` | `false` | Whether to number new entries automatically instead of filling the template. See [Numbering Slugs Automatically](#numbering-slugs-automatically). |
 
 For example, to let users give a new blog post a slug of its own while keeping saved posts at their original URLs:
 
@@ -1144,11 +1168,11 @@ path = "{{year}}/{{month}}/{{slug}}"
 
 With the above configuration, a blog post created on June 15, 2025, with the title “My First Post” will be saved at `content/posts/2025/06/my-first-post.md`.
 
-If the collection uses [entry-relative media folders](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders), the post’s media files are stored in a folder named after the entry file, next to it: `content/posts/2025/06/my-first-post/`.
+If the collection uses [entry-relative media folders](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders), the post’s media files are stored in a folder named after the entry file, next to it: `content/posts/2025/06/my-first-post/`.
 
 ##### Creating Page Bundles
 
-You can create nested structures like Hugo’s [page bundles](https://gohugo.io/content-management/page-bundles/), or Zola’s [asset colocation](https://www.getzola.org/documentation/content/overview/#asset-colocation), which uses the same `index.md` convention, using the `path`, [`media_folder` and `public_folder` options](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders) together. For example, to create a leaf bundle for each blog post, you can use the following configuration:
+You can create nested structures like Hugo’s [page bundles](https://gohugo.io/content-management/page-bundles/), or Zola’s [asset colocation](https://www.getzola.org/documentation/content/overview/#asset-colocation), which uses the same `index.md` convention, using the `path`, [`media_folder` and `public_folder` options](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders) together. For example, to create a leaf bundle for each blog post, you can use the following configuration:
 
 ```yaml YAML
 collections:
@@ -1202,7 +1226,7 @@ public_folder = ""
 
 With the above configuration, a blog post with the title “My First Post” will be saved at `content/posts/my-first-post/index.md`, and its media files will be stored in the same folder.
 
-Since the collection has the `path` option, the `media_folder: ''` and `public_folder: ''` lines can be omitted when the global `media_folder` option is defined: in that case, the collection-level `media_folder` [defaults to an empty string](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders).
+Since the collection has the `path` option, the `media_folder: ''` and `public_folder: ''` lines can be omitted when the global `media_folder` option is defined: in that case, the collection-level `media_folder` [defaults to an empty string](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders).
 
 The same options can be combined with the `nested` option to build a tree of page bundles, where each entry has both its own media folder and its own child entries. See [Nesting Page Bundles](https://sveltiacms.app/docs/collections/entries/nested#nesting-page-bundles).
 

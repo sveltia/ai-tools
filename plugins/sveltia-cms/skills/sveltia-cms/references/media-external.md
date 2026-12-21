@@ -1,8 +1,191 @@
 # External Media Storage Providers
 
-Cloudinary, ImageKit, Uploadcare and Azure Blob Storage, plus stock photo integrations. For Amazon S3 and S3-compatible object storage, see `media-s3.md`.
+The overview of external media storage and the options for cloud storage, plus Cloudinary, ImageKit, Uploadcare, Azure Blob Storage and stock photo integrations. For Amazon S3 and S3-compatible object storage, see `media-s3.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
+
+## External Media Storage
+
+Sveltia CMS supports integrations with popular cloud-based media storage providers for enhanced capabilities such as automatic image transformations, CDN delivery and more. Sveltia CMS currently supports the following external media storage providers:
+
+- [Amazon S3](https://sveltiacms.app/docs/media/amazon-s3) and S3-compatible providers:
+  - [Backblaze B2](https://sveltiacms.app/docs/media/backblaze-b2)
+  - [Bunny Storage](https://sveltiacms.app/docs/media/bunny-storage)
+  - [Cloudflare R2](https://sveltiacms.app/docs/media/cloudflare-r2)
+  - [DigitalOcean Spaces](https://sveltiacms.app/docs/media/digitalocean-spaces)
+  - [Neon Object Storage](https://sveltiacms.app/docs/media/neon-object-storage)
+  - [Scaleway Object Storage](https://sveltiacms.app/docs/media/scaleway-object-storage)
+  - [Supabase Storage](https://sveltiacms.app/docs/media/supabase-storage)
+  - Any other S3-compatible service, including self-hosted servers such as [Garage](https://garagehq.deuxfleurs.fr/) and [MinIO](https://www.min.io/), through the Amazon S3 integration’s `endpoint` option. See [Self-Hosted Storage](https://sveltiacms.app/docs/media/amazon-s3#self-hosted-storage) for details.
+- [Azure Blob Storage](https://sveltiacms.app/docs/media/azure-blob-storage)
+- [Cloudinary](https://sveltiacms.app/docs/media/cloudinary)
+- [ImageKit](https://sveltiacms.app/docs/media/imagekit)
+- [Uploadcare](https://sveltiacms.app/docs/media/uploadcare)
+
+Unlike backends, you can use multiple storage providers simultaneously in Sveltia CMS. Each media storage provider integration includes its own configuration instructions.
+
+**Breaking changes from Netlify/Decap CMS**
+
+Sveltia CMS does not support the deprecated **Netlify Large Media** service. If you’re using it with Netlify/Decap CMS, you will need to migrate your assets to one of the supported providers mentioned above.
+
+Also, Sveltia CMS does not support the undocumented custom media storage provider API. The `CMS.registerMediaLibrary` method is a no-op in Sveltia CMS. We may add support for custom storage providers in future releases, though compatibility with existing Netlify/Decap CMS custom media libraries is not guaranteed.
+
+**Future Plans**
+
+More integration options may be added in the future.
+
+### Cloud Storage Options
+
+The following options apply to Amazon S3, S3-compatible providers and Azure Blob Storage.
+
+#### Custom Storage Name
+
+Each cloud storage provider appears in the CMS under its own name. To show another name, set the `label` option. This is useful when the [Amazon S3 integration](https://sveltiacms.app/docs/media/amazon-s3#self-hosted-storage) connects to a self-hosted server, where “Amazon S3” would mislead your editors.
+
+```yaml YAML
+media_libraries:
+  aws_s3:
+    label: Garage
+    endpoint: https://s3.example.com
+    region: garage
+    access_key_id: YOUR_ACCESS_KEY_ID
+    bucket: my-website-assets
+```
+
+```toml TOML
+[media_libraries.aws_s3]
+label = "Garage"
+endpoint = "https://s3.example.com"
+region = "garage"
+access_key_id = "YOUR_ACCESS_KEY_ID"
+bucket = "my-website-assets"
+```
+
+```json JSON
+{
+  "media_libraries": {
+    "aws_s3": {
+      "label": "Garage",
+      "endpoint": "https://s3.example.com",
+      "region": "garage",
+      "access_key_id": "YOUR_ACCESS_KEY_ID",
+      "bucket": "my-website-assets"
+    }
+  }
+}
+```
+
+```js JavaScript
+{
+  media_libraries: {
+    aws_s3: {
+      label: 'Garage',
+      endpoint: 'https://s3.example.com',
+      region: 'garage',
+      access_key_id: 'YOUR_ACCESS_KEY_ID',
+      bucket: 'my-website-assets',
+    },
+  },
+}
+```
+
+The name appears in the Asset Library, the Select File and Select Image dialogs, and the Settings dialog. The `label` option isn’t localized, and it’s only read from the top-level options, so it’s ignored in the `media_libraries` option of a field.
+
+#### Entry-Based Folders
+
+A File or Image field can use template tags in the `prefix` option to keep the files of each entry in a folder of their own. Editors then don’t have to create the folder themselves. For example, the following field stores its files in a folder named after the entry’s `release` field, such as `12/`:
+
+```yaml YAML
+fields:
+  - name: release
+    label: Episode Number
+    widget: number
+    value_type: int
+  - name: audio
+    label: Audio
+    widget: file
+    media_libraries:
+      aws_s3:
+        prefix: '{{fields.release}}/'
+```
+
+```toml TOML
+[[fields]]
+name = "release"
+label = "Episode Number"
+widget = "number"
+value_type = "int"
+
+[[fields]]
+name = "audio"
+label = "Audio"
+widget = "file"
+
+[fields.media_libraries.aws_s3]
+prefix = "{{fields.release}}/"
+```
+
+```json JSON
+{
+  "fields": [
+    {
+      "name": "release",
+      "label": "Episode Number",
+      "widget": "number",
+      "value_type": "int"
+    },
+    {
+      "name": "audio",
+      "label": "Audio",
+      "widget": "file",
+      "media_libraries": {
+        "aws_s3": {
+          "prefix": "{{fields.release}}/"
+        }
+      }
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fields: [
+    {
+      name: 'release',
+      label: 'Episode Number',
+      widget: 'number',
+      value_type: 'int',
+    },
+    {
+      name: 'audio',
+      label: 'Audio',
+      widget: 'file',
+      media_libraries: {
+        aws_s3: {
+          prefix: '{{fields.release}}/',
+        },
+      },
+    },
+  ],
+}
+```
+
+The other options of the provider, including the required ones such as `bucket`, are taken from the top-level `media_libraries` option, so the field only needs to set `prefix`.
+
+Keep the following in mind:
+
+- **Tags:** Use `{{fields.name}}` for a field value. The `{{slug}}` tag and date/time tags such as `{{year}}` work too, as do [string transformations](https://sveltiacms.app/docs/string-transformations). A tag can’t refer to the list item a file belongs to, so a field in a list item needs its full path, e.g. `{{fields.episodes.0.release}}`.
+- **Field level only:** The top-level `prefix` option can’t contain template tags, because there’s no entry to read the values from. The CMS shows a warning if they’re used there.
+- **Values:** Each value is slugified, so it always stands for a single folder. For example, `Season 1/Pilot` becomes `season-1-pilot`.
+- **Empty fields:** Until the fields used in the prefix have values, the dialog asks the editor to fill them in, and files can’t be listed or uploaded. This keeps files from ending up in the wrong folder.
+- **Browsing:** The dialog only lists the files under the prefix, so an editor can’t pick a file from another entry’s folder there. The Asset Library has no entry to read from, so it uses the provider’s top-level options.
+- **Later changes:** Changing a field value doesn’t move files that have already been uploaded. Their URLs stay valid, and new uploads go to the new folder.
+- **Not access control:** The prefix organizes files, but it doesn’t restrict them. An editor’s credentials still have the access you gave them.
+
+Source: https://sveltiacms.app/docs/media/external
+
+---
 
 ## Cloudinary Integration
 
@@ -78,14 +261,16 @@ media_library:
 
 The `config` object includes the Cloudinary [Media Library widget options](https://cloudinary.com/documentation/media_library_widget#2_set_the_configuration_options). Here are some important notes regarding the configuration options:
 
-- The following parameters are required. A [field-level configuration](#field-level-configuration) inherits them from the top-level configuration, so they don’t need to be repeated there:
-  - `cloud_name`: Your Cloudinary cloud name.
-  - `api_key`: Your Cloudinary API key.
-- `default_transformations`: Transformations to apply to all uploaded images. Only the first transformation in the array will be applied to uploaded media in Sveltia CMS. See the [Image transformations](#image-transformations) section below for more details on defining transformations.
-- `max_files`: The maximum number of assets that can be selected at once. The field’s [`max`](https://sveltiacms.app/docs/fields/file#max) option takes precedence if set. Defaults to `20`.
-- `multiple`: Whether to allow selecting multiple assets. The field’s [`multiple`](https://sveltiacms.app/docs/fields/file#multiple) option takes precedence.
-- `folder`: The folder to open in the widget, with its `path` and, optionally, a `resource_type` to show only one type of asset. Without a `resource_type`, the widget shows images only for an [Image](https://sveltiacms.app/docs/fields/image) field and every type of asset, including videos and raw files, for a [File](https://sveltiacms.app/docs/fields/file) field.
-- Some options are not applicable in Sveltia CMS and will be ignored if provided, such as `button_caption`.
+| Option | Default | Description |
+| --- | --- | --- |
+| `cloud_name` | Required | Your Cloudinary cloud name. |
+| `api_key` | Required | Your Cloudinary API key. |
+| `default_transformations` | — | Transformations to apply to all uploaded images. Only the first transformation in the array will be applied to uploaded media in Sveltia CMS. See the [Image transformations](#image-transformations) section below for more details on defining transformations. |
+| `max_files` | `20` | The maximum number of assets that can be selected at once. The field’s [`max`](https://sveltiacms.app/docs/fields/file#max) option takes precedence if set. |
+| `multiple` | — | Whether to allow selecting multiple assets. The field’s [`multiple`](https://sveltiacms.app/docs/fields/file#multiple) option takes precedence. |
+| `folder` | — | The folder to open in the widget, with its `path` and, optionally, a `resource_type` to show only one type of asset. Without a `resource_type`, the widget shows images only for an [Image](https://sveltiacms.app/docs/fields/image) field and every type of asset, including videos and raw files, for a [File](https://sveltiacms.app/docs/fields/file) field. |
+
+A [field-level configuration](#field-level-configuration) inherits `cloud_name` and `api_key` from the top-level configuration, so they don’t need to be repeated there. Some options are not applicable in Sveltia CMS and will be ignored if provided, such as `button_caption`.
 
 **Warning**
 
@@ -93,8 +278,10 @@ Do not write your Cloudinary API secret in the configuration file, as it should 
 
 There are two Sveltia CMS-specific configuration options that can be added alongside the `config` object. Both are optional:
 
-- `output_filename_only`: When set to `true`, only the asset’s public ID, which includes its folder, will be stored in the CMS with the file extension, e.g. `blog/photo.jpg`, instead of the full URL, just like in Netlify/Decap CMS. Defaults to `false`.
-- `use_transformations`: Whether to use derived transformation URLs for uploaded media. Defaults to `true`. No effect if `output_filename_only` is `true`.
+| Option | Default | Description |
+| --- | --- | --- |
+| `output_filename_only` | `false` | When `true`, only the asset’s public ID, which includes its folder, will be stored in the CMS with the file extension, e.g. `blog/photo.jpg`, instead of the full URL, just like in Netlify/Decap CMS. |
+| `use_transformations` | `true` | Whether to use derived transformation URLs for uploaded media. No effect if `output_filename_only` is `true`. |
 
 **Breaking change from Netlify/Decap CMS**
 
@@ -415,26 +602,33 @@ media_library:
 
 The configuration has two options:
 
-- `url_endpoint` (required): Your ImageKit URL endpoint. It must be an HTTPS URL without a query string. ImageKit isn’t offered in the CMS without a valid one. Sveltia CMS also uses it to tell the files on ImageKit apart from files linked from elsewhere.
-- `config` (optional): Settings passed to the Media Library widget as its `mlSettings`. See the next section.
+| Option | Default | Description |
+| --- | --- | --- |
+| `url_endpoint` | Required | Your ImageKit URL endpoint. It must be an HTTPS URL without a query string. ImageKit isn’t offered in the CMS without a valid one. Sveltia CMS also uses it to tell the files on ImageKit apart from files linked from elsewhere. |
+| `config` | — | Settings passed to the Media Library widget as its `mlSettings`. See the next section. |
 
 #### Widget Settings
 
 The `config` object takes the [Media Library widget settings](https://github.com/imagekit-developer/embeddable-media-library#usage), which use ImageKit’s own camelCase names:
 
-- `initialView`: What the widget shows first. Give only one of these keys:
-  - `folderPath`: a folder, e.g. `/blog`
-  - `searchQuery`: a search
-  - `fileId`: a single file
-  - `collection`: a media collection, e.g. `{ id: YOUR_COLLECTION_ID }`
-  - `fileType`: a type of file, one of `images`, `videos`, `cssJs` or `others`
+| Option | Default | Description |
+| --- | --- | --- |
+| `initialView` | The root folder of the media library | What the widget shows first. Give only one of the keys listed below. |
+| `multiple` | — | Whether to allow selecting multiple files. The field’s [`multiple`](https://sveltiacms.app/docs/fields/file#multiple) option takes precedence. |
+| `maxFiles` | `20` | The maximum number of files that can be selected at once. The field’s [`max`](https://sveltiacms.app/docs/fields/file#max) option takes precedence if set. |
+| `toolbar` | — | Which toolbar buttons to show, e.g. `{ showLogoutButton: false }`. |
+| `loginViaSSO` | — | Whether to start signing in with single sign-on (SSO) right away. |
+| `widgetImagekitId` | — | The ImageKit ID of the account to open, for users who belong to more than one. When it’s set, users can’t switch to another account in the widget. |
 
-  Defaults to the root folder of the media library. The widget offers no way to upload files in a `searchQuery` or `fileType` view, which is a search, so use `folderPath` instead if users need to upload.
-- `multiple`: Whether to allow selecting multiple files. The field’s [`multiple`](https://sveltiacms.app/docs/fields/file#multiple) option takes precedence.
-- `maxFiles`: The maximum number of files that can be selected at once. The field’s [`max`](https://sveltiacms.app/docs/fields/file#max) option takes precedence if set. Defaults to `20`.
-- `toolbar`: Which toolbar buttons to show, e.g. `{ showLogoutButton: false }`.
-- `loginViaSSO`: Whether to start signing in with single sign-on (SSO) right away.
-- `widgetImagekitId`: The ImageKit ID of the account to open, for users who belong to more than one. When it’s set, users can’t switch to another account in the widget.
+The `initialView` option takes one of these keys:
+
+- `folderPath`: a folder, e.g. `/blog`
+- `searchQuery`: a search
+- `fileId`: a single file
+- `collection`: a media collection, e.g. `{ id: YOUR_COLLECTION_ID }`
+- `fileType`: a type of file, one of `images`, `videos`, `cssJs` or `others`
+
+The widget offers no way to upload files in a `searchQuery` or `fileType` view, which is a search, so use `folderPath` instead if users need to upload.
 
 Here is an example that opens the `/blog` folder and signs in with SSO:
 
@@ -993,14 +1187,14 @@ With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin ca
 
 #### Configuration Properties
 
-| Property | Required | Description |
+| Property | Default | Description |
 | --- | --- | --- |
-| `account_name` | Yes | The storage account name. Used to construct the Blob service endpoint, `https://{account_name}.blob.core.windows.net`. Not required if `endpoint` is given. |
-| `container` | Yes | The blob container name. |
-| `public_url` | No | Public URL for asset downloads. Required unless the container allows anonymous read access, because the URL stored in your entries can’t contain the SAS token. |
-| `prefix` | No | Path prefix within the container, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media#entry-based-folders). |
-| `endpoint` | No | Custom Blob service endpoint, including the account path where applicable, e.g. the [Azurite emulator](https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azurite) URL `http://127.0.0.1:10000/devstoreaccount1`. Overrides `account_name`. It must use HTTPS unless it’s on the local computer (`localhost` or a subdomain of it, `127.0.0.1` or `[::1]`), so the SAS token is never sent unencrypted. |
-| `label` | No | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media#custom-storage-name). |
+| `account_name` | Required | The storage account name. Used to construct the Blob service endpoint, `https://{account_name}.blob.core.windows.net`. Not required if `endpoint` is given. |
+| `container` | Required | The blob container name. |
+| `public_url` | — | Public URL for asset downloads. Required unless the container allows anonymous read access, because the URL stored in your entries can’t contain the SAS token. |
+| `prefix` | — | Path prefix within the container, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/external#entry-based-folders). |
+| `endpoint` | — | Custom Blob service endpoint, including the account path where applicable, e.g. the [Azurite emulator](https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azurite) URL `http://127.0.0.1:10000/devstoreaccount1`. Overrides `account_name`. It must use HTTPS unless it’s on the local computer (`localhost` or a subdomain of it, `127.0.0.1` or `[::1]`), so the SAS token is never sent unencrypted. |
+| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/external#custom-storage-name). |
 
 ### Content Security Policy
 
@@ -1039,7 +1233,7 @@ When uploading media, files are stored in the container as block blobs, and the 
 
 Azure Blob Storage also appears under **External Locations** in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library). There, users can browse, search, sort and filter the blobs in your container, and upload, rename, replace, download or delete them without leaving the CMS. Deleting requires a SAS token with the Delete permission. So does renaming, which copies the blob to the new name and then deletes the original.
 
-The blobs are browsed [folder by folder](https://sveltiacms.app/docs/ui/asset-library#folders-on-external-locations) by their virtual directories:
+The blobs are browsed [folder by folder](https://sveltiacms.app/docs/ui/asset-library/folders#folders-on-external-locations) by their virtual directories:
 
 - Subfolders are listed ahead of the blobs.
 - Uploads go to the folder being viewed.
@@ -1076,7 +1270,7 @@ More providers, including paid stock photo services, may be added in future rele
 
 #### Non-hotlinking Providers
 
-Pexels and Pixabay don’t allow hotlinking, so they need the [internal media storage](https://sveltiacms.app/docs/media/internal). They are disabled if the internal media storage is disabled because the configuration lacks the [`media_folder` option](https://sveltiacms.app/docs/media/internal#media-folder). They are also hidden for a field where the internal media storage is [disabled](https://sveltiacms.app/docs/media/internal#disabling-internal-media-storage-for-a-field) with `media_libraries.default: false`.
+Pexels and Pixabay don’t allow hotlinking, so they need the [internal media storage](https://sveltiacms.app/docs/media/internal). They are disabled if the internal media storage is disabled because the configuration lacks the [`media_folder` option](https://sveltiacms.app/docs/media/internal#media-folder). They are also hidden for a field where the internal media storage is [disabled](https://sveltiacms.app/docs/media/internal/folders#disabling-internal-media-storage-for-a-field) with `media_libraries.default: false`.
 
 ### Requirements
 

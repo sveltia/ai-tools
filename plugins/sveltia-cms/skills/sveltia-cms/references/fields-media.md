@@ -30,7 +30,7 @@ The following properties are available:
 | `credit`       | Credit, which can contain links in HTML                                                                                   | Asset metadata or a [stock photo](https://sveltiacms.app/docs/integrations/stock-photos#photo-credits) |
 | `width`        | Width in pixels                                                                                                           | The image file                                                                   |
 | `height`       | Height in pixels                                                                                                          | The image file                                                                   |
-| `focus`        | [Focal point](https://sveltiacms.app/docs/media/internal#image-focal-point), as an object with `x` and `y` percentages from the top left corner | Asset metadata                                                                   |
+| `focus`        | [Focal point](https://sveltiacms.app/docs/media/internal/metadata#image-focal-point), as an object with `x` and `y` percentages from the top left corner | Asset metadata                                                                   |
 | `created_date` | Date and time the photo was taken                                                                                         | The Exif data of the file                                                        |
 | `latitude`     | Latitude of where the photo was taken, in decimal degrees                                                                 | The Exif data of the file                                                        |
 | `longitude`    | Longitude of where the photo was taken, in decimal degrees                                                                | The Exif data of the file                                                        |
@@ -39,7 +39,7 @@ Asset metadata is only available when the [`metadata` option](https://sveltiacms
 
 **Location Privacy**
 
-Many phones save the exact location in each photo. If you list `latitude` and `longitude`, it’s saved in the entry, even if the Exif data is removed from the image itself by [optimization](https://sveltiacms.app/docs/media#image-optimization). Anyone who can see your repository or site data may then find out where a photo was taken, such as someone’s home. Only list these properties if you need them.
+Many phones save the exact location in each photo. If you list `latitude` and `longitude`, it’s saved in the entry, even if the Exif data is removed from the image itself by [optimization](https://sveltiacms.app/docs/media/features#image-optimization). Anyone who can see your repository or site data may then find out where a photo was taken, such as someone’s home. Only list these properties if you need them.
 
 #### Selecting an Image
 
@@ -48,7 +48,7 @@ When an image is selected, its properties are filled in as follows:
 - The size, focal point, date and coordinates always follow the new image. A value that isn’t known is cleared.
 - Text is filled in if the input is empty, or still has the text that came with the previous image. Text the user has written is never replaced.
 
-The focal point is set by clicking the image, the same way as in the [Edit Metadata dialog](https://sveltiacms.app/docs/media/internal#image-focal-point). It’s saved with the entry and doesn’t change the asset’s own metadata, so the same image can have a different focal point in each entry. The center is saved as `null`.
+The focal point is set by clicking the image, the same way as in the [Edit Metadata dialog](https://sveltiacms.app/docs/media/internal/metadata#image-focal-point). It’s saved with the entry and doesn’t change the asset’s own metadata, so the same image can have a different focal point in each entry. The center is saved as `null`.
 
 For an image on an external location, the size is filled in if the image can be loaded, but the date and coordinates are not.
 
@@ -118,7 +118,7 @@ Nothing is sent to the AI service until a user clicks the button. The user needs
 
 When an image file is edited or replaced, the entries using it are updated in the same commit:
 
-- **Edited in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library#editing-images)**: The size is updated, and the focal point stays over the same spot.
+- **Edited in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library/managing#editing-images)**: The size is updated, and the focal point stays over the same spot.
 - **Replaced in the Asset Library or the Content Editor**: The size is updated, and so are the date and coordinates if the new file has them. The focal point is kept, unless it came from metadata the user chose to clear.
 
 Text is left alone in both cases. Only the properties an entry already has are updated, so nothing is added to entries saved before you listed a property.
@@ -154,16 +154,18 @@ In addition to the [options of the File field](https://sveltiacms.app/docs/field
 
 The [properties](#image-properties) to save along with the image. Each item is either the name of a property or an object with the following options:
 
-- `name` (required): The key the property is saved under, e.g. `url`.
-- `property`: The property to save, e.g. `src`. It can be omitted if `name` is a property name.
-- `label`: The label of the input. The default is the localized property name.
-- `hint`: A help message displayed below the input.
-- `required`: Whether the property has to be filled in once an image is selected. The default is `false`.
-- `readonly`: Whether to prevent users from editing the property. It’s still filled in when an image is selected. The default is `false`.
-- `use_ai`: Whether to show a button that [generates the property with AI](#generating-properties-with-ai). It’s for `alt`, `description` and `focus` only. The button isn’t shown for a read-only property. The default is `false`.
-- `i18n`: The [i18n strategy](https://sveltiacms.app/docs/i18n/options) of the property. See [Localization](#localization) for the default.
-- `pattern`: The validation format of a text property, as an array of a regular expression and an error message.
-- `format`: The storage format of `created_date`, written in [Day.js tokens](https://day.js.org/docs/en/display/format). The default is the ISO 8601 format.
+| Option | Default | Description |
+| --- | --- | --- |
+| `name` | Required | The key the property is saved under, e.g. `url`. |
+| `property` | — | The property to save, e.g. `src`. It can be omitted if `name` is a property name. |
+| `label` | The localized property name | The label of the input. |
+| `hint` | — | A help message displayed below the input. |
+| `required` | `false` | Whether the property has to be filled in once an image is selected. |
+| `readonly` | `false` | Whether to prevent users from editing the property. It’s still filled in when an image is selected. |
+| `use_ai` | `false` | Whether to show a button that [generates the property with AI](#generating-properties-with-ai). It’s for `alt`, `description` and `focus` only. The button isn’t shown for a read-only property. |
+| `i18n` | See [Localization](#localization) | The [i18n strategy](https://sveltiacms.app/docs/i18n/options) of the property. |
+| `pattern` | — | The validation format of a text property, as an array of a regular expression and an error message. |
+| `format` | ISO 8601 | The storage format of `created_date`, written in [Day.js tokens](https://day.js.org/docs/en/display/format). |
 
 Keep the following in mind:
 
@@ -475,35 +477,46 @@ If you need to limit uploads to images only, consider using the [Image](https://
 
 #### Editor
 
+##### File Selection Dialog
+
 A large upload button is displayed for the File field. When it’s clicked, a file selection dialog with the following features appears:
 
 - Tabs to select files from different sources: field assets, entry assets, file assets, collection assets and global assets (if the [internal media storage](https://sveltiacms.app/docs/media/internal) is enabled).
-- [Subfolders](https://sveltiacms.app/docs/ui/asset-library#subfolders) of a repository folder are listed ahead of its files, and can be opened with a click or the Enter key to browse them, with a breadcrumb leading back. The arrow keys move between the subfolders, like between the files. A file uploaded while browsing a subfolder is saved there. A new folder can be created from the dialog, too.
+- [Subfolders](https://sveltiacms.app/docs/ui/asset-library/folders#subfolders) of a repository folder are listed ahead of its files, and can be opened with a click or the Enter key to browse them, with a breadcrumb leading back. The arrow keys move between the subfolders, like between the files. A file uploaded while browsing a subfolder is saved there. A new folder can be created from the dialog, too.
 - An option to upload new files by dragging and dropping them into the dialog or by selecting them from the file system.
-- An Edit button on each unsaved JPEG, PNG or WebP image to [crop, rotate or resize it](https://sveltiacms.app/docs/ui/asset-library#editing-images) before it’s uploaded. If the image is already attached to the entry, the original is left as it is, because another field may be using it, and an edited copy is added and selected.
+- An Edit button on each unsaved JPEG, PNG or WebP image to [crop, rotate or resize it](https://sveltiacms.app/docs/ui/asset-library/managing#editing-images) before it’s uploaded. If the image is already attached to the entry, the original is left as it is, because another field may be using it, and an edited copy is added and selected.
 - An option to enter a URL to select a file from an external source (if the `choose_url` option is enabled). If the server allows cross-origin requests, the Retrieve if Possible button below the URL field uploads the file to the folder that a dropped file would go to, and selects it.
-- Integration with [external media storage providers](https://sveltiacms.app/docs/media#external-storage) if configured. The dialog can [open on one of them](https://sveltiacms.app/docs/media#storage-opened-first) instead of a repository folder.
+- Integration with [external media storage providers](https://sveltiacms.app/docs/media/external) if configured. The dialog can [open on one of them](https://sveltiacms.app/docs/media#storage-opened-first) instead of a repository folder.
 - Integration with [stock photo providers](https://sveltiacms.app/docs/integrations/stock-photos) for easy selection of free images (for Image fields only).
 - Options to [create a new image](https://sveltiacms.app/docs/ui/image-creation), such as a QR code or a photo, instead of uploading one (for Image fields only).
 - File type filtering based on the `accept` option.
 - A search bar to quickly find existing assets.
 
+##### Multiple Files
+
 If the `multiple` option is enabled, users can select multiple files at once. Uploaded files are displayed as a list with options to remove or replace each file.
 
-Files in a multiple File or Image field can be reordered using the drag handle to the left of each one. With the handle focused, the Up and Down arrow keys move a file one position, while Home and End send it to the start or end of the list.
+Reordering:
 
-On a touch screen, Move Up and Move Down buttons are shown in place of the handle, because drag and drop requires a mouse.
+- **Mouse:** Drag a file by the handle to the left of it.
+- **Keyboard:** With the handle focused, the Up and Down arrow keys move a file one position, while Home and End send it to the start or end of the list.
+- **Touch screen:** Move Up and Move Down buttons are shown in place of the handle, because drag and drop requires a mouse.
+- **Menu:** When there are 3 or more files, a menu next to the handle or buttons offers Move to Top, Move to Bottom and Move to…. The last one asks for the position to move the file to.
 
-When there are 3 or more files, a menu next to the handle or buttons offers Move to Top, Move to Bottom and Move to…. The last one asks for the position to move the file to.
+This applies to multiple Image fields as well.
+
+##### Pasting and Dropping
 
 Users can paste an image from the clipboard directly into a File or Image field by clicking the Paste button or using the keyboard shortcut (Ctrl+V or Cmd+V). This works on both desktop and mobile devices.
 
 On desktop, users can drag and drop file(s) directly onto the field to attach them without opening the file selection dialog. This is only possible when exactly one location can store them, so it’s clear where they go:
 
 - the [internal media storage](https://sveltiacms.app/docs/media/internal), or
-- a single [external storage provider](https://sveltiacms.app/docs/media#external-storage) that supports uploads.
+- a single [external storage provider](https://sveltiacms.app/docs/media/external) that supports uploads.
 
 A provider that only takes files through its own widget, like [Cloudinary](https://sveltiacms.app/docs/media/cloudinary), doesn’t count. With more than one location, upload the files from the dialog instead. If the provider needs credentials the user hasn’t entered yet, the dialog asks for them, and the dropped files are uploaded once they’re entered.
+
+##### Previews and Renaming
 
 Unsaved files can be renamed.
 
@@ -522,9 +535,9 @@ With the [`select_folder`](#select-folder) option, the field takes a folder inst
 
 Only repository folders with a fixed path can be browsed. The following aren’t available:
 
-- [entry-relative folders](https://sveltiacms.app/docs/media/internal#using-entry-relative-folders)
+- [entry-relative folders](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders)
 - folders whose path contains a template tag such as `{{slug}}`
-- [external media storage providers](https://sveltiacms.app/docs/media#external-storage)
+- [external media storage providers](https://sveltiacms.app/docs/media/external)
 - the URL input
 
 Files can’t be uploaded, dropped or pasted in this dialog.
@@ -543,7 +556,7 @@ A string representing the URL or path to a file, or the public path to a folder 
 
 If the `required` option is set to `false` and the field is left empty, the value will be an empty string or an empty array, depending on whether `multiple` is enabled.
 
-By default, Sveltia CMS does not slugify uploaded filenames. If your site generator expects hyphenated filenames, you can enable the [`slugify_filename`](https://sveltiacms.app/docs/media#slugification-of-filenames) media storage option. To rename uploaded files automatically, for example after the entry slug, use the [`filename_template`](https://sveltiacms.app/docs/media#renaming-uploaded-files) option.
+By default, Sveltia CMS does not slugify uploaded filenames. If your site generator expects hyphenated filenames, you can enable the [`slugify_filename`](https://sveltiacms.app/docs/media/features#slugification-of-filenames) media storage option. To rename uploaded files automatically, for example after the entry slug, use the [`filename_template`](https://sveltiacms.app/docs/media/features#renaming-uploaded-files) option.
 
 ### Data Validation
 
@@ -623,7 +636,7 @@ Whether to select a folder instead of a file. The public path of the selected fo
 
 A comma-separated list of allowed file types ([MIME types](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types/Common_types) or file extensions) for upload. For example, to allow only PDF files, set this option to `application/pdf` or `.pdf`. To allow only image files, set it to `image/*`. If not specified, all file types are allowed. See the [`accept` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/accept) documentation on MDN for more details.
 
-The Image field only accepts AVIF, GIF, JPEG, PNG, WebP or SVG images by default. Other image formats like BMP, HEIC, JPEG XL, PSD and TIFF are excluded, with one exception: HEIC photos are accepted when [HEIC conversion](https://sveltiacms.app/docs/media#heic-photos) is enabled as part of image optimization. The File field has no default restriction.
+The Image field only accepts AVIF, GIF, JPEG, PNG, WebP or SVG images by default. Other image formats like BMP, HEIC, JPEG XL, PSD and TIFF are excluded, with one exception: HEIC photos are accepted when [HEIC conversion](https://sveltiacms.app/docs/media/features#heic-photos) is enabled as part of image optimization. The File field has no default restriction.
 
 ##### `media_library`
 
@@ -645,23 +658,23 @@ Field-level [media storage provider](https://sveltiacms.app/docs/media#configura
 
 Each provider’s settings, including those of the internal media storage (`default`), are merged over the same provider’s top-level settings. A nested object such as `config` is merged too, key by key, so you only need to set the options that differ. However, the merge is only one level deep, and the shared `all` options are merged shallowly. A `transformations` map set here therefore replaces the top-level one as a whole. Providers not defined here fall back to the top-level configuration.
 
-This option can also be used to [disable the internal media storage for the field](https://sveltiacms.app/docs/media/internal#disabling-internal-media-storage-for-a-field) by setting the `default` library to `false`. See the field-level configuration sections of each provider, such as [Cloudinary](https://sveltiacms.app/docs/media/cloudinary#field-level-configuration) and [Uploadcare](https://sveltiacms.app/docs/media/uploadcare#field-level-configuration), for examples.
+This option can also be used to [disable the internal media storage for the field](https://sveltiacms.app/docs/media/internal/folders#disabling-internal-media-storage-for-a-field) by setting the `default` library to `false`. See the field-level configuration sections of each provider, such as [Cloudinary](https://sveltiacms.app/docs/media/cloudinary#field-level-configuration) and [Uploadcare](https://sveltiacms.app/docs/media/uploadcare#field-level-configuration), for examples.
 
-With a cloud storage provider, the `prefix` option set here can contain template tags to keep the files of each entry in a folder of their own. See [Entry-Based Folders](https://sveltiacms.app/docs/media#entry-based-folders).
+With a cloud storage provider, the `prefix` option set here can contain template tags to keep the files of each entry in a folder of their own. See [Entry-Based Folders](https://sveltiacms.app/docs/media/external#entry-based-folders).
 
 ##### `media_folder`
 
 - **Type**: `string`
 - **Default**: `undefined`
 
-The folder in the repository where files uploaded to this field will be stored, overriding the top-level and collection-level `media_folder` options. Must start with a slash (`/`) to indicate an absolute path from the root of the repository, or be an empty string or subfolder name to use entry-relative paths. See the [field-level configuration](https://sveltiacms.app/docs/media/internal#field-level-configuration) of the internal media storage for details and examples.
+The folder in the repository where files uploaded to this field will be stored, overriding the top-level and collection-level `media_folder` options. Must start with a slash (`/`) to indicate an absolute path from the root of the repository, or be an empty string or subfolder name to use entry-relative paths. See the [field-level configuration](https://sveltiacms.app/docs/media/internal/folders#field-level-configuration) of the internal media storage for details and examples.
 
 ##### `public_folder`
 
 - **Type**: `string`
 - **Default**: `undefined`
 
-The public URL path that corresponds to the field-level `media_folder` option, overriding the top-level and collection-level `public_folder` options. If not specified, it defaults to the value of the field-level `media_folder`. See the [field-level configuration](https://sveltiacms.app/docs/media/internal#field-level-configuration) of the internal media storage for details and examples.
+The public URL path that corresponds to the field-level `media_folder` option, overriding the top-level and collection-level `public_folder` options. If not specified, it defaults to the value of the field-level `media_folder`. See the [field-level configuration](https://sveltiacms.app/docs/media/internal/folders#field-level-configuration) of the internal media storage for details and examples.
 
 ### Examples
 

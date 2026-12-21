@@ -279,9 +279,13 @@ CMS.init({ config });
 
 #### Parameters
 
-- `config` (optional): An object that can contain any of the configuration options available in the `config.yml` file. If provided, how it’s used depends on the `load_config_file` option:
-  - If `load_config_file` is `true` or omitted, this configuration is merged with the one loaded from `config.yml`, and its options take precedence over the file’s. The exception is arrays such as `collections`, which are concatenated rather than replaced, so an item can be added but not replaced.
-  - If `load_config_file` is `false`, this configuration is used directly as a complete configuration.
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `config` | object | — | An object that can contain any of the configuration options available in the `config.yml` file. How it’s used depends on the `load_config_file` option. See below. |
+
+If `load_config_file` is `true` or omitted, the `config` object is merged with the one loaded from `config.yml`, and its options take precedence over the file’s. The exception is arrays such as `collections`, which are concatenated rather than replaced, so an item can be added but not replaced.
+
+If `load_config_file` is `false`, the `config` object is used directly as a complete configuration.
 
 #### Return Value
 
@@ -435,8 +439,10 @@ Multiple event listeners can be registered for the same event, and they will be 
 
 #### Parameters
 
-- `name` (string): The name of the event to listen for. See the [Supported Events](#supported-events) section for a list of available events.
-- `handler` (function): A callback function that will be executed when the event is triggered. See the [Event Handler](#event-handler) section for details on the parameters passed to the handler.
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | string | Required | The name of the event to listen for. See the [Supported Events](#supported-events) section for a list of available events. |
+| `handler` | function | Required | A callback function that will be executed when the event is triggered. See the [Event Handler](#event-handler) section for details on the parameters passed to the handler. |
 
 <!-- Decap CMS probably doesn’t support multiple listeners -->
 
@@ -458,23 +464,28 @@ Additionally, the following events are available when using [Editorial Workflow]
 
 The handler function receives an object with the following properties:
 
-- `author`: The author object that contains the `login` (login name) and `name` (display name) of the user who triggered the event. Both are always strings. A value that isn’t available is an empty string, such as with the [local development workflow](https://sveltiacms.app/docs/workflows/local), which doesn’t track user information.
-- `entry`: The entry object serialized to an [Immutable Map](https://immutable-js.com/docs/v5/Map/). It contains the following properties:
-  ```js
-  {
-    data: { ... }, // Default locale data
-    i18n: {
-      [locale]: {
-        data: { ... } // Non-default locale data
-      }
-    },
-    slug, // Entry slug
-    path, // Entry path
-    newRecord, // Boolean indicating if it's a new entry
-    collection, // Collection name, or `_singletons` for a singleton
-    mediaFiles, // Array of associated media files
-  }
-  ```
+| Property | Type | Description |
+| --- | --- | --- |
+| `author` | object | The author object that contains the `login` (login name) and `name` (display name) of the user who triggered the event. Both are always strings. A value that isn’t available is an empty string, such as with the [local development workflow](https://sveltiacms.app/docs/workflows/local), which doesn’t track user information. |
+| `entry` | Immutable Map | The entry object serialized to an [Immutable Map](https://immutable-js.com/docs/v5/Map/). See below for its properties. |
+
+The `entry` object contains the following properties:
+
+```js
+{
+  data: { ... }, // Default locale data
+  i18n: {
+    [locale]: {
+      data: { ... } // Non-default locale data
+    }
+  },
+  slug, // Entry slug
+  path, // Entry path
+  newRecord, // Boolean indicating if it's a new entry
+  collection, // Collection name, or `_singletons` for a singleton
+  mediaFiles, // Array of associated media files
+}
+```
 
 <!-- any other properties? -->
 
@@ -528,12 +539,14 @@ The [`getIn`](<https://immutable-js.com/docs/v5/Map/#getIn()>) and [`setIn`](<ht
 
 The `mediaFiles` property of the entry object lists the assets referenced by the entry’s [Image](https://sveltiacms.app/docs/fields/image) and [File](https://sveltiacms.app/docs/fields/file) fields. Only assets stored in a [collection-level or field-level media folder](https://sveltiacms.app/docs/media/internal) are listed. Assets in the global media folder aren’t included. Each item has the following properties:
 
-- `id`: The Git object ID (SHA-1 hash) of the file.
-- `name`: The filename.
-- `path`: The file path, relative to the repository root.
-- `size`: The file size in bytes.
-- `url` and `displayURL`: A temporary [blob URL](https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static) for the file, or `undefined` if it hasn’t been loaded into the browser yet.
-- `file`: The [`File`](https://developer.mozilla.org/en-US/docs/Web/API/File) object. It’s only set for newly uploaded files that haven’t been saved yet, so you can inspect what’s about to be committed.
+| Property | Type | Description |
+| --- | --- | --- |
+| `id` | string | The Git object ID (SHA-1 hash) of the file. |
+| `name` | string | The filename. |
+| `path` | string | The file path, relative to the repository root. |
+| `size` | number | The file size in bytes. |
+| `url`, `displayURL` | string | A temporary [blob URL](https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static) for the file, or `undefined` if it hasn’t been loaded into the browser yet. |
+| `file` | File | The [`File`](https://developer.mozilla.org/en-US/docs/Web/API/File) object. It’s only set for newly uploaded files that haven’t been saved yet, so you can inspect what’s about to be committed. |
 
 The following example demonstrates how to register a pre-save hook that lists the media files associated with the entry and warns about large uploads.
 
@@ -593,11 +606,18 @@ CMS.registerCustomFormat(name, extension, { fromFile, toFile });
 
 #### Parameters
 
-- `name` (string): A unique name for the custom format. This name will be used to reference the format in collection configurations. A custom format with the same name as a built-in one, such as `json`, takes precedence over the built-in format. Registering a format with the same name again replaces the previous one.
-- `extension` (string): The file extension associated with this format, without a leading dot (e.g. `json5`, `yaml`, `toml`).
-- `fromFile` (function): A parser function that takes a string (the content of the file, trimmed and with line breaks normalized to `\n`) and returns a JavaScript object.
-- `toFile` (function): A formatter function that takes a JavaScript object and returns a string (the content to be saved to the file). The output is trimmed and a trailing line break is added. The function also receives a context object as the second argument, which has the following property:
-  - `serialize` (function): An async function that takes a JavaScript object and returns the content the built-in formatter would save, with the same options, such as the front matter delimiters, field comments and [output options](https://sveltiacms.app/docs/data-output#controlling-data-output). The given object is left unchanged. It’s only available when the format name is a built-in one, such as `yaml` or `yaml-frontmatter`. Otherwise, it throws an error. See [Post-Processing Built-In Output](#post-processing-built-in-output) for an example.
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | string | Required | A unique name for the custom format. This name will be used to reference the format in collection configurations. A custom format with the same name as a built-in one, such as `json`, takes precedence over the built-in format. Registering a format with the same name again replaces the previous one. |
+| `extension` | string | Required | The file extension associated with this format, without a leading dot (e.g. `json5`, `yaml`, `toml`). |
+| `fromFile` | function | — | A parser function that takes a string (the content of the file, trimmed and with line breaks normalized to `\n`) and returns a JavaScript object. |
+| `toFile` | function | — | A formatter function that takes a JavaScript object and returns a string (the content to be saved to the file). The output is trimmed and a trailing line break is added. The function also receives a context object as the second argument. See below. |
+
+The context object has the following property:
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `serialize` | function | An async function that takes a JavaScript object and returns the content the built-in formatter would save, with the same options, such as the front matter delimiters, field comments and [output options](https://sveltiacms.app/docs/data-output#controlling-data-output). The given object is left unchanged. It’s only available when the format name is a built-in one, such as `yaml` or `yaml-frontmatter`. Otherwise, it throws an error. See [Post-Processing Built-In Output](#post-processing-built-in-output) for an example. |
 
 You can omit either `fromFile` or `toFile` if you only need to customize one direction (parsing or formatting). You must provide at least one of the two functions, or an error is thrown.
 
@@ -1016,8 +1036,10 @@ CMS.registerStringTransformation(name, transform);
 
 #### Parameters
 
-- `name` (string): The name of the transformation, used in template tags like `{{title | name}}`. It can contain letters, digits and underscores, and cannot start with a digit. The names of the built-in transformations, such as `upper` and `default`, are reserved and cannot be used. Registering a transformation with the same name again replaces the previous one.
-- `transform` (function): A function that transforms a value. See below for details.
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | string | Required | The name of the transformation, used in template tags like `{{title \| name}}`. It can contain letters, digits and underscores, and cannot start with a digit. The names of the built-in transformations, such as `upper` and `default`, are reserved and cannot be used. Registering a transformation with the same name again replaces the previous one. |
+| `transform` | function | Required | A function that transforms a value. See below for details. |
 
 An error is thrown if the name is invalid or reserved, or if `transform` is not a function.
 
@@ -1031,9 +1053,11 @@ const transform = (value, { args, locale }) => {
 };
 ```
 
-- `value`: The value of the template tag, or the output of the previous transformation if transformations are chained. It’s usually the field’s display value, such as the label of a selected option in a [Select](https://sveltiacms.app/docs/fields/select) or [Relation](https://sveltiacms.app/docs/fields/relation) field. It’s not always a string, though: a [Boolean](https://sveltiacms.app/docs/fields/boolean) field value may come as a boolean, and a missing value as `undefined`. Convert it with `String(value)` if you need a string.
-- `args`: An array of the arguments given to the transformation in the template tag. A quoted argument comes as a string, and an unquoted one as a number. For example, `{{title | pad(10, '-')}}` gives `[10, '-']`. The array is empty if no arguments are given.
-- `locale`: The locale code of the entry content being processed, such as `en` or `ja`. It’s useful for locale-aware formatting. It’s `undefined` if [internationalization](https://sveltiacms.app/docs/i18n) is not enabled for the collection.
+| Argument | Type | Description |
+| --- | --- | --- |
+| `value` | any | The value of the template tag, or the output of the previous transformation if transformations are chained. It’s usually the field’s display value, such as the label of a selected option in a [Select](https://sveltiacms.app/docs/fields/select) or [Relation](https://sveltiacms.app/docs/fields/relation) field. It’s not always a string, though: a [Boolean](https://sveltiacms.app/docs/fields/boolean) field value may come as a boolean, and a missing value as `undefined`. Convert it with `String(value)` if you need a string. |
+| `args` | array | An array of the arguments given to the transformation in the template tag. A quoted argument comes as a string, and an unquoted one as a number. For example, `{{title \| pad(10, '-')}}` gives `[10, '-']`. The array is empty if no arguments are given. |
+| `locale` | string | The locale code of the entry content being processed, such as `en` or `ja`. It’s useful for locale-aware formatting. It’s `undefined` if [internationalization](https://sveltiacms.app/docs/i18n) is not enabled for the collection. |
 
 The function must return the result synchronously. Async functions are not supported. A return value other than a string is converted to a string, with `null` and `undefined` resulting in an empty string.
 
@@ -1174,13 +1198,20 @@ CMS.registerCustomPage(definition);
 
 #### Parameters
 
-- `definition` (object, required): The page definition, with the following properties:
-  - `id` (string, required): A unique identifier for the page, consisting of alphanumeric characters, hyphens and underscores. The page is opened at `#/pages/{id}`, so you can link to it directly. Registering a page with the same ID again replaces the previous one in place.
-  - `label` (string, required): The label of the page, displayed as the page title and as the tooltip of the page’s button.
-  - `icon` (string, optional): The name of a [Material Symbols](https://fontsource.org/fonts/material-symbols-outlined/glyphs) icon displayed on the page’s button, e.g. `monitoring`. Defaults to `extension`.
-  - `component` (React component): A [React component](https://sveltiacms.app/docs/api#writing-react-components) rendering the page content. The component receives no props. You can write it with [HTM](https://sveltiacms.app/docs/api#using-htm), JSX or `h()` calls.
-  - `url` (string): The URL of a web page to show. A relative URL is resolved against the current page URL. Only `http` and `https` URLs are supported.
-  - `newTab` (boolean, optional): Whether to open the `url` in a new browser tab instead of embedding it in the CMS. Defaults to `false`. Can only be used with `url`.
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `definition` | object | Required | The page definition, with the properties below. |
+
+The `definition` object has the following properties:
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | string | Required | A unique identifier for the page, consisting of alphanumeric characters, hyphens and underscores. The page is opened at `#/pages/{id}`, so you can link to it directly. Registering a page with the same ID again replaces the previous one in place. |
+| `label` | string | Required | The label of the page, displayed as the page title and as the tooltip of the page’s button. |
+| `icon` | string | `extension` | The name of a [Material Symbols](https://fontsource.org/fonts/material-symbols-outlined/glyphs) icon displayed on the page’s button, e.g. `monitoring`. |
+| `component` | React component | — | A [React component](https://sveltiacms.app/docs/api#writing-react-components) rendering the page content. The component receives no props. You can write it with [HTM](https://sveltiacms.app/docs/api#using-htm), JSX or `h()` calls. |
+| `url` | string | — | The URL of a web page to show. A relative URL is resolved against the current page URL. Only `http` and `https` URLs are supported. |
+| `newTab` | boolean | `false` | Whether to open the `url` in a new browser tab instead of embedding it in the CMS. Can only be used with `url`. |
 
 Either `component` or `url` must be given, but not both. An invalid definition throws a `TypeError`.
 
