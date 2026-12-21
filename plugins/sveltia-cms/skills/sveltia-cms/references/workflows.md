@@ -359,6 +359,26 @@ on:
     types: [sveltia-cms-publish]
 ```
 
+A `repository_dispatch` event always runs the workflow on the default branch. With the [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) option, the branch open in the CMS is also sent as `github.event.client_payload.branch`, so the workflow can check it out:
+
+```yaml
+steps:
+  - uses: actions/checkout@v4
+    with:
+      ref: ${{ github.event.client_payload.branch || github.ref }}
+```
+
+A branch name can contain characters that a shell treats specially, such as `$(…)` or `;`. Don’t put `github.event.client_payload.branch` straight into a `run` script. Pass it through an environment variable and quote it:
+
+```yaml
+steps:
+  - run: echo "Building $BRANCH"
+    env:
+      BRANCH: ${{ github.event.client_payload.branch }}
+```
+
+With GitLab CI/CD, the pipeline is created on the open branch. A [deploy hook](#other-ci-cd-providers), on the other hand, always builds the branch its provider is set up for, so the CMS doesn’t call it while another branch is open. Publish Changes is then only available with GitHub Actions and GitLab CI/CD.
+
 ##### GitLab CI/CD
 
 Without any configuration, Publish Changes will [create a new pipeline](https://docs.gitlab.com/api/pipelines/#create-a-new-pipeline) on the configured branch with the signed-in user’s access token. A pipeline created this way runs even when the latest commit has the `[skip ci]` prefix, so there’s no deploy hook URL to set up.

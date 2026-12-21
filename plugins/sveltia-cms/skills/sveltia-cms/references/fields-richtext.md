@@ -46,7 +46,7 @@ With the `html` [format](#format), both the floating link editor and the dialog 
 
 When you add or edit a link, the URL field suggests the pages of your site, so you can link to an entry without looking up its path. This also works in the `raw` mode, except with the `html` [format](#format).
 
-Suggestions are on by default, with no option needed. They’re available once at least one collection, collection file or singleton has the [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) option, which tells the CMS where its entries live on the site.
+Suggestions are on by default, with no option needed. They’re available once at least one collection, collection file or singleton has the [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) option, which tells the CMS where its entries live on the site, or the [`link_path`](#customizing-the-link-path) option, which does the same for links only.
 
 Type a few words of a page’s title or path to list the matching pages, then pick one with the arrow keys and Enter, or with a click. Its path is filled in for you.
 
@@ -56,10 +56,10 @@ Any other URL can still be entered. If what you want to enter happens to match a
 
 Keep the following in mind:
 
-- By default, the link is the path filled from `preview_path`, with a leading slash, like `/blog/hello-world`. It doesn’t include anything from `site_url`, so if your site is served from a subfolder, your framework has to add the subfolder to the link.
+- By default, the link is the path filled from `preview_path`, with a leading slash, like `/blog/hello-world`. With [`link_path`](#customizing-the-link-path), it’s the path filled from that option as it is. It doesn’t include anything from `site_url`, so if your site is served from a subfolder, your framework has to add the subfolder to the link.
 - In a multilingual entry, the links lead to the pages in the language you’re editing. If a page isn’t available in that language, the link leads to the one in the default language.
 - In the dialog, picking a page also fills in the link text with its title, unless you’ve entered your own.
-- Entries that haven’t been published yet aren’t listed. Neither are entries in a [hidden collection](https://sveltiacms.app/docs/collections/entries/operations#hiding-the-collection), nor those whose `preview_path` can’t be filled in, e.g. because the date is empty, unless you’re [linking to source files](#linking-to-source-files).
+- Entries that haven’t been published yet aren’t listed. Neither are entries in a [hidden collection](https://sveltiacms.app/docs/collections/entries/operations#hiding-the-collection), nor those whose path can’t be filled in, e.g. because the date is empty, unless you’re [linking to source files](#linking-to-source-files).
 - Up to 50 pages are listed at once. Type more to narrow them down.
 
 ###### Linking to Source Files
@@ -72,13 +72,28 @@ field_defaults:
     link_format: file
 ```
 
-- As with URLs, only entries in a collection, collection file or singleton with the `preview_path` option are suggested. A Markdown or HTML entry is listed even if its `preview_path` can’t be filled in.
+- As with URLs, only entries in a collection, collection file or singleton with the `link_path` or `preview_path` option are suggested. A Markdown or HTML entry is listed even if its path can’t be filled in.
 - A link to an entry stored in a data file, such as a YAML or JSON file, uses the path on the site. So do all links added while you’re editing such a file, as site generators don’t turn relative links in data into URLs.
 - You can search by title, path on the site or file path.
 - Links aren’t updated when a file is moved or renamed, whether it’s the linked file or the one containing the link.
 - In a new entry, if the collection’s [`path`](https://sveltiacms.app/docs/collections/entries/slugs#file-paths) option uses a field, fill that field in before adding links, as it decides which folder the entry is saved to.
 - A relative link can’t be opened from the link popup or the preview pane in the CMS, as only your site generator can turn it into a URL.
 - Eleventy looks for a path like `./team.md` in its input directory before the folder of the current file, so a file of the same name at the top of the input directory takes precedence.
+
+###### Customizing the Link Path
+
+Link suggestions use the `preview_path` of each collection. If your site resolves links differently, e.g. a Hugo site that adds the locale by itself, set the `link_path` option on the collection, collection file or singleton instead. It takes the same tags as `preview_path`, and the result is used as written, with no leading slash added. Other features, such as preview links and redirects, still use `preview_path`.
+
+```yaml
+collections:
+  - name: posts
+    folder: content/posts
+    preview_path: "{{locale}}/blog/{{slug}}"
+    # Hugo resolves this in the current language
+    link_path: /blog/{{slug}}
+```
+
+A [Zola internal link](https://www.getzola.org/documentation/content/linking/) works too, e.g. `link_path: "@/blog/{{slug}}.md"`.
 
 ##### Pasting and Dropping Images
 

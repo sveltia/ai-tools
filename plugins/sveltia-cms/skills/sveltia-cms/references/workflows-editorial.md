@@ -129,6 +129,7 @@ The object form of the `publish_mode` option fine-tunes the workflow:
 | `type` | `simple` | Publish mode: `simple`, `preview` or `editorial_workflow`. A collection without it inherits the top-level publish mode. |
 | `stages` | `[draft, pending_review, pending_publish]` | [Review stages](#review-stages) an entry moves through. Editorial Workflow only. |
 | `direct_publish` | `false` | Whether an entry can be [saved and published in one go](#direct-publishing), bypassing the review. |
+| `direct_asset_changes` | `false` | Whether the Asset Library commits its [changes to files](#asset-library-changes) straight to the configured branch, bypassing the review. |
 | `allow_incomplete_drafts` | `true` | Whether a draft can be saved with its [required fields](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) left empty. |
 
 ```yaml YAML
@@ -136,6 +137,7 @@ publish_mode:
   type: editorial_workflow
   stages: [draft, pending_publish]
   direct_publish: true
+  direct_asset_changes: false
   allow_incomplete_drafts: false
 ```
 
@@ -144,6 +146,7 @@ publish_mode:
 type = "editorial_workflow"
 stages = ["draft", "pending_publish"]
 direct_publish = true
+direct_asset_changes = false
 allow_incomplete_drafts = false
 ```
 
@@ -153,6 +156,7 @@ allow_incomplete_drafts = false
     "type": "editorial_workflow",
     "stages": ["draft", "pending_publish"],
     "direct_publish": true,
+    "direct_asset_changes": false,
     "allow_incomplete_drafts": false
   }
 }
@@ -164,6 +168,7 @@ allow_incomplete_drafts = false
     type: 'editorial_workflow',
     stages: ['draft', 'pending_publish'],
     direct_publish: true,
+    direct_asset_changes: false,
     allow_incomplete_drafts: false,
   },
 }
@@ -207,6 +212,28 @@ The option isn’t offered:
 - to an [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributor
 - to a user who can’t push to the configured branch or merge the pull request
 
+#### Asset Library Changes
+
+Changes made in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library#asset-upload) are reviewed too, so a file can’t be added to or removed from your site, triggering a build, by accident. That covers uploading and replacing files, deleting them, and editing their [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata). Each change is saved to a pull request of its own, on a branch named `cms/@assets/` followed by a short ID, instead of being committed to the configured branch. A further change to a file that already has a pull request is added to that pull request.
+
+Each pull request has a card on the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial/branches) page, in the column of its status. Drag the card to another column, or use its button to move it to the next [stage](#review-stages), the way you do an entry. The stages are those of the collection whose media folder the files are in, or of the site for the global media folder.
+
+A file waiting for review is also listed in the Asset Library with an **Awaiting Review** section in its details, which says what the pull request does and lists the files it uploads, deletes and edits the metadata of. A deleted file stays in the Asset Library, and on your site, until the deletion is published. Once the files are in the last stage, or `direct_publish` is `true`, a user who can merge pull requests can **Publish** them from either place, which merges the pull request, or **Discard** them, which closes the pull request and deletes the branch. Both ask you to confirm first, and the dialog says what is about to happen.
+
+Publishing merges the whole pull request, so the other changes in it, such as the other files of the same batch, are published with it. Until then, the file can’t be renamed, moved, edited or deleted, and an uploaded file isn’t on your site.
+
+The CMS only merges the pull request if it still holds the files you were shown, so a commit someone pushed to the branch in the meantime has to be reviewed first. A pull request that deletes or changes anything but the files and metadata it shows, such as another file in the repository, is refused and has to be merged on the Git service.
+
+The media folder of a collection follows the publish mode of the collection, and the global media folder follows the top-level one. Set `direct_asset_changes: true` to let the Asset Library commit its changes straight to the configured branch instead, as it does with the [Simple Workflow](https://sveltiacms.app/docs/workflows/simple). The option applies to both Editorial Workflow and [Preview Workflow](https://sveltiacms.app/docs/workflows/preview).
+
+**Limitations**
+
+- Moving and renaming files, and creating, renaming and deleting folders, are still committed straight to the configured branch.
+- Replacing or deleting a file that entries use also rewrites those entries, which can’t be reviewed from the Asset Library yet. The CMS refuses the change rather than commit the entries without review, unless `direct_asset_changes` is `true`.
+- A file waiting for review can’t be picked in an entry until it’s published, and neither can a file whose deletion is waiting. A deletion is refused when it’s published if an entry has come to use the file by then.
+- A file whose deletion or metadata edit is waiting for review can’t be replaced until it’s published or discarded.
+- Files that are waiting for review in different pull requests can’t be replaced in one go. Publish or discard them first.
+
 #### Scheduled Publishing
 
 With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an entry can also be [scheduled to be published](https://sveltiacms.app/docs/additions/scheduling) at a set time, rather than right away. So can a [pending deletion](https://sveltiacms.app/docs/workflows/editorial/publishing#deleting-a-published-entry).
@@ -228,7 +255,7 @@ On GitLab the same applies, with merge requests in place of pull requests. Gitea
 
 Once an entry can be published, the entry editor has a single button for saving and publishing. It reads **Save** (**Save Draft** with Preview Workflow) while there are unsaved changes, as only what’s saved is published, and **Publish** once they’re saved. The other action is listed in its dropdown menu. With [Preview Workflow](https://sveltiacms.app/docs/workflows/preview) and [direct publishing](#direct-publishing), there are two separate buttons instead.
 
-With the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) option, the directory comes after `cms/` in the branch name, e.g. `cms/apps/blog/posts/hello-world`, so the sites of a monorepo keep their branches apart.
+With the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) option, the directory comes after `cms/` in the branch name, e.g. `cms/apps/blog/posts/hello-world`, so the sites of a monorepo keep their branches apart. While a branch other than the configured one is open with the [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) option, the base branch is added before the collection name, e.g. `cms/@staging/posts/hello-world` or `cms/apps/blog/@staging/posts/hello-world`.
 
 **Pull CMS Changes to Your Local Repository**
 
@@ -296,6 +323,14 @@ The editorial workflow keeps each entry’s unpublished work on its own branch w
 A workflow branch is named after the entry, not after the editor. So two people working on the same entry work on the same branch, and anyone with push access can commit to it.
 
 Because of this, the CMS checks the branch before saving, as described below. Publishing checks the pull request first too; see [Checks Before Publishing](https://sveltiacms.app/docs/workflows/editorial/publishing#checks-before-publishing).
+
+#### Someone Else’s Draft
+
+Opening a published entry loads its draft, if it has one, instead of the published version. So anything you save is added to that draft, and publishing the entry publishes all of it. To keep this from being a surprise, a notice at the top of the editor says who has unpublished changes to the entry and when they were last saved. It isn’t shown to the person who started the draft, or for a new entry or a pending deletion.
+
+Click **Compare with Published** in the notice to open the [Revisions dialog](https://sveltiacms.app/docs/ui/content-editor/drafts#comparing-revisions) on the draft, next to the latest published version. The Publish dialog repeats the warning, naming the person whose changes will go live with yours.
+
+The CMS goes by the author of the pull request. It says nothing when the Git host doesn’t tell who that is, or when Sveltia CMS Additions makes its own app the author of the commits.
 
 #### Saving over Other Changes
 
@@ -478,6 +513,12 @@ Source: https://sveltiacms.app/docs/workflows/editorial/branches
 ## Publishing and Deleting Entries
 
 This page describes what has to be true before an entry can be published in the editorial workflow, and how entries are deleted. See the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) page for how to set it up.
+
+### Reviewing Before Publishing
+
+The Publish dialog has a **Compare with Published** button for an entry that already has a published version. It opens the [Revisions dialog](https://sveltiacms.app/docs/ui/content-editor/drafts#comparing-revisions) on the entry’s unpublished changes, next to the latest published version. Each changed field is listed under its label from the editor, with a thumbnail for a changed image, rather than as a line diff of the file. Closing the Revisions dialog returns to the Publish dialog, and nothing is published until you confirm.
+
+The button isn’t shown for an entry that hasn’t been published yet, as there’s nothing to compare it with, or when deleting an entry.
 
 ### Checks Before Publishing
 
@@ -706,7 +747,7 @@ publish_mode = "preview"
 
 Like the other publish modes, `preview` can also be set on a collection, overriding the top-level setting. See [Enabling the Workflow per Collection](https://sveltiacms.app/docs/workflows/editorial#enabling-the-workflow-per-collection).
 
-The object form of the option takes the [`direct_publish`](https://sveltiacms.app/docs/workflows/editorial#direct-publishing) and [`allow_incomplete_drafts`](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) options too. For example, to let editors skip the preview for a quick fix:
+The object form of the option takes the [`direct_publish`](https://sveltiacms.app/docs/workflows/editorial#direct-publishing), [`direct_asset_changes`](https://sveltiacms.app/docs/workflows/editorial#asset-library-changes) and [`allow_incomplete_drafts`](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) options too. For example, to let editors skip the preview for a quick fix:
 
 ```yaml YAML
 publish_mode:

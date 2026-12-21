@@ -526,6 +526,8 @@ Upload multiple assets at once by browsing or dragging and dropping files direct
 
 The CMS prevents the same file from being uploaded twice by comparing file hashes and selecting an existing asset instead.
 
+With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial#asset-library-changes) or Preview Workflow, uploads, deletions and metadata edits are saved to a pull request and have to be published, from the file’s details or the Editorial Workflow page, before they take effect, unless the `direct_asset_changes` option is enabled.
+
 To add an image without having a file, click **New** next to the **Upload** button and [create one](https://sveltiacms.app/docs/ui/image-creation): a QR code, a photo, a screenshot or an AI-generated image.
 
 #### Asset Search
@@ -543,6 +545,7 @@ View comprehensive asset details including:
 - File size and dimensions
 - Commit author and date information, or the modification date of a file in a [local repository](https://sveltiacms.app/docs/workflows/local)
 - A list of entries that use the selected asset
+- For a file with a change waiting for [review](https://sveltiacms.app/docs/workflows/editorial#asset-library-changes), the status of the pull request and what it changes, with buttons to publish or discard it
 - Exif metadata when available, including creation date and GPS coordinates displayed on a map
 - [Asset metadata](https://sveltiacms.app/docs/media/internal#asset-metadata) such as the credit, alternative text, license, tags and the [focal point](https://sveltiacms.app/docs/media/internal/metadata#image-focal-point) of an image, editable with the **Edit Metadata** button when the `metadata` option is enabled
 

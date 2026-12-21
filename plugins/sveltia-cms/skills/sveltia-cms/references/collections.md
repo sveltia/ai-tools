@@ -407,6 +407,7 @@ A file definition within a file collection supports the following options:
 | `editor` | — | Content Editor options for the file, overriding the collection-level options. See [Disabling Previews](https://sveltiacms.app/docs/ui/content-editor/previews#file-level) and [Disabling the Second Pane](https://sveltiacms.app/docs/ui/content-editor/previews#disabling-the-second-pane). |
 | `readonly` | `false` | Set to `true` to make the file read-only, while the other files in the collection stay editable. See [Making Content Read-Only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only). |
 | `preview_path`, `preview_path_date_field` | — | The file’s URL path on the live site. [See below](#preview-path) for details. |
+| `link_path` | — | The path to suggest for the file when a link is added in a [rich text editor](https://sveltiacms.app/docs/fields/richtext#customizing-the-link-path). Defaults to `preview_path`. |
 
 A listed file doesn’t have to exist in the repository. If it’s missing, the Content Editor opens with empty fields (or their default values), and the file is created when the editor saves it.
 

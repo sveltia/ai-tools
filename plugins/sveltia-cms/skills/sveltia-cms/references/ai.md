@@ -60,7 +60,7 @@ The following models are built in:
 
 - Anthropic: [Claude Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2](https://platform.claude.com/docs/en/about-claude/models/overview)
 - DeepSeek: [DeepSeek V4.1 Flash and V4 Pro](https://api-docs.deepseek.com/quick_start/pricing)
-- Google: [Gemini 3.5 Flash-Lite, 3.6 Flash, 3.8 Flash, 4 Hydrogen, 4 Neon and 4 Carbon](https://aistudio.google.com/docs/models)
+- Google: [Gemini 3.5 Flash-Lite, 3.6 Flash, 3.8 Flash, Helium, 4 Neon and 4 Carbon](https://aistudio.google.com/docs/models)
 - Mistral AI: [Mistral Small 4 and Large 4](https://docs.mistral.ai/getting-started/models/models_overview/)
 - OpenAI: [GPT-6 Luna, GPT-6.1 Terra, GPT-6.2 Sol and GPT-6.3 Astra](https://developers.openai.com/api/docs/models)
 
@@ -117,7 +117,7 @@ Alternatively, each user can provide their own API key. However, this is not rec
 
 ### Custom AI Providers
 
-The `ai_providers` option adds AI models that Sveltia CMS doesn’t know about. It follows the format of VS Code’s [`chatLanguageModels.json`](https://code.visualstudio.com/docs/agent-customization/model-providers), so you can copy a model configured for VS Code as is.
+The `ai_providers` option adds AI models that Sveltia CMS doesn’t know about for everyone who uses the CMS. It follows the format of VS Code’s [`chatLanguageModels.json`](https://code.visualstudio.com/docs/agent-customization/model-providers), so you can copy a model configured for VS Code as is. To let each user add their own models instead, see [Adding Your Own Models](#adding-your-own-models).
 
 #### Custom Endpoints
 
@@ -320,6 +320,27 @@ thinking = true
   ],
 }
 ```
+
+### Adding Your Own Models
+
+Users can add models of their own in the AI panel of the Settings dialog, without any change to the CMS configuration. This is useful for an open source project, where each contributor may want to use a different service, or a model served on their own computer by [Ollama](https://ollama.com/) or [LM Studio](https://lmstudio.ai/).
+
+To add a model:
+
+1.  Open the AI panel of the Settings dialog and click **Add Model** in the Your Own Models section.
+1.  Select the provider: a built-in one, a custom endpoint you added earlier or **New Custom Endpoint**.
+1.  For a new custom endpoint, enter a name and the endpoint URL, and optionally the API type and an API key. You can leave the URL empty if you give each model its own. Click **Next**.
+1.  Enter the model ID, and optionally a display name, an endpoint URL and API type for this model only, the maximum output tokens, and whether the model accepts images or thinks before answering. Click **Save**.
+
+The model then appears in the model pickers for translation, image descriptions and the other AI features, just like a model added with the `ai_providers` option. The models, and the API key you entered, are stored in the browser’s local storage only. Use the buttons on each row to edit or delete a model. Deleting the last model of a custom endpoint removes the endpoint and its API key.
+
+A few things to know:
+
+- A model added to a built-in provider, e.g. one released after your version of Sveltia CMS, always uses the provider’s own endpoint, so your API key is never sent anywhere else.
+- A custom endpoint can’t share its name with a built-in provider or a provider in the `ai_providers` option.
+- The API key is tied to the origin of the endpoint. If you change the endpoint URL, the key moves along with it.
+- A request goes straight from the browser to the endpoint, so the server has to allow your CMS origin. For Ollama, set the [`OLLAMA_ORIGINS`](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama) environment variable. If your site uses a [CSP](https://sveltiacms.app/docs/security#setting-up-content-security-policy), allow the endpoint there too. Chrome may also ask for permission before an HTTPS site can reach `localhost`.
+- Options such as `requestHeaders`, `modelOptions` and `supportsReasoningEffort` aren’t available in the form. Add the model with the `ai_providers` option to use them.
 
 Source: https://sveltiacms.app/docs/integrations/ai
 

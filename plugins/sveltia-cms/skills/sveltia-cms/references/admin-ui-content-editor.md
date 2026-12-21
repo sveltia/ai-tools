@@ -173,6 +173,7 @@ The dialog opens on the commit you clicked, compared with the revision before it
 - Turn on **Compare any two revisions** to choose any two with the slider’s two handles: From, the older revision, and To, the newer one.
 - The summary shows each revision’s author, date and full commit message. The revision that matches the saved entry is marked **Current revision**.
 - If you have unsaved changes, they come last, after the newest saved revision, so you can compare your edits with any revision. They’re already in the editor, so there’s nothing to restore.
+- With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the saved draft of an unpublished entry comes last, labeled **Unpublished changes** with the author and date of its pull request, so you can compare it with the published versions. It’s already in the editor too. To open it, use the notice about [someone else’s draft](https://sveltiacms.app/docs/workflows/editorial/branches#someone-elses-draft) or the **Compare with Published** button in the [Publish dialog](https://sveltiacms.app/docs/workflows/editorial/publishing#reviewing-before-publishing), which lets you review a change before it goes live.
 - With [Developer Mode](https://sveltiacms.app/docs/ui#developer-mode) enabled, a button next to the restore button, e.g. **View on GitHub**, opens the commit on the Git provider.
 
 The changes are shown side by side, the older revision on the left and the newer one on the right. Each field is listed under its label, with removed words highlighted in red and added words in green.

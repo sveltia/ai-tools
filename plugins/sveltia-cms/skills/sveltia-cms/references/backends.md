@@ -102,6 +102,71 @@ branch = "develop"
 }
 ```
 
+##### Working on Several Branches
+
+By default, everyone edits the one branch above, so a site with a staging and a production environment would commit to the same branch from both. To let each environment, or each editor, work on its own branch, enable the `other_branches` option. Use `true` to allow any branch, or list the allowed branches. A name can contain `*` as a wildcard that matches any characters, including slashes. The branch set with `branch` is always allowed and remains the default.
+
+Setting `branch` explicitly is recommended. Without it, the repository’s default branch is only detected after you sign in, so opening it by name, e.g. `?branch=main`, counts as working on another branch.
+
+```yaml YAML
+backend:
+  name: github
+  repo: user/repo
+  branch: main
+  other_branches: [staging, "release/*"]
+```
+
+```toml TOML
+[backend]
+name = "github"
+repo = "user/repo"
+branch = "main"
+other_branches = ["staging", "release/*"]
+```
+
+```json JSON
+{
+  "backend": {
+    "name": "github",
+    "repo": "user/repo",
+    "branch": "main",
+    "other_branches": ["staging", "release/*"]
+  }
+}
+```
+
+```js JavaScript
+{
+  backend: {
+    name: "github",
+    repo: "user/repo",
+    branch: "main",
+    other_branches: ["staging", "release/*"],
+  },
+}
+```
+
+The CMS then shows a branch menu in the toolbar, or a Branch section on the Menu page on small screens, listing the allowed branches that exist in the repository. You can also open the CMS on a branch with the `branch` URL parameter, e.g. `/admin/?branch=staging`, so each environment can link to the branch it is built from. Choosing another branch loads the page again, and you stay signed in.
+
+A branch that isn’t allowed is ignored and the configured branch is used instead, with a notice. The CMS doesn’t remember the last branch, so opening `/admin/` without the parameter always starts on the configured one.
+
+While another branch is open, the branch button in the toolbar is highlighted, or a banner names the branch on a small screen, and:
+
+- [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) branches are named after the base branch, e.g. `cms/@staging/posts/hello-world`, and their pull requests target it. The same entry can have a draft on each branch.
+- Draft backups are kept for each branch.
+- The [configuration editor](https://sveltiacms.app/docs/ui/config-editor) is unavailable, because the site serves the configuration of its own deployed branch, not the one being edited.
+- The deployment status of the branch’s latest commit is shown as a preview, not as production.
+- With GitHub Actions and GitLab CI/CD, [Publish Changes](https://sveltiacms.app/docs/deployments#github-actions) runs for the open branch. A [deploy hook](https://sveltiacms.app/docs/deployments#other-ci-cd-providers) isn’t called, as it would build another branch.
+- The link to a published entry points to the branch’s own deploy preview, if the provider reports one, not to the live site.
+
+##### Limitations
+
+- The option isn’t available with [Open Authoring](https://sveltiacms.app/docs/workflows/open) or the local and test backends.
+- The configuration always comes from the site, so only the content depends on the branch. A [private configuration file](https://sveltiacms.app/docs/config-basics#private-configuration) is the exception, as it’s read from the open branch.
+- A collection whose name starts with `@` can’t be used with Editorial Workflow while the option is on.
+- `other_branches: true` lets anyone with a link open the CMS on any branch they can already write to, except the Editorial Workflow ones. A link can be followed by mistake, so prefer a list for a production site. The branch name must also be a valid Git branch name, as `git check-ref-format` defines it, and at most 255 characters long.
+- The CMS keeps the files of one branch at a time in the browser, so opening another branch loads its files again.
+
 #### Monorepos
 
 If your repository holds more than one site, or the site lives in a subdirectory along with other code, set the `root_dir` option to the directory of the site.

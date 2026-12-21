@@ -674,7 +674,7 @@ The `preview_path` and `preview_path_date_field` options can also be set on each
 The `preview_path` option does more than link to the live site. Once it’s set, the following features use it too:
 
 - [Deploy previews](https://sveltiacms.app/docs/deployments/previews): An unpublished entry links to its own page on the build made for it, rather than to the root of the build.
-- [Link suggestions](https://sveltiacms.app/docs/fields/richtext#link-suggestions): The rich text editor suggests the pages of your site when you add or edit a link.
+- [Link suggestions](https://sveltiacms.app/docs/fields/richtext#link-suggestions): The rich text editor suggests the pages of your site when you add or edit a link. The [`link_path`](https://sveltiacms.app/docs/fields/richtext#customizing-the-link-path) option can replace the path suggested.
 - [Redirects](#redirects): When you change an entry’s slug, its previous path is recorded, so your framework can keep old links working.
 - [History](https://sveltiacms.app/docs/ui/content-editor/sidebar#history-panel): The commits made before an entry was renamed are still listed, as long as the entry redirects from its earlier URL and the `preview_path` contains the `{{slug}}` tag. [Comments](https://sveltiacms.app/docs/additions/collaboration#conversation-panel) on an entry renamed outside the CMS are found the same way.
 - [SEO fields](https://sveltiacms.app/docs/fields/seo#preview): The search result preview shows the URL of the page.
