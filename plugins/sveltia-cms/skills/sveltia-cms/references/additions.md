@@ -204,7 +204,7 @@ Changing the instance URL, e.g. to move from a self-managed GitLab to GitLab.com
 Holds API keys and the deploy hook for everyone who signs in, so nobody has to enter them separately. Keys can be shared for every service that takes one:
 
 - [AI services](https://sveltiacms.app/docs/integrations/ai)
-- [cloud storage](https://sveltiacms.app/docs/media/external) providers
+- [cloud storage](https://sveltiacms.app/docs/media/cloud) providers
 - [stock photo](https://sveltiacms.app/docs/integrations/stock-photos) providers
 
 The groups appear when the CMS configuration turns the services on. The deploy hook works like one entered in the [settings](https://sveltiacms.app/docs/deployments#other-ci-cd-providers).

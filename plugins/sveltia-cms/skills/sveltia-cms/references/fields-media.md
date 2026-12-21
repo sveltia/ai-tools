@@ -486,7 +486,7 @@ A large upload button is displayed for the File field. When it’s clicked, a fi
 - An option to upload new files by dragging and dropping them into the dialog or by selecting them from the file system.
 - An Edit button on each unsaved JPEG, PNG or WebP image to [crop, rotate or resize it](https://sveltiacms.app/docs/ui/asset-library/managing#editing-images) before it’s uploaded. If the image is already attached to the entry, the original is left as it is, because another field may be using it, and an edited copy is added and selected.
 - An option to enter a URL to select a file from an external source (if the `choose_url` option is enabled). If the server allows cross-origin requests, the Retrieve if Possible button below the URL field uploads the file to the folder that a dropped file would go to, and selects it.
-- Integration with [external media storage providers](https://sveltiacms.app/docs/media/external) if configured. The dialog can [open on one of them](https://sveltiacms.app/docs/media#storage-opened-first) instead of a repository folder.
+- Integration with [external media storage providers](https://sveltiacms.app/docs/media/cloud) if configured. The dialog can [open on one of them](https://sveltiacms.app/docs/media#storage-opened-first) instead of a repository folder.
 - Integration with [stock photo providers](https://sveltiacms.app/docs/integrations/stock-photos) for easy selection of free images (for Image fields only).
 - Options to [create a new image](https://sveltiacms.app/docs/ui/image-creation), such as a QR code or a photo, instead of uploading one (for Image fields only).
 - File type filtering based on the `accept` option.
@@ -512,7 +512,7 @@ Users can paste an image from the clipboard directly into a File or Image field 
 On desktop, users can drag and drop file(s) directly onto the field to attach them without opening the file selection dialog. This is only possible when exactly one location can store them, so it’s clear where they go:
 
 - the [internal media storage](https://sveltiacms.app/docs/media/internal), or
-- a single [external storage provider](https://sveltiacms.app/docs/media/external) that supports uploads.
+- a single [external storage provider](https://sveltiacms.app/docs/media/cloud) that supports uploads.
 
 A provider that only takes files through its own widget, like [Cloudinary](https://sveltiacms.app/docs/media/cloudinary), doesn’t count. With more than one location, upload the files from the dialog instead. If the provider needs credentials the user hasn’t entered yet, the dialog asks for them, and the dropped files are uploaded once they’re entered.
 
@@ -537,7 +537,7 @@ Only repository folders with a fixed path can be browsed. The following aren’t
 
 - [entry-relative folders](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders)
 - folders whose path contains a template tag such as `{{slug}}`
-- [external media storage providers](https://sveltiacms.app/docs/media/external)
+- [external media storage providers](https://sveltiacms.app/docs/media/cloud)
 - the URL input
 
 Files can’t be uploaded, dropped or pasted in this dialog.
@@ -660,7 +660,7 @@ Each provider’s settings, including those of the internal media storage (`defa
 
 This option can also be used to [disable the internal media storage for the field](https://sveltiacms.app/docs/media/internal/folders#disabling-internal-media-storage-for-a-field) by setting the `default` library to `false`. See the field-level configuration sections of each provider, such as [Cloudinary](https://sveltiacms.app/docs/media/cloudinary#field-level-configuration) and [Uploadcare](https://sveltiacms.app/docs/media/uploadcare#field-level-configuration), for examples.
 
-With a cloud storage provider, the `prefix` option set here can contain template tags to keep the files of each entry in a folder of their own. See [Entry-Based Folders](https://sveltiacms.app/docs/media/external#entry-based-folders).
+With a cloud storage provider, the `prefix` option set here can contain template tags to keep the files of each entry in a folder of their own. See [Entry-Based Folders](https://sveltiacms.app/docs/media/cloud#entry-based-folders).
 
 ##### `media_folder`
 

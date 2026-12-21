@@ -472,7 +472,7 @@ Source: https://sveltiacms.app/docs/ui/content-library
 
 Sveltia CMS’s Asset Library allows users to efficiently manage and organize media files, including images, videos and documents. It serves as a centralized hub for all digital assets, making it easy to upload, categorize and retrieve files as needed.
 
-Files can be stored in the Git repository with the [internal media storage](https://sveltiacms.app/docs/media/internal), or on an [external media storage provider](https://sveltiacms.app/docs/media/external) such as Amazon S3, Cloudflare R2 or Uploadcare.
+Files can be stored in the Git repository with the [internal media storage](https://sveltiacms.app/docs/media/internal), or on an [external media storage provider](https://sveltiacms.app/docs/media/cloud) such as Amazon S3, Cloudflare R2 or Uploadcare.
 
 ![The Asset Library showing a grid of photos and the details of a selected image](https://sveltiacms.app/images/landing/asset-library-light.webp?20261016)
 
@@ -614,7 +614,7 @@ The sidebar of the [Asset Library](https://sveltiacms.app/docs/ui/asset-library)
 
 ### Folder List
 
-The sidebar displays a list of all folders in the repository’s global media folder, as well as any collection-specific media folders. If any [cloud storage services](https://sveltiacms.app/docs/media/external) are configured, they are also listed in the sidebar under **External Locations**.
+The sidebar displays a list of all folders in the repository’s global media folder, as well as any collection-specific media folders. If any [cloud storage services](https://sveltiacms.app/docs/media/cloud) are configured, they are also listed in the sidebar under **External Locations**.
 
 #### Internal Locations
 
@@ -626,7 +626,7 @@ Assets in external locations are listed under **External Locations** in the side
 
 ##### Cloud Storage Services
 
-Every [cloud storage service](https://sveltiacms.app/docs/media/external) configured with the `media_libraries` option is listed under **External Locations** in the sidebar, at `#/assets/-/{service}` — for example `#/assets/-/uploadcare`. Select a service to browse the files stored there, using the same grid or list views, sorting, type filter and Info pane as a repository folder. A search box narrows the list down by filename.
+Every [cloud storage service](https://sveltiacms.app/docs/media/cloud) configured with the `media_libraries` option is listed under **External Locations** in the sidebar, at `#/assets/-/{service}` — for example `#/assets/-/uploadcare`. Select a service to browse the files stored there, using the same grid or list views, sorting, type filter and Info pane as a repository folder. A search box narrows the list down by filename.
 
 [Cloudinary](https://sveltiacms.app/docs/media/cloudinary) and [ImageKit](https://sveltiacms.app/docs/media/imagekit) are the exceptions: their APIs can’t be called from the browser, so the page only has a button that opens the service’s own Media Library widget. Users sign in, browse, upload and manage files there, and the toolbar actions and Info pane aren’t shown.
 

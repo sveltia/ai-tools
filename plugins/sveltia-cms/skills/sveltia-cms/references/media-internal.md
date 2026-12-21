@@ -10,7 +10,7 @@ The internal media storage in Sveltia CMS uses the repository’s file system to
 
 **Considerations**
 
-The internal storage (Git repository) may not be suitable for a large number of media files or very large files, because they can cause performance issues with Git operations. This is particularly true for the [GitHub backend](https://sveltiacms.app/docs/backends/github), which does not support Git LFS (Large File Storage) at this time. In such cases, consider using [external storage](https://sveltiacms.app/docs/media/external).
+The internal storage (Git repository) may not be suitable for a large number of media files or very large files, because they can cause performance issues with Git operations. This is particularly true for the [GitHub backend](https://sveltiacms.app/docs/backends/github), which does not support Git LFS (Large File Storage) at this time. In such cases, consider using [cloud storage](https://sveltiacms.app/docs/media/cloud).
 
 ### Requirements
 
@@ -101,7 +101,7 @@ Sveltia CMS does not support absolute URLs in the `public_folder` option. Use re
 
 ##### Disabling Internal Media Storage
 
-If you only want to use an [external media storage provider](https://sveltiacms.app/docs/media/external) and do not need the internal media storage, you can omit the `media_folder` option to disable it. Otherwise, this option is required.
+If you only want to use an [external media storage provider](https://sveltiacms.app/docs/media/cloud) and do not need the internal media storage, you can omit the `media_folder` option to disable it. Otherwise, this option is required.
 
 Note that some of the [stock photo providers](https://sveltiacms.app/docs/integrations/stock-photos) may still require a `media_folder` to function properly. They don’t allow direct linking to their CDN URLs, so the images have to be copied to the local repository instead.
 
@@ -891,7 +891,7 @@ Field-level `media_folder` and `public_folder` options can also be set to empty 
 
 #### Disabling Internal Media Storage for a Field
 
-If you have enabled an [external media storage provider](https://sveltiacms.app/docs/media/external), you can disable the internal media storage for a specific field. Add the `media_libraries` option to the field configuration, with the `default` library set to `false`. This will prevent the media picker from showing the internal media library and only allow selecting from the external provider.
+If you have enabled an [external media storage provider](https://sveltiacms.app/docs/media/cloud), you can disable the internal media storage for a specific field. Add the `media_libraries` option to the field configuration, with the `default` library set to `false`. This will prevent the media picker from showing the internal media library and only allow selecting from the external provider.
 
 ```yaml YAML
 fields:

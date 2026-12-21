@@ -196,7 +196,7 @@ It’s a managed hosting service, not a core feature. While we don’t offer an 
 
 - Performance: Sveltia CMS uses the efficient GraphQL API to retrieve multiple files at once, so it’s already fast, and the rate limit is typically not a concern.
 - User management: [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), our free serverless solution, provides [users and roles](https://sveltiacms.app/docs/additions/users).
-- Media library: Sveltia CMS already implements [S3-compatible storage providers](https://sveltiacms.app/docs/media/external) as a standard feature. Sveltia CMS Additions enables [shared credentials](https://sveltiacms.app/docs/additions/administration#credentials).
+- Media library: Sveltia CMS already implements [S3-compatible storage providers](https://sveltiacms.app/docs/media/cloud) as a standard feature. Sveltia CMS Additions enables [shared credentials](https://sveltiacms.app/docs/additions/administration#credentials).
 - Deploy status: Sveltia CMS partially implements it as part of [deploy previews](https://sveltiacms.app/docs/deployments/previews).
 - Features on their [roadmap](https://decapcms.org/features/#roadmap): We already provide a free [MCP server](https://sveltiacms.app/docs/working-with-ai) to everyone. [Real-time editing visibility](https://sveltiacms.app/docs/additions/collaboration#who-else-has-an-entry-open) is also available with Sveltia CMS Additions.
 
@@ -467,7 +467,7 @@ The following Pages CMS features have no direct equivalent in Sveltia CMS:
 - **Random filenames**: The `rename: random` media option is not supported. The `rename: safe` option is supported as `slugify_filename`.
 - **Nested sidebar groups**: The `group` content type is not supported. Use [dividers](https://sveltiacms.app/docs/collections#dividers) to separate the collection list, or put related files into one [file collection](https://sveltiacms.app/docs/collections/files).
 
-On the other hand, Sveltia CMS offers many features that are not available in Pages CMS, including [internationalization](https://sveltiacms.app/docs/i18n), [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), [entry previews](https://sveltiacms.app/docs/ui/content-editor), [external media storage](https://sveltiacms.app/docs/media/external), [image optimization](https://sveltiacms.app/docs/media/features#image-optimization), [local development](https://sveltiacms.app/docs/workflows/local) without a server and [GitLab, Gitea and Forgejo](https://sveltiacms.app/docs/backends) support. See [Features](https://sveltiacms.app/features) for the full list.
+On the other hand, Sveltia CMS offers many features that are not available in Pages CMS, including [internationalization](https://sveltiacms.app/docs/i18n), [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), [entry previews](https://sveltiacms.app/docs/ui/content-editor), [external media storage](https://sveltiacms.app/docs/media/cloud), [image optimization](https://sveltiacms.app/docs/media/features#image-optimization), [local development](https://sveltiacms.app/docs/workflows/local) without a server and [GitLab, Gitea and Forgejo](https://sveltiacms.app/docs/backends) support. See [Features](https://sveltiacms.app/features) for the full list.
 
 ### Converting the Configuration
 

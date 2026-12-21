@@ -16,9 +16,9 @@ In Sveltia CMS, the term “media storage provider” is used instead of “medi
 
 The [internal media storage](https://sveltiacms.app/docs/media/internal) allows you to store media files directly in your Git repository along with your content files. It supports various configuration options for organizing and managing media files effectively.
 
-### External Storage
+### Cloud Storage
 
-Sveltia CMS supports integrations with popular cloud-based media storage providers for enhanced capabilities such as automatic image transformations, CDN delivery and more. You can use multiple storage providers simultaneously, unlike backends. See [External Media Storage](https://sveltiacms.app/docs/media/external) for the supported providers, including Amazon S3 and S3-compatible services, Azure Blob Storage, Cloudinary, ImageKit and Uploadcare.
+Sveltia CMS supports integrations with popular cloud-based media storage providers for enhanced capabilities such as automatic image transformations, CDN delivery and more. You can use multiple storage providers simultaneously, unlike backends. See [Cloud Media Storage](https://sveltiacms.app/docs/media/cloud) for the supported providers, including Amazon S3 and S3-compatible services, Azure Blob Storage, Cloudinary, ImageKit and Uploadcare.
 
 ### Media Features
 

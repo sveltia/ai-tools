@@ -154,11 +154,11 @@ With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin ca
 | `access_key_id` | Required | AWS Access Key ID (safe to store in config). |
 | `bucket` | Required | The S3 bucket name. |
 | `region` | Required | AWS region, e.g. `us-east-1`, `eu-west-1`. With a custom `endpoint`, the region of your server; see [Self-Hosted Storage](#self-hosted-storage) below. |
-| `prefix` | — | Path prefix within the bucket, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/external#entry-based-folders). |
+| `prefix` | — | Path prefix within the bucket, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/cloud#entry-based-folders). |
 | `force_path_style` | `false` | Use path-style URLs (`s3.region.amazonaws.com/bucket`) instead of virtual-hosted-style (`bucket.s3.region.amazonaws.com`). Has no effect with `endpoint`, which always uses path-style URLs. |
 | `endpoint` | — | Custom endpoint URL for another S3-compatible service, such as [Garage](https://garagehq.deuxfleurs.fr/) or [MinIO](https://www.min.io/), e.g. `https://s3.example.com`. It must use HTTPS unless it’s on the local computer. Objects are addressed as `{endpoint}/{bucket}/{key}`. See [Self-Hosted Storage](#self-hosted-storage) below. |
 | `public_url` | — | Custom domain for asset URLs (e.g. a CloudFront distribution). See [Custom Domain](#custom-domain) below. |
-| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/external#custom-storage-name). |
+| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/cloud#custom-storage-name). |
 
 ### Custom Domain
 
@@ -223,7 +223,7 @@ public_url = "https://my-website-assets.web.example.com"
 
 Keep the following in mind:
 
-- **Name in the CMS:** The storage is called Amazon S3 in the CMS by default. Set the [`label` option](https://sveltiacms.app/docs/media/external#custom-storage-name) to show the name of your server instead, e.g. `label: Garage`.
+- **Name in the CMS:** The storage is called Amazon S3 in the CMS by default. Set the [`label` option](https://sveltiacms.app/docs/media/cloud#custom-storage-name) to show the name of your server instead, e.g. `label: Garage`.
 - **Path-style URLs:** With a custom `endpoint`, objects are always addressed as `{endpoint}/{bucket}/{key}`, so the server doesn’t need a wildcard DNS record or a TLS certificate for bucket subdomains. `force_path_style` has no effect.
 - **Region:** The region isn’t part of the URL, but it’s used to sign every request. It must therefore match the region the server is configured with. For Garage, that’s the `s3_region` option (`garage` in the sample configuration). For MinIO, it’s `us-east-1` unless you’ve changed it. A mismatch makes every request fail with a signature error.
 - **CORS:** The server must allow cross-origin requests from the CMS origin, as described in [CORS](#cors) above. With Garage, apply the same policy to the bucket through its S3 API, e.g. with `aws s3api put-bucket-cors --endpoint-url https://s3.example.com`. MinIO allows any origin by default. If you’ve restricted it, add the CMS origin to its `cors_allow_origin` setting.
@@ -465,9 +465,9 @@ With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin ca
 | `access_key_id` | Required | B2 Application Key ID (keyID). Safe to store in config. |
 | `bucket` | Required | The B2 bucket name. |
 | `region` | Required | B2 region, e.g. `us-west-001`, `us-east-005`, `eu-central-003`. See [B2 regions list](https://www.backblaze.com/docs/cloud-storage-regions-and-endpoints). |
-| `prefix` | — | Path prefix within the bucket, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/external#entry-based-folders). |
+| `prefix` | — | Path prefix within the bucket, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/cloud#entry-based-folders). |
 | `public_url` | — | CDN or custom domain URL for asset previews. Only required for **private buckets**. Public buckets serve objects directly via the S3 endpoint. |
-| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/external#custom-storage-name). |
+| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/cloud#custom-storage-name). |
 
 ### Public Buckets vs. Private Buckets
 
@@ -675,8 +675,8 @@ With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin ca
 | `region` | Required | Two-letter [region code](#regions) of the storage zone’s main region, e.g. `de`. Used to construct the S3 API endpoint. |
 | `public_url` | Required | Pull zone hostname for asset previews and downloads, e.g. `https://my-zone.b-cdn.net`. Required because the storage endpoint always requires authentication. |
 | `access_key_id` | `bucket` | The storage zone name serves as the access key ID. There is normally no reason to set it. |
-| `prefix` | — | Path prefix within the storage zone, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/external#entry-based-folders). |
-| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/external#custom-storage-name). |
+| `prefix` | — | Path prefix within the storage zone, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/cloud#entry-based-folders). |
+| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/cloud#custom-storage-name). |
 
 ### Content Security Policy
 
@@ -874,9 +874,9 @@ With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin ca
 | `bucket` | Required | The R2 bucket name. |
 | `account_id` | Required | Your Cloudflare account ID. Used to construct the S3 API endpoint. |
 | `public_url` | Required | Public URL for asset previews and downloads. Required because the R2 S3 API always requires authentication. |
-| `prefix` | — | Path prefix within the bucket, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/external#entry-based-folders). |
+| `prefix` | — | Path prefix within the bucket, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/cloud#entry-based-folders). |
 | `jurisdiction` | `'default'` | Cloudflare R2 [jurisdictional restriction](#jurisdictional-restrictions) for the bucket. One of `'default'`, `'eu'`, `'fedramp'`. |
-| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/external#custom-storage-name). |
+| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/cloud#custom-storage-name). |
 
 #### Jurisdictional Restrictions
 
@@ -1072,9 +1072,9 @@ With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin ca
 | `access_key_id` | Required | Spaces Access Key. Safe to store in config. |
 | `bucket` | Required | The Space name. |
 | `region` | Required | Spaces region, e.g. `nyc3`, `sfo2`, `ams3`, `sgp1`, `fra1`. |
-| `prefix` | — | Path prefix within the bucket, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/external#entry-based-folders). |
+| `prefix` | — | Path prefix within the bucket, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/cloud#entry-based-folders). |
 | `public_url` | — | CDN or custom subdomain URL for asset previews. See [CDN Endpoint](#cdn-endpoint) below. |
-| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/external#custom-storage-name). |
+| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/cloud#custom-storage-name). |
 
 ### CDN Endpoint
 
@@ -1256,9 +1256,9 @@ With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin ca
 | `bucket` | Required | The bucket name. |
 | `endpoint` | Required | The branch’s storage endpoint (`AWS_ENDPOINT_URL_S3`), e.g. `https://br-cool-darkness-a1b2c3d4.storage.c-1.us-east-2.aws.neon.tech`. See [Endpoint](#endpoint) above. |
 | `region` | The region in the endpoint’s hostname | The region used to sign requests, e.g. `us-east-2`. There is normally no reason to set it. |
-| `prefix` | — | Path prefix within the bucket, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/external#entry-based-folders). |
+| `prefix` | — | Path prefix within the bucket, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/cloud#entry-based-folders). |
 | `public_url` | — | CDN or custom domain URL for asset previews. Required for a `private` bucket. See [CDN / Custom Domain](#cdn-custom-domain) below. |
-| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/external#custom-storage-name). |
+| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/cloud#custom-storage-name). |
 
 ### CDN / Custom Domain
 
@@ -1428,9 +1428,9 @@ With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin ca
 | `access_key_id` | Required | Scaleway IAM Access Key ID. Safe to store in config. |
 | `bucket` | Required | The bucket name. |
 | `region` | Required | Scaleway region: `fr-par`, `nl-ams`, `pl-waw` or `it-mil`. |
-| `prefix` | — | Path prefix within the bucket, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/external#entry-based-folders). |
+| `prefix` | — | Path prefix within the bucket, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/cloud#entry-based-folders). |
 | `public_url` | — | CDN or custom domain URL for asset previews. See [CDN / Custom Domain](#cdn-custom-domain) below. |
-| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/external#custom-storage-name). |
+| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/cloud#custom-storage-name). |
 
 ### CDN / Custom Domain
 
@@ -1598,9 +1598,9 @@ With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin ca
 | `project_id` | Required | Supabase Project ID. Used to construct the S3 API endpoint and public URL. |
 | `bucket` | Required | The storage bucket name. |
 | `region` | `us-east-1` | The project region shown on the Storage S3 configuration page, e.g. `eu-central-1`. |
-| `prefix` | — | Path prefix within the bucket, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/external#entry-based-folders). |
+| `prefix` | — | Path prefix within the bucket, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/cloud#entry-based-folders). |
 | `public_url` | — | Custom domain URL for asset previews. See [Custom Domain](#custom-domain) below. |
-| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/external#custom-storage-name). |
+| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/cloud#custom-storage-name). |
 
 ### Custom Domain
 

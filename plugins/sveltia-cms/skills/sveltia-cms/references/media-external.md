@@ -1,10 +1,10 @@
 # External Media Storage Providers
 
-The overview of external media storage and the options for cloud storage, plus Cloudinary, ImageKit, Uploadcare, Azure Blob Storage and stock photo integrations. For Amazon S3 and S3-compatible object storage, see `media-s3.md`.
+The overview of cloud media storage and its options, plus Cloudinary, ImageKit, Uploadcare, Azure Blob Storage and stock photo integrations. For Amazon S3 and S3-compatible object storage, see `media-s3.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
-## External Media Storage
+## Cloud Media Storage
 
 Sveltia CMS supports integrations with popular cloud-based media storage providers for enhanced capabilities such as automatic image transformations, CDN delivery and more. Sveltia CMS currently supports the following external media storage providers:
 
@@ -183,7 +183,7 @@ Keep the following in mind:
 - **Later changes:** Changing a field value doesn’t move files that have already been uploaded. Their URLs stay valid, and new uploads go to the new folder.
 - **Not access control:** The prefix organizes files, but it doesn’t restrict them. An editor’s credentials still have the access you gave them.
 
-Source: https://sveltiacms.app/docs/media/external
+Source: https://sveltiacms.app/docs/media/cloud
 
 ---
 
@@ -1192,9 +1192,9 @@ With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin ca
 | `account_name` | Required | The storage account name. Used to construct the Blob service endpoint, `https://{account_name}.blob.core.windows.net`. Not required if `endpoint` is given. |
 | `container` | Required | The blob container name. |
 | `public_url` | — | Public URL for asset downloads. Required unless the container allows anonymous read access, because the URL stored in your entries can’t contain the SAS token. |
-| `prefix` | — | Path prefix within the container, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/external#entry-based-folders). |
+| `prefix` | — | Path prefix within the container, e.g. `uploads/`. A trailing slash is added if missing. In a File or Image field, it can contain [template tags](https://sveltiacms.app/docs/media/cloud#entry-based-folders). |
 | `endpoint` | — | Custom Blob service endpoint, including the account path where applicable, e.g. the [Azurite emulator](https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azurite) URL `http://127.0.0.1:10000/devstoreaccount1`. Overrides `account_name`. It must use HTTPS unless it’s on the local computer (`localhost` or a subdomain of it, `127.0.0.1` or `[::1]`), so the SAS token is never sent unencrypted. |
-| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/external#custom-storage-name). |
+| `label` | — | Name shown for this storage in the CMS. Top-level only. See [Custom Storage Name](https://sveltiacms.app/docs/media/cloud#custom-storage-name). |
 
 ### Content Security Policy
 

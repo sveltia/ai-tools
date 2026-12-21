@@ -16,7 +16,7 @@ More integration options, including stock video providers and analytics tools, m
 
 Sveltia CMS can be connected to external media storage providers such as cloud storage services or digital asset management systems to manage and utilize media assets.
 
-See the [Media Storage](https://sveltiacms.app/docs/media/external) guide for available media storage options and instructions on how to set up and use external media storage providers with Sveltia CMS.
+See the [Media Storage](https://sveltiacms.app/docs/media/cloud) guide for available media storage options and instructions on how to set up and use external media storage providers with Sveltia CMS.
 
 ### Stock Photo Providers
 
