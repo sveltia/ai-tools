@@ -37,7 +37,7 @@ The Sveltia CMS UI consists of several main pages:
 - [Content Library](https://sveltiacms.app/docs/ui/content-library): Manage and organize content entries.
 - [Content Editor](https://sveltiacms.app/docs/ui/content-editor): Create and edit content entries.
 - [Asset Library](https://sveltiacms.app/docs/ui/asset-library): Manage and upload media assets.
-- [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial#editorial-workflow-page): Manage entries before they are published or deleted. This page only appears when the advanced workflow is enabled.
+- [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard): Manage entries before they are published or deleted. This page only appears when the advanced workflow is enabled.
 - [Administration](https://sveltiacms.app/docs/additions/administration): Manage users, roles, sign-in options, domains, the connection to the Git host and other settings. These sections only appear when [Sveltia CMS Additions](https://sveltiacms.app/docs/additions) is installed and the user has the admin role. The page also has the [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor) when working with a local repository or in [Developer Mode](#developer-mode).
 
 #### Account Menu

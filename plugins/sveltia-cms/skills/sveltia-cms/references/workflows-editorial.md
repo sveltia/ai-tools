@@ -53,7 +53,7 @@ The option accepts `simple`, the default, [`preview`](https://sveltiacms.app/doc
 
 #### Enabling the Workflow per Collection
 
-The `publish_mode` option can also be set on a collection, where it overrides the top-level setting. That lets you enable Editorial Workflow for the collections that need a review process and leave the rest in the `simple` mode, where a save is committed straight to the configured branch. The [Editorial Workflow page](#editorial-workflow-page) is available as soon as one collection uses the workflow.
+The `publish_mode` option can also be set on a collection, where it overrides the top-level setting. That lets you enable Editorial Workflow for the collections that need a review process and leave the rest in the `simple` mode, where a save is committed straight to the configured branch. The [Editorial Workflow dashboard](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard) is available as soon as one collection uses the workflow.
 
 A typical case is a site whose blog posts are reviewed while the site settings are edited directly:
 
@@ -217,7 +217,7 @@ The option isn’t offered:
 
 Changes made in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library#asset-upload) are reviewed too, so a file can’t be added to or removed from your site, triggering a build, by accident. That covers uploading and replacing files, deleting them, and editing their [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata). Each change is saved to a pull request of its own, on a branch named `cms/=assets/` followed by a short ID, instead of being committed to the configured branch. A further change to a file that already has a pull request is added to that pull request.
 
-Each pull request has a card on the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial/branches) page, in the column of its status. Drag the card to another column, or use its button to move it to the next [stage](#review-stages), the way you do an entry. The stages are those of the collection whose media folder the files are in, or of the site for the global media folder.
+Each pull request has a card on the [Editorial Workflow dashboard](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard), in the column of its status. Drag the card to another column, or use its button to move it to the next [stage](#review-stages), the way you do an entry. The stages are those of the collection whose media folder the files are in, or of the site for the global media folder.
 
 A file waiting for review is also listed in the Asset Library with an **Awaiting Review** section in its details, which says what the pull request does and lists the files it uploads, deletes and edits the metadata of. A deleted file stays in the Asset Library, and on your site, until the deletion is published. Once the files are in the last stage, or `direct_publish` is `true`, a user who can merge pull requests can **Publish** them from either place, which merges the pull request, or **Discard** them, which closes the pull request and deletes the branch. Both ask you to confirm first, and the dialog says what is about to happen.
 
@@ -266,38 +266,10 @@ Sveltia CMS commits changes to the remote repository, not to the copy on your co
 
 The details are split across these pages:
 
+- [Dashboard and Entry List](https://sveltiacms.app/docs/workflows/editorial/ui) covers where unpublished entries appear in the CMS, and how both views keep up with remote changes.
 - [Branches and Pull Requests](https://sveltiacms.app/docs/workflows/editorial/branches) covers sharing a branch, entries added from a relation field, statuses, labels and squash merges.
 - [Publishing and Deleting](https://sveltiacms.app/docs/workflows/editorial/publishing) covers the checks, approvals and required fields that gate publishing, and how entries are deleted.
 - [Change Sets](https://sveltiacms.app/docs/workflows/editorial/change-sets) covers reviewing and publishing changes to several entries and files together.
-
-### Editorial Workflow Page
-
-![The Editorial Workflow board with Drafts, In Review and Ready columns of entry cards](https://sveltiacms.app/images/landing/editorial-workflow-light.webp?20261205)
-
-A board with a column for each status is available from the top navigation. Drag a card from one column to another to change an entry’s status, or use the status button in the entry editor. Each card also offers the actions available at that stage, and clicking the card opens the entry in the editor.
-
-With [Open Authoring](https://sveltiacms.app/docs/workflows/open), the board also lists the pull requests contributors have opened from their forks, marked **From a fork**. They’re reviewed and merged on GitHub, GitLab, Gitea or Forgejo rather than published from the CMS. See [Reviewing in Sveltia CMS](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms).
-
-#### Keeping Up with Remote Changes
-
-The board and the [entry list](#entry-list) keep up with pull requests changed outside the CMS, without a page reload. That includes pull requests opened by a colleague or a bot, and ones relabeled, pushed to, merged or closed on GitHub, GitLab, Gitea or Forgejo. The pull requests are read again:
-
-- **When the configured branch moves**, which is what a merge does. This is picked up on the next check for remote changes, made every minute while the tab is shown. A merged entry then leaves the board and is listed as published, and a pull request closed without merging is dropped.
-- **Every five minutes** otherwise, and whenever the user comes back to the tab after 30 seconds or more, so a pull request opened or relabeled elsewhere shows up too.
-- **On request**, with the Refresh button in the board’s toolbar.
-
-Listing the pull requests takes a couple of requests, rather than the single one the branch check takes. That’s why it’s done less often.
-
-Changes made in the CMS in the meantime, such as a save or a status change still on its way, aren’t undone by a refresh. An entry open in the editor keeps the version it was opened with. See [Checks Before Publishing](https://sveltiacms.app/docs/workflows/editorial/publishing#checks-before-publishing) for what happens when it’s published after a newer commit has been picked up.
-
-### Entry List
-
-Unpublished entries appear in the entry list alongside published ones, each with a badge showing its status:
-
-- An entry that updates a published one **replaces** it in the list, so the user sees the pending version rather than what’s currently live.
-- An entry that has never been published is listed separately under an **Unpublished Entries** heading, above the published entries.
-
-A contribution from an [Open Authoring](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms) contributor’s fork isn’t listed here. It’s only shown on the Editorial Workflow board, so opening an entry from the list never takes you to someone else’s pull request.
 
 ### Event Hooks
 
@@ -376,7 +348,7 @@ A [Relation](https://sveltiacms.app/docs/fields/relation) field can [create a re
 
 The dialog can be nested, e.g. adding a section from an article and then a tile from the section, and every entry created or edited that way goes into the same pull request.
 
-- The [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial#editorial-workflow-page) shows a single card for the pull request: the card of the entry being edited, which lists the new entries, e.g. “Also adds Section: Guides”, and the edited ones, e.g. “Also changes Author: Ada Lovelace”.
+- The [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard) shows a single card for the pull request: the card of the entry being edited, which lists the new entries, e.g. “Also adds Section: Guides”, and the edited ones, e.g. “Also changes Author: Ada Lovelace”.
 - Until the pull request is published, the new entries aren’t listed in their own collections, but the Relation field shows them by their labels whenever the entry is opened. They count toward their collections’ [`limit`](https://sveltiacms.app/docs/collections/entries/operations#limiting-entry-count), and another entry added with the same title gets a distinct slug.
 - An edited entry stays listed in its own collection as published. The Relation field shows it, and edits it again, as the pull request has it. Opening the entry on its own shows a notice that its changes are waiting in the other entry’s pull request. It can still be saved, but the two sets of changes then have to be combined when the pull request is published, which fails if they overlap.
 - Publishing the pull request publishes the new and edited entries too, firing the `prePublish` and `postPublish` [event hooks](https://sveltiacms.app/docs/workflows/editorial#event-hooks) for each of them.
@@ -628,7 +600,7 @@ The button isn’t shown for an entry that hasn’t been published yet, as there
 The board and the editor show an entry, but publishing merges the whole pull request, with everything on its branch. So right before merging, the CMS reads the pull request again and publishes the entry only if:
 
 - the pull request still goes from a branch of the repository to the configured branch;
-- its branch still points at the commit the entry was loaded or saved at, so what is merged is what the user saw. That’s the commit of the version the editor shows, or of the card the publish was confirmed for. This holds even when the board has [picked up](https://sveltiacms.app/docs/workflows/editorial#keeping-up-with-remote-changes) a newer commit since, so a commit pushed by someone else in the meantime isn’t published unseen;
+- its branch still points at the commit the entry was loaded or saved at, so what is merged is what the user saw. That’s the commit of the version the editor shows, or of the card the publish was confirmed for. This holds even when the board has [picked up](https://sveltiacms.app/docs/workflows/editorial/ui#keeping-up-with-remote-changes) a newer commit since, so a commit pushed by someone else in the meantime isn’t published unseen;
 - every file it changes is one the CMS accounts for:
   - the entry’s own files, and those of its published version that a rename removes
   - assets added or replaced along with it that the entry uses, which are only removed when the entry is moved or deleted. An upload the entry no longer uses is dropped from the pull request when the draft is saved, so it doesn’t block publishing
@@ -804,6 +776,43 @@ delete = false
 ```
 
 Source: https://sveltiacms.app/docs/workflows/editorial/publishing
+
+---
+
+## Dashboard and Entry List
+
+With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), unpublished entries appear in two places: the dashboard, where you review and publish them, and the entry list of each collection.
+
+### Dashboard
+
+![The Editorial Workflow board with Drafts, In Review and Ready columns of entry cards](https://sveltiacms.app/images/landing/editorial-workflow-light.webp?20261205)
+
+The dashboard is a board with a column for each status. Open it with **Editorial Workflow** in the top navigation. Drag a card from one column to another to change an entry’s status, or use the status button in the entry editor. Each card also offers the actions available at that stage, and clicking the card opens the entry in the editor.
+
+With [Open Authoring](https://sveltiacms.app/docs/workflows/open), the board also lists the pull requests contributors have opened from their forks, marked **From a fork**. They’re reviewed and merged on GitHub, GitLab, Gitea or Forgejo rather than published from the CMS. See [Reviewing in Sveltia CMS](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms).
+
+#### Keeping Up with Remote Changes
+
+The board and the [entry list](#entry-list) keep up with pull requests changed outside the CMS, without a page reload. That includes pull requests opened by a colleague or a bot, and ones relabeled, pushed to, merged or closed on GitHub, GitLab, Gitea or Forgejo. The pull requests are read again:
+
+- **When the configured branch moves**, which is what a merge does. This is picked up on the next check for remote changes, made every minute while the tab is shown. A merged entry then leaves the board and is listed as published, and a pull request closed without merging is dropped.
+- **Every five minutes** otherwise, and whenever the user comes back to the tab after 30 seconds or more, so a pull request opened or relabeled elsewhere shows up too.
+- **On request**, with the Refresh button in the board’s toolbar.
+
+Listing the pull requests takes a couple of requests, rather than the single one the branch check takes. That’s why it’s done less often.
+
+Changes made in the CMS in the meantime, such as a save or a status change still on its way, aren’t undone by a refresh. An entry open in the editor keeps the version it was opened with. See [Checks Before Publishing](https://sveltiacms.app/docs/workflows/editorial/publishing#checks-before-publishing) for what happens when it’s published after a newer commit has been picked up.
+
+### Entry List
+
+Unpublished entries appear in the entry list alongside published ones, each with a badge showing its status:
+
+- An entry that updates a published one **replaces** it in the list, so the user sees the pending version rather than what’s currently live.
+- An entry that has never been published is listed separately under an **Unpublished Entries** heading, above the published entries.
+
+A contribution from an [Open Authoring](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms) contributor’s fork isn’t listed here. It’s only shown on the Editorial Workflow board, so opening an entry from the list never takes you to someone else’s pull request.
+
+Source: https://sveltiacms.app/docs/workflows/editorial/ui
 
 ---
 

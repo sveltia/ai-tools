@@ -124,7 +124,7 @@ The `nested` option accepts the following properties:
 Notes on `depth`:
 
 - In the default `subfolders` mode, where the last segment is always the index file, `depth: 3` allows up to two folder levels, such as `products/hardware/_index.md`.
-- The segments of a [`path`](https://sveltiacms.app/docs/collections/entries/slugs#using-subfolders) template are part of the count, too.
+- The segments of a [`path`](https://sveltiacms.app/docs/collections/entries/file-paths#using-subfolders) template are part of the count, too.
 
 ### Storing Nested Entries
 
@@ -160,17 +160,17 @@ The mode determines which entries are listed when a folder is selected:
 - In the `subfolders` mode, the list shows the entries in the immediate subfolders, plus the collection’s own index file at the root. In the tree above, `Products` lists `Hardware` and `Software`, and the collection root lists `Home` and `Products`.
 - Otherwise, the list shows the files stored directly in the selected folder. In the tree above, `products` lists `Hardware` and `Software`, while the root lists `Overview`.
 
-A nested entry is identified by where it sits rather than by a name of its own. Its [slug](https://sveltiacms.app/docs/collections/entries/slugs#entry-slugs) is therefore its path below the collection folder — `products/hardware` for the tree above.
+A nested entry is identified by where it sits rather than by a name of its own. Its [slug](https://sveltiacms.app/docs/collections/entries/slugs) is therefore its path below the collection folder — `products/hardware` for the tree above.
 
 Wherever that slug is used to refer to the entry, the filename shared by every entry is left out. This applies to a [preview path](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) and to the value a [Relation field](https://sveltiacms.app/docs/fields/relation#value-field) stores. The collection’s own index file keeps its name, because there would be nothing left of it otherwise.
 
-The root index file is only picked up when it fits the collection’s file paths. With a [`path`](https://sveltiacms.app/docs/collections/entries/slugs#using-subfolders) option such as `{{slug}}/_index`, a bare `content/pages/_index.md` has no slug folder in front of it, so it’s not part of the collection. To bring it in, use the [`index_file`](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file) collection option, which also lets it have fields of its own.
+The root index file is only picked up when it fits the collection’s file paths. With a [`path`](https://sveltiacms.app/docs/collections/entries/file-paths#using-subfolders) option such as `{{slug}}/_index`, a bare `content/pages/_index.md` has no slug folder in front of it, so it’s not part of the collection. To bring it in, use the [`index_file`](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file) collection option, which also lets it have fields of its own.
 
 The mode also decides what happens when an entry is filed elsewhere with the [path editor](#moving-entries). In the `subfolders` mode, the entry’s whole folder moves, taking its children along. Otherwise, only the entry’s own file moves, and it keeps its name.
 
 ### Nesting Page Bundles
 
-Because the `subfolders` mode gives each entry a folder of its own, a relative [`media_folder`](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders) is enough to turn the collection into a tree of [page bundles](https://sveltiacms.app/docs/collections/entries/slugs#creating-page-bundles), where each entry keeps its media beside its index file. Adding the `path` option on top restricts the collection to those index files, so that other files stored in the same folders are left alone:
+Because the `subfolders` mode gives each entry a folder of its own, a relative [`media_folder`](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders) is enough to turn the collection into a tree of [page bundles](https://sveltiacms.app/docs/collections/entries/file-paths#creating-page-bundles), where each entry keeps its media beside its index file. Adding the `path` option on top restricts the collection to those index files, so that other files stored in the same folders are left alone:
 
 ```yaml YAML
 collections:
@@ -345,13 +345,13 @@ The option has no effect on its own: it needs `nested`, because without a hierar
 
 When an editor creates an entry while browsing a folder, the field starts on that folder, so the new entry is filed alongside the ones already listed. The tree lists every folder in the collection, and the folder an entry occupies is left out of its own picker so it can’t be filed within itself.
 
-In the `subfolders` mode, a new entry gets a folder of its own within the chosen one, named after its [slug](https://sveltiacms.app/docs/collections/entries/slugs#entry-slugs). Creating “Release Notes” while browsing `docs/guides` therefore stores it at `docs/guides/release-notes/_index.md`. Elsewhere, the entry is a regular file named after its slug, so the same page becomes `docs/guides/release-notes.md`.
+In the `subfolders` mode, a new entry gets a folder of its own within the chosen one, named after its [slug](https://sveltiacms.app/docs/collections/entries/slugs). Creating “Release Notes” while browsing `docs/guides` therefore stores it at `docs/guides/release-notes/_index.md`. Elsewhere, the entry is a regular file named after its slug, so the same page becomes `docs/guides/release-notes.md`.
 
 #### Creating Folders
 
 With `subfolders: false`, creating an entry never creates a folder, so the tree would only ever show folders that already contain a file. The New Folder button below the tree fills that gap. Pick the parent folder, enter a name, and the new folder becomes the parent of the entry you’re creating.
 
-The name is normalized like an [entry slug](https://sveltiacms.app/docs/collections/entries/slugs#entry-slugs), so “User Guides” becomes `user-guides`. It’s rejected if it:
+The name is normalized like an [entry slug](https://sveltiacms.app/docs/collections/entries/slugs), so “User Guides” becomes `user-guides`. It’s rejected if it:
 
 - contains a slash
 - starts with a dot, which would hide the folder
@@ -504,7 +504,7 @@ Editorial Workflow is not supported either. The collection can’t use the `edit
 
 ### Internationalization
 
-With [i18n](https://sveltiacms.app/docs/i18n) enabled for the collection, each object holds all the translations, like a file with the [`single_file` structure](https://sveltiacms.app/docs/i18n/structures#single-file) does, whatever structure is configured for the site:
+With [i18n](https://sveltiacms.app/docs/i18n) enabled for the collection, each object holds all the translations, like a file with the [`single_file` structure](https://sveltiacms.app/docs/i18n/structures/entry-collections#single-file) does, whatever structure is configured for the site:
 
 ```json
 [
@@ -515,7 +515,7 @@ With [i18n](https://sveltiacms.app/docs/i18n) enabled for the collection, each o
 ]
 ```
 
-If the [`single_file_default_root` structure](https://sveltiacms.app/docs/i18n/structures#single-file-default-root) is configured, the default locale’s fields are stored at the top level of each object instead. The `{{locale}}` placeholder can’t be used in the file path.
+If the [`single_file_default_root` structure](https://sveltiacms.app/docs/i18n/structures/entry-collections#single-file-default-root) is configured, the default locale’s fields are stored at the top level of each object instead. The `{{locale}}` placeholder can’t be used in the file path.
 
 ### Identifying Entries
 
@@ -572,7 +572,7 @@ The path is appended to your site’s own address, or to the address of a build 
 The resulting link appears in the entry editor toolbar as **View on Live Site**, or **View Preview** when it leads to a deploy preview. It’s also offered:
 
 - in each locale pane’s options menu of a multilingual entry, so every translation links to its own page
-- on the cards of the [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial#editorial-workflow-page)
+- on the cards of the [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard)
 - as an icon button at the end of each row in the entry list, so you can view an entry’s page without opening it in the editor
 
 See [Where Links Appear](https://sveltiacms.app/docs/deployments/previews#where-links-appear) for details. To hide every link, set the top-level [`show_preview_links`](https://sveltiacms.app/docs/deployments/previews#configuration) option to `false`.

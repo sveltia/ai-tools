@@ -323,7 +323,7 @@ Sveltia CMS commits changes to the remote repository, not to the copy on your co
 
 ### Reviewing in Sveltia CMS
 
-You don’t have to leave the CMS to look at a contribution. The pull requests contributors have opened to your configured branch are listed on your own [Editorial Workflow board](https://sveltiacms.app/docs/workflows/editorial#editorial-workflow-page), each card marked **From a fork**:
+You don’t have to leave the CMS to look at a contribution. The pull requests contributors have opened to your configured branch are listed on your own [Editorial Workflow board](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard), each card marked **From a fork**:
 
 - **A draft pull request** is in the Draft column, and **one ready for review** in In Review. A contributor’s draft that hasn’t been sent for review has no pull request yet, so it isn’t listed. Dragging a card between columns labels the pull request as it does for your own, and moves it in or out of the draft state.
 - **Clicking a card** opens the entry in the editor, with a notice at the top saying where your changes go. When the contributor allows edits from maintainers, saving commits your changes to their branch in their fork, so they show up in the pull request. When they don’t, the entry can only be viewed.

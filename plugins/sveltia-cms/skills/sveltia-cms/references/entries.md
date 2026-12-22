@@ -88,7 +88,7 @@ The following options are commonly used when defining an entry collection:
 | `label` | The `name` value | A human-readable name for the collection. |
 | `label_singular` | The `label` value | A human-readable singular name for the collection. Used in some parts of the UI like the “Create new” button. |
 | `description` | — | A brief description of the collection, displayed in the UI. Basic Markdown formatting is supported, including bold, italic, strikethrough, code and links. |
-| `folder` | Required unless `file` is used | The folder path where the entries are stored, relative to the repository’s root directory. It can be an empty string (or `.` or `/`) to store entries in the root folder. With i18n enabled, it can contain the `{{locale}}` placeholder as a folder name, e.g. `content/{{locale}}/posts`, to say where the locale folder goes. See [Custom Locale Folder Placement](https://sveltiacms.app/docs/i18n/structures#custom-locale-folder-placement). |
+| `folder` | Required unless `file` is used | The folder path where the entries are stored, relative to the repository’s root directory. It can be an empty string (or `.` or `/`) to store entries in the root folder. With i18n enabled, it can contain the `{{locale}}` placeholder as a folder name, e.g. `content/{{locale}}/posts`, to say where the locale folder goes. See [Custom Locale Folder Placement](https://sveltiacms.app/docs/i18n/structures/entry-collections#custom-locale-folder-placement). |
 | `file` | — | The path to a JSON file storing all the entries as an array of objects, used instead of `folder`. See [Single-File Collections](https://sveltiacms.app/docs/collections/entries/single-file). |
 | `fields` | Required | An array defining the [fields](https://sveltiacms.app/docs/fields) for each entry in the collection. Each field has a `name`, `label` and optional `widget` type. |
 
@@ -97,7 +97,8 @@ The following options are commonly used when defining an entry collection:
 The remaining entry collection options are documented on the following pages:
 
 - [File Formats](https://sveltiacms.app/docs/collections/entries/formats): Choose between Markdown with front matter, YAML, JSON and TOML, and customize the file extension, front matter delimiter and body field.
-- [Slugs and File Paths](https://sveltiacms.app/docs/collections/entries/slugs): Generate entry slugs from fields and template tags, make slugs editable and organize entries into subfolders and page bundles.
+- [Entry Slugs](https://sveltiacms.app/docs/collections/entries/slugs): Generate entry slugs from fields and template tags, and make them editable.
+- [File Paths](https://sveltiacms.app/docs/collections/entries/file-paths): Organize entries into subfolders and page bundles, and see how file paths are constructed.
 - [Nested Entries](https://sveltiacms.app/docs/collections/entries/nested): Manage hierarchical content in a folder tree that editors can browse and organize.
 - [Single-File Collections](https://sveltiacms.app/docs/collections/entries/single-file): Store all the entries in one JSON file, as an array of objects.
 - [Preview Paths, Permalinks and Redirects](https://sveltiacms.app/docs/collections/entries/previews): Point the CMS at an entry’s URL on your site for previews, store each entry’s path in its front matter, and record redirects when slugs change.
@@ -570,15 +571,11 @@ Source: https://sveltiacms.app/docs/collections/entries/formats
 
 ---
 
-## Slugs and File Paths
+## Entry Slugs
 
-An entry’s slug is its filename, and the file path is where that file is stored under the collection’s `folder`. Both can be customized with the options described on this page.
+An entry’s slug is its filename. This page describes the options for customizing it. To organize entries into folders under the collection’s `folder`, see [File Paths](https://sveltiacms.app/docs/collections/entries/file-paths).
 
-### Entry Slugs
-
-Sveltia CMS provides several ways to customize the slug (filename) of an entry in a collection.
-
-#### Global Slug Options
+### Global Slug Options
 
 The `slug` option defined at the top level of the configuration file applies to all collections, including the names of entry folders created or renamed in a collection with [nested entries](https://sveltiacms.app/docs/collections/entries/nested). It also applies to the names of uploaded asset files and new asset folders when [filename slugification](https://sveltiacms.app/docs/media/features#slugification-of-filenames) is enabled. The default settings are as follows:
 
@@ -660,7 +657,7 @@ Some options need more explanation:
   - Without the option, the 200-byte limit, like Decap CMS, keeps the filename within the 255-byte limit of most filesystems and the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) branch name valid. The limit is lower if the collection name is very long.
   - A Chinese, Japanese or Korean character takes 3 bytes, so a slug written in one of these languages can have about 66 characters. Existing entries are never renamed.
 
-#### How Slugs Are Generated
+### How Slugs Are Generated
 
 By default, Sveltia CMS uses the `title` field as the slug (filename) for entries in a collection.
 
@@ -668,7 +665,7 @@ If a collection only has the Markdown `body` field, an entry slug will be genera
 
 If the generated slug is already used by another entry in the same collection, a number is added to the end to make it unique, e.g. `hello-world-1`, as in Netlify/Decap CMS. The [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel) shows the slug the entry will be saved with, along with a note explaining why the number is added. Users can type another slug instead, unless the [`editable` option](#making-slugs-editable) prevents editing the slug on creation.
 
-#### Specifying an Identifier Field
+### Specifying an Identifier Field
 
 If you want to use a different field as the entry identifier for generating slugs and filenames, you can specify it using the `identifier_field` option in the collection definition. This is useful when your entries have a unique identifier field other than `title`, such as `name` or `id`. For example, to use a `product_name` field as the identifier:
 
@@ -734,7 +731,7 @@ widget = "richtext"
 }
 ```
 
-#### Defining Entry Slugs
+### Defining Entry Slugs
 
 The `slug` option allows you to define a custom template for generating entry slugs using various [template tags](#slug-template-tags) and field names.
 
@@ -832,13 +829,13 @@ slug = "{{date | date('YYYY-MM-DD')}}-{{fields.slug}}"
 
 **Tip**
 
-The `slug` option value should not contain slashes (`/`). If you need to create a nested folder structure for entries, use the [`path` option](#using-subfolders) instead.
+The `slug` option value should not contain slashes (`/`). If you need to create a nested folder structure for entries, use the [`path` option](https://sveltiacms.app/docs/collections/entries/file-paths#using-subfolders) instead.
 
 A slash inside the argument of a [string transformation](https://sveltiacms.app/docs/string-transformations) is fine, as in `{{date | date('DD/MM/YYYY')}}`, because the value of a template tag is slugified, which replaces the slash.
 
 The `slug` option can also be an object, whose `template` option specifies the template, along with the options to [make slugs editable](#making-slugs-editable).
 
-#### Slug Template Tags
+### Slug Template Tags
 
 The following template tags are supported in the `slug` option:
 
@@ -864,7 +861,7 @@ Additionally, the following unique identifier tags are available. These tags gen
 | `{{uuid_short}}` | The last 12 characters of a random UUID v4, e.g. `392bdcf3b642`. |
 | `{{uuid_shorter}}` | The first 8 characters of a random UUID v4, e.g. `4fc0917c`. |
 
-#### Making Slugs Editable
+### Making Slugs Editable
 
 Entry slugs are shown and edited in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel) of the Content Editor’s sidebar. By default, users can edit the slug both while creating an entry and once it has been saved:
 
@@ -941,7 +938,7 @@ editable = ["create"]
 
 Renaming an entry changes its URL on your live site, unless your framework [redirects the old URL](https://sveltiacms.app/docs/collections/entries/previews#redirects). If your editors shouldn’t change the slug once an entry has been published, set `editable` to `[create]`, or to `false` to have the slug always generated from the template.
 
-##### Having Users Type the Slug
+#### Having Users Type the Slug
 
 When the slug can’t be derived from the entry’s content, e.g. when the filename is the only place a value is stored, you can have users type the slug themselves. Set the `editable` option to allow editing on creation, without a `template`. The slug is then required. The Slug panel opens by itself when a new entry is created, and the entry can’t be saved until a slug has been entered.
 
@@ -1020,7 +1017,7 @@ Without the `editable` option, a collection without a `template` generates the s
 
 A slug can also be given to a new entry with the `_slug` query parameter when [linking to the Content Editor](https://sveltiacms.app/docs/ui/content-editor/links#entry-slug).
 
-##### Numbering Slugs Automatically
+#### Numbering Slugs Automatically
 
 For entries named after a sequential number, such as `1.md`, `2.md` and `3.md`, set the `auto_increment` option to `true`. A new entry’s slug is then the integer after the highest one among the slugs of the collection’s entries, like an `AUTO_INCREMENT` column in a relational database. Unlike the Number field’s [`auto_increment`](https://sveltiacms.app/docs/fields/number#auto-increment) option, it doesn’t need a field to hold the number.
 
@@ -1112,17 +1109,21 @@ The option is ignored in a collection that stores all its entries in a [single f
 
 In earlier versions, setting the collection’s `delete` option to `false` prevented a saved entry’s slug from being edited. This is no longer the case; use `editable: [create]` or `editable: false` instead.
 
-### File Paths
+Source: https://sveltiacms.app/docs/collections/entries/slugs
 
-Sveltia CMS provides a couple of options to customize the file paths of entries in a collection.
+---
 
-#### Using Subfolders
+## File Paths
+
+An entry’s file path is where its file is stored under the collection’s `folder`. By default, the file sits directly in that folder, named after its [slug](https://sveltiacms.app/docs/collections/entries/slugs).
+
+### Using Subfolders
 
 By default, Sveltia CMS saves entries directly under the specified `folder` using the slug as the filename. However, you can organize entries into subfolders using the `path` option.
 
-Just like the [`slug` option](#defining-entry-slugs) described above, the `path` option can use template tags to create dynamic folder structures. The [slug template tags](#slug-template-tags) and [string transformations](https://sveltiacms.app/docs/string-transformations) can be used in the `path` option, along with any field names defined in the collection’s `fields` option. For nested fields, use dot notation, e.g. `{{author.name}}`.
+Just like the [`slug` option](https://sveltiacms.app/docs/collections/entries/slugs#defining-entry-slugs) described above, the `path` option can use template tags to create dynamic folder structures. The [slug template tags](https://sveltiacms.app/docs/collections/entries/slugs#slug-template-tags) and [string transformations](https://sveltiacms.app/docs/string-transformations) can be used in the `path` option, along with any field names defined in the collection’s `fields` option. For nested fields, use dot notation, e.g. `{{author.name}}`.
 
-For example, to save blog posts in subfolders based on the year and month of the [entry date](#slug-template-tags), you can use the following configuration:
+For example, to save blog posts in subfolders based on the year and month of the [entry date](https://sveltiacms.app/docs/collections/entries/slugs#slug-template-tags), you can use the following configuration:
 
 ```yaml YAML
 collections:
@@ -1170,7 +1171,7 @@ With the above configuration, a blog post created on June 15, 2025, with the tit
 
 If the collection uses [entry-relative media folders](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders), the post’s media files are stored in a folder named after the entry file, next to it: `content/posts/2025/06/my-first-post/`.
 
-##### Creating Page Bundles
+#### Creating Page Bundles
 
 You can create nested structures like Hugo’s [page bundles](https://gohugo.io/content-management/page-bundles/), or Zola’s [asset colocation](https://www.getzola.org/documentation/content/overview/#asset-colocation), which uses the same `index.md` convention, using the `path`, [`media_folder` and `public_folder` options](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders) together. For example, to create a leaf bundle for each blog post, you can use the following configuration:
 
@@ -1230,7 +1231,7 @@ Since the collection has the `path` option, the `media_folder: ''` and `public_f
 
 The same options can be combined with the `nested` option to build a tree of page bundles, where each entry has both its own media folder and its own child entries. See [Nesting Page Bundles](https://sveltiacms.app/docs/collections/entries/nested#nesting-page-bundles).
 
-#### Constructing File Paths
+### Constructing File Paths
 
 A folder collection’s file path is determined by multiple factors: the `i18n`, `folder`, `path`, `slug` and `extension` options. The configuration can be complex, especially with i18n support, so let’s break it down.
 
@@ -1240,12 +1241,12 @@ A folder collection’s file path is determined by multiple factors: the `i18n`,
 - The `folder` collection option (required)
   - It specifies the folder where the collection entries are stored, relative to the repository’s root directory.
   - It can contain slashes to create a nested folder structure.
-  - With i18n enabled, it can contain the `{{locale}}` placeholder as a folder name to say where the locale folder goes, which takes precedence over the `structure` i18n option. See [Custom Locale Folder Placement](https://sveltiacms.app/docs/i18n/structures#custom-locale-folder-placement).
+  - With i18n enabled, it can contain the `{{locale}}` placeholder as a folder name to say where the locale folder goes, which takes precedence over the `structure` i18n option. See [Custom Locale Folder Placement](https://sveltiacms.app/docs/i18n/structures/entry-collections#custom-locale-folder-placement).
 - The [`path`](#using-subfolders) collection option (optional)
   - It defaults to `{{slug}}`, which is the `slug` collection option value.
   - It can contain template tags.
   - It can also contain slashes to create a nested folder structure.
-- The [`slug`](#entry-slugs) collection option (optional)
+- The [`slug`](https://sveltiacms.app/docs/collections/entries/slugs) collection option (optional)
   - It defaults to `{{title}}`, which is the entry’s `title` field value’s slugified version.
   - It can contain template tags but _cannot_ contain slashes, except inside the argument of a string transformation.
 - The [`extension`](https://sveltiacms.app/docs/collections/entries/formats#extension) collection option (optional)
@@ -1298,4 +1299,4 @@ Looking at the above options, the entry file path can be constructed as follows:
   /<folder with the locale filled in>/<path>.<extension> # other locales
   ```
 
-Source: https://sveltiacms.app/docs/collections/entries/slugs
+Source: https://sveltiacms.app/docs/collections/entries/file-paths

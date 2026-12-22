@@ -6,25 +6,40 @@ Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 ## I18n Content Structures
 
-The `structure` i18n option defines how localized content is stored on disk. It is set in the [top-level or collection-level configuration](https://sveltiacms.app/docs/i18n/options). Sveltia CMS supports five different structures:
+A content structure defines where each locale’s content is stored in your repository. Choose the one your framework or static site generator expects.
 
-- `single_file`: All locales are stored in a single file. This is the default structure.
-- `single_file_default_root`: Like `single_file`, but the default locale’s fields are stored at the root level of the file (without a locale key), while non-default locales are nested under their locale key. This is designed to support [Lume’s Multilanguage plugin](https://lume.land/plugins/multilanguage/#multilanguage-data).
-- `multiple_files`: Each locale has its own file with the locale code in the filename.
-- `multiple_folders`: Each locale has its own folder containing the localized files.
-- `multiple_root_folders`: Each locale has its own root folder containing all collections.
+You set it with the `structure` option in the [top-level or collection-level i18n configuration](https://sveltiacms.app/docs/i18n/options). Whichever you choose, the Content Editor shows all the locales of an entry or file together, so there’s no need to link translations manually.
 
-An entry collection can also put the `{{locale}}` placeholder in its `folder` option to place the locale folder anywhere in the path, as in `content/{{locale}}/posts`. See [Custom Locale Folder Placement](#custom-locale-folder-placement) below.
+### Available Structures
 
-Some frameworks and static site generators may have specific requirements for multilingual content organization. Choose the structure that best fits your project’s needs.
+Sveltia CMS supports five structures:
 
-When using a structure other than `single_file`, Sveltia CMS automatically links localized entries and files based on their filenames or folder paths. From the Content Editor perspective, they appear as a single entry or file with multiple locales, regardless of the underlying file structure. There’s no need to manually link translations.
+| Structure | Description |
+| --- | --- |
+| Single file | All locales are stored in one file. This is the default. |
+| Single file (default root) | All locales are stored in one file, with the default locale’s fields at the root level and the other locales nested under their locale keys. It’s designed for [Lume’s Multilanguage plugin](https://lume.land/plugins/multilanguage/#multilanguage-data). |
+| Multiple files | Each locale has its own file, with the locale code in the filename. |
+| Multiple folders | Each locale has its own folder within the collection folder. |
+| Multiple root folders | Each locale has its own root folder containing all collections. |
 
-### Entry Collections
+If your site keeps the locale folders somewhere else, as in `content/{{locale}}/posts`, you can [place the locale folder](https://sveltiacms.app/docs/i18n/structures/entry-collections#custom-locale-folder-placement) anywhere in the path.
+
+### Setting Up Your Collections
+
+The configuration differs between the two collection types:
+
+- [Entry Collections](https://sveltiacms.app/docs/i18n/structures/entry-collections): examples of each structure, plus custom locale folders, nested entries and page bundles
+- [File Collections](https://sveltiacms.app/docs/i18n/structures/file-collections): how to set the location of each file’s locales with the `file` option
+
+Source: https://sveltiacms.app/docs/i18n/structures
+
+---
+
+## Content Structures for Entry Collections
 
 The `structure` i18n option defines how localized content is stored for entry collections. Below are examples of each structure type.
 
-#### Single File
+### Single File
 
 ```yaml YAML
 i18n:
@@ -85,7 +100,7 @@ fr:
   content: Ceci est la version française de la page.
 ```
 
-#### Single File (Default Root)
+### Single File (Default Root)
 
 ```yaml YAML
 i18n:
@@ -124,7 +139,7 @@ lang: [en, de, fr] # auto-generated list of all enabled locales
 title: About Us
 content: This is the English version of the page.
 de:
-  title: Über uns # default locale (de) at root
+  title: Über uns
   content: Dies ist die deutsche Version der Seite.
 fr:
   title: À propos de nous
@@ -137,7 +152,7 @@ This format is compatible with [Lume’s Multilanguage plugin](https://lume.land
 
 Unlike the examples in Lume’s documentation, all non-default locales will have a complete set of fields, even if their values are the same as the default locale. When making changes manually, make sure to keep the non-default locale fields in sync with the default locale. Otherwise, you may end up with inconsistent content across locales.
 
-#### Multiple Files
+### Multiple Files
 
 ```yaml YAML
 i18n:
@@ -206,7 +221,7 @@ For example, with `en` as the default locale, the English file would be named `a
       └─ about.fr.md  # French
 ```
 
-#### Multiple Folders
+### Multiple Folders
 
 ```yaml YAML
 i18n:
@@ -280,7 +295,7 @@ For example, with `en` as the default locale, the English file would be located 
          └─ about.md  # French
 ```
 
-#### Multiple Root Folders
+### Multiple Root Folders
 
 ```yaml YAML
 i18n:
@@ -356,7 +371,7 @@ For example, with `en` as the default locale, the English file would be located 
       └─ about.md  # French
 ```
 
-#### Custom Locale Folder Placement
+### Custom Locale Folder Placement
 
 The `multiple_folders` structure puts the locale folder right below the collection folder, and `multiple_root_folders` puts it in front of everything. Some sites keep the locale folders somewhere in between. For example, Hugo’s [translation by content directory](https://gohugo.io/content-management/multilingual/#translation-by-content-directory) gives each language a `contentDir` like `content/en` and `content/de`. The locale then sits below the `content` folder but above the sections in it.
 
@@ -483,7 +498,7 @@ For example, with `en` as the default locale, the English file would be located 
          └─ hello.md  # French
 ```
 
-#### Nested Entries
+### Nested Entries
 
 A collection with [nested entries](https://sveltiacms.app/docs/collections/entries/nested) organizes entries into a folder tree. This tree is separate from the folders and filenames i18n adds, and the two combine. The locale is taken off the file path before the tree is worked out, so the same tree appears whichever structure is chosen. The localized files of one entry are linked as usual.
 
@@ -541,7 +556,7 @@ A few things worth knowing:
 - Moving an entry with the [path editor](https://sveltiacms.app/docs/collections/entries/nested#moving-entries) moves every locale’s file in the same commit. In the `subfolders` mode it takes the entry’s child entries along, in every locale.
 - [Entry-relative media](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders) is stored once, not once per locale. Some setups give each locale a folder of its own: the `multiple_folders` and `multiple_root_folders` structures, and a `folder` with the `{{locale}}` placeholder. With these, the file is saved in the default locale’s folder and every locale’s entry refers to it by the same relative path. The other structures keep each locale’s file in the folder holding the entry, so the media already sits beside all of them.
 
-##### Localized Folder Names
+#### Localized Folder Names
 
 The folder names can be localized as well, giving nested content fully localized permalinks. In the `subfolders` mode, a folder is named after the slug of the entry stored in it. [Localizing the entry slugs](https://sveltiacms.app/docs/i18n/slugs#localizing-entry-slugs) with the `localize` filter therefore localizes the whole folder chain above an entry along with the entry itself. With the `multiple_folders` structure, a `products/hardware` entry in English could then be stored as follows:
 
@@ -567,11 +582,11 @@ A folder with neither keeps the same name in every locale.
 
 A nested entry is identified by its path within the collection folder rather than by a bare slug. The `translationKey` property therefore holds that path, e.g. `products/hardware/_index`, so two entries with the same slug in different folders stay apart. When an entry is moved, the property is updated in every file it takes along.
 
-#### Page Bundles
+### Page Bundles
 
 A [page bundle](https://gohugo.io/content-management/page-bundles/) keeps an entry’s content file and its media together in one folder. There are two ways to store entries as bundles:
 
-- To store each entry as a leaf bundle, give a collection a [`path`](https://sveltiacms.app/docs/collections/entries/slugs#using-subfolders) option ending in a fixed filename.
+- To store each entry as a leaf bundle, give a collection a [`path`](https://sveltiacms.app/docs/collections/entries/file-paths#using-subfolders) option ending in a fixed filename.
 - To store each one as a branch bundle, use the `subfolders` mode of a collection with [nested entries](https://sveltiacms.app/docs/collections/entries/nested#nesting-page-bundles).
 
 Combined with [entry-relative media](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders), uploads land in the bundle instead of a shared media folder.
@@ -612,7 +627,11 @@ content/en/posts/my-first-post/image1.jpg
 
 Sveltia CMS resolves that path across locales, so the image appears in the content editor whichever locale the user is editing. Hugo resolves it as well, because [a page bundle inherits the resources of its translated pages](https://gohugo.io/content-management/multilingual/). However, this only works where the two are linked as translations, which Hugo determines from each language’s `contentDir`. The last layout above is Hugo’s own [translation by content directory](https://gohugo.io/content-management/multilingual/#translation-by-content-directory), with `contentDir` set to `content/en` and `content/de`. If your framework has no equivalent mechanism, prefer `single_file` or `multiple_files`, which keep the media in the same bundle as every locale’s content file.
 
-### File Collections
+Source: https://sveltiacms.app/docs/i18n/structures/entry-collections
+
+---
+
+## Content Structures for File Collections
 
 The `structure` i18n option only applies to entry collections, except for the `single_file_default_root` structure as [described below](#single-file-default-root-structure-for-file-collections). Other `structure` option values are ignored for file collections, and the organization of localized files is determined by the `file` path option in the file collection configuration.
 
@@ -774,7 +793,7 @@ The resulting file structure would be:
    └─ settings.yaml   # French
 ```
 
-#### Omitting Default Locale from File Path
+### Omitting Default Locale from File Path
 
 As with entry collections, the `omit_default_locale_from_file_path` option can be used to omit the locale code from the file path for the default locale when using the `{{locale}}` placeholder in file collections. The above example would result in the following file structure if `en` is the default locale and `omit_default_locale_from_file_path` is set to `true`:
 
@@ -797,7 +816,7 @@ As with entry collections, the `omit_default_locale_from_file_path` option can b
    └─ settings.yaml   # French
 ```
 
-##### Where the Placeholder Can Be Omitted
+#### Where the Placeholder Can Be Omitted
 
 The `{{locale}}` placeholder can only be removed where the rest of the path still makes sense without it:
 
@@ -870,9 +889,9 @@ omit_default_locale_from_file_path = false
 
 If the placeholder appears more than once in a path, only the first occurrence is removed.
 
-#### Single File (Default Root) Structure for File Collections
+### Single File (Default Root) Structure for File Collections
 
-The [`single_file_default_root` structure](#single-file-default-root) can also be used for file collections. The example below shows how to configure a file collection with this structure:
+The [`single_file_default_root` structure](https://sveltiacms.app/docs/i18n/structures/entry-collections#single-file-default-root) can also be used for file collections. The example below shows how to configure a file collection with this structure:
 
 ```yaml YAML
 i18n:
@@ -947,13 +966,13 @@ file = "content/about.md"
 }
 ```
 
-Source: https://sveltiacms.app/docs/i18n/structures
+Source: https://sveltiacms.app/docs/i18n/structures/file-collections
 
 ---
 
 ## Localized Slugs and Preview Paths
 
-When i18n is enabled for an entry collection, [managing entry slugs](https://sveltiacms.app/docs/collections/entries/slugs#entry-slugs) (filenames) across different locales can be challenging. Sveltia CMS offers two solutions: localized entry slugs and UUID-based slugs.
+When i18n is enabled for an entry collection, [managing entry slugs](https://sveltiacms.app/docs/collections/entries/slugs) (filenames) across different locales can be challenging. Sveltia CMS offers two solutions: localized entry slugs and UUID-based slugs.
 
 ### Localizing Entry Slugs
 
@@ -1151,7 +1170,7 @@ canonical_slug = { key = "ref" }
 }
 ```
 
-In a collection with [nested entries](https://sveltiacms.app/docs/i18n/structures#nested-entries), the slug names the entry’s folder, so localizing the slugs also gives every locale its own [folder names](https://sveltiacms.app/docs/i18n/structures#localized-folder-names).
+In a collection with [nested entries](https://sveltiacms.app/docs/i18n/structures/entry-collections#nested-entries), the slug names the entry’s folder, so localizing the slugs also gives every locale its own [folder names](https://sveltiacms.app/docs/i18n/structures/entry-collections#localized-folder-names).
 
 ### Making Slugs Editable
 
@@ -1162,7 +1181,7 @@ Instead of adding the `localize` filter to the template tags, you can localize t
 - `true`: Each locale has a slug of its own. Every field tag in the template is filled with the locale’s own value, so `slug: { template: '{{title}}', i18n: true }` is equivalent to `slug: '{{title | localize}}'`.
 - `duplicate` (default) or `false`: The default locale’s slug is shared by every locale.
 
-Like the `localize` filter, the `i18n` option only has an effect with the `multiple_files`, `multiple_folders` or `multiple_root_folders` structure, or a `folder` with the [`{{locale}}` placeholder](https://sveltiacms.app/docs/i18n/structures#custom-locale-folder-placement), where each locale has a file of its own.
+Like the `localize` filter, the `i18n` option only has an effect with the `multiple_files`, `multiple_folders` or `multiple_root_folders` structure, or a `folder` with the [`{{locale}}` placeholder](https://sveltiacms.app/docs/i18n/structures/entry-collections#custom-locale-folder-placement), where each locale has a file of its own.
 
 To have users [type a slug](https://sveltiacms.app/docs/collections/entries/slugs#having-users-type-the-slug) for each locale, combine it with the `editable` option, without a `template`:
 

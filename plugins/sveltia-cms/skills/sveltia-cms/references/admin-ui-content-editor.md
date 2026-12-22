@@ -742,7 +742,7 @@ Holds comments about the entry. This panel only appears when [Sveltia CMS Additi
 
 ### Slug Panel
 
-An entry’s slug is the identifier that appears in its filename and, in most setups, in its URL on the live site. It’s usually [generated from a template](https://sveltiacms.app/docs/collections/entries/slugs#entry-slugs), such as the entry’s title.
+An entry’s slug is the identifier that appears in its filename and, in most setups, in its URL on the live site. It’s usually [generated from a template](https://sveltiacms.app/docs/collections/entries/slugs), such as the entry’s title.
 
 The Slug panel shows the slug and lets users edit it. It can also be opened with the Edit Slug option in the 3-dot menu.
 

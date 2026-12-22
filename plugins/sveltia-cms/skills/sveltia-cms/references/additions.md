@@ -329,7 +329,7 @@ Nothing can be changed while the service is publishing the entry.
 
 ### Badges
 
-A badge shows an entry’s schedule in the Content Editor, the entry list and on the [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial#editorial-workflow-page):
+A badge shows an entry’s schedule in the Content Editor, the entry list and on the [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard):
 
 | Badge | Meaning |
 | --- | --- |

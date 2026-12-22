@@ -534,7 +534,7 @@ What the control does depends on whether a preview is still on its way.
 
 **Otherwise the button is a link.** It reads **View Preview** when it points at a deploy preview, and **View on Live Site** when it points at the live site.
 
-A build that’s still running or has failed is described on the control for screen readers. It’s also shown as a badge on the [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial#editorial-workflow-page):
+A build that’s still running or has failed is described on the control for screen readers. It’s also shown as a badge on the [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard):
 
 | Build state                                 | Badge on the workflow card |
 | ------------------------------------------- | -------------------------- |
@@ -570,7 +570,7 @@ The entry list leaves the check out for published entries, so opening a collecti
 
 - In the entry editor toolbar, for the default locale.
 - In each locale pane’s options menu, so a multilingual entry links to the right translation. See [Managing Preview Paths with I18n](https://sveltiacms.app/docs/i18n/slugs#preview-paths).
-- On the cards of the [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial#editorial-workflow-page), as an icon button, with a badge when a build is running or has failed.
+- On the cards of the [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard), as an icon button, with a badge when a build is running or has failed.
 - In the entry list, as an icon button at the end of each row, for the default locale. As in the entry editor, it opens an unpublished entry on its deploy preview, and a published entry or file on the live site. A published one is only linked when its collection or file has the [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) option.
 
 ### Reporting a Preview from Gitea/Forgejo Actions

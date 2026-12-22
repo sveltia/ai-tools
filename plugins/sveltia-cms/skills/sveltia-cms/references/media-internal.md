@@ -544,7 +544,7 @@ To configure Sveltia CMS to use entry-relative paths for media files, set the `m
 
 This only makes each entry’s media its own if the entry has a folder of its own to keep it in. Two options give it one:
 
-- the [`path`](https://sveltiacms.app/docs/collections/entries/slugs#using-subfolders) option, as in the example below
+- the [`path`](https://sveltiacms.app/docs/collections/entries/file-paths#using-subfolders) option, as in the example below
 - the `subfolders` mode of a collection with [nested entries](https://sveltiacms.app/docs/collections/entries/nested#nesting-page-bundles)
 
 Without either, entries are files sharing one folder. A relative `media_folder` then resolves to the collection folder, and the media is shared as well.

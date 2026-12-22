@@ -76,7 +76,7 @@ field_defaults:
 - A link to an entry stored in a data file, such as a YAML or JSON file, uses the path on the site. So do all links added while you’re editing such a file, as site generators don’t turn relative links in data into URLs.
 - You can search by title, path on the site or file path.
 - Links aren’t updated when a file is moved or renamed, whether it’s the linked file or the one containing the link.
-- In a new entry, if the collection’s [`path`](https://sveltiacms.app/docs/collections/entries/slugs#file-paths) option uses a field, fill that field in before adding links, as it decides which folder the entry is saved to.
+- In a new entry, if the collection’s [`path`](https://sveltiacms.app/docs/collections/entries/file-paths) option uses a field, fill that field in before adding links, as it decides which folder the entry is saved to.
 - A relative link can’t be opened from the link popup or the preview pane in the CMS, as only your site generator can turn it into a URL.
 - Eleventy looks for a path like `./team.md` in its input directory before the folder of the current file, so a file of the same name at the top of the input directory takes precedence.
 

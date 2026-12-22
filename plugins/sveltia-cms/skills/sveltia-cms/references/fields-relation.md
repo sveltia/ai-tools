@@ -74,7 +74,7 @@ A few things to note:
 - Clicking **Update** without changing anything just closes the dialog, so the related entry isn’t rewritten for nothing.
 - DateTime fields with the [`auto_now`](https://sveltiacms.app/docs/fields/datetime) option are set to the time the user clicks **Update**, rather than the time the entry is saved.
 - If the user deselects the edited entry before saving, the changes are dropped.
-- Changes that would move the entry to another file path, e.g. through a [`path`](https://sveltiacms.app/docs/collections/entries/slugs#file-paths) template using one of its fields, can’t be made in the dialog, because moving an entry may also move its assets and nested entries. Edit the entry on its own instead.
+- Changes that would move the entry to another file path, e.g. through a [`path`](https://sveltiacms.app/docs/collections/entries/file-paths) template using one of its fields, can’t be made in the dialog, because moving an entry may also move its assets and nested entries. Edit the entry on its own instead.
 
 With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the changes go into the **pull request** of the entry being edited. They’re reviewed and published along with that entry, in the same merge. The card of that entry on the Editorial Workflow page lists the edited entry, e.g. “Also changes Author: Ada Lovelace”. See [Entries Added or Edited from a Relation Field](https://sveltiacms.app/docs/workflows/editorial/branches#entries-added-or-edited-from-a-relation-field) for details.
 

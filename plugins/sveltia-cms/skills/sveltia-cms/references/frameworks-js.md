@@ -219,7 +219,7 @@ Also, an entry collection uses one file extension, so `.md` and `.mdx` files in 
 
 We have implemented specific features to enhance the integration of Sveltia CMS with Docusaurus:
 
-- If an entry collection has only a Markdown `body` field, the [slug](https://sveltiacms.app/docs/collections/entries/slugs#entry-slugs) and [summary](https://sveltiacms.app/docs/collections/entries/listings#summaries) of the entries will be generated from a header in the Markdown content, if one exists. ([Discussion](https://github.com/sveltia/sveltia-cms/issues/230))
+- If an entry collection has only a Markdown `body` field, the [slug](https://sveltiacms.app/docs/collections/entries/slugs) and [summary](https://sveltiacms.app/docs/collections/entries/listings#summaries) of the entries will be generated from a header in the Markdown content, if one exists. ([Discussion](https://github.com/sveltia/sveltia-cms/issues/230))
 - [Nested entries](https://sveltiacms.app/docs/collections/entries/nested): Manage a [docs folder tree](https://docusaurus.io/docs/create-doc) in the sidebar with the `subfolders: false` mode, where every file is a page at its own path and editors can create new folders as needed.
 
 Source: https://sveltiacms.app/docs/frameworks/docusaurus
@@ -538,7 +538,7 @@ Images uploaded in the CMS are saved in the `public/images` folder in the exampl
 
 ### Multilingual Sites
 
-Starlight stores the pages of each language in a subfolder of `src/content/docs` named after the [locale](https://starlight.astro.build/guides/i18n/), such as `en` and `fr`. This matches the [`multiple_folders`](https://sveltiacms.app/docs/i18n/structures) i18n structure of Sveltia CMS:
+Starlight stores the pages of each language in a subfolder of `src/content/docs` named after the [locale](https://starlight.astro.build/guides/i18n/), such as `en` and `fr`. This matches the [`multiple_folders`](https://sveltiacms.app/docs/i18n/structures/entry-collections#multiple-folders) i18n structure of Sveltia CMS:
 
 ```yaml public/admin/config.yml
 i18n:
@@ -884,7 +884,7 @@ The home page uses many layout-specific options, such as `hero` and `features`, 
 We have implemented specific features to enhance the integration of Sveltia CMS with VitePress:
 
 - The [`folder` option](https://sveltiacms.app/docs/collections/entries#creating-an-entry-collection) for an entry collection can be an empty string (or `.` or `/`) if you want to store entries in the root folder. ([Discussion](https://github.com/sveltia/sveltia-cms/issues/230))
-- If an entry collection has only a Markdown `body` field, the [slug](https://sveltiacms.app/docs/collections/entries/slugs#entry-slugs) and [summary](https://sveltiacms.app/docs/collections/entries/listings#summaries) of the entries will be generated from a header in the Markdown content, if one exists. ([Discussion](https://github.com/sveltia/sveltia-cms/issues/230))
+- If an entry collection has only a Markdown `body` field, the [slug](https://sveltiacms.app/docs/collections/entries/slugs) and [summary](https://sveltiacms.app/docs/collections/entries/listings#summaries) of the entries will be generated from a header in the Markdown content, if one exists. ([Discussion](https://github.com/sveltia/sveltia-cms/issues/230))
 - [Nested entries](https://sveltiacms.app/docs/collections/entries/nested): Manage a [folder tree of pages](https://vitepress.dev/guide/routing#source-directory) in the sidebar with the `subfolders: false` mode, where every file is a page at its own path and editors can create new folders as needed.
 
 Source: https://sveltiacms.app/docs/frameworks/vitepress
