@@ -1,102 +1,8 @@
-# Field Types: Common Options, Fieldsets and Field Groups
+# Field Types: Common Options, Fieldsets, Field Groups and Conditional Fields
 
-The list of built-in field types and how to create custom ones, options shared by every field type, fieldsets (reusable field sets) and field groups (tabs in the Content Editor). For the simple input types, see `fields-input.md`.
+The list of built-in field types and how to create custom ones, options shared by every field type, fieldsets (reusable field sets), field groups (tabs in the Content Editor) and conditional fields. For the simple input types, see `fields-input.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
-
-## Field Types
-
-A field type determines how a field is rendered and interacted with in the CMS. Each field type has its own set of options, behaviors, validations and data formats.
-
-**Note for Netlify/Decap CMS users**
-
-In Sveltia CMS, what was previously referred to as a **widget** in Netlify/Decap CMS is now called a **field type**. This change was made to better align with common content management terminology, as originally [proposed](https://github.com/decaporg/decap-cms/issues/3719) by Netlify CMS maintainers themselves.
-
-The functionality and configuration options remain the same. The `widget` property is still used in the configuration for backward compatibility.
-
-### Built-in Field Types
-
-Sveltia CMS includes the following field types out of the box:
-
-<CardGroup cols={3}>
-  <Card title="Boolean" href="/docs/fields/boolean" icon="toggle-right">
-    A toggle switch for true/false values.
-  </Card>
-  <Card title="Code" href="/docs/fields/code" icon="code">
-    A code editor for various programming languages.
-  </Card>
-  <Card title="Color" href="/docs/fields/color" icon="palette">
-    A color picker.
-  </Card>
-  <Card title="Compute" href="/docs/fields/compute" icon="calculator">
-    A read-only field that computes its value based on other fields.
-  </Card>
-  <Card title="DateTime" href="/docs/fields/datetime" icon="calendar-clock">
-    A date and time picker.
-  </Card>
-  <Card title="File" href="/docs/fields/file" icon="file-up">
-    A file uploader and selector.
-  </Card>
-  <Card title="Hidden" href="/docs/fields/hidden" icon="eye-off">
-    A hidden field that is not displayed in the UI.
-  </Card>
-  <Card title="Image" href="/docs/fields/image" icon="image">
-    A variant of File with image-specific features.
-  </Card>
-  <Card title="KeyValue" href="/docs/fields/keyvalue" icon="list-tree">
-    A field for storing key-value pairs.
-  </Card>
-  <Card title="List" href="/docs/fields/list" icon="list">
-    A list of items, which can be of any field type.
-  </Card>
-  <Card title="Map" href="/docs/fields/map" icon="map-pin">
-    A geo-location picker.
-  </Card>
-  <Card title="Markdown" href="/docs/fields/markdown" icon="file-text">
-    An alias of RichText with no HTML support.
-  </Card>
-  <Card title="Number" href="/docs/fields/number" icon="hash">
-    A numeric input field.
-  </Card>
-  <Card title="Object" href="/docs/fields/object" icon="braces">
-    A field for storing nested objects.
-  </Card>
-  <Card title="Relation" href="/docs/fields/relation" icon="link">
-    A field for creating relationships between entries in different collections.
-  </Card>
-  <Card title="RichText" href="/docs/fields/richtext" icon="pen-line">
-    A rich text editor with Markdown and HTML support.
-  </Card>
-  <Card title="Select" href="/docs/fields/select" icon="list-filter">
-    A dropdown or multi-select field.
-  </Card>
-  <Card title="SEO" href="/docs/fields/seo" icon="search">
-    A group of inputs for search engines, such as the title and description, with a search result preview.
-  </Card>
-  <Card title="String" href="/docs/fields/string" icon="type">
-    A single-line text input.
-  </Card>
-  <Card title="Text" href="/docs/fields/text" icon="align-left">
-    A multi-line text input.
-  </Card>
-  <Card title="UUID" href="/docs/fields/uuid" icon="fingerprint">
-    A field that generates a unique identifier.
-  </Card>
-</CardGroup>
-
-**Breaking change from Netlify CMS**
-
-The deprecated Date widget is not supported in Sveltia CMS (and Decap CMS). Use the DateTime field instead.
-
-### Custom Field Types
-
-Developers can create [custom field types](https://sveltiacms.app/docs/api/field-types) to extend the functionality of Sveltia CMS.
-
-See [Fields](https://sveltiacms.app/docs/fields) for the options shared by every field type, validation and design tips.
-
-Source: https://sveltiacms.app/docs/field-types
-
----
 
 ## Fields
 
@@ -114,6 +20,10 @@ A [fieldset](https://sveltiacms.app/docs/fieldsets) is a set of fields you defin
 
 [Field groups](https://sveltiacms.app/docs/field-groups) split the fields of a collection, file or singleton into tabs in the Content Editor, so editors see one group at a time instead of scrolling through a long form. Groups can also be read-only or hidden. They only change how the fields are shown, not where the values are saved.
 
+### Conditional Fields
+
+A [conditional field](https://sveltiacms.app/docs/conditional-fields) is shown only when other fields have certain values, e.g. a “Columns” field that appears only when the “Layout” field is set to “Grid”.
+
 ### Designing Fields
 
 When designing fields for a collection, consider the following best practices:
@@ -124,6 +34,7 @@ When designing fields for a collection, consider the following best practices:
 - Organize fields logically, especially when using nested objects or lists.
 - Use [fieldsets](https://sveltiacms.app/docs/fieldsets) to reuse the same fields across collections instead of repeating them.
 - Use [field groups](https://sveltiacms.app/docs/field-groups) to split a long form into tabs.
+- Use [conditions](https://sveltiacms.app/docs/conditional-fields) to hide fields that don’t apply.
 - Leverage the [relation field](https://sveltiacms.app/docs/fields/relation) to create connections between different collections, enhancing data integrity and usability.
 - Consider the use of [i18n](https://sveltiacms.app/docs/i18n) for fields that require localization.
 - Take advantage of [field validation](#field-validation) to enforce data integrity.
@@ -325,6 +236,12 @@ If entries already share a value when the option is added, each of them has to b
 A boolean indicating whether the field is read-only. It’s useful for fields with a default value that should not be modified by users.
 
 On a [List](https://sveltiacms.app/docs/fields/list) or [Object](https://sveltiacms.app/docs/fields/object) field, the subfields are read-only as well, and no subfield can opt out. On a [RichText](https://sveltiacms.app/docs/fields/richtext) field, the editor components in the value can’t be changed or removed either, and no image can be dropped or pasted into it.
+
+##### `condition`
+
+- **Type**: `object`
+
+A condition to show the field, based on the values of other fields. While the field is hidden, it’s not validated and its value isn’t saved. See [Conditional Fields](https://sveltiacms.app/docs/conditional-fields) for details.
 
 ##### `preview`
 
@@ -1318,3 +1235,531 @@ The [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor#field-gr
 Field groups are a Sveltia CMS feature. Netlify/Decap CMS doesn’t support the `field_groups` option, so a configuration that uses it won’t work there.
 
 Source: https://sveltiacms.app/docs/field-groups
+
+---
+
+## Conditional Fields
+
+A conditional field is shown only when other fields have certain values. For example, a “Columns” field can appear only when the “Layout” field is set to “Grid”, so editors don’t see options that don’t apply.
+
+Add the `condition` option to the field to be shown or hidden. The option names the field to check and the value to look for:
+
+```yaml YAML
+collections:
+  - name: pages
+    label: Pages
+    folder: content/pages
+    fields:
+      - { name: title, label: Title }
+      - { name: layout, label: Layout, widget: select, options: [grid, stack] }
+      - name: columns
+        label: Columns
+        widget: number
+        default: 3
+        condition: { field: layout, eq: grid }
+```
+
+```toml TOML
+[[collections]]
+name = "pages"
+label = "Pages"
+folder = "content/pages"
+
+[[collections.fields]]
+name = "title"
+label = "Title"
+
+[[collections.fields]]
+name = "layout"
+label = "Layout"
+widget = "select"
+options = ["grid", "stack"]
+
+[[collections.fields]]
+name = "columns"
+label = "Columns"
+widget = "number"
+default = 3
+condition = { field = "layout", eq = "grid" }
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "pages",
+      "label": "Pages",
+      "folder": "content/pages",
+      "fields": [
+        { "name": "title", "label": "Title" },
+        {
+          "name": "layout",
+          "label": "Layout",
+          "widget": "select",
+          "options": ["grid", "stack"]
+        },
+        {
+          "name": "columns",
+          "label": "Columns",
+          "widget": "number",
+          "default": 3,
+          "condition": { "field": "layout", "eq": "grid" }
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: 'pages',
+      label: 'Pages',
+      folder: 'content/pages',
+      fields: [
+        { name: 'title', label: 'Title' },
+        {
+          name: 'layout',
+          label: 'Layout',
+          widget: 'select',
+          options: ['grid', 'stack'],
+        },
+        {
+          name: 'columns',
+          label: 'Columns',
+          widget: 'number',
+          default: 3,
+          condition: { field: 'layout', eq: 'grid' },
+        },
+      ],
+    },
+  ],
+}
+```
+
+On a [List](https://sveltiacms.app/docs/fields/list) or [Object](https://sveltiacms.app/docs/fields/object) field, the condition applies to the whole field, including its subfields. The subfields can have conditions of their own as well.
+
+### What Happens to Hidden Fields
+
+**Hidden values aren’t saved**
+
+A hidden field is left out of the saved file. If you add a condition to a field of an existing collection, the values of the entries that don’t meet it are removed the next time each entry is saved.
+
+While a field is hidden:
+
+- It’s not shown in the Content Editor or the preview.
+- It’s not validated, so the entry can be saved even if the field is required and empty.
+- It counts as empty in the conditions of other fields.
+- Its value isn’t used anywhere else, such as in slugs, [Compute](https://sveltiacms.app/docs/fields/compute) fields or the filters of [Relation](https://sveltiacms.app/docs/fields/relation) fields.
+
+The value is kept while the entry is being edited, so switching the layout to “Stack” and back to “Grid” brings the number of columns back. Once the entry is saved without the value, it’s gone from the file.
+
+### Writing Conditions
+
+You can write a condition in the configuration file, or add it with the [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor#conditions).
+
+A rule has a `field` and at least one of the following options, which are the same as those of [view filters](https://sveltiacms.app/docs/collections/entries/views#comparing-values):
+
+| Option | Description |
+| --- | --- |
+| `eq` | The field value has to be equal to the given value. |
+| `ne` | The field value has to be different from the given value. |
+| `lt` | The field value has to be less than the given value. |
+| `lte` | The field value has to be less than or equal to the given value. |
+| `gt` | The field value has to be greater than the given value. |
+| `gte` | The field value has to be greater than or equal to the given value. |
+| `in` | The field value has to be equal to one of the given values, defined as an array. |
+| `not_in` | The field value has to be different from all the given values, defined as an array. |
+| `empty` | The field value has to be empty (`true`) or not (`false`). |
+| `pattern` | The field value has to match the given regular expression. |
+
+When a rule has several options, all of them have to match. For example, `{ field: price, gte: 10, lt: 100 }` is met by a price from 10 up to, but not including, 100.
+
+Some values need extra care:
+
+- **Fields without a value**, including hidden ones, only meet `ne`, `not_in` and `empty: true`.
+- **Boolean fields** without a value count as `false`, since the editor shows them as off. The exception is an optional field while the [`unset_optional_fields`](https://sveltiacms.app/docs/data-output/empty-values#unset-values) output option is enabled.
+- **Fields with several values**, such as List fields and Select fields with the `multiple` option, meet a rule if any of the values does. `ne` and `not_in` are the opposite: none of the values can be equal to a given one.
+- **DateTime fields** are compared as dates. The given value has to be in the same format as the field value, or a template tag like `{{today}}`.
+
+#### Combining Rules
+
+Use `all` to require every rule, or `any` to require at least one of them:
+
+```yaml YAML
+fields:
+  - { name: layout, label: Layout, widget: select, options: [grid, masonry, stack] }
+  - { name: featured, label: Featured, widget: boolean }
+  - name: columns
+    label: Columns
+    widget: number
+    condition:
+      any:
+        - { field: layout, eq: grid }
+        - { field: layout, eq: masonry }
+  - name: badge
+    label: Badge
+    condition:
+      all:
+        - { field: layout, ne: stack }
+        - { field: featured, eq: true }
+```
+
+```toml TOML
+[[fields]]
+name = "layout"
+label = "Layout"
+widget = "select"
+options = ["grid", "masonry", "stack"]
+
+[[fields]]
+name = "featured"
+label = "Featured"
+widget = "boolean"
+
+[[fields]]
+name = "columns"
+label = "Columns"
+widget = "number"
+condition.any = [
+  { field = "layout", eq = "grid" },
+  { field = "layout", eq = "masonry" },
+]
+
+[[fields]]
+name = "badge"
+label = "Badge"
+condition.all = [
+  { field = "layout", ne = "stack" },
+  { field = "featured", eq = true },
+]
+```
+
+```json JSON
+{
+  "fields": [
+    {
+      "name": "layout",
+      "label": "Layout",
+      "widget": "select",
+      "options": ["grid", "masonry", "stack"]
+    },
+    { "name": "featured", "label": "Featured", "widget": "boolean" },
+    {
+      "name": "columns",
+      "label": "Columns",
+      "widget": "number",
+      "condition": {
+        "any": [
+          { "field": "layout", "eq": "grid" },
+          { "field": "layout", "eq": "masonry" }
+        ]
+      }
+    },
+    {
+      "name": "badge",
+      "label": "Badge",
+      "condition": {
+        "all": [
+          { "field": "layout", "ne": "stack" },
+          { "field": "featured", "eq": true }
+        ]
+      }
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fields: [
+    {
+      name: 'layout',
+      label: 'Layout',
+      widget: 'select',
+      options: ['grid', 'masonry', 'stack'],
+    },
+    { name: 'featured', label: 'Featured', widget: 'boolean' },
+    {
+      name: 'columns',
+      label: 'Columns',
+      widget: 'number',
+      condition: {
+        any: [
+          { field: 'layout', eq: 'grid' },
+          { field: 'layout', eq: 'masonry' },
+        ],
+      },
+    },
+    {
+      name: 'badge',
+      label: 'Badge',
+      condition: {
+        all: [
+          { field: 'layout', ne: 'stack' },
+          { field: 'featured', eq: true },
+        ],
+      },
+    },
+  ],
+}
+```
+
+To check one field for several values, `in` is shorter than `any`: `{ field: layout, in: [grid, masonry] }`.
+
+`all` and `any` can’t be nested or used together. The `condition` option can’t be a plain list of rules either, because it wouldn’t be clear whether all or any of them have to be met.
+
+### Referring to Other Fields
+
+The name in a rule is looked up among the fields next to the conditional field first. If it’s not there, each level above is searched, out to the top-level fields. This means that:
+
+- A subfield of a List item can depend on another subfield of the same item, using just its name.
+- A subfield can also depend on a top-level field, using just its name.
+- If the same name is used at several levels, the closest one wins.
+
+In the example below, each block has its own `layout`, and the `columns` field follows the layout of the block it’s in:
+
+```yaml YAML
+fields:
+  - name: blocks
+    label: Blocks
+    widget: list
+    types:
+      - name: gallery
+        label: Gallery
+        fields:
+          - { name: layout, label: Layout, widget: select, options: [grid, stack] }
+          - name: columns
+            label: Columns
+            widget: number
+            condition: { field: layout, eq: grid }
+```
+
+```toml TOML
+[[fields]]
+name = "blocks"
+label = "Blocks"
+widget = "list"
+
+[[fields.types]]
+name = "gallery"
+label = "Gallery"
+
+[[fields.types.fields]]
+name = "layout"
+label = "Layout"
+widget = "select"
+options = ["grid", "stack"]
+
+[[fields.types.fields]]
+name = "columns"
+label = "Columns"
+widget = "number"
+condition = { field = "layout", eq = "grid" }
+```
+
+```json JSON
+{
+  "fields": [
+    {
+      "name": "blocks",
+      "label": "Blocks",
+      "widget": "list",
+      "types": [
+        {
+          "name": "gallery",
+          "label": "Gallery",
+          "fields": [
+            {
+              "name": "layout",
+              "label": "Layout",
+              "widget": "select",
+              "options": ["grid", "stack"]
+            },
+            {
+              "name": "columns",
+              "label": "Columns",
+              "widget": "number",
+              "condition": { "field": "layout", "eq": "grid" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fields: [
+    {
+      name: 'blocks',
+      label: 'Blocks',
+      widget: 'list',
+      types: [
+        {
+          name: 'gallery',
+          label: 'Gallery',
+          fields: [
+            {
+              name: 'layout',
+              label: 'Layout',
+              widget: 'select',
+              options: ['grid', 'stack'],
+            },
+            {
+              name: 'columns',
+              label: 'Columns',
+              widget: 'number',
+              condition: { field: 'layout', eq: 'grid' },
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}
+```
+
+To refer to a subfield of an Object field from outside, use dot notation, e.g. `{ field: seo.title, empty: false }`.
+
+A field inside the items of a list can’t be referred to from outside the list, not even with a wildcard (`*`) or an item number. You can only check the list as a whole, e.g. `{ field: images, empty: false }`.
+
+If the field in the rule isn’t [localized](https://sveltiacms.app/docs/i18n), its value in the default locale is used in every locale. Otherwise, each locale is checked on its own, so a field can be shown in one locale and hidden in another.
+
+#### Circular References
+
+Conditions can’t depend on each other in a circle, directly or through other fields. This is reported as a configuration error, along with the fields involved, e.g. `columns → display → columns`.
+
+This also applies to two fields that are each shown while the other is empty:
+
+```yaml
+# This doesn’t work
+- { name: url, label: URL, condition: { field: file, empty: true } }
+- { name: file, label: File, widget: file, condition: { field: url, empty: true } }
+```
+
+Add a field for the choice instead, and let both fields depend on it:
+
+```yaml
+- { name: source, label: Source, widget: select, options: [url, file], default: url }
+- { name: url, label: URL, condition: { field: source, eq: url } }
+- { name: file, label: File, widget: file, condition: { field: source, eq: file } }
+```
+
+### Conditions or Variable Types?
+
+[List](https://sveltiacms.app/docs/fields/list) and [Object](https://sveltiacms.app/docs/fields/object#variable-type) fields also support variable types, where editors pick a type and get a different set of fields for each.
+
+- Use a condition when a few fields depend on a setting and the rest are always there.
+- Use variable types when each choice has a set of fields of its own, like the blocks of a page builder.
+
+### Limitations
+
+- Fields with a condition can’t be changed with [bulk editing](https://sveltiacms.app/docs/collections/entries/operations#bulk-editing-entries).
+- The key subfield of a list with the [`map_key_field`](https://sveltiacms.app/docs/fields/list#map-key-field) option can’t have a condition, because each item needs a key.
+- The option is ignored on the fields of a [rich text](https://sveltiacms.app/docs/fields/richtext) editor component.
+- [Field groups](https://sveltiacms.app/docs/field-groups) can’t have a condition. Add one to each field in the group instead.
+
+### Compatibility
+
+Conditional fields are a Sveltia CMS feature. Netlify/Decap CMS doesn’t support the `condition` option and always shows the field. If you’re coming from Static CMS, see its [migration guide](https://sveltiacms.app/docs/migration/static-cms#widgets) for the differences.
+
+Source: https://sveltiacms.app/docs/conditional-fields
+
+---
+
+## Field Types
+
+A field type determines how a field is rendered and interacted with in the CMS. Each field type has its own set of options, behaviors, validations and data formats.
+
+**Note for Netlify/Decap CMS users**
+
+In Sveltia CMS, what was previously referred to as a **widget** in Netlify/Decap CMS is now called a **field type**. This change was made to better align with common content management terminology, as originally [proposed](https://github.com/decaporg/decap-cms/issues/3719) by Netlify CMS maintainers themselves.
+
+The functionality and configuration options remain the same. The `widget` property is still used in the configuration for backward compatibility.
+
+### Built-in Field Types
+
+Sveltia CMS includes the following field types out of the box:
+
+<CardGroup cols={3}>
+  <Card title="Boolean" href="/docs/fields/boolean" icon="toggle-right">
+    A toggle switch for true/false values.
+  </Card>
+  <Card title="Code" href="/docs/fields/code" icon="code">
+    A code editor for various programming languages.
+  </Card>
+  <Card title="Color" href="/docs/fields/color" icon="palette">
+    A color picker.
+  </Card>
+  <Card title="Compute" href="/docs/fields/compute" icon="calculator">
+    A read-only field that computes its value based on other fields.
+  </Card>
+  <Card title="DateTime" href="/docs/fields/datetime" icon="calendar-clock">
+    A date and time picker.
+  </Card>
+  <Card title="File" href="/docs/fields/file" icon="file-up">
+    A file uploader and selector.
+  </Card>
+  <Card title="Hidden" href="/docs/fields/hidden" icon="eye-off">
+    A hidden field that is not displayed in the UI.
+  </Card>
+  <Card title="Image" href="/docs/fields/image" icon="image">
+    A variant of File with image-specific features.
+  </Card>
+  <Card title="KeyValue" href="/docs/fields/keyvalue" icon="list-tree">
+    A field for storing key-value pairs.
+  </Card>
+  <Card title="List" href="/docs/fields/list" icon="list">
+    A list of items, which can be of any field type.
+  </Card>
+  <Card title="Map" href="/docs/fields/map" icon="map-pin">
+    A geo-location picker.
+  </Card>
+  <Card title="Markdown" href="/docs/fields/markdown" icon="file-text">
+    An alias of RichText with no HTML support.
+  </Card>
+  <Card title="Number" href="/docs/fields/number" icon="hash">
+    A numeric input field.
+  </Card>
+  <Card title="Object" href="/docs/fields/object" icon="braces">
+    A field for storing nested objects.
+  </Card>
+  <Card title="Relation" href="/docs/fields/relation" icon="link">
+    A field for creating relationships between entries in different collections.
+  </Card>
+  <Card title="RichText" href="/docs/fields/richtext" icon="pen-line">
+    A rich text editor with Markdown and HTML support.
+  </Card>
+  <Card title="Select" href="/docs/fields/select" icon="list-filter">
+    A dropdown or multi-select field.
+  </Card>
+  <Card title="SEO" href="/docs/fields/seo" icon="search">
+    A group of inputs for search engines, such as the title and description, with a search result preview.
+  </Card>
+  <Card title="String" href="/docs/fields/string" icon="type">
+    A single-line text input.
+  </Card>
+  <Card title="Text" href="/docs/fields/text" icon="align-left">
+    A multi-line text input.
+  </Card>
+  <Card title="UUID" href="/docs/fields/uuid" icon="fingerprint">
+    A field that generates a unique identifier.
+  </Card>
+</CardGroup>
+
+**Breaking change from Netlify CMS**
+
+The deprecated Date widget is not supported in Sveltia CMS (and Decap CMS). Use the DateTime field instead.
+
+### Custom Field Types
+
+Developers can create [custom field types](https://sveltiacms.app/docs/api/field-types) to extend the functionality of Sveltia CMS.
+
+See [Fields](https://sveltiacms.app/docs/fields) for the options shared by every field type, validation and design tips.
+
+Source: https://sveltiacms.app/docs/field-types

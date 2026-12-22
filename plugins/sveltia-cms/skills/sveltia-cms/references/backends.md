@@ -520,21 +520,93 @@ You can use the following template tags in commit messages:
 | Tag | Description |
 | --- | --- |
 | `{{collection}}` | The `label_singular` or `label` of the collection. |
-| `{{slug}}` | The slug of the entry. |
+| `{{slug}}` | The slug of the entry. In a [single-file collection](https://sveltiacms.app/docs/collections/entries/single-file), it’s the value of the `identifier_field`, `title`, `name` or `label` field, or the entry’s position in the file if none of them has a value. |
 | `{{path}}` | The file path of the entry or media asset, relative to the repository root, even with the [`root_dir`](#monorepos) option. |
 | `{{message}}` | The commit message generated for the change, wrapped by the `openAuthoring` template. |
 | `{{author-email}}` | The email of the signed-in user, if available. |
 | `{{author-login}}` | The login name of the signed-in user, if available. |
 | `{{author-name}}` | The display name of the signed-in user, if available. |
+| `{{fields.*}}` | The value of an entry field, e.g. `{{fields.title}}`. See [Field Tags](#commit-message-field-tags). |
 
 The following table summarizes which tags are supported for each commit type:
 
 | Commit Type | Supported Tags |
 | --- | --- |
-| `create`, `update`, `delete` | `collection`, `slug`, `path`, `author-email`, `author-login`, `author-name` |
+| `create`, `update`, `delete` | `collection`, `slug`, `path`, `fields.*`, `author-email`, `author-login`, `author-name` |
 | `uploadMedia`, `updateMedia`, `deleteMedia` | `path`, `author-email`, `author-login`, `author-name` |
 | `resave` | `author-email`, `author-login`, `author-name` |
 | `openAuthoring` | `message`, `author-email`, `author-login`, `author-name` |
+
+###### Field Tags
+
+The `create`, `update` and `delete` templates can include the entry’s values with field tags. The `fields.` prefix is required; a bare tag like `{{title}}` is left in the message as is. Nested fields, such as `{{fields.address.city}}`, references into Relation and Select fields, such as `{{fields.author.@name}}`, and [transformations](https://sveltiacms.app/docs/string-transformations), such as `{{fields.date | date('YYYY')}}`, work as they do in [entry summaries](https://sveltiacms.app/docs/collections/entries/listings#summaries).
+
+- Values are taken from the default locale and formatted as in summaries, so a Select or Relation field shows its label. Markdown and HTML are kept as plain text.
+- An empty or missing field leaves nothing in the message.
+- When a commit changes several entries, the values come from the first one. The number of other files changed is added at the end of the message, e.g. `+2`.
+- When an entry is deleted, the values are those it had before the deletion.
+
+Each value is cleaned up so that an entry can’t change what a commit does:
+
+- Line breaks and repeated spaces become single spaces.
+- The brackets of a [skip CI marker](https://sveltiacms.app/docs/deployments#disabling-automatic-deployments) like `[skip ci]` are removed.
+- A value longer than 100 characters is cut.
+
+The same message is used as the title of an [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) pull request, where it’s cut to fit within 255 characters, the limit of Git providers.
+
+**Tip**
+
+Field tags work best for values that identify the entry, like its title or product code. To let users describe each change, use the [`prompt_commit_messages`](#prompting-for-commit-messages) option instead. A field for change notes would be saved with the content and still hold the old note the next time the entry is edited.
+
+###### Collection-Level Commit Messages
+
+A collection can have its own `commit_messages` option with the `create`, `update` and `delete` keys. Each key overrides the backend’s template of the same name; a key you leave out falls back to the backend’s template, or to the default. The option isn’t available for singletons or individual files in a file collection, but field tags in the backend’s templates work for them too.
+
+In an entry collection, a field tag that refers to an undefined field is reported as a configuration error. Tags in file collections and in the backend’s templates are not checked, because the fields can differ from one file or collection to another.
+
+```yaml YAML
+collections:
+  - name: catalog
+    folder: content/catalog
+    commit_messages:
+      update: 'Update {{collection}} "{{fields.product_name}}" ({{fields.sku | upper}})'
+```
+
+```toml TOML
+[[collections]]
+name = "catalog"
+folder = "content/catalog"
+[collections.commit_messages]
+update = "Update {{collection}} \"{{fields.product_name}}\" ({{fields.sku | upper}})"
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "catalog",
+      "folder": "content/catalog",
+      "commit_messages": {
+        "update": "Update {{collection}} \"{{fields.product_name}}\" ({{fields.sku | upper}})"
+      }
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: 'catalog',
+      folder: 'content/catalog',
+      commit_messages: {
+        update: 'Update {{collection}} "{{fields.product_name}}" ({{fields.sku | upper}})',
+      },
+    },
+  ],
+}
+```
 
 ###### Localizing Commit Messages
 

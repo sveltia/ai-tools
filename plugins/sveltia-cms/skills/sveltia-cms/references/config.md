@@ -1793,12 +1793,13 @@ The content itself stays as it is:
 
 - DateTime fields with the `auto_now` option aren’t updated, and `preSave` event hooks aren’t called.
 - File paths and slugs don’t change.
-- Markdown body text isn’t restyled, and changes to the output of an [editor component](https://sveltiacms.app/docs/api/editor-components) aren’t applied to it.
+- Text in RichText fields isn’t restyled. The one exception is [custom editor components](https://sveltiacms.app/docs/api/editor-components) in Markdown or MDX, which are written with the current output of their `toBlock` function. If a component’s `pattern` matches text that its `fromBlock` function doesn’t read, that text is dropped, as it is when the entry is saved in the editor. The browser console lists it before you confirm.
 
 Some things to keep in mind:
 
 - Most comments in your files are removed, as they are [whenever an entry is saved](https://sveltiacms.app/docs/data-output/conventions#existing-data).
 - A file is left as it is if re-saving it would delete content the configuration no longer reads, such as a removed locale in a [single-file i18n](https://sveltiacms.app/docs/i18n) setup. The dialog says how many files are skipped, and the browser console says why.
+- An editor component that can’t be rewritten safely is left as it is, and the browser console says which file it’s in. This happens when its values would be lost, or when its new output would change how the text around it is read. For example, Markdown directly below a block-level HTML element isn’t formatted, so add a blank line after the component and re-save again.
 - [Read-only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only) content is skipped.
 - With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the changes are written to the configured branch directly, and unpublished changes aren’t touched. The pull requests holding them may have merge conflicts afterwards.
 - With a [local repository](https://sveltiacms.app/docs/workflows/local), if you have edited files outside the CMS, reload it first. Otherwise, those edits are overwritten.

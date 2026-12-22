@@ -21,9 +21,9 @@ It builds on top of [Editorial Workflow](https://sveltiacms.app/docs/workflows/e
 
 - The [GitHub](https://sveltiacms.app/docs/backends/github), [GitLab](https://sveltiacms.app/docs/backends/gitlab) or [Gitea/Forgejo](https://sveltiacms.app/docs/backends/gitea-forgejo) backend must be used.
 - The [`editorial_workflow`](https://sveltiacms.app/docs/workflows/editorial#configuration) or [`preview`](https://sveltiacms.app/docs/workflows/preview) publish mode must be enabled. Without it, the CMS reports a configuration error, because there would be nowhere for a contribution to go.
-- The repository must allow forks, and contributors must be able to read it. A public repository needs nothing set up; a private one has requirements that differ between the backends, described below.
+- The repository must allow forks, and contributors must be able to read it. A public repository needs nothing set up; a private one has requirements that differ between the backends.
 
-How to let contributors fork the repository on each Git service, and which sign-in scope they need, is described on the [Repository Setup](https://sveltiacms.app/docs/workflows/open/setup) page.
+Those requirements, how to let contributors fork the repository on each Git service and which sign-in scope they need are described on the [Repository Setup](https://sveltiacms.app/docs/workflows/open/setup) page.
 
 ### Configuration
 
@@ -135,7 +135,7 @@ When the sync is declined, the branch starts from the fork as it is, so the pull
 
 From then on, a banner at the top of the CMS names the fork their work is saved to, with a link to it. It’s a one-off notice — once dismissed, it stays dismissed.
 
-The content they see is always read from the configured repository, so they’re editing what’s currently on the site. Their changes go to their fork:
+The content they see is read from the configured repository, so they’re editing what’s currently on the site. The exception is an open [change set](#change-sets), which is read from their fork. Their changes go to their fork:
 
 | Contributor action | What happens in Git |
 | --- | --- |
@@ -177,7 +177,7 @@ Editorial Workflow records the status in a [pull request label](https://sveltiac
 
 Only a pull request the contributor opened themselves counts. One that someone else opened from the contributor’s branch is ignored, so its title doesn’t end up on their entry.
 
-A contributor’s pull request carries no CMS label, but it still shows up on your own Editorial Workflow board, where you can review and edit the entry. You merge it on your Git service, the same as any other community contribution. See [Reviewing Contributions](https://sveltiacms.app/docs/workflows/open/reviewing) and [Reviewing in Sveltia CMS](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms) below.
+A contributor’s pull request carries no CMS label, but it still shows up on your own Editorial Workflow board, where you can review and edit the entry. You merge it on your Git service, the same as any other community contribution. See [Reviewing Contributions](https://sveltiacms.app/docs/workflows/open/reviewing) and [Reviewing in Sveltia CMS](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms).
 
 #### Collections That Skip the Workflow
 
@@ -191,7 +191,11 @@ An image or file attached to an entry is committed to the same branch as the ent
 
 The [Asset Library](https://sveltiacms.app/docs/ui/asset-library) itself is read-only for a contributor. Uploading, deleting, renaming and replacing files there would commit straight to your configured branch without review, so those controls are disabled. That includes the ones outside the Asset Library, such as the Quick Add menu and the asset panel beside the entry list.
 
-[Reordering entries](https://sveltiacms.app/docs/collections/entries/operations#reordering-entries) is disabled for the same reason.
+[Reordering entries](https://sveltiacms.app/docs/collections/entries/operations#reordering-entries) is disabled for the same reason. The Asset Library and reordering are both available while a [change set](#change-sets) is open.
+
+#### Change Sets
+
+If you’ve enabled [change sets](https://sveltiacms.app/docs/workflows/editorial/change-sets), contributors can use them too, to propose changes to several entries and files in one pull request. The set lives in their fork, and its pull request is opened when they move it to In Review. See [Change Sets from Contributors](https://sveltiacms.app/docs/workflows/editorial/change-sets#change-sets-from-contributors) for the details.
 
 #### Commit Messages
 
@@ -255,7 +259,7 @@ How you review what contributors send is described on the [Reviewing Contributio
 
 A contributor can delete their own unpublished work. The Delete button closes their pull request, if there is one, and deletes the branch from their fork. Nothing was ever merged, so nothing is left behind. If the entry updates one that’s already live, the button is labeled **Discard** instead and the published version is untouched.
 
-Taking a published entry off the site is a maintainer’s job, so contributors aren’t offered it. The Delete control is hidden for them in the entry editor, and in the entry list a selection that includes a published entry can’t be deleted. Deleting a published entry yourself works as it does in [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial/publishing#deleting-a-published-entry).
+Taking a published entry off the site is a maintainer’s job, so contributors aren’t offered it outside a [change set](#change-sets). The Delete control is hidden for them in the entry editor, and in the entry list a selection that includes a published entry can’t be deleted. Deleting a published entry yourself works as it does in [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial/publishing#deleting-a-published-entry).
 
 ### Security Considerations
 
@@ -280,14 +284,14 @@ How you arrange that depends on the backend and on who owns the repository:
 
 - **Public repository, any backend:** simply sign in with an account that isn’t a collaborator or member. Nothing to set up.
 - **Private GitHub repository owned by an organization:** invite the account with the **Read** role.
-- **Private GitHub repository owned by a personal account:** not possible, for the reason given under [Requirements](#requirements). Inviting the account grants it write access, so the CMS treats it as a maintainer and never offers to make a fork.
+- **Private GitHub repository owned by a personal account:** not possible, for the reason given under [Repository Setup](https://sveltiacms.app/docs/workflows/open/setup#github). Inviting the account grants it write access, so the CMS treats it as a maintainer and never offers to make a fork.
 - **Private GitLab project:** invite the account with the **Reporter** role. Developer and above are treated as maintainers, and a Guest can’t read the repository at all.
 - **Private Gitea/Forgejo repository:** add the account as a collaborator with the **Read** permission. **Write** and above are treated as maintainers.
 
 ### Differences from Netlify/Decap CMS
 
 - Netlify/Decap CMS closes a contributor’s pull request when they move an entry back to Draft. Sveltia CMS marks it as a draft instead, which preserves the review discussion.
-- Netlify/Decap CMS supports Open Authoring on GitHub only. Sveltia CMS supports it on GitLab and Gitea/Forgejo as well.
+- Netlify CMS supports Open Authoring on GitHub only, and Decap CMS on GitHub and Forgejo. Sveltia CMS supports it on GitHub, GitLab and Gitea/Forgejo.
 - Netlify/Decap CMS doesn’t show contributors’ pull requests to maintainers, who review them on the Git service only. Sveltia CMS lists them on the maintainers’ Editorial Workflow board, where the entry can be viewed and edited before the pull request is merged on the Git service. See [Reviewing in Sveltia CMS](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms).
 - Git Gateway is [not supported](https://sveltiacms.app/docs/migration/netlify-decap-cms#features-not-to-be-implemented) in Sveltia CMS, so the Git Gateway alternative for external contributors described in the Decap CMS documentation doesn’t apply.
 
@@ -336,7 +340,9 @@ A contribution is kept apart from your own work, as anyone can open one:
 - It can’t be used to take a published entry off the site.
 - If the pull request is merged or closed while you have the entry open, the editor says so, and saving is refused rather than committed anywhere else.
 
-Only pull requests from branches named the way the CMS names its workflow branches, such as `cms/[FORK_OWNER]/[FORK_NAME]/[COLLECTION_NAME]/[SLUG]`, are listed. Other pull requests from forks, such as code changes, aren’t shown. On GitHub and GitLab, the CMS looks for contributions among the 100 most recently updated open pull requests to your configured branch, so on a busy repository the oldest ones may not show up on the board. They’re still on your Git service.
+Only pull requests from branches named the way the CMS names its workflow branches, such as `cms/[FORK_OWNER]/[FORK_NAME]/[COLLECTION_NAME]/[SLUG]`, are listed. Other pull requests from forks, such as code changes and contributors’ [change sets](https://sveltiacms.app/docs/workflows/editorial/change-sets#change-sets-from-contributors), aren’t shown, so review those on your Git service.
+
+On GitHub and GitLab, the CMS looks for contributions among the 100 most recently updated open pull requests to your configured branch, so on a busy repository the oldest ones may not show up on the board. They’re still on your Git service.
 
 Source: https://sveltiacms.app/docs/workflows/open/reviewing
 

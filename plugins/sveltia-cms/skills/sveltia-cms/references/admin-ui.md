@@ -802,7 +802,7 @@ An asset’s [metadata](https://sveltiacms.app/docs/media/internal#asset-metadat
 
 The originals are only deleted once the files are in place and the entries have been saved, so a failure along the way never leaves an entry pointing at a missing file. If only deleting the originals from a service fails, the move still counts as done, and a warning says the originals were left behind.
 
-The move is refused if any entry using the assets is read-only. Assets in a [read-only folder](https://sveltiacms.app/docs/ui/asset-library/folders#read-only-folders) can’t be moved, and Open Authoring contributors can’t move assets at all.
+The move is refused if any entry using the assets is read-only. Assets in a [read-only folder](https://sveltiacms.app/docs/ui/asset-library/folders#read-only-folders) can’t be moved, and [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributors can only move assets while a [change set](https://sveltiacms.app/docs/workflows/editorial/change-sets#change-sets-from-contributors) is open.
 
 ### Editing Images
 
@@ -903,6 +903,7 @@ Each option is labeled with its name in the configuration, marked with a red ast
 - A list to add, reorder and delete properties:
   - [Image properties](#image-properties), for the [`fields`](https://sveltiacms.app/docs/fields/image#image-properties) option of an Image field and the [`image_fields`](https://sveltiacms.app/docs/fields/richtext#image-fields) option of a RichText or Markdown field.
   - [SEO properties](#seo-properties), for the [`fields`](https://sveltiacms.app/docs/fields/seo#properties) option of an SEO field.
+- A list of rules for the [`condition`](https://sveltiacms.app/docs/conditional-fields) option of a field. See [Conditions](#conditions).
 
 Options the editor can’t show, such as other lists of objects and [theme colors with a light and a dark version](https://sveltiacms.app/docs/customization#light-and-dark-themes), are kept as they are. Edit them in the file.
 
@@ -957,6 +958,17 @@ The fields of a collection, collection file or singleton can be split into [fiel
 - The trash button deletes the selected group along with its fields. Once the last group is deleted, the collection goes back to a plain list of fields, which is empty.
 
 The fields of a fieldset can’t be grouped.
+
+##### Conditions
+
+The [`condition`](https://sveltiacms.app/docs/conditional-fields) option comes last among a field’s options. It shows the field only when other fields have certain values:
+
+- **Add Rule** adds a rule, which has a field to check, an operator and a value. The value input matches the field and operator, e.g. `true` and `false` for a Boolean field, or one value per line for `in`.
+- With two or more rules, choose whether `all` of them have to match or `any` is enough.
+- The field list offers the names a rule can refer to. To enter another one, choose **Text**. You’ll need this in a [fieldset](#fieldsets) to refer to a field outside it.
+- The trash button deletes the rule next to it.
+
+A condition the editor can’t show, such as one with a rule that has several operators, is kept as it is. Edit it in the file. For a range of values, you can also use two rules under `all`, e.g. one with `gte` and one with `lt`.
 
 ##### Image Properties
 

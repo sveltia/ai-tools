@@ -526,7 +526,7 @@ change_sets = true
 }
 ```
 
-Change sets work with both [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) and [Preview Workflow](https://sveltiacms.app/docs/workflows/preview), and have the same [requirements](https://sveltiacms.app/docs/workflows/editorial#requirements). They aren’t available with [Open Authoring](https://sveltiacms.app/docs/workflows/open).
+Change sets work with both [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) and [Preview Workflow](https://sveltiacms.app/docs/workflows/preview), and have the same [requirements](https://sveltiacms.app/docs/workflows/editorial#requirements). With [Open Authoring](https://sveltiacms.app/docs/workflows/open), both maintainers and contributors can use them. See [Change Sets from Contributors](#change-sets-from-contributors) for what’s different for contributors.
 
 ### Working on a Change Set
 
@@ -561,6 +561,19 @@ A set can be published once it reaches the last stage, or at any stage with [dir
 
 The [`prePublish` and `postPublish`](https://sveltiacms.app/docs/api/events) hooks run for each entry the set adds or changes. Deleting entries through a set doesn’t run the `preUnpublish` and `postUnpublish` hooks.
 
+### Change Sets from Contributors
+
+With [Open Authoring](https://sveltiacms.app/docs/workflows/open), a contributor’s change set works like their entries do:
+
+- The set’s branch is in their fork, so only they can open the set in the CMS.
+- Saving doesn’t open a pull request. The contributor opens one by moving the set to In Review with the status menu on the review screen. Moving the set back to Draft marks the pull request as a draft.
+- There’s no **Publish** button. A maintainer reviews and merges the pull request on the Git service, as contributors’ sets [aren’t listed](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms) on the maintainers’ Editorial Workflow page.
+- **Discard** closes the pull request, if there is one, and deletes the branch from their fork.
+
+While a set is open, contributors can also do what they otherwise can’t: change files in the Asset Library, delete published entries and reorder entries. These changes go to the set’s branch and are reviewed with the rest of it.
+
+The review screen may not offer a deploy preview for a contributor’s set.
+
 ### Checks Before Publishing
 
 The CMS only publishes what it has shown you:
@@ -572,7 +585,9 @@ The CMS only publishes what it has shown you:
 
 ### Branch Names
 
-The branch is named `cms/=changes/` followed by an ID made from the set’s name, e.g. `cms/=changes/spring-launch-3f2a9c`. The [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) and [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) options add to it the same way as to [other workflow branches](https://sveltiacms.app/docs/workflows/editorial#how-it-works).
+The branch is named `cms/=changes/` followed by an ID made from the set’s name, e.g. `cms/=changes/spring-launch-3f2a9c`. In a contributor’s fork, the fork’s path comes after `cms/`, e.g. `cms/[FORK_OWNER]/[FORK_NAME]/=changes/spring-launch-3f2a9c`.
+
+The [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) and [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) options add to it the same way as to [other workflow branches](https://sveltiacms.app/docs/workflows/editorial#how-it-works).
 
 ### Limitations
 

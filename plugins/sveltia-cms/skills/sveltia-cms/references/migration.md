@@ -889,6 +889,12 @@ Static CMS made [some breaking changes](https://staticjscms.netlify.app/docs/dec
 
 #### Widgets
 
+- The [`condition`](https://sveltiacms.app/docs/conditional-fields) option is supported with the `field`, `value` and `pattern` properties of a rule, but there are some differences:
+  - A list of rules has to be placed under `any`, because Static CMS shows the field if at least one of them matches.
+  - The `matchAll` property isn’t supported. Add a rule for each value under `all` instead.
+  - If a rule has both `value` and `pattern`, both have to match. Static CMS ignores `value` in that case.
+  - A field name is looked up among the sibling fields first, then in each level above.
+  - The `*` wildcard isn’t supported.
 - The date/time format options for the DateTime field are **not compatible** since Static CMS [switched to date-fns](https://staticjscms.netlify.app/docs/decap-migration-guide#dates) while Decap CMS and Sveltia CMS have replaced Moment.js with Day.js. Update your formats accordingly.
 - The [KeyValue field](https://sveltiacms.app/docs/fields/keyvalue) is implemented in Sveltia CMS with the same options.
 - The [UUID field](https://sveltiacms.app/docs/fields/uuid) is also implemented, but with different options.

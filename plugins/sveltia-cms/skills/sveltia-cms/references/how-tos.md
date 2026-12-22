@@ -674,7 +674,9 @@ allow_language_selection = false
 
 ### Creating Conditional Fields
 
-Sometimes, you may want to create your content model in a flexible way. Sveltia CMS does not support dependent fields yet, but you can achieve similar functionality using variable types in [List](https://sveltiacms.app/docs/fields/list) and [Object](https://sveltiacms.app/docs/fields/object) fields. This approach lets you make fields that can hold different types of data based on what the user chooses. Look at the documentation for each field to see examples.
+Use the [`condition`](https://sveltiacms.app/docs/conditional-fields) field option to show a field only when other fields have certain values.
+
+If each choice has a set of fields of its own, use variable types in a [List](https://sveltiacms.app/docs/fields/list) or [Object](https://sveltiacms.app/docs/fields/object) field instead. They let users pick a type and fill in the fields of that type. See the documentation of each field type for examples.
 
 ### Rendering Soft Line Breaks as Hard Line Breaks in Markdown
 
