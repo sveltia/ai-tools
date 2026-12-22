@@ -490,7 +490,7 @@ A large upload button is displayed for the File field. When it’s clicked, a fi
 - Integration with [stock photo providers](https://sveltiacms.app/docs/integrations/stock-photos) for easy selection of free images (for Image fields only).
 - Options to [create a new image](https://sveltiacms.app/docs/ui/image-creation), such as a QR code or a photo, instead of uploading one (for Image fields only).
 - File type filtering based on the `accept` option.
-- A search bar to quickly find existing assets.
+- A search bar to quickly find existing assets by their filename, [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata) or the [text written next to them in entries](https://sveltiacms.app/docs/ui/asset-library#asset-search).
 
 ##### Multiple Files
 

@@ -1185,7 +1185,7 @@ With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), 
 
 The metadata of a published asset can then only be edited in the Asset Library. Reviewers don’t see metadata changes, and an asset’s metadata applies wherever the asset is used, so it isn’t changed along with an entry.
 
-The metadata is also searchable. The search box in the Asset Library and in the Select File dialog matches the credit, alternative text, description, license name, tags and the text of custom properties, along with the filename.
+The metadata is also searchable. The search box in the Asset Library and in the Select File dialog matches the credit, alternative text, description, license name, tags and the text of custom properties, along with the filename and the [text written next to the file in entries](https://sveltiacms.app/docs/ui/asset-library#asset-search), such as a caption.
 
 ### Asset Tags
 

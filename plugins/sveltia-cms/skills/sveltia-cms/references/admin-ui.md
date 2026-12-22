@@ -248,6 +248,7 @@ Developer Mode can be enabled in the Developer tab of the Settings dialog. When 
 - Additional debugging information in the browser console.
 - The browser’s native context menu.
 - The [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor) on the Administration page.
+- The **Re-save All Content** button in the Developer tab, which [applies configuration changes to all your files](https://sveltiacms.app/docs/data-output#re-saving-all-content).
 
 ### Accessibility
 
@@ -534,7 +535,11 @@ To add an image without having a file, click **New** next to the **Upload** butt
 
 Use the search functionality to quickly find specific assets. A search starts in the folder you’re viewing, including its subfolders. Use the dropdown next to the **Search Results** heading (above the results on small screens) to search another folder or **All Assets**. If nothing matches, a **Search All Assets** button appears to widen the search.
 
-Assets can also be filtered by name or file type to narrow down results. The search also matches an asset’s [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata), such as the credit, alternative text, description, tags and custom properties. Files on [external locations](https://sveltiacms.app/docs/ui/asset-library/folders#external-locations) are searched with the search box in the location’s own toolbar instead.
+Assets can also be filtered by name or file type to narrow down results. The search also matches an asset’s [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata), such as the credit, alternative text, description, tags and custom properties.
+
+The search matches the text written next to a file in your entries, too: the other text fields in the same list item or object, such as a caption or alternative text. A photo named `pxl_20260822_223047295.webp` can therefore be found by the words in its caption. For a file in a top-level field, such as a cover image, only the entry’s title is matched. Unpublished entries in an Editorial Workflow or Preview Workflow aren’t searched. When the filename alone doesn’t explain a result, the matching text is shown below it.
+
+Files on [external locations](https://sveltiacms.app/docs/ui/asset-library/folders#external-locations) are searched with the search box in the location’s own toolbar instead.
 
 #### Asset Details
 

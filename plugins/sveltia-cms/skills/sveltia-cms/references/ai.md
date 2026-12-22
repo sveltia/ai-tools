@@ -58,7 +58,7 @@ The following features are currently available.
 
 The following models are built in:
 
-- Anthropic: [Claude Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.2](https://platform.claude.com/docs/en/about-claude/models/overview)
+- Anthropic: [Claude Haiku 5.5, Sonnet 5.6, Opus 5.6 and Fable 5.2](https://platform.claude.com/docs/en/about-claude/models/overview)
 - DeepSeek: [DeepSeek V4.1 Flash and V4 Pro](https://api-docs.deepseek.com/quick_start/pricing)
 - Google: [Gemini 3.5 Flash-Lite, 3.6 Flash, 3.8 Flash, Helium, 4 Neon and 4 Carbon](https://aistudio.google.com/docs/models)
 - Mistral AI: [Mistral Small 4 and Large 4](https://docs.mistral.ai/getting-started/models/models_overview/)

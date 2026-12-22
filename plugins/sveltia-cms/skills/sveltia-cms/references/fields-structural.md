@@ -93,7 +93,7 @@ Whether the object field is initially collapsed in the UI. If set to `auto`, the
 - **Type**: `string`
 - **Default**: `""`
 
-A string template used to generate a summary of the object’s content when it is collapsed in the UI. The template can include placeholders for subfield values using the syntax `{{fieldName}}`. [String transformations](https://sveltiacms.app/docs/string-transformations) can be applied in this option.
+A string template used to generate a summary of the object’s content when it is collapsed in the UI. The template can include placeholders for subfield values using the syntax `{{fieldName}}`. [String transformations](https://sveltiacms.app/docs/string-transformations) can be applied in this option. [Select](https://sveltiacms.app/docs/fields/select) and [Relation](https://sveltiacms.app/docs/fields/relation) subfields are shown by their labels, and [other related values](https://sveltiacms.app/docs/collections/entries/listings#referencing-related-values) can be shown too, e.g. `{{author.@name}}`.
 
 See the [Using Summary and Thumbnail](#using-summary-and-thumbnail) example below for details.
 

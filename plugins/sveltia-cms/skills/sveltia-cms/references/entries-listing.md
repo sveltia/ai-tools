@@ -97,6 +97,43 @@ Each file in a [file collection](https://sveltiacms.app/docs/collections/files#s
 
 Git commit information is not available with the GitLab backend due to API limitations.
 
+#### Referencing Related Values
+
+A template tag showing a [Select](https://sveltiacms.app/docs/fields/select) field displays the label of the selected option, and one showing a [Relation](https://sveltiacms.app/docs/fields/relation) field displays the related entry as defined by its [`display_fields`](https://sveltiacms.app/docs/fields/relation#display-fields) option. To show something else, add `.@` to the field name, followed by what to read:
+
+| Tag | Description |
+| --- | --- |
+| `{{status.@label}}` | The label of the selected option of a Select field. |
+| `{{status.@value}}` | The stored value of the selected option. |
+| `{{author.@name}}` | A field of the related entry of a Relation field. Nested fields work too, e.g. `{{author.@address.city}}`. |
+| `{{author.@slug}}` | The slug of the related entry. Use `{{author.@fields.slug}}` for a field named `slug`. |
+| `{{post.@author.@name}}` | A field of an entry related to the related entry. |
+| `{{cities.@cities.*.country}}` | With the [`file`](https://sveltiacms.app/docs/fields/relation#file) option and a [`value_field`](https://sveltiacms.app/docs/fields/relation#value-field) like `{{cities.*.id}}`, a subfield of the selected list item. |
+
+With the `multiple` option, the values are listed, e.g. `{{tags.@title}}`, and `{{tags.0.@title}}` shows the first one. [String transformations](https://sveltiacms.app/docs/string-transformations) apply to the value found, e.g. `{{post.@date | date('YYYY')}}`. A tag whose field or related entry is missing is shown as empty, so the `default` transformation can fill it in.
+
+```yaml YAML
+summary: '{{title}} by {{author.@name}} ({{status.@value}})'
+```
+
+```toml TOML
+summary = "{{title}} by {{author.@name}} ({{status.@value}})"
+```
+
+```json JSON
+{
+  "summary": "{{title}} by {{author.@name}} ({{status.@value}})"
+}
+```
+
+```js JavaScript
+{
+  summary: "{{title}} by {{author.@name}} ({{status.@value}})",
+}
+```
+
+These tags work in the `summary` options of collections, files, Object and List fields and [editor components](https://sveltiacms.app/docs/api/editor-components), and in the template columns of the [table view](https://sveltiacms.app/docs/collections/entries/views). They can’t be used in preview paths, or in slugs, file paths and [Compute](https://sveltiacms.app/docs/fields/compute) fields, where a saved value would not follow changes to the related entry.
+
 ### Thumbnails
 
 By default, Sveltia CMS automatically looks for any non-nested, non-empty Image or File field in the entry to use as a thumbnail in the entry listing view. However, you can customize this behavior using the `thumbnail` option.

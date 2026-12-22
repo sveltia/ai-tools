@@ -1,6 +1,6 @@
 # Publishing Workflows: Editorial Workflow and Preview Workflow
 
-The editorial workflow that saves drafts as pull requests and moves them through review, and the preview workflow that does the same without review stages. For open authoring, which extends them to contributors without write access, see `workflows-open.md`. For local development, the simple workflow and deploy previews, see `workflows.md`.
+The editorial workflow that saves drafts as pull requests and moves them through review, and the preview workflow that does the same without review stages. Both can group changes to several entries and files into change sets, which are reviewed and published together. For open authoring, which extends them to contributors without write access, see `workflows-open.md`. For local development, the simple workflow and deploy previews, see `workflows.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -130,6 +130,7 @@ The object form of the `publish_mode` option fine-tunes the workflow:
 | `stages` | `[draft, pending_review, pending_publish]` | [Review stages](#review-stages) an entry moves through. Editorial Workflow only. |
 | `direct_publish` | `false` | Whether an entry can be [saved and published in one go](#direct-publishing), bypassing the review. |
 | `direct_asset_changes` | `false` | Whether the Asset Library commits its [changes to files](#asset-library-changes) straight to the configured branch, bypassing the review. |
+| `change_sets` | `false` | Whether changes to several entries and files can be grouped in a [change set](https://sveltiacms.app/docs/workflows/editorial/change-sets), reviewed and published together. Top level only. |
 | `allow_incomplete_drafts` | `true` | Whether a draft can be saved with its [required fields](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) left empty. |
 
 ```yaml YAML
@@ -222,6 +223,8 @@ A file waiting for review is also listed in the Asset Library with an **Awaiting
 
 Publishing merges the whole pull request, so the other changes in it, such as the other files of the same batch, are published with it. Until then, the file can’t be renamed, moved, edited or deleted, and an uploaded file isn’t on your site.
 
+Before publishing, the confirmation dialog lists any files that aren’t ordinary media or documents, such as SVG images and HTML pages, as they may run scripts on your site or change how it’s built. Publish them only if you trust them.
+
 The CMS only merges the pull request if it still holds the files you were shown, so a commit someone pushed to the branch in the meantime has to be reviewed first. A pull request that deletes or changes anything but the files and metadata it shows, such as another file in the repository, is refused and has to be merged on the Git service.
 
 The media folder of a collection follows the publish mode of the collection, and the global media folder follows the top-level one. Set `direct_asset_changes: true` to let the Asset Library commit its changes straight to the configured branch instead, as it does with the [Simple Workflow](https://sveltiacms.app/docs/workflows/simple). The option applies to both Editorial Workflow and [Preview Workflow](https://sveltiacms.app/docs/workflows/preview).
@@ -261,10 +264,11 @@ With the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) option, th
 
 Sveltia CMS commits changes to the remote repository, not to the copy on your computer. To see content published in the CMS on your local development server, run `git pull` first. Pulling before you make your own changes also helps avoid merge conflicts when you push. This doesn’t apply to the [local development workflow](https://sveltiacms.app/docs/workflows/local), where the CMS writes to your local files instead.
 
-The details are split across two pages:
+The details are split across these pages:
 
 - [Branches and Pull Requests](https://sveltiacms.app/docs/workflows/editorial/branches) covers sharing a branch, entries added from a relation field, statuses, labels and squash merges.
 - [Publishing and Deleting](https://sveltiacms.app/docs/workflows/editorial/publishing) covers the checks, approvals and required fields that gate publishing, and how entries are deleted.
+- [Change Sets](https://sveltiacms.app/docs/workflows/editorial/change-sets) covers reviewing and publishing changes to several entries and files together.
 
 ### Editorial Workflow Page
 
@@ -510,13 +514,112 @@ Source: https://sveltiacms.app/docs/workflows/editorial/branches
 
 ---
 
+## Change Sets
+
+A change set is a group of changes that are reviewed and published as one. It has a branch of its own and a single pull request, so a new campaign page, the blog post announcing it and the images they use get one deploy preview and go live at the same moment.
+
+Without change sets, each entry has [its own pull request](https://sveltiacms.app/docs/workflows/editorial#how-it-works) and is published on its own.
+
+### Enabling Change Sets
+
+Add the `change_sets` option to the object form of the top-level `publish_mode` option:
+
+```yaml YAML
+publish_mode:
+  type: editorial_workflow
+  change_sets: true
+```
+
+```toml TOML
+[publish_mode]
+type = "editorial_workflow"
+change_sets = true
+```
+
+```json JSON
+{
+  "publish_mode": {
+    "type": "editorial_workflow",
+    "change_sets": true
+  }
+}
+```
+
+```js JavaScript
+{
+  publish_mode: {
+    type: 'editorial_workflow',
+    change_sets: true,
+  },
+}
+```
+
+Change sets work with both [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) and [Preview Workflow](https://sveltiacms.app/docs/workflows/preview), and have the same [requirements](https://sveltiacms.app/docs/workflows/editorial#requirements). They aren’t available with [Open Authoring](https://sveltiacms.app/docs/workflows/open).
+
+### Working on a Change Set
+
+1. On the Editorial Workflow page, choose **New Change Set** and give it a name, which becomes the title of the pull request.
+2. The CMS reloads with the change set open. A notice with its name is shown on every page other than the set’s review screen.
+3. Edit entries and files as usual. You don’t send them for review one at a time, because each save is committed straight to the set’s branch.
+4. Choose **Review** in the notice to see what the set contains, or **Leave** to go back to your usual branch.
+
+While you’re in a set:
+
+- You see the site as it will be once the set is published. A new entry can be selected in a Relation field right away, and published with the entry that refers to it.
+- Every change goes to the set, including changes to Asset Library files and to collections using the [Simple Workflow](https://sveltiacms.app/docs/workflows/simple).
+- Entries waiting for review in other pull requests aren’t listed.
+- Commits aren’t marked to skip your site’s build, even with [automatic deployments disabled](https://sveltiacms.app/docs/deployments#disabling-automatic-deployments), so the deploy preview stays up to date.
+
+The set’s pull request is opened after the first save. Anyone with write access to the repository can then open the set from the Editorial Workflow page and add to it, so a team can work on it together.
+
+**Warning**
+
+A change set is listed only once something has been saved to it. If you leave a new set before your first save, you can’t open it again from the CMS.
+
+### Reviewing a Change Set
+
+The review screen takes the place of the Editorial Workflow page while a set is open. It lists the entries and other files the set adds, changes or deletes. From there, you can:
+
+- check the [deploy preview](https://sveltiacms.app/docs/deployments/previews) of the whole set with **Open Preview**
+- with Editorial Workflow, move the set to another [review stage](https://sveltiacms.app/docs/workflows/editorial#review-stages) using the status menu, which offers the stages of the site and of every collection the set changes
+- **Publish** the set, which merges the pull request
+- **Discard** the set, which closes the pull request and deletes the branch
+
+A set can be published once it reaches the last stage, or at any stage with [direct publishing](https://sveltiacms.app/docs/workflows/editorial#direct-publishing), which the site and every reviewed collection in the set have to allow. You need permission to merge the pull request, and no collection in the set can have [`publish: false`](https://sveltiacms.app/docs/workflows/editorial/publishing#restricting-publishing-and-deletion). Once the set is published or discarded, the CMS goes back to your usual branch.
+
+The [`prePublish` and `postPublish`](https://sveltiacms.app/docs/api/events) hooks run for each entry the set adds or changes. Deleting entries through a set doesn’t run the `preUnpublish` and `postUnpublish` hooks.
+
+### Checks Before Publishing
+
+The CMS only publishes what it has shown you:
+
+- If someone else has added to the set since you opened it, you’re asked to reload and review the latest version first.
+- A set is refused if it changes anything besides entries and asset files, e.g. your site’s code or the CMS configuration. So is a set with too many files for the Git service to list in full, such as 300 or more on GitHub. Review and merge these on the Git service instead.
+- Edits you haven’t saved are left out, and the confirmation dialog warns you about them.
+- The confirmation dialog also lists files that aren’t ordinary media or documents, such as SVG images and HTML pages, as they may run scripts on your site or change how it’s built. Publish them only if you trust them.
+
+### Branch Names
+
+The branch is named `cms/@changes/` followed by an ID made from the set’s name, e.g. `cms/@changes/spring-launch-3f2a`. The [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) and [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) options add to it the same way as to [other workflow branches](https://sveltiacms.app/docs/workflows/editorial#how-it-works).
+
+### Limitations
+
+- Entries that already have a pull request of their own can’t be moved into a set. Changing the same entry in both places can cause a merge conflict.
+- A set can’t be updated with newer changes from the configured branch. Resolve a conflict on the Git service.
+- A single entry can’t be removed from a set. You can undo its changes by hand, or discard the whole set.
+- A set can’t be [scheduled](https://sveltiacms.app/docs/additions/scheduling) for publishing.
+
+Source: https://sveltiacms.app/docs/workflows/editorial/change-sets
+
+---
+
 ## Publishing and Deleting Entries
 
 This page describes what has to be true before an entry can be published in the editorial workflow, and how entries are deleted. See the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) page for how to set it up.
 
 ### Reviewing Before Publishing
 
-The Publish dialog has a **Compare with Published** button for an entry that already has a published version. It opens the [Revisions dialog](https://sveltiacms.app/docs/ui/content-editor/drafts#comparing-revisions) on the entry’s unpublished changes, next to the latest published version. Each changed field is listed under its label from the editor, with a thumbnail for a changed image, rather than as a line diff of the file. Closing the Revisions dialog returns to the Publish dialog, and nothing is published until you confirm.
+The Publish dialog has a **Compare with Published** button for an entry that already has a published version. It opens the [Revisions dialog](https://sveltiacms.app/docs/ui/content-editor/drafts#comparing-revisions) on the entry’s unpublished changes, next to the latest published version. Each changed field is listed under its label from the editor, with a thumbnail for a changed image, rather than as a line diff of the file. Closing the Revisions dialog returns to the Publish dialog, and nothing is published until you confirm. If you restore a revision from there, close the Publish dialog and save the entry first. The **Publish** button is disabled while there are unsaved changes.
 
 The button isn’t shown for an entry that hasn’t been published yet, as there’s nothing to compare it with, or when deleting an entry.
 
@@ -747,7 +850,7 @@ publish_mode = "preview"
 
 Like the other publish modes, `preview` can also be set on a collection, overriding the top-level setting. See [Enabling the Workflow per Collection](https://sveltiacms.app/docs/workflows/editorial#enabling-the-workflow-per-collection).
 
-The object form of the option takes the [`direct_publish`](https://sveltiacms.app/docs/workflows/editorial#direct-publishing), [`direct_asset_changes`](https://sveltiacms.app/docs/workflows/editorial#asset-library-changes) and [`allow_incomplete_drafts`](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) options too. For example, to let editors skip the preview for a quick fix:
+The object form of the option takes the [`direct_publish`](https://sveltiacms.app/docs/workflows/editorial#direct-publishing), [`direct_asset_changes`](https://sveltiacms.app/docs/workflows/editorial#asset-library-changes), [`allow_incomplete_drafts`](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) and [`change_sets`](https://sveltiacms.app/docs/workflows/editorial/change-sets) options too. For example, to let editors skip the preview for a quick fix:
 
 ```yaml YAML
 publish_mode:

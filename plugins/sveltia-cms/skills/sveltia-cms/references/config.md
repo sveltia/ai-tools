@@ -1169,6 +1169,135 @@ Sveltia CMS saves proper values for all fields, such as an empty string, an empt
 - To omit empty optional fields from data output, use `omit_empty_optional_fields: true` in the [output options](#controlling-data-output). This is useful if you have data type validations that expect `undefined`.
 - That option never omits a List item. An item whose subfields are all empty is kept as an empty object (`{}`), so the other items keep their positions.
 
+If your site needs to tell a missing property apart from an empty value, see [Unset Values](#unset-values).
+
+##### Unset Values
+
+Set the `unset_optional_fields` [output option](#controlling-data-output) to `true` to let an optional field, with `required: false`, have no property at all. Use it when a missing property means something different from an empty one, e.g. on a Hugo site that uses `merge` to inherit values.
+
+```yaml YAML
+output:
+  unset_optional_fields: true
+collections:
+  - name: posts
+    folder: content/posts
+    fields:
+      - { name: title, label: Title }
+      - { name: subtitle, label: Subtitle, required: false }
+      - { name: featured, label: Featured, widget: boolean, required: false }
+      - { name: comments, label: Comments, widget: boolean, required: false, default: true }
+```
+
+```toml TOML
+[output]
+unset_optional_fields = true
+
+[[collections]]
+name = "posts"
+folder = "content/posts"
+fields = [
+  { name = "title", label = "Title" },
+  { name = "subtitle", label = "Subtitle", required = false },
+  { name = "featured", label = "Featured", widget = "boolean", required = false },
+  { name = "comments", label = "Comments", widget = "boolean", required = false, default = true },
+]
+```
+
+```json JSON
+{
+  "output": {
+    "unset_optional_fields": true
+  },
+  "collections": [
+    {
+      "name": "posts",
+      "folder": "content/posts",
+      "fields": [
+        { "name": "title", "label": "Title" },
+        { "name": "subtitle", "label": "Subtitle", "required": false },
+        { "name": "featured", "label": "Featured", "widget": "boolean", "required": false },
+        { "name": "comments", "label": "Comments", "widget": "boolean", "required": false, "default": true }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  output: {
+    unset_optional_fields: true,
+  },
+  collections: [
+    {
+      name: 'posts',
+      folder: 'content/posts',
+      fields: [
+        { name: 'title', label: 'Title' },
+        { name: 'subtitle', label: 'Subtitle', required: false },
+        { name: 'featured', label: 'Featured', widget: 'boolean', required: false },
+        { name: 'comments', label: 'Comments', widget: 'boolean', required: false, default: true },
+      ],
+    },
+  ],
+}
+```
+
+With this configuration, a new entry with only a title entered is saved as follows. Without the option, it would also have `subtitle: ''` and `featured: false`.
+
+```yaml YAML
+title: Hello
+comments: true
+```
+
+```toml TOML
+title = "Hello"
+comments = true
+```
+
+```json JSON
+{
+  "title": "Hello",
+  "comments": true
+}
+```
+
+With the option enabled:
+
+- An optional property missing from an existing entry stays missing when the entry is saved.
+- A new entry, object or List item only gets the optional fields that have a `default` value.
+- An optional field with no property, other than an Object field, shows “Not set” with a **Set Value** button, and is left out of the Preview Pane. The button fills in the `default` value, or an empty one if there’s none.
+- To remove a property again, choose **Unset** from the field menu. There’s no command to unset all fields at once.
+- Once a field has a value, an empty string or `false` is saved like any other.
+
+A `null` already in a file is kept, and some empty values are still saved as `null`:
+
+- A [Number](https://sveltiacms.app/docs/fields/number) field that’s set but left empty
+- An optional [Object field](https://sveltiacms.app/docs/fields/object) after you uncheck the box that added it. Choose **Unset** to remove the property instead.
+
+Some values can’t be left unset:
+
+- List items, which can only be removed
+- Compute, Hidden and UUID fields
+- DateTime fields with the `auto_now` option
+- Number fields with the `auto_increment` option
+- Fields within [editor components](https://sveltiacms.app/docs/api/editor-components) in the rich text editor
+- The image source of an [Image field with properties](https://sveltiacms.app/docs/fields/image#image-properties), although the field as a whole can be unset
+- Properties of an [SEO field](https://sveltiacms.app/docs/fields/seo) other than booleans, which are always left out while empty
+
+An object or List item that’s there but has all its subfields unset is saved as an empty object (`{}`).
+
+The option differs from `omit_empty_optional_fields`, which decides what’s saved based on the value alone:
+
+| | `omit_empty_optional_fields` | `unset_optional_fields` |
+| --- | --- | --- |
+| What’s left out | Any optional field with an empty value | Only fields that have never been given a value or have been unset |
+| Empty string | Left out | Saved |
+| Missing property in an existing file | Gets a `default` or empty value, and is left out only if that value is empty | Stays missing, and is shown as “Not set” |
+| Editor UI | No change | **Set Value** button and **Unset** menu item |
+
+If you enable both, empty values are still left out, so an empty string entered in a field isn’t saved.
+
 ##### Existing Data
 
 Values the CMS reads from an existing file are written back unchanged unless they are edited:
@@ -1258,6 +1387,7 @@ You can control data output, including JSON and YAML formatting, with the `outpu
 ```yaml YAML
 output:
   omit_empty_optional_fields: false
+  unset_optional_fields: false
   encode_file_path: false # true to URL-encode file paths for File/Image fields
   json:
     indent_style: space # or tab
@@ -1272,6 +1402,7 @@ output:
 ```toml TOML
 [output]
 omit_empty_optional_fields = false
+unset_optional_fields = false
 encode_file_path = false # true to URL-encode file paths for File/Image fields
 [output.json]
 indent_style = "space" # or "tab"
@@ -1287,6 +1418,7 @@ block_quote = true # or "literal", "folded" or false
 {
   "output": {
     "omit_empty_optional_fields": false,
+    "unset_optional_fields": false,
     "encode_file_path": false,
     "json": {
       "indent_style": "space",
@@ -1306,6 +1438,7 @@ block_quote = true # or "literal", "folded" or false
 {
   output: {
     omit_empty_optional_fields: false,
+    unset_optional_fields: false,
     encode_file_path: false,
     json: {
       indent_style: 'space',
@@ -1326,6 +1459,7 @@ block_quote = true # or "literal", "folded" or false
 | Option | Default | Description |
 | --- | --- | --- |
 | `omit_empty_optional_fields` | `false` | Whether to leave out fields with `required: false` and an empty value from data output. See [Empty Values](#empty-values). |
+| `unset_optional_fields` | `false` | Whether an optional field can be left without a property in the entry. See [Unset Values](#unset-values). |
 | `encode_file_path` | `false` | Whether to URL-encode the file path in File and Image fields, e.g. `Hello World (1).webp` becomes `Hello%20World%20%281%29.webp`. |
 | `json` | — | [JSON options](#json-options). |
 | `yaml` | — | [YAML options](#yaml-options). |
@@ -1381,6 +1515,32 @@ about: 'First paragraph.
 ```
 
 The block chomping indicator after `|` or `>` can’t be configured, because it depends on the value: `-` if the value has no trailing line break, no indicator if it has one, and `+` if it has more.
+
+### Re-saving All Content
+
+A change to your configuration, such as a new field order or different [output options](#controlling-data-output), only reaches a file when its entry is next saved. To apply it to all your content at once:
+
+1. Enable [Developer Mode](https://sveltiacms.app/docs/ui#developer-mode).
+2. In the same Developer tab of the Settings dialog, click **Re-save All Content**.
+3. Check how many files will be updated in each collection, then click **Re-save**.
+
+All entries, including those in file collections and singletons, are saved in a single commit of the [`resave` type](https://sveltiacms.app/docs/backends#commit-messages). Only the files whose text would change are included.
+
+The content itself stays as it is:
+
+- DateTime fields with the `auto_now` option aren’t updated, and `preSave` event hooks aren’t called.
+- File paths and slugs don’t change.
+- Markdown body text isn’t restyled, and changes to the output of an [editor component](https://sveltiacms.app/docs/api/editor-components) aren’t applied to it.
+
+Some things to keep in mind:
+
+- Most comments in your files are removed, as they are [whenever an entry is saved](#existing-data).
+- A file is left as it is if re-saving it would delete content the configuration no longer reads, such as a removed locale in a [single-file i18n](https://sveltiacms.app/docs/i18n) setup. The dialog says how many files are skipped, and the browser console says why.
+- [Read-only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only) content is skipped.
+- With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the changes are written to the configured branch directly, and unpublished changes aren’t touched. The pull requests holding them may have merge conflicts afterwards.
+- With a [local repository](https://sveltiacms.app/docs/workflows/local), if you have edited files outside the CMS, reload it first. Otherwise, those edits are overwritten.
+
+The command isn’t available to users who can’t push to the branch, including [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributors.
 
 ### Understanding Exceptions
 

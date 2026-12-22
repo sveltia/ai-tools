@@ -193,7 +193,7 @@ These options are effective only when the `field`, `fields` or `types` option is
 - **Type**: `string`
 - **Default**: `""`
 
-A template string used to generate a summary for each item in the collapsed view. It can include subfield values using the `{{subfield_name}}` syntax. [String transformations](https://sveltiacms.app/docs/string-transformations) can be applied in this option. If omitted, the summary will be automatically generated based on the first textual subfield found.
+A template string used to generate a summary for each item in the collapsed view. It can include subfield values using the `{{subfield_name}}` syntax. [String transformations](https://sveltiacms.app/docs/string-transformations) can be applied in this option. If omitted, the summary will be automatically generated based on the first textual subfield found. [Select](https://sveltiacms.app/docs/fields/select) and [Relation](https://sveltiacms.app/docs/fields/relation) subfields are shown by their labels, and [other related values](https://sveltiacms.app/docs/collections/entries/listings#referencing-related-values) can be shown too, e.g. `{{author.@name}}`.
 
 If the single subfield defined with the `field` option is of a [custom field type](https://sveltiacms.app/docs/api/field-types) that comes with a [summary component](https://sveltiacms.app/docs/api/field-types#summary-component), the component is drawn instead of the text.
 

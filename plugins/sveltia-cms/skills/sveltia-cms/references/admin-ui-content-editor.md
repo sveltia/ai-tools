@@ -173,8 +173,15 @@ The dialog opens on the commit you clicked, compared with the revision before it
 - Turn on **Compare any two revisions** to choose any two with the slider’s two handles: From, the older revision, and To, the newer one.
 - The summary shows each revision’s author, date and full commit message. The revision that matches the saved entry is marked **Current revision**.
 - If you have unsaved changes, they come last, after the newest saved revision, so you can compare your edits with any revision. They’re already in the editor, so there’s nothing to restore.
-- With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the saved draft of an unpublished entry comes last, labeled **Unpublished changes** with the author and date of its pull request, so you can compare it with the published versions. It’s already in the editor too. To open it, use the notice about [someone else’s draft](https://sveltiacms.app/docs/workflows/editorial/branches#someone-elses-draft) or the **Compare with Published** button in the [Publish dialog](https://sveltiacms.app/docs/workflows/editorial/publishing#reviewing-before-publishing), which lets you review a change before it goes live.
 - With [Developer Mode](https://sveltiacms.app/docs/ui#developer-mode) enabled, a button next to the restore button, e.g. **View on GitHub**, opens the commit on the Git provider.
+
+#### Revisions of an Unpublished Entry
+
+With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), each save of an unpublished entry is a revision too. These revisions are marked **Unpublished**. They’re newer than the published ones, so they come after them on the dialog’s slider and at the top of the History panel.
+
+- Click a save in the History panel to see what it changed. The first save of a published entry is compared with the version the draft was started from.
+- To see everything the draft changes, click **Compare with Published** in the [Publish dialog](https://sveltiacms.app/docs/workflows/editorial/publishing#reviewing-before-publishing) or in the notice about [someone else’s draft](https://sveltiacms.app/docs/workflows/editorial/branches#someone-elses-draft). The latest save is shown next to the latest published version, with **Compare any two revisions** turned on if the draft has been saved more than once or the published version has changed since.
+- If the draft’s commits can’t be read, the saved draft is shown as a single revision labeled **Unpublished changes**.
 
 The changes are shown side by side, the older revision on the left and the newer one on the right. Each field is listed under its label, with removed words highlighted in red and added words in green.
 
@@ -727,7 +734,7 @@ Shows any [field validation](https://sveltiacms.app/docs/fields#field-validation
 
 ### History Panel
 
-Shows the commit history of the current content file. Each commit is listed with its author and date, and with the first line of its message when the [`prompt_commit_messages`](https://sveltiacms.app/docs/backends#prompting-for-commit-messages) option is enabled. Without it, the messages the CMS writes for an entry are all the same, so they’re not shown. Clicking a commit opens it in the [Revisions dialog](https://sveltiacms.app/docs/ui/content-editor/drafts#comparing-and-restoring-revisions). Git providers don’t follow a file across a rename, so the commits made before an entry’s slug changed are only listed if the entry redirects from its earlier URL with a [redirect property](https://sveltiacms.app/docs/collections/entries/previews#redirects), e.g. `aliases`, which the CMS adds when the slug changes and the collection has the `preview_path` option. This panel is not available while using the [local development workflow](https://sveltiacms.app/docs/workflows/local).
+Shows the commit history of the current content file. Each commit is listed with its author and date, and with the first line of its message when the [`prompt_commit_messages`](https://sveltiacms.app/docs/backends#prompting-for-commit-messages) option is enabled. Without it, the messages the CMS writes for an entry are all the same, so they’re not shown. Clicking a commit opens it in the [Revisions dialog](https://sveltiacms.app/docs/ui/content-editor/drafts#comparing-and-restoring-revisions). For an unpublished entry, the [saves of the draft](https://sveltiacms.app/docs/ui/content-editor/drafts#revisions-of-an-unpublished-entry) are listed first, marked **Unpublished**. Git providers don’t follow a file across a rename, so the commits made before an entry’s slug changed are only listed if the entry redirects from its earlier URL with a [redirect property](https://sveltiacms.app/docs/collections/entries/previews#redirects), e.g. `aliases`, which the CMS adds when the slug changes and the collection has the `preview_path` option. This panel is not available while using the [local development workflow](https://sveltiacms.app/docs/workflows/local).
 
 ### Conversation Panel
 
