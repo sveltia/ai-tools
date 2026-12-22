@@ -215,7 +215,7 @@ The option isn’t offered:
 
 #### Asset Library Changes
 
-Changes made in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library#asset-upload) are reviewed too, so a file can’t be added to or removed from your site, triggering a build, by accident. That covers uploading and replacing files, deleting them, and editing their [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata). Each change is saved to a pull request of its own, on a branch named `cms/@assets/` followed by a short ID, instead of being committed to the configured branch. A further change to a file that already has a pull request is added to that pull request.
+Changes made in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library#asset-upload) are reviewed too, so a file can’t be added to or removed from your site, triggering a build, by accident. That covers uploading and replacing files, deleting them, and editing their [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata). Each change is saved to a pull request of its own, on a branch named `cms/=assets/` followed by a short ID, instead of being committed to the configured branch. A further change to a file that already has a pull request is added to that pull request.
 
 Each pull request has a card on the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial/branches) page, in the column of its status. Drag the card to another column, or use its button to move it to the next [stage](#review-stages), the way you do an entry. The stages are those of the collection whose media folder the files are in, or of the site for the global media folder.
 
@@ -258,7 +258,7 @@ On GitLab the same applies, with merge requests in place of pull requests. Gitea
 
 Once an entry can be published, the entry editor has a single button for saving and publishing. It reads **Save** (**Save Draft** with Preview Workflow) while there are unsaved changes, as only what’s saved is published, and **Publish** once they’re saved. The other action is listed in its dropdown menu. With [Preview Workflow](https://sveltiacms.app/docs/workflows/preview) and [direct publishing](#direct-publishing), there are two separate buttons instead.
 
-With the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) option, the directory comes after `cms/` in the branch name, e.g. `cms/apps/blog/posts/hello-world`, so the sites of a monorepo keep their branches apart. While a branch other than the configured one is open with the [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) option, the base branch is added before the collection name, e.g. `cms/@staging/posts/hello-world` or `cms/apps/blog/@staging/posts/hello-world`.
+With the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) option, the directory comes after `cms/` in the branch name, e.g. `cms/apps/blog/posts/hello-world`, so the sites of a monorepo keep their branches apart. While a branch other than the configured one is open with the [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) option, the base branch is added before the collection name, e.g. `cms/=staging/posts/hello-world` or `cms/apps/blog/=staging/posts/hello-world`. Sveltia CMS 5.17.0 and earlier used `@` instead of `=` in these names and those of asset and [change set](https://sveltiacms.app/docs/workflows/editorial/change-sets) branches. Existing branches keep their names and still work, but update any branch filters in your CI/CD configuration.
 
 **Pull CMS Changes to Your Local Repository**
 
@@ -600,7 +600,7 @@ The CMS only publishes what it has shown you:
 
 ### Branch Names
 
-The branch is named `cms/@changes/` followed by an ID made from the set’s name, e.g. `cms/@changes/spring-launch-3f2a`. The [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) and [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) options add to it the same way as to [other workflow branches](https://sveltiacms.app/docs/workflows/editorial#how-it-works).
+The branch is named `cms/=changes/` followed by an ID made from the set’s name, e.g. `cms/=changes/spring-launch-3f2a9c`. The [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) and [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) options add to it the same way as to [other workflow branches](https://sveltiacms.app/docs/workflows/editorial#how-it-works).
 
 ### Limitations
 

@@ -75,7 +75,7 @@ We have implemented specific features to enhance the integration of Sveltia CMS 
 - [Localizing entry slugs](https://sveltiacms.app/docs/i18n/slugs#localizing-entry-slugs): Generate localized slugs for [multilingual Hugo sites](https://gohugo.io/content-management/multilingual/) using the `translationKey` property of entries.
 - [Editor syntaxes](https://sveltiacms.app/docs/api/editor-syntaxes): Register Hugo shortcodes so the rich text editor keeps them as written, and edit them with forms.
 - [Editor components](https://sveltiacms.app/docs/api/editor-components#examples): Examples of custom components that insert Hugo [shortcodes](https://gohugo.io/content-management/shortcodes/) into Markdown content, such as an image with a caption and a YouTube embed.
-- [Time formatting](https://sveltiacms.app/docs/data-output#general-conventions): A standard time is saved as `HH:mm:ss` instead of `HH:mm` for compatibility with Hugo.
+- [Time formatting](https://sveltiacms.app/docs/data-output/conventions#general-conventions): A standard time is saved as `HH:mm:ss` instead of `HH:mm` for compatibility with Hugo.
 
 Source: https://sveltiacms.app/docs/frameworks/hugo
 

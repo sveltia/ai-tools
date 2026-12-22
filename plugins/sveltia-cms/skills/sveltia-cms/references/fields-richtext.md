@@ -161,7 +161,7 @@ A read-only view of the rich text content, rendered as HTML.
 
 ### Data Type
 
-The value is a string in the format set with the [`format`](#format) option: Markdown, MDX or HTML. See the [Data Output](https://sveltiacms.app/docs/data-output#markdown-syntax) documentation for details on the Markdown syntax used by Lexical.
+The value is a string in the format set with the [`format`](#format) option: Markdown, MDX or HTML. See the [Markdown Syntax](https://sveltiacms.app/docs/data-output/markdown) documentation for details on the Markdown syntax used by Lexical.
 
 If the `required` option is set to `false` and the field is left empty, the value will be an empty string.
 

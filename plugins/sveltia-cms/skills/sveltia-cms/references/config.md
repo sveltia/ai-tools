@@ -1143,242 +1143,14 @@ To customize the format for each collection, see the [Entry Collection File Form
 
 Sveltia CMS allows you to define custom data output formats using the API. You can create your own format handlers to meet specific requirements for your project. For more information on how to create custom formats, please refer to the [Custom File Formats API reference](https://sveltiacms.app/docs/api/file-formats).
 
-### Data Output Conventions
+### How Data Is Saved
 
-Here are some key aspects of data output in Sveltia CMS.
+The following pages explain what ends up in your files:
 
-#### General Conventions
-
-- **Field Order**: Fields are saved as key-value pairs in the order they are defined in the configuration, which keeps Git diffs clean and consistent. Some [exceptions](#understanding-exceptions) apply.
-- **Line Breaks**: Line breaks are LF (`\n`) across all formats. A newline is added at the end of the file to prevent unnecessary changes.
-- **Time Format**: A standard time is formatted as `HH:mm:ss` instead of `HH:mm` for better framework compatibility, including Hugo.
-
-##### Whitespace
-
-Unnecessary whitespace in string values is automatically removed when an entry is saved. No configuration option is required for this behavior.
-
-- [Code](https://sveltiacms.app/docs/fields/code) field values are saved as they are, because any whitespace, such as the indentation of the first line or a final newline, can be significant in code.
-- [Text](https://sveltiacms.app/docs/fields/text), [Markdown](https://sveltiacms.app/docs/fields/markdown) and [rich text](https://sveltiacms.app/docs/fields/richtext) field values keep their leading whitespace, such as the indentation of a code block on the first line. Only trailing whitespace is removed.
-- Leading and trailing whitespace is removed from any other string value.
-
-##### Empty Values
-
-Sveltia CMS saves proper values for all fields, such as an empty string, an empty array or `null`, instead of omitting them. This differs from Netlify/Decap CMS, which often omits optional and empty fields.
-
-- `required: false` makes data input optional, but doesn’t make data output optional.
-- To omit empty optional fields from data output, use `omit_empty_optional_fields: true` in the [output options](#controlling-data-output). This is useful if you have data type validations that expect `undefined`.
-- That option never omits a List item. An item whose subfields are all empty is kept as an empty object (`{}`), so the other items keep their positions.
-
-If your site needs to tell a missing property apart from an empty value, see [Unset Values](#unset-values).
-
-##### Unset Values
-
-Set the `unset_optional_fields` [output option](#controlling-data-output) to `true` to let an optional field, with `required: false`, have no property at all. Use it when a missing property means something different from an empty one, e.g. on a Hugo site that uses `merge` to inherit values.
-
-```yaml YAML
-output:
-  unset_optional_fields: true
-collections:
-  - name: posts
-    folder: content/posts
-    fields:
-      - { name: title, label: Title }
-      - { name: subtitle, label: Subtitle, required: false }
-      - { name: featured, label: Featured, widget: boolean, required: false }
-      - { name: comments, label: Comments, widget: boolean, required: false, default: true }
-```
-
-```toml TOML
-[output]
-unset_optional_fields = true
-
-[[collections]]
-name = "posts"
-folder = "content/posts"
-fields = [
-  { name = "title", label = "Title" },
-  { name = "subtitle", label = "Subtitle", required = false },
-  { name = "featured", label = "Featured", widget = "boolean", required = false },
-  { name = "comments", label = "Comments", widget = "boolean", required = false, default = true },
-]
-```
-
-```json JSON
-{
-  "output": {
-    "unset_optional_fields": true
-  },
-  "collections": [
-    {
-      "name": "posts",
-      "folder": "content/posts",
-      "fields": [
-        { "name": "title", "label": "Title" },
-        { "name": "subtitle", "label": "Subtitle", "required": false },
-        { "name": "featured", "label": "Featured", "widget": "boolean", "required": false },
-        { "name": "comments", "label": "Comments", "widget": "boolean", "required": false, "default": true }
-      ]
-    }
-  ]
-}
-```
-
-```js JavaScript
-{
-  output: {
-    unset_optional_fields: true,
-  },
-  collections: [
-    {
-      name: 'posts',
-      folder: 'content/posts',
-      fields: [
-        { name: 'title', label: 'Title' },
-        { name: 'subtitle', label: 'Subtitle', required: false },
-        { name: 'featured', label: 'Featured', widget: 'boolean', required: false },
-        { name: 'comments', label: 'Comments', widget: 'boolean', required: false, default: true },
-      ],
-    },
-  ],
-}
-```
-
-With this configuration, a new entry with only a title entered is saved as follows. Without the option, it would also have `subtitle: ''` and `featured: false`.
-
-```yaml YAML
-title: Hello
-comments: true
-```
-
-```toml TOML
-title = "Hello"
-comments = true
-```
-
-```json JSON
-{
-  "title": "Hello",
-  "comments": true
-}
-```
-
-With the option enabled:
-
-- An optional property missing from an existing entry stays missing when the entry is saved.
-- A new entry, object or List item only gets the optional fields that have a `default` value.
-- An optional field with no property, other than an Object field, shows “Not set” with a **Set Value** button, and is left out of the Preview Pane. The button fills in the `default` value, or an empty one if there’s none.
-- To remove a property again, choose **Unset** from the field menu. There’s no command to unset all fields at once.
-- Once a field has a value, an empty string or `false` is saved like any other.
-
-A `null` already in a file is kept, and some empty values are still saved as `null`:
-
-- A [Number](https://sveltiacms.app/docs/fields/number) field that’s set but left empty
-- An optional [Object field](https://sveltiacms.app/docs/fields/object) after you uncheck the box that added it. Choose **Unset** to remove the property instead.
-
-Some values can’t be left unset:
-
-- List items, which can only be removed
-- Compute, Hidden and UUID fields
-- DateTime fields with the `auto_now` option
-- Number fields with the `auto_increment` option
-- Fields within [editor components](https://sveltiacms.app/docs/api/editor-components) in the rich text editor
-- The image source of an [Image field with properties](https://sveltiacms.app/docs/fields/image#image-properties), although the field as a whole can be unset
-- Properties of an [SEO field](https://sveltiacms.app/docs/fields/seo) other than booleans, which are always left out while empty
-
-An object or List item that’s there but has all its subfields unset is saved as an empty object (`{}`).
-
-The option differs from `omit_empty_optional_fields`, which decides what’s saved based on the value alone:
-
-| | `omit_empty_optional_fields` | `unset_optional_fields` |
-| --- | --- | --- |
-| What’s left out | Any optional field with an empty value | Only fields that have never been given a value or have been unset |
-| Empty string | Left out | Saved |
-| Missing property in an existing file | Gets a `default` or empty value, and is left out only if that value is empty | Stays missing, and is shown as “Not set” |
-| Editor UI | No change | **Set Value** button and **Unset** menu item |
-
-If you enable both, empty values are still left out, so an empty string entered in a field isn’t saved.
-
-##### Existing Data
-
-Values the CMS reads from an existing file are written back unchanged unless they are edited:
-
-- Object keys containing a dot, such as `example.com` in a [KeyValue](https://sveltiacms.app/docs/fields/keyvalue) field or in data not covered by the configuration, are kept as they are rather than being split into nested objects.
-- Object keys that look like numbers, such as `2024`, stay object keys rather than turning the object into a list.
-- Integers too large for JavaScript to represent exactly (beyond 2<sup>53</sup>, such as a 19-digit ID) are written back exactly as they appear in the file.
-- Floats that are whole numbers, such as `10.0` or `1e3`, stay floats rather than becoming integers like `10`. This way, tools that tell the two apart, such as Hugo’s `eq`, see the same type. This applies to YAML, JSON and TOML.
-- Native TOML dates and times, such as `2024-01-01T10:00:00Z` or `12:30:00`, are written back as they appear in the file. This applies to any field, not just DateTime fields, and to data not covered by the configuration.
-
-Formatting details, such as the quote style of a YAML string, aren’t kept. Neither are comments, except those at the top of a YAML or TOML file. See [YAML](#yaml) and [TOML](#toml) for details.
-
-#### Format-Specific Conventions
-
-##### YAML
-
-- **Indentation**: 2 spaces by default. Sequences are indented under their key. Both are configurable in the [output options](#controlling-data-output).
-- **Line Width**: Long strings aren’t wrapped, as string folding (maximum line width) is disabled for better framework compatibility.
-- **Quoting**: Strings can be unquoted, single-quoted or double-quoted (configurable). Even when unquoted, a string that a YAML 1.1 parser would read as a boolean or a number is always quoted. This way, tools still using YAML 1.1, such as Jekyll and older Hugo releases, read it as a string. This covers:
-  - values like `yes`, `no`, `on`, `off`, `y` and `n` in any of their usual capitalizations
-  - numbers with underscores or commas, like `1_000`
-  - sexagesimal numbers like `1:20`, which a YAML 1.1 parser reads as `80`
-
-  Dates aren’t quoted, so they are still read as dates.
-
-- **Multi-Line Strings**: A string with line breaks is written as a literal block scalar (`|`) by default (configurable). See [Multi-Line Strings in YAML](#multi-line-strings-in-yaml) for details.
-- **Comments**: When an entry is saved, comments at the top of an existing file or front matter block are kept, as long as a blank line separates them from the first key. Other comments aren’t kept, because the CMS writes the whole file from the entry data. To add a comment before a field, use the [`comment` field option](https://sveltiacms.app/docs/fields#comment).
-
-  ```yaml
-  # Kept
-  # Also kept
-
-  # Not kept: directly above the first key
-  title: Hello
-  ```
-
-##### TOML
-
-- **Comments**: As with YAML, when an entry is saved, comments at the top of an existing file or front matter block are kept, as long as a blank line separates them from the first key or table. Other comments aren’t kept, and the `comment` field option isn’t supported.
-- **Empty List Items**: TOML has no `null` value, so an empty item in a list, such as a cleared optional [Number field](https://sveltiacms.app/docs/fields/number) in a simple list, is left out of a TOML file or TOML front matter. YAML and JSON keep it as `null`.
-- **DateTime Values**: DateTime field values in ISO 8601 format are stored in native date/time format instead of quoted strings. This applies to TOML files and TOML front matter, including entries with TOML front matter in a collection using the `frontmatter` format. It doesn’t apply if the field has a custom `format` option. A value that isn’t a valid date or time, such as `TBD`, is kept as a string.
-
-##### JSON
-
-- **Indentation**: 2 spaces by default. The indent style (spaces or tabs) and size are configurable in the [output options](#controlling-data-output).
-
-#### Markdown Syntax
-
-Due to the underlying [Lexical framework](https://lexical.dev/) used in Sveltia CMS, the following Markdown conventions are applied to the output of the [rich text editor](https://sveltiacms.app/docs/fields/richtext).
-
-##### Markdown Style
-
-- **Indentation**: 4 spaces for nested lists and code blocks instead of 2 spaces.
-- **Unordered List Markers**: A list keeps the markers it was written or typed with, like asterisks (`*`) or plus signs (`+`). Hyphens (`-`) are used for any other unordered list or task list, like one created from the toolbar or pasted from a web page.
-- **Task List Items**: A checked task list item is written with a lowercase `x`, like `- [x] item`, even if it was written with an uppercase `X`.
-- **Bold Text**: Double asterisks (`**`) are used for bold text instead of double underscores (`__`).
-- **Italic Text**: Underscores (`_`) are used for italics instead of asterisks (`*`), except within a word, like `a*b*c`, where underscores don’t work.
-- **Headings**: Hash signs (`#`) are used for headings. Headings underlined with `===` or `---` are converted to this style.
-- **Code Blocks**: Backticks (`` ` ``) are used to fence code blocks. Code blocks fenced with tildes (`~~~`) are converted to this style, and a code block without a language is given the `plain` language.
-- **Horizontal Rules**: Three asterisks (`***`) are used for horizontal rules instead of three hyphens (`---`).
-- **Line Breaks**: Soft line breaks (single line breaks) are used instead of hard line breaks (two or more spaces, escaped line breaks `\` or HTML `<br>` tags). In your framework, you may need to [enable the appropriate option](https://sveltiacms.app/docs/how-tos#rendering-soft-line-breaks-as-hard-line-breaks-in-markdown) to render soft line breaks as hard line breaks.
-- **Tight Lists**: Blank lines between list items are removed, so a loose list becomes a tight one.
-- **Escapes**: Backslash escapes that aren’t needed are removed, like the one in `snake\_case`. Escaped square brackets (`\[`, `\]`) and angle brackets (`\<`, `\>`) are written without the backslash.
-- **Character References**: Numeric character references, like `&#169;`, are written as the characters they stand for, like `©`. Named ones, like `&copy;`, are kept.
-
-##### Unsupported Syntax
-
-The rich text editor doesn’t support some Markdown syntax. You can still edit content that uses it, but it’s changed as follows once the content is saved in the rich text mode. To keep such content as is, edit it in the `raw` mode instead:
-
-- **Table Column Alignment**: The alignment in the delimiter row of a table, like `:--` or `:-:`, is dropped, so all columns use the default alignment.
-- **Code Blocks in List Items**: A fenced code block within a list item is moved out of the list.
-- **Single-Tilde Strikethrough**: Strikethrough with single tildes, like `~text~`, is turned into text, with the tildes escaped. Use double tildes, like `~~text~~`, instead.
-- **Adjacent Lists**: Consecutive lists that only differ in their markers, like a `-` list followed by a `*` list, are merged into one list.
-- **Formatting Across Links**: Bold, italic or strikethrough text that spans a link and other text, like `**[text](url) more**`, is split at the link, like `**[text](url)** **more**`. Formatting around a whole link, like `**[text](url)**`, is kept as it is.
-
-##### Syntax Kept as Text
-
-Some other syntax the editor can’t edit as such is shown as text and saved as written, so it isn’t changed:
-
-- **Blocks Within Block Quotes and List Items**: A block quote within another one, like `> > text`, a list, heading or code block within a block quote, and a block quote within a list item.
-- **Ordered Lists with Parentheses**: An ordered list using a closing parenthesis, like `1)`. Use a period, like `1.`, to edit it as a list.
+- [Conventions](https://sveltiacms.app/docs/data-output/conventions): field order, whitespace, format-specific rules, and exceptions for the `body` and List fields
+- [Empty and Unset Values](https://sveltiacms.app/docs/data-output/empty-values): what’s saved for an optional field without a value
+- [Markdown Syntax](https://sveltiacms.app/docs/data-output/markdown): the Markdown style the rich text editor writes
+- [Re-saving All Content](https://sveltiacms.app/docs/data-output/re-saving): how to apply a configuration change to all your files at once
 
 ### Controlling Data Output
 
@@ -1458,8 +1230,8 @@ block_quote = true # or "literal", "folded" or false
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `omit_empty_optional_fields` | `false` | Whether to leave out fields with `required: false` and an empty value from data output. See [Empty Values](#empty-values). |
-| `unset_optional_fields` | `false` | Whether an optional field can be left without a property in the entry. See [Unset Values](#unset-values). |
+| `omit_empty_optional_fields` | `false` | Whether to leave out fields with `required: false` and an empty value from data output. See [Empty Values](https://sveltiacms.app/docs/data-output/empty-values#empty-values). |
+| `unset_optional_fields` | `false` | Whether an optional field can be left without a property in the entry. See [Unset Values](https://sveltiacms.app/docs/data-output/empty-values#unset-values). |
 | `encode_file_path` | `false` | Whether to URL-encode the file path in File and Image fields, e.g. `Hello World (1).webp` becomes `Hello%20World%20%281%29.webp`. |
 | `json` | — | [JSON options](#json-options). |
 | `yaml` | — | [YAML options](#yaml-options). |
@@ -1487,7 +1259,7 @@ Leave `encode_file_path` off in most cases. A File or Image field should hold th
 The `block_quote` option for YAML controls how a string with line breaks is written. It only applies when `quote` is `none`. With `single` or `double`, multi-line strings are quoted like any other string.
 
 - `true` or `literal` (default): a literal block scalar (`|`), which keeps line breaks as they are.
-- `folded`: a folded block scalar (`>`). A single line break in a folded scalar is read as a space, so each line break in the value is written as a blank line. Long lines still aren’t wrapped, as [string folding](#yaml) is disabled.
+- `folded`: a folded block scalar (`>`). A single line break in a folded scalar is read as a space, so each line break in the value is written as a blank line. Long lines still aren’t wrapped, as [string folding](https://sveltiacms.app/docs/data-output/conventions#yaml) is disabled.
 - `false`: a quoted string, with a blank line for each line break. It’s single-quoted, unless the string contains a single quote, in which case it’s double-quoted.
 
 For example, a value with two paragraphs is written as follows:
@@ -1516,31 +1288,73 @@ about: 'First paragraph.
 
 The block chomping indicator after `|` or `>` can’t be configured, because it depends on the value: `-` if the value has no trailing line break, no indicator if it has one, and `+` if it has more.
 
-### Re-saving All Content
+Source: https://sveltiacms.app/docs/data-output
 
-A change to your configuration, such as a new field order or different [output options](#controlling-data-output), only reaches a file when its entry is next saved. To apply it to all your content at once:
+---
 
-1. Enable [Developer Mode](https://sveltiacms.app/docs/ui#developer-mode).
-2. In the same Developer tab of the Settings dialog, click **Re-save All Content**.
-3. Check how many files will be updated in each collection, then click **Re-save**.
+## Data Output Conventions
 
-All entries, including those in file collections and singletons, are saved in a single commit of the [`resave` type](https://sveltiacms.app/docs/backends#commit-messages). Only the files whose text would change are included.
+Sveltia CMS follows the conventions below when it saves an entry. Some of them can be changed with the [output options](https://sveltiacms.app/docs/data-output#controlling-data-output). For optional fields without a value, see [Empty and Unset Values](https://sveltiacms.app/docs/data-output/empty-values). For the output of the rich text editor, see [Markdown Syntax](https://sveltiacms.app/docs/data-output/markdown).
 
-The content itself stays as it is:
+### General Conventions
 
-- DateTime fields with the `auto_now` option aren’t updated, and `preSave` event hooks aren’t called.
-- File paths and slugs don’t change.
-- Markdown body text isn’t restyled, and changes to the output of an [editor component](https://sveltiacms.app/docs/api/editor-components) aren’t applied to it.
+- **Field Order**: Fields are saved as key-value pairs in the order they are defined in the configuration, which keeps Git diffs clean and consistent. Some [exceptions](#understanding-exceptions) apply.
+- **Line Breaks**: Line breaks are LF (`\n`) across all formats. A newline is added at the end of the file to prevent unnecessary changes.
+- **Time Format**: A standard time is formatted as `HH:mm:ss` instead of `HH:mm` for better framework compatibility, including Hugo.
 
-Some things to keep in mind:
+#### Whitespace
 
-- Most comments in your files are removed, as they are [whenever an entry is saved](#existing-data).
-- A file is left as it is if re-saving it would delete content the configuration no longer reads, such as a removed locale in a [single-file i18n](https://sveltiacms.app/docs/i18n) setup. The dialog says how many files are skipped, and the browser console says why.
-- [Read-only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only) content is skipped.
-- With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the changes are written to the configured branch directly, and unpublished changes aren’t touched. The pull requests holding them may have merge conflicts afterwards.
-- With a [local repository](https://sveltiacms.app/docs/workflows/local), if you have edited files outside the CMS, reload it first. Otherwise, those edits are overwritten.
+Unnecessary whitespace in string values is automatically removed when an entry is saved. No configuration option is required for this behavior.
 
-The command isn’t available to users who can’t push to the branch, including [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributors.
+- [Code](https://sveltiacms.app/docs/fields/code) field values are saved as they are, because any whitespace, such as the indentation of the first line or a final newline, can be significant in code.
+- [Text](https://sveltiacms.app/docs/fields/text), [Markdown](https://sveltiacms.app/docs/fields/markdown) and [rich text](https://sveltiacms.app/docs/fields/richtext) field values keep their leading whitespace, such as the indentation of a code block on the first line. Only trailing whitespace is removed.
+- Leading and trailing whitespace is removed from any other string value.
+
+#### Existing Data
+
+Values the CMS reads from an existing file are written back unchanged unless they are edited:
+
+- Object keys containing a dot, such as `example.com` in a [KeyValue](https://sveltiacms.app/docs/fields/keyvalue) field or in data not covered by the configuration, are kept as they are rather than being split into nested objects.
+- Object keys that look like numbers, such as `2024`, stay object keys rather than turning the object into a list.
+- Integers too large for JavaScript to represent exactly (beyond 2<sup>53</sup>, such as a 19-digit ID) are written back exactly as they appear in the file.
+- Floats that are whole numbers, such as `10.0` or `1e3`, stay floats rather than becoming integers like `10`. This way, tools that tell the two apart, such as Hugo’s `eq`, see the same type. This applies to YAML, JSON and TOML.
+- Native TOML dates and times, such as `2024-01-01T10:00:00Z` or `12:30:00`, are written back as they appear in the file. This applies to any field, not just DateTime fields, and to data not covered by the configuration.
+
+Formatting details, such as the quote style of a YAML string, aren’t kept. Neither are comments, except those at the top of a YAML or TOML file. See [YAML](#yaml) and [TOML](#toml) for details.
+
+### Format-Specific Conventions
+
+#### YAML
+
+- **Indentation**: 2 spaces by default. Sequences are indented under their key. Both are configurable in the [output options](https://sveltiacms.app/docs/data-output#controlling-data-output).
+- **Line Width**: Long strings aren’t wrapped, as string folding (maximum line width) is disabled for better framework compatibility.
+- **Quoting**: Strings can be unquoted, single-quoted or double-quoted (configurable). Even when unquoted, a string that a YAML 1.1 parser would read as a boolean or a number is always quoted. This way, tools still using YAML 1.1, such as Jekyll and older Hugo releases, read it as a string. This covers:
+  - values like `yes`, `no`, `on`, `off`, `y` and `n` in any of their usual capitalizations
+  - numbers with underscores or commas, like `1_000`
+  - sexagesimal numbers like `1:20`, which a YAML 1.1 parser reads as `80`
+
+  Dates aren’t quoted, so they are still read as dates.
+
+- **Multi-Line Strings**: A string with line breaks is written as a literal block scalar (`|`) by default (configurable). See [Multi-Line Strings in YAML](https://sveltiacms.app/docs/data-output#multi-line-strings-in-yaml) for details.
+- **Comments**: When an entry is saved, comments at the top of an existing file or front matter block are kept, as long as a blank line separates them from the first key. Other comments aren’t kept, because the CMS writes the whole file from the entry data. To add a comment before a field, use the [`comment` field option](https://sveltiacms.app/docs/fields#comment).
+
+  ```yaml
+  # Kept
+  # Also kept
+
+  # Not kept: directly above the first key
+  title: Hello
+  ```
+
+#### TOML
+
+- **Comments**: As with YAML, when an entry is saved, comments at the top of an existing file or front matter block are kept, as long as a blank line separates them from the first key or table. Other comments aren’t kept, and the `comment` field option isn’t supported.
+- **Empty List Items**: TOML has no `null` value, so an empty item in a list, such as a cleared optional [Number field](https://sveltiacms.app/docs/fields/number) in a simple list, is left out of a TOML file or TOML front matter. YAML and JSON keep it as `null`.
+- **DateTime Values**: DateTime field values in ISO 8601 format are stored in native date/time format instead of quoted strings. This applies to TOML files and TOML front matter, including entries with TOML front matter in a collection using the `frontmatter` format. It doesn’t apply if the field has a custom `format` option. A value that isn’t a valid date or time, such as `TBD`, is kept as a string.
+
+#### JSON
+
+- **Indentation**: 2 spaces by default. The indent style (spaces or tabs) and size are configurable in the [output options](https://sveltiacms.app/docs/data-output#controlling-data-output).
 
 ### Understanding Exceptions
 
@@ -1776,4 +1590,219 @@ members:
 
 This `root` option doesn’t work with the TOML format, as TOML doesn’t support top-level arrays.
 
-Source: https://sveltiacms.app/docs/data-output
+Source: https://sveltiacms.app/docs/data-output/conventions
+
+---
+
+## Empty and Unset Values
+
+An optional field without a value can be saved as an empty value, omitted or left without a property. This page explains the default behavior and the two options that change it.
+
+### Empty Values
+
+Sveltia CMS saves proper values for all fields, such as an empty string, an empty array or `null`, instead of omitting them. This differs from Netlify/Decap CMS, which often omits optional and empty fields.
+
+- `required: false` makes data input optional, but doesn’t make data output optional.
+- To omit empty optional fields from data output, use `omit_empty_optional_fields: true` in the [output options](https://sveltiacms.app/docs/data-output#controlling-data-output). This is useful if you have data type validations that expect `undefined`.
+- That option never omits a List item. An item whose subfields are all empty is kept as an empty object (`{}`), so the other items keep their positions.
+
+If your site needs to tell a missing property apart from an empty value, see [Unset Values](#unset-values).
+
+### Unset Values
+
+Set the `unset_optional_fields` [output option](https://sveltiacms.app/docs/data-output#controlling-data-output) to `true` to let an optional field, with `required: false`, have no property at all. Use it when a missing property means something different from an empty one, e.g. on a Hugo site that uses `merge` to inherit values.
+
+```yaml YAML
+output:
+  unset_optional_fields: true
+collections:
+  - name: posts
+    folder: content/posts
+    fields:
+      - { name: title, label: Title }
+      - { name: subtitle, label: Subtitle, required: false }
+      - { name: featured, label: Featured, widget: boolean, required: false }
+      - { name: comments, label: Comments, widget: boolean, required: false, default: true }
+```
+
+```toml TOML
+[output]
+unset_optional_fields = true
+
+[[collections]]
+name = "posts"
+folder = "content/posts"
+fields = [
+  { name = "title", label = "Title" },
+  { name = "subtitle", label = "Subtitle", required = false },
+  { name = "featured", label = "Featured", widget = "boolean", required = false },
+  { name = "comments", label = "Comments", widget = "boolean", required = false, default = true },
+]
+```
+
+```json JSON
+{
+  "output": {
+    "unset_optional_fields": true
+  },
+  "collections": [
+    {
+      "name": "posts",
+      "folder": "content/posts",
+      "fields": [
+        { "name": "title", "label": "Title" },
+        { "name": "subtitle", "label": "Subtitle", "required": false },
+        { "name": "featured", "label": "Featured", "widget": "boolean", "required": false },
+        { "name": "comments", "label": "Comments", "widget": "boolean", "required": false, "default": true }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  output: {
+    unset_optional_fields: true,
+  },
+  collections: [
+    {
+      name: 'posts',
+      folder: 'content/posts',
+      fields: [
+        { name: 'title', label: 'Title' },
+        { name: 'subtitle', label: 'Subtitle', required: false },
+        { name: 'featured', label: 'Featured', widget: 'boolean', required: false },
+        { name: 'comments', label: 'Comments', widget: 'boolean', required: false, default: true },
+      ],
+    },
+  ],
+}
+```
+
+With this configuration, a new entry with only a title entered is saved as follows. Without the option, it would also have `subtitle: ''` and `featured: false`.
+
+```yaml YAML
+title: Hello
+comments: true
+```
+
+```toml TOML
+title = "Hello"
+comments = true
+```
+
+```json JSON
+{
+  "title": "Hello",
+  "comments": true
+}
+```
+
+With the option enabled:
+
+- An optional property missing from an existing entry stays missing when the entry is saved.
+- A new entry, object or List item only gets the optional fields that have a `default` value.
+- An optional field with no property, other than an Object field, shows “Not set” with a **Set Value** button, and is left out of the Preview Pane. The button fills in the `default` value, or an empty one if there’s none.
+- To remove a property again, choose **Unset** from the field menu. There’s no command to unset all fields at once.
+- Once a field has a value, an empty string or `false` is saved like any other.
+
+A `null` already in a file is kept, and some empty values are still saved as `null`:
+
+- A [Number](https://sveltiacms.app/docs/fields/number) field that’s set but left empty
+- An optional [Object field](https://sveltiacms.app/docs/fields/object) after you uncheck the box that added it. Choose **Unset** to remove the property instead.
+
+Some values can’t be left unset:
+
+- List items, which can only be removed
+- Compute, Hidden and UUID fields
+- DateTime fields with the `auto_now` option
+- Number fields with the `auto_increment` option
+- Fields within [editor components](https://sveltiacms.app/docs/api/editor-components) in the rich text editor
+- The image source of an [Image field with properties](https://sveltiacms.app/docs/fields/image#image-properties), although the field as a whole can be unset
+- Properties of an [SEO field](https://sveltiacms.app/docs/fields/seo) other than booleans, which are always left out while empty
+
+An object or List item that’s there but has all its subfields unset is saved as an empty object (`{}`).
+
+The option differs from `omit_empty_optional_fields`, which decides what’s saved based on the value alone:
+
+| | `omit_empty_optional_fields` | `unset_optional_fields` |
+| --- | --- | --- |
+| What’s left out | Any optional field with an empty value | Only fields that have never been given a value or have been unset |
+| Empty string | Left out | Saved |
+| Missing property in an existing file | Gets a `default` or empty value, and is left out only if that value is empty | Stays missing, and is shown as “Not set” |
+| Editor UI | No change | **Set Value** button and **Unset** menu item |
+
+If you enable both, empty values are still left out, so an empty string entered in a field isn’t saved.
+
+Source: https://sveltiacms.app/docs/data-output/empty-values
+
+---
+
+## Markdown Syntax
+
+Due to the underlying [Lexical framework](https://lexical.dev/) used in Sveltia CMS, the following Markdown conventions are applied to the output of the [rich text editor](https://sveltiacms.app/docs/fields/richtext).
+
+### Markdown Style
+
+- **Indentation**: 4 spaces for nested lists and code blocks instead of 2 spaces.
+- **Unordered List Markers**: A list keeps the markers it was written or typed with, like asterisks (`*`) or plus signs (`+`). Hyphens (`-`) are used for any other unordered list or task list, like one created from the toolbar or pasted from a web page.
+- **Task List Items**: A checked task list item is written with a lowercase `x`, like `- [x] item`, even if it was written with an uppercase `X`.
+- **Bold Text**: Double asterisks (`**`) are used for bold text instead of double underscores (`__`).
+- **Italic Text**: Underscores (`_`) are used for italics instead of asterisks (`*`), except within a word, like `a*b*c`, where underscores don’t work.
+- **Headings**: Hash signs (`#`) are used for headings. Headings underlined with `===` or `---` are converted to this style.
+- **Code Blocks**: Backticks (`` ` ``) are used to fence code blocks. Code blocks fenced with tildes (`~~~`) are converted to this style, and a code block without a language is given the `plain` language.
+- **Horizontal Rules**: Three asterisks (`***`) are used for horizontal rules instead of three hyphens (`---`).
+- **Line Breaks**: Soft line breaks (single line breaks) are used instead of hard line breaks (two or more spaces, escaped line breaks `\` or HTML `<br>` tags). In your framework, you may need to [enable the appropriate option](https://sveltiacms.app/docs/how-tos#rendering-soft-line-breaks-as-hard-line-breaks-in-markdown) to render soft line breaks as hard line breaks.
+- **Tight Lists**: Blank lines between list items are removed, so a loose list becomes a tight one.
+- **Escapes**: Backslash escapes that aren’t needed are removed, like the one in `snake\_case`. Escaped square brackets (`\[`, `\]`) and angle brackets (`\<`, `\>`) are written without the backslash.
+- **Character References**: Numeric character references, like `&#169;`, are written as the characters they stand for, like `©`. Named ones, like `&copy;`, are kept.
+
+### Unsupported Syntax
+
+The rich text editor doesn’t support some Markdown syntax. You can still edit content that uses it, but it’s changed as follows once the content is saved in the rich text mode. To keep such content as is, edit it in the `raw` mode instead:
+
+- **Table Column Alignment**: The alignment in the delimiter row of a table, like `:--` or `:-:`, is dropped, so all columns use the default alignment.
+- **Code Blocks in List Items**: A fenced code block within a list item is moved out of the list.
+- **Single-Tilde Strikethrough**: Strikethrough with single tildes, like `~text~`, is turned into text, with the tildes escaped. Use double tildes, like `~~text~~`, instead.
+- **Adjacent Lists**: Consecutive lists that only differ in their markers, like a `-` list followed by a `*` list, are merged into one list.
+- **Formatting Across Links**: Bold, italic or strikethrough text that spans a link and other text, like `**[text](url) more**`, is split at the link, like `**[text](url)** **more**`. Formatting around a whole link, like `**[text](url)**`, is kept as it is.
+
+### Syntax Kept as Text
+
+Some other syntax the editor can’t edit as such is shown as text and saved as written, so it isn’t changed:
+
+- **Blocks Within Block Quotes and List Items**: A block quote within another one, like `> > text`, a list, heading or code block within a block quote, and a block quote within a list item.
+- **Ordered Lists with Parentheses**: An ordered list using a closing parenthesis, like `1)`. Use a period, like `1.`, to edit it as a list.
+
+Source: https://sveltiacms.app/docs/data-output/markdown
+
+---
+
+## Re-saving All Content
+
+A change to your configuration, such as a new field order or different [output options](https://sveltiacms.app/docs/data-output#controlling-data-output), only reaches a file when its entry is next saved. To apply it to all your content at once:
+
+1. Enable [Developer Mode](https://sveltiacms.app/docs/ui#developer-mode).
+2. In the same Developer tab of the Settings dialog, click **Re-save All Content**.
+3. Check how many files will be updated in each collection, then click **Re-save**.
+
+All entries, including those in file collections and singletons, are saved in a single commit of the [`resave` type](https://sveltiacms.app/docs/backends#commit-messages). Only the files whose text would change are included.
+
+The content itself stays as it is:
+
+- DateTime fields with the `auto_now` option aren’t updated, and `preSave` event hooks aren’t called.
+- File paths and slugs don’t change.
+- Markdown body text isn’t restyled, and changes to the output of an [editor component](https://sveltiacms.app/docs/api/editor-components) aren’t applied to it.
+
+Some things to keep in mind:
+
+- Most comments in your files are removed, as they are [whenever an entry is saved](https://sveltiacms.app/docs/data-output/conventions#existing-data).
+- A file is left as it is if re-saving it would delete content the configuration no longer reads, such as a removed locale in a [single-file i18n](https://sveltiacms.app/docs/i18n) setup. The dialog says how many files are skipped, and the browser console says why.
+- [Read-only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only) content is skipped.
+- With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the changes are written to the configured branch directly, and unpublished changes aren’t touched. The pull requests holding them may have merge conflicts afterwards.
+- With a [local repository](https://sveltiacms.app/docs/workflows/local), if you have edited files outside the CMS, reload it first. Otherwise, those edits are overwritten.
+
+The command isn’t available to users who can’t push to the branch, including [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributors.
+
+Source: https://sveltiacms.app/docs/data-output/re-saving

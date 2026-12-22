@@ -248,7 +248,7 @@ Developer Mode can be enabled in the Developer tab of the Settings dialog. When 
 - Additional debugging information in the browser console.
 - The browser’s native context menu.
 - The [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor) on the Administration page.
-- The **Re-save All Content** button in the Developer tab, which [applies configuration changes to all your files](https://sveltiacms.app/docs/data-output#re-saving-all-content).
+- The **Re-save All Content** button in the Developer tab, which [applies configuration changes to all your files](https://sveltiacms.app/docs/data-output/re-saving).
 
 ### Accessibility
 

@@ -85,7 +85,7 @@ There are several types of build errors that can occur when using Sveltia CMS. T
 
 Some frameworks, like [Astro](https://docs.astro.build/en/guides/content-collections/#defining-the-collection-schema), rely on strict schema validation for content files, which can lead to build errors if the content does not conform to the expected structure.
 
-By default, Sveltia CMS does not omit empty [optional fields](https://sveltiacms.app/docs/fields#required) from the content data, which can cause validation errors in frameworks that expect only defined fields. To resolve this issue, set the `omit_empty_optional_fields` global output option to `true` to automatically remove undefined fields from the serialized content data. See the [Data Output](https://sveltiacms.app/docs/data-output) documentation for details.
+By default, Sveltia CMS does not omit empty [optional fields](https://sveltiacms.app/docs/fields#required) from the content data, which can cause validation errors in frameworks that expect only defined fields. To resolve this issue, set the `omit_empty_optional_fields` global output option to `true` to automatically remove undefined fields from the serialized content data. See the [Empty and Unset Values](https://sveltiacms.app/docs/data-output/empty-values) documentation for details.
 
 See [issue #241](https://github.com/sveltia/sveltia-cms/issues/241) for details.
 
