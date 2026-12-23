@@ -410,14 +410,11 @@ If you choose to [disable automatic deployments](https://sveltiacms.app/docs/dep
   https://api.vercel.com
   ```
 
-**Breaking Change in v0.174.0**
+**Note for Netlify/Decap CMS users**
 
-To ensure [GDPR compliance](https://github.com/sveltia/sveltia-cms/issues/443), we have replaced Google Fonts with [Fontsource](https://fontsource.org/) as the CMS’s font provider. If your site adopts a CSP, you may need to update your policy to allow the new font provider, which is served via jsDelivr. Specifically, you need to make the following changes:
+Sveltia CMS does not require the `unsafe-eval` and `unsafe-inline` keywords in the `script-src` CSP directive. Also, the `script-src` CSP directive is not required for the Cloudinary integration to work, as we implemented it without using their hosted widget script.
 
-- `style-src`: Remove `https://fonts.googleapis.com`
-- `font-src`: Replace `https://fonts.gstatic.com` with `https://cdn.jsdelivr.net`
-
-**Allowing All Image Sources**
+#### Allowing All Image Sources
 
 If you have image field(s) and expect that images will be inserted as URLs, you may want to allow any source using a wildcard instead of specifying individual origins:
 
@@ -425,15 +422,15 @@ If you have image field(s) and expect that images will be inserted as URLs, you 
 img-src 'self' blob: data: https://*;
 ```
 
-**Recommended CSP for Media Libraries**
+#### Media Libraries
 
 Please refer to the documentation for your specific storage provider for recommended CSP directives, as they typically depend on your configuration (e.g. custom domain vs. default endpoint) and may require allowing specific origins for API calls and asset URLs.
 
-**Note for Netlify/Decap CMS users**
+#### Sveltia CMS Additions
 
-Sveltia CMS does not require the `unsafe-eval` and `unsafe-inline` keywords in the `script-src` CSP directive. Also, the `script-src` CSP directive is not required for the Cloudinary integration to work, as we implemented it without using their hosted widget script.
+With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), also allow the Worker’s origin in `connect-src`, with both `https:` and `wss:`. In the builder above, select your backend and **Sveltia CMS Additions**, and enter your Worker URL. See also [Configuring the CMS](https://sveltiacms.app/docs/additions/setup#configuring-the-cms).
 
-**About UNPKG origin**
+#### About UNPKG origin
 
 The [UNPKG](https://unpkg.com/) CDN is used for the following purposes in Sveltia CMS:
 
@@ -449,11 +446,7 @@ The [UNPKG](https://unpkg.com/) CDN is used for the following purposes in Svelti
 
 The npm package doesn’t use UNPKG for any of these. See below.
 
-**CSP for Sveltia CMS Additions**
-
-With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), also allow the Worker’s origin in `connect-src`, with both `https:` and `wss:`. In the builder above, select your backend and **Sveltia CMS Additions**, and enter your Worker URL. See also [Configuring the CMS](https://sveltiacms.app/docs/additions/setup#configuring-the-cms).
-
-**CSP for the npm Package**
+#### npm Package
 
 The [npm package](https://sveltiacms.app/docs/releases#cdn-or-npm-package) serves all the files above, along with the fonts, from your own site. If you use it, you can remove `https://unpkg.com` and `https://cdn.jsdelivr.net` from the policy, and the HEIC conversion doesn’t need `blob:` in `worker-src`.
 

@@ -556,6 +556,19 @@ While a build is running, the CMS checks again every 5 seconds, so a preview is 
 
 The CMS gives up after 10 minutes. The icon stops turning, the link comes back, and a **Check for Preview** action appears in the entry editor’s options menu. Reopening the entry starts a fresh round of checks, so a build that takes longer isn’t lost.
 
+##### Change Set Review Screen
+
+The review screen of a [change set](https://sveltiacms.app/docs/workflows/editorial/change-sets) has one button for the deploy preview of the whole set. It changes with the state of the build:
+
+| Button | When it’s shown |
+| --- | --- |
+| **Checking for Preview** (disabled) | The CMS is looking for a build |
+| **Building Preview…** (disabled) | The preview is being built |
+| **Open Preview** | The preview is ready. The button opens the root of the deploy preview |
+| **Check for Preview** | The build failed, no preview was found within about a minute, or the build is still running after 10 minutes. A message below the button says which. Click the button to look again |
+
+The button is hidden when the set has no changes, or when `show_preview_links` is `false`.
+
 #### Checking Whether the Page Is Live
 
 A finished build isn’t quite the same as a page that can be opened. A CDN may not have caught up, and a brand-new entry can 404 for a moment after publishing. Where it can, the CMS requests the page itself, and keeps treating the build as unfinished until the page answers.
@@ -571,6 +584,7 @@ The entry list leaves the check out for published entries, so opening a collecti
 - In the entry editor toolbar, for the default locale.
 - In each locale pane’s options menu, so a multilingual entry links to the right translation. See [Managing Preview Paths with I18n](https://sveltiacms.app/docs/i18n/slugs#preview-paths).
 - On the cards of the [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard), as an icon button, with a badge when a build is running or has failed.
+- On the review screen of a [change set](#change-set-review-screen), as one button for the whole set.
 - In the entry list, as an icon button at the end of each row, for the default locale. As in the entry editor, it opens an unpublished entry on its deploy preview, and a published entry or file on the live site. A published one is only linked when its collection or file has the [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) option.
 
 ### Reporting a Preview from Gitea/Forgejo Actions
@@ -646,7 +660,8 @@ Setting this option narrows the search deliberately. If nothing matches, the CMS
 ### Limitations
 
 - On GitHub, a workflow that deploys the site but reports no deployment, no commit status and no check run can’t be detected. Publishing to GitHub Pages with the official actions creates a deployment, so it works; a hand-rolled workflow that only uploads files may not.
-- [Cloudflare Workers](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/) publishes its preview URL in a pull request comment, which no API surfaces alongside the commit. Its check run still reports whether the build succeeded, so the build state is available without a preview link. Cloudflare Pages, which writes the address into its check output, works fully.
+- A GitHub [fine-grained personal access token](https://sveltiacms.app/docs/backends/github#access-token) can’t read check runs. If you sign in with one, the CMS finds neither the preview nor the build state from a host that reports only through check runs, such as Cloudflare Pages. Sign in with OAuth or a classic token instead.
+- [Cloudflare Workers](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/) publishes its preview URL in a pull request comment, which no API surfaces alongside the commit. Its check run still reports whether the build succeeded, so the build state is available without a preview link. On the review screen of a change set, a finished build is therefore reported as no preview found. Cloudflare Pages, which writes the address into its check output, works fully.
 - Reading a preview URL out of a check run’s output means reading what that provider chose to write. If the format changes, the address is no longer found and the entry falls back to its live-site link — degraded rather than broken.
 - On Gitea/Forgejo, nothing reports a deploy preview unless a workflow or an external service posts it as a commit status. The statuses Actions posts for its jobs give the build state without an address.
 - On GitLab, deployments can’t be filtered by commit through the API, so the CMS scans the most recent 100 from the past week and matches them to the branch. A project that deploys more often than that may push a Review App out of range. Its commit status still covers it then.

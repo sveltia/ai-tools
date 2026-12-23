@@ -110,6 +110,7 @@ Currently, the following languages are available:
 - Polish
 - Portuguese (Brazil)
 - Portuguese (Portugal)
+- Romanian
 - Russian
 - Slovak
 - Spanish (Colombia)
@@ -125,7 +126,7 @@ If a user has picked a specific language and the browser’s language later beco
 
 **Compatibility Note**
 
-These languages supported in Decap CMS are not yet available in Sveltia CMS: Lithuanian, Macedonian, Norwegian Nynorsk, [Romanian](https://github.com/sveltia/sveltia-cms/issues/711), Serbian (Cyrillic), Slovenian, Thai
+These languages supported in Decap CMS are not yet available in Sveltia CMS: Lithuanian, Macedonian, Norwegian Nynorsk, Serbian (Cyrillic), Slovenian, Thai
 
 Unlike Netlify CMS and Decap CMS, Sveltia CMS does not require developers to configure the app UI locale. The CMS automatically detects and applies the user’s preferred language based on their browser settings. The `CMS.registerLocale` API method is a no-op and the `locale` configuration option is ignored in Sveltia CMS.
 

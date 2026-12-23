@@ -552,7 +552,7 @@ A change set is listed only once something has been saved to it. If you leave a 
 
 The review screen takes the place of the Editorial Workflow page while a set is open. It lists the entries and other files the set adds, changes or deletes. From there, you can:
 
-- check the [deploy preview](https://sveltiacms.app/docs/deployments/previews) of the whole set with **Open Preview**
+- check the [deploy preview](https://sveltiacms.app/docs/deployments/previews) of the whole set with **Open Preview**. Until the preview is ready, the button shows [the state of the build](https://sveltiacms.app/docs/deployments/previews#change-set-review-screen). If the build fails or no preview is found, you can check again
 - with Editorial Workflow, move the set to another [review stage](https://sveltiacms.app/docs/workflows/editorial#review-stages) using the status menu, which offers the stages of the site and of every collection the set changes
 - **Publish** the set, which merges the pull request
 - **Discard** the set, which closes the pull request and deletes the branch
