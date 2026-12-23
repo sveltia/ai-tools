@@ -162,7 +162,7 @@ While another branch is open, the branch button in the toolbar is highlighted, o
 ##### Limitations
 
 - The option isn’t available with [Open Authoring](https://sveltiacms.app/docs/workflows/open) or the local and test backends.
-- The configuration always comes from the site, so only the content depends on the branch. A [private configuration file](https://sveltiacms.app/docs/config-basics#private-configuration) is the exception, as it’s read from the open branch.
+- The configuration always comes from the site, so only the content depends on the branch. A [private configuration file](https://sveltiacms.app/docs/config-basics#private-configuration) doesn’t depend on it either: it’s always read from the configured branch, or from the default branch if none is set.
 - A collection whose name starts with `@` can’t be used with Editorial Workflow while the option is on.
 - `other_branches: true` lets anyone with a link open the CMS on any branch they can already write to, except the Editorial Workflow ones. A link can be followed by mistake, so prefer a list for a production site. The branch name must also be a valid Git branch name, as `git check-ref-format` defines it, and at most 255 characters long.
 - The CMS keeps the files of one branch at a time in the browser, so opening another branch loads its files again.
@@ -1054,7 +1054,7 @@ You can [disable token authentication](https://sveltiacms.app/docs/backends#auth
 
 If your editors don’t have accounts on your instance, use [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), a free service you deploy to Cloudflare Workers. People sign in with a username and password it manages, and get a token of one of two bot accounts you give the service, depending on their role. It also adds entry locks, comments and shared credentials.
 
-It’s set up with `auth_type: additions`, the service’s URL as `base_url`, and `api_root` pointing at your instance. Use the `forgejo` backend name for Forgejo, including Codeberg, so the tokens are limited to the repository. See [Setting Up Sveltia CMS Additions](https://sveltiacms.app/docs/additions/setup) and [Preparing Gitea or Forgejo](https://sveltiacms.app/docs/additions/setup#preparing-gitea-or-forgejo) for details.
+It’s set up with `auth_type: additions`, the service’s URL as `base_url`, and `api_root` pointing at your instance. Use the `forgejo` backend name for Forgejo, including Codeberg, so the tokens are limited to the repository, which takes Forgejo 15 or later. See [Setting Up Sveltia CMS Additions](https://sveltiacms.app/docs/additions/setup) and [Preparing Gitea or Forgejo](https://sveltiacms.app/docs/additions/setup#preparing-gitea-or-forgejo) for details.
 
 #### PKCE Authorization
 

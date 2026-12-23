@@ -115,7 +115,7 @@ You can work on several new entries at the same time. A new entry always starts 
 
 In a file collection, the files are listed as usual, and any file with unsaved changes has the **Not Saved** badge. Singletons in the sidebar don’t have the badge, but their drafts are backed up as well.
 
-Drafts are only stored in the browser they were written in. They aren’t shared with your other devices or with other users.
+Drafts are only stored in the browser they were written in. They aren’t shared with your other devices or with other users: in a browser several people sign in to, each account has its own drafts.
 
 #### Unsaved Drafts in a Workflow
 

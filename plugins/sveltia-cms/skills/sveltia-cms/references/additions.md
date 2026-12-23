@@ -45,7 +45,7 @@ Sveltia CMS Additions is designed to run on the [Workers Free plan](https://deve
 #### Security
 
 - **Passwords:** they never leave the browser. The CMS derives a hash from the password with PBKDF2 (600,000 iterations) before sending it, and the service hashes that again before storing it.
-- **Secrets:** sensitive data, such as the GitHub App’s private key, the GitLab tokens or the bot accounts’ passwords, is stored encrypted, under a key protected by the admin secret you choose when deploying.
+- **Secrets:** sensitive data, such as the GitHub App’s private key, the GitLab tokens or the bot accounts’ passwords, is stored encrypted, under a key protected by the admin secret you choose when deploying. If the secret may have leaked, you can [rotate that key](https://sveltiacms.app/docs/additions/setup#rotating-the-data-key).
 - **Revocation:** demoting, disabling or signing out a user revokes their tokens on the Git host right away, rather than waiting for them to expire. On GitLab, where everyone with a role shares a token, demoting, disabling or deleting someone rotates the tokens instead, so the ones they had stop working.
 - **Allowed domains:** only the sites you list can use the service. An empty list allows none.
 
@@ -59,6 +59,7 @@ The [setup guide](https://sveltiacms.app/docs/additions/setup#security-checklist
   - the [GitLab backend](https://sveltiacms.app/docs/backends/gitlab), on GitLab.com or a self-managed instance
   - the [Gitea/Forgejo backend](https://sveltiacms.app/docs/backends/gitea-forgejo), on a Gitea or Forgejo instance, including Codeberg
 - A Cloudflare account. The Free plan is enough.
+- For a self-managed GitLab, Gitea or Forgejo instance, a public host name. IP addresses and local network names, such as ones ending in `.local` or `.internal`, are refused.
 - On the Git host:
   - **GitHub:** an account that can create a GitHub App and install it on the site’s repository.
   - **GitLab:** two [access tokens](https://sveltiacms.app/docs/additions/setup#preparing-gitlab), e.g. project access tokens, which the project’s Maintainers can create.
@@ -67,7 +68,7 @@ The [setup guide](https://sveltiacms.app/docs/additions/setup#security-checklist
 ### Limitations
 
 - Tokens can’t be limited to certain files or branches on any Git host, so roles apply to the whole repository.
-- Gitea can’t limit a token to one repository, so give its bot accounts access to the site’s repository only. Forgejo can, and the service does.
+- Gitea and Forgejo before version 15 can’t limit a token to one repository, so give their bot accounts access to the site’s repository only. Forgejo 15 and later can, and the service does on the `forgejo` backend.
 - Someone with their own access to the repository on the Git host, who also has a CMS account, keeps that access. Giving them the viewer role only makes the CMS read-only for them.
 - For now, people can only sign in with a username and password, or with their account on the Git host. Other identity providers are planned.
 
@@ -118,6 +119,7 @@ Lists the people who can sign in, and lets you add them, change their roles, res
 - **Show only the email link on the sign-in page:** the sign-in page only asks for an email address, for a site where everyone signs in by email. It can only be changed while signing in with a link is on. See [Email-Only Sign-In Page](https://sveltiacms.app/docs/additions/users#email-only-sign-in-page).
 - **Send email through:** Cloudflare Email Service, or [Resend or Postmark](https://sveltiacms.app/docs/additions/setup#resend-or-postmark) with its **API key**. The key is encrypted and never shown again; enter a new one only to replace it.
 - **Sign-Up Rules:** lets the members of a GitHub organization, a GitLab group, or a Gitea or Forgejo organization sign in without being added first. A rule that lets in only the group’s public members, or nobody, shows a warning saying why. See [Sign-Up Rules](https://sveltiacms.app/docs/additions/users#sign-up-rules).
+- **Allow people to sign up with these rules:** turn it off to pause sign-ups through the rules. [**Start Over**](https://sveltiacms.app/docs/additions/setup#getting-back-in) in the setup wizard turns it off too, as it unlinks everyone’s account on the Git host. Link your existing users again first, then select **Turn Sign-Ups Back On**. Otherwise, signing in with the Git host would give them new accounts, even if their old ones were disabled.
 
 Signing in with a username and password is always available.
 
@@ -128,6 +130,7 @@ A link sent by email only leads to the CMS page these settings were last saved f
 Lists the sites that can use the service, one host name per line. The service refuses requests from any other site, and after someone signs in with the Git host, it only sends them back to one of these sites.
 
 - A wildcard (`*`) matches any subdomain: `*.example.com` matches `www.example.com`, but not `example.com`. It’s only accepted at the start of a host name, followed by at least two parts, so `example.*` and `*.com` are refused.
+- A host name matches any port on that host, so only list hosts where every port is yours.
 - Sites must use HTTPS, except `localhost` and `127.0.0.1`, which work over HTTP when you list them.
 - The site you’re using can’t be removed, so you can’t lock yourself out.
 
@@ -186,10 +189,18 @@ This section is shown for a site on GitLab, Gitea or Forgejo. It shows the conne
 
 - the instance and the project or repository
 - on GitLab, the user each token belongs to and when it expires, which changes as the service rotates the tokens
-- on Gitea and Forgejo, the bot accounts, and whether the tokens the service hands out are limited to the repository, which only Forgejo allows
+- on Gitea and Forgejo, the bot accounts, and whether the tokens the service hands out are limited to the repository, which takes Forgejo 15 or later
 - whether the connection has an OAuth application, for [signing in with the Git host](https://sveltiacms.app/docs/additions/users#signing-in-with-github)
 
 If something is wrong, e.g. a token has been revoked, or a bot’s password has changed or it has turned on two-factor authentication, it says so. Select **Check Again** after fixing it. On GitLab, it also warns while the editor token can’t push to the default branch, which [GitLab protects](https://sveltiacms.app/docs/additions/setup#preparing-gitlab) by default.
+
+On Forgejo, the service checks that tokens can be limited to the repository when the connection is saved. If it couldn’t confirm that, the section warns you. A connection saved before the service made this check shows the warning too. [Replace the connection](#replacing-the-connection) to check again. If the warning stays, upgrade to Forgejo 15 or later, and until then give the bot accounts access to the site’s repository only.
+
+#### Rejected GitLab Tokens
+
+If a token is rotated or revoked on GitLab outside the service, the service stops handing it out, and the section says GitLab doesn’t accept it. Enter new tokens with [**Replace Connection**](#replacing-the-connection). If someone rotated the old token, they hold its replacement, so revoke that one on GitLab.
+
+People who need the rejected token can’t sign in until then, and are told to ask an admin. Admins use the editor token, so if that’s the rejected one, an admin who signs in sees **New GitLab Tokens Needed** on the sign-in page instead. Enter the new tokens there and select **Replace Connection** to continue.
 
 #### Replacing the Connection
 
@@ -276,7 +287,7 @@ Comments belong to the entry, whichever branch it’s edited on. They follow the
 
 An entry renamed outside the CMS, e.g. with `git mv` or on GitHub, leaves its comments under its earlier path. The Conversation panel still shows them if the entry redirects from its earlier URL with a [redirect property](https://sveltiacms.app/docs/collections/entries/previews#redirects), e.g. `aliases`, which the CMS fills in when it renames an entry. This works when the collection has the `preview_path` option with `{{slug}}` in it, and the comments are shown along with the entry’s own until an entry is created at the earlier path again. The History panel follows the redirects the same way.
 
-New comments appear in every open tab, and the panel has a refresh button too. An entry can have up to 1,000 comments. The panel shows the latest 500, with a button to show older ones.
+New comments appear in every open tab, and the panel has a refresh button too. An entry can have up to 1,000 comments, and a site up to 50,000. Each user can add up to 500 comments a day. The panel shows the latest 500, with a button to show older ones.
 
 Source: https://sveltiacms.app/docs/additions/collaboration
 
@@ -296,7 +307,7 @@ Scheduled publishing is a long-standing request from Netlify/Decap CMS users.[^1
 
 ### Scheduling an Entry
 
-The **Schedule** option is in the dropdown menu of the **Publish** button in the [Content Editor](https://sveltiacms.app/docs/ui/content-editor) toolbar, for an editor or an admin, once the entry can be published. Under the Editorial Workflow, that’s when its status is **Ready**, unless you’ve changed the [review stages](https://sveltiacms.app/docs/workflows/editorial#review-stages) or enabled [direct publishing](https://sveltiacms.app/docs/workflows/editorial#direct-publishing). Viewers can see schedules but not change them.
+The **Schedule** option is in the dropdown menu of the **Publish** button in the [Content Editor](https://sveltiacms.app/docs/ui/content-editor) toolbar, for an editor or an admin, once the entry can be published. Under the Editorial Workflow, that’s when its status is **Ready**, unless you’ve changed the [review stages](https://sveltiacms.app/docs/workflows/editorial#review-stages) or enabled [direct publishing](https://sveltiacms.app/docs/workflows/editorial#direct-publishing). Viewers can see schedules but not change them. Someone who signed in with their account on the Git host also needs write access to the repository there.
 
 1. Save your changes. An entry with unsaved changes can’t be scheduled, as only what’s saved is published. The button reads **Save** until then.
 1. Open the dropdown menu of the **Publish** button, and select **Schedule**.
@@ -356,7 +367,7 @@ At the time you chose, the service merges the entry’s pull request, as **Publi
 
 - **Merge method:** the pull request is squash-merged if the [`squash_merges`](https://sveltiacms.app/docs/workflows/editorial/branches#squash-merges) option is enabled, and merged with a merge commit otherwise.
 - **Required checks:** if the Git host doesn’t allow the merge yet, e.g. while [required checks](https://sveltiacms.app/docs/workflows/editorial/publishing#waiting-for-required-checks) are running, or if the Git host is unavailable, the service tries again for up to an hour, then gives up.
-- **Permissions:** the service checks that the person who scheduled the entry can still publish entries. If they have been disabled, deleted or made a viewer, or have left the organization or group whose sign-up rule let them in, the entry is put on hold rather than published.
+- **Permissions:** the service checks that the person who scheduled the entry can still publish entries. If they have been disabled, deleted or made a viewer, or have left the organization or group whose sign-up rule let them in, the entry is put on hold rather than published. So is the entry of someone who signed in with the Git host and no longer has write access to the repository there. On an organization’s repository on Gitea or Forgejo, the service checks that with the person’s own sign-in. If it can’t at the scheduled time, e.g. because the instance is down, the check made when the entry was scheduled stands. If the instance has refused that sign-in, though, their scheduled entries are put on hold, and they can’t schedule any more, until they sign in with the instance again.
 - **Missed times:** an entry the service couldn’t get to within an hour of its time, e.g. during an outage, isn’t published that late. It’s marked as failed instead.
 - **Email:** if an entry fails or is put on hold, the person who scheduled it gets an email saying why, if [email](https://sveltiacms.app/docs/additions/setup#sending-email) is set up for the site and they have an address.
 
@@ -457,7 +468,11 @@ The button asks for one value, `ADMIN_SECRET`. Generate a random one with the te
 openssl rand -base64 32
 ```
 
-Keep the admin secret in a password manager. It unlocks the setup wizard, and the data the service stores is encrypted with a key that it protects. It must be at least 32 characters long.
+If you don’t have a terminal, generate one here instead. It’s created in your browser and isn’t sent or saved anywhere:
+
+<SecretGenerator />
+
+Keep the admin secret in a password manager. It unlocks the setup wizard, and the data the service stores is encrypted with a key that it protects. It must be at least 32 characters long and look random. A new site refuses a passphrase, a repeated pattern or the like. A site already set up with such a secret keeps working, but the setup wizard warns you to replace it.
 
 **Deploying from your computer**
 
@@ -523,7 +538,7 @@ base_url = "https://sveltia-cms-additions.example.workers.dev"
 
 `base_url` is required with `auth_type: additions`.
 
-On GitLab, Gitea and Forgejo, `base_url` is the Worker’s URL rather than the instance’s, so point `api_root` at a self-managed instance or at Codeberg. The setup wizard takes the instance URL from it. For Forgejo, including Codeberg, use the [`forgejo` backend name](https://sveltiacms.app/docs/backends/gitea-forgejo#forgejo-backend-name): the service then limits the tokens it hands out to the site’s repository, which Gitea can’t do. For example, on Codeberg:
+On GitLab, Gitea and Forgejo, `base_url` is the Worker’s URL rather than the instance’s, so point `api_root` at a self-managed instance or at Codeberg. The setup wizard takes the instance URL from it. For Forgejo, including Codeberg, use the [`forgejo` backend name](https://sveltiacms.app/docs/backends/gitea-forgejo#forgejo-backend-name): on Forgejo 15 or later, the service then limits the tokens it hands out to the site’s repository, which Gitea can’t do. The instance needs a public host name, as the service refuses IP addresses and local network names, such as ones ending in `.local` or `.internal`. For example, on Codeberg:
 
 ```yaml YAML
 backend:
@@ -594,6 +609,8 @@ Each can be a [project access token](https://docs.gitlab.com/user/project/settin
 
 Everyone with a role shares its token, so a token can’t be revoked for one person. Instead, the service rotates both tokens whenever someone loses access, e.g. when they’re disabled or their role changes, and every week. Each token rotates itself, so the service needs no other access. Each rotated token lasts 30 days, so the tokens keep working for a while should the rotations stop.
 
+As everyone with a role holds its token, any of them could also rotate or revoke it on GitLab. The service stops handing out a token GitLab rejects until an admin [enters new tokens](https://sveltiacms.app/docs/additions/administration#rejected-gitlab-tokens). A project access token is a safer choice than a user’s personal access token, as a personal token with the `api` scope can also change that account.
+
 By default, GitLab protects the default branch so only Maintainers can push to it, which leaves out the editor token. Allow Developers to push to it under **Settings** → **Repository** → **Protected branches** in the project, or use the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial). The [Git Host section](https://sveltiacms.app/docs/additions/administration#git-host) of the Administration page warns you until the editor token can push.
 
 To let people [sign up as members of a GitLab group](https://sveltiacms.app/docs/additions/users#sign-up-rules), the editor token must be able to see the group’s members. A project access token belongs to the project only, so it can’t see the members of a private group. Use the token of a service account or a user instead, and add that account to the group as well, e.g. with the Guest role.
@@ -611,7 +628,7 @@ On Gitea and Forgejo, the service needs two bot accounts, i.e. ordinary accounts
 
 The service creates a token for each session with the bot account of the person’s role, hands it out for an hour, then deletes it. It also deletes any tokens named after the site that it no longer knows of. To do so, it signs in as the bots with their passwords, which it stores encrypted. That’s why the bots can’t use two-factor authentication.
 
-- **Access:** don’t make the bots admins of the repository, which the setup wizard refuses, and give them access to the site’s repository only. Gitea can’t limit a token to one repository, so a bot’s token reaches every repository the bot can. Forgejo can, and the service does it on the `forgejo` backend.
+- **Access:** don’t make the bots admins of the repository, which the setup wizard refuses, and give them access to the site’s repository only. Gitea and Forgejo before version 15 can’t limit a token to one repository, so a bot’s token reaches every repository the bot can. Forgejo 15 and later can, and the service does it on the `forgejo` backend, checking the limit when the connection is saved.
 - **CORS:** turn on CORS for the instance, as for any use of the [Gitea/Forgejo backend](https://sveltiacms.app/docs/backends/gitea-forgejo#cors), and allow the `Authorization` header.
 - **Sign-up rules:** to let people [sign up as members of an organization](https://sveltiacms.app/docs/additions/users#sign-up-rules), add the editor bot to the organization. Otherwise, it only sees the members whose membership is public.
 
@@ -642,10 +659,20 @@ To try the CMS on your computer as well, add `localhost` to the [allowed domains
 The same wizard gets you back in when no admin can sign in:
 
 - **Forgotten admin password:** open the wizard with the admin secret, and reset the password of an admin or create a new admin.
-- **Lost admin secret:** set a new one in the Cloudflare dashboard, open the wizard with it, and select **Start Over**. Passwords are kept, but everyone is signed out. The stored secrets can’t be read without the old admin secret, so you need to [upload the GitHub App’s private key](https://sveltiacms.app/docs/additions/administration#github) or [enter the GitLab tokens or the bot accounts](https://sveltiacms.app/docs/additions/administration#git-host) again.
-- **Changed admin secret:** if you replace the admin secret but still know the old one, the wizard asks for it and keeps everything as it is. Nobody is signed out.
+- **Lost admin secret:** set a new one in the Cloudflare dashboard, open the wizard with it, and select **Start Over**. Passwords are kept, but everyone is signed out. The stored secrets can’t be read without the old admin secret, so you need to [upload the GitHub App’s private key](https://sveltiacms.app/docs/additions/administration#github) or [enter the GitLab tokens or the bot accounts](https://sveltiacms.app/docs/additions/administration#git-host) again. Accounts on the Git host are unlinked too, so an admin has to enter each person’s username there again in the [Users](https://sveltiacms.app/docs/additions/users#managing-users) section. If no admin can sign in with a password, reset one in the wizard. [Sign-ups by rule](https://sveltiacms.app/docs/additions/users#sign-up-rules) are paused until an admin turns them back on.
+- **Changed admin secret:** if you replace the admin secret but still know the old one, the wizard asks for it and keeps everything as it is. Nobody is signed out. If you’ve replaced it because it may have leaked, [rotate the data key](#rotating-the-data-key) as well.
 
-Wrong admin secrets are rate limited, for each visitor and for everyone together, so repeated guesses can lock the wizard for up to 10 minutes, even for the right secret. Try again later.
+Wrong admin secrets are rate limited, for each visitor and for everyone together. Other people’s wrong attempts can’t lock you out. After too many wrong attempts of your own, though, the wizard refuses you for up to 10 minutes, even with the right secret.
+
+#### Rotating the Data Key
+
+The service encrypts its stored secrets with a data key, which the admin secret protects. Changing the admin secret keeps the same data key, so someone who had the old secret and a copy of the database still has that key. After a suspected leak:
+
+1. Set a new admin secret in the Cloudflare dashboard. The wizard can generate one: select **Generate a Secret**.
+1. Open the wizard with it, enter the old one under **Previous admin secret**, and select **Unlock**.
+1. Under **Data Key**, select **Rotate Data Key** and confirm.
+
+Everything stored is encrypted with a new key, and everyone is signed out, including you. The Git tokens the service handed out are revoked. On GitLab, the role tokens are rotated instead. Connections, accounts on the Git host and passwords are kept. Rotating can’t take back what may have been read from the database already, so also replace the keys, tokens and passwords stored in the service. Create new ones at your Git host and the other services, then enter them again. The button is disabled while the admin secret doesn’t look random.
 
 ### Sending Email
 
@@ -686,7 +713,7 @@ Sveltia CMS Additions hands out tokens that can write to your repository, so tak
    - **GitLab:** keep the default branch protected, with force pushes off, and protect tags as well.
    - **Gitea and Forgejo:** add a branch protection rule for the default branch. As the bots aren’t admins of the repository, they can’t change it.
 1. Move deployment secrets to environment secrets or protected variables limited to protected branches, so a change pushed through the CMS can’t reach them. On GitHub, environment secrets for a private repository also require a paid plan.
-1. Check the [allowed domains](https://sveltiacms.app/docs/additions/administration#domains). List only sites you control, prefer exact host names to wildcards, and never use a wildcard on a domain where anyone can get a subdomain.
+1. Check the [allowed domains](https://sveltiacms.app/docs/additions/administration#domains). List only sites you control where every port is yours, prefer exact host names to wildcards, and never use a wildcard on a domain where anyone can get a subdomain.
 1. Add a [Content Security Policy](https://sveltiacms.app/docs/security#setting-up-content-security-policy) to the CMS page.
 1. Watch the [Sveltia CMS Additions releases](https://github.com/sveltia/sveltia-cms-additions/releases), and [update](#updating) when the Administration page says a new version is out.
 
@@ -694,7 +721,9 @@ Sveltia CMS Additions hands out tokens that can write to your repository, so tak
 
 Dependabot opens a pull request in your copy of the repository when a new version is released. Merge it, and Workers Builds deploys the update. You can also change the version of `@sveltia/cms-additions` in its `package.json` yourself.
 
-Don’t change `wrangler.jsonc` unless the release notes ask you to. The service applies its own database changes after an update, so there’s nothing else to run.
+Don’t change `wrangler.jsonc` unless the release notes ask you to, apart from adding the [email binding](#sending-email). The service applies its own database changes after an update, so there’s nothing else to run.
+
+Within a major version, you can go back to the previous release, with one exception: an older release may not be able to unlock a data key that a newer one created or replaced, e.g. on a new site or after **Start Over** or **Rotate Data Key**. It then reports the key as locked. Don’t select **Start Over** there, which would discard the stored secrets. Update again instead.
 
 When a new version is out, admins see a notice with a link to the release notes on the [Administration page](https://sveltiacms.app/docs/additions/administration).
 
@@ -766,7 +795,7 @@ To delete a tenant, select the delete button next to it under **Manage Other Sit
 
 #### Limits and Alternatives
 
-The tenants share the admin secret and the Free plan’s allowances. If you change `ADMIN_SECRET`, open the setup wizard of every tenant with the new secret, so each one keeps its data.
+The tenants share the admin secret and the Free plan’s allowances. If you change `ADMIN_SECRET`, open the setup wizard of every tenant with the new secret, so each one keeps its data. Each tenant has its own data key, so [rotate it](#rotating-the-data-key) for each one after a leak.
 
 To keep clients apart at the Cloudflare account level as well, deploy a separate Worker for each instead, giving each its own Worker name. The Deploy button asks for it; from your computer, change `name` in `wrangler.jsonc` before the first deploy.
 
@@ -790,7 +819,7 @@ Each user has one of three roles:
 
 For a viewer, the whole CMS is read-only, as if the global [`readonly` option](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only) were set, with a message saying they have view-only access. They can’t trigger deployments, and they never take [entry locks](https://sveltiacms.app/docs/additions/collaboration#entry-locks), but they can still use the [Conversation panel](https://sveltiacms.app/docs/additions/collaboration#conversation-panel).
 
-The role is enforced by the Git host as well as by the CMS: the token a viewer gets can only read the repository, while an editor’s or an admin’s can write to it. On GitHub and Forgejo, and with GitLab project access tokens, the token is limited to the site’s repository. On Gitea, it reaches every repository its bot account can, so give the bots [access to the site’s repository only](https://sveltiacms.app/docs/additions/setup#preparing-gitea-or-forgejo).
+The role is enforced by the Git host as well as by the CMS: the token a viewer gets can only read the repository, while an editor’s or an admin’s can write to it. On GitHub and Forgejo 15 or later, and with GitLab project access tokens, the token is limited to the site’s repository. On Gitea and older Forgejo, it reaches every repository its bot account can, so give the bots [access to the site’s repository only](https://sveltiacms.app/docs/additions/setup#preparing-gitea-or-forgejo).
 
 There must always be at least one admin, and admins can’t disable or delete their own account.
 
@@ -858,6 +887,8 @@ Signing in with the Git host never creates an account by itself. Someone can onl
 
 People with a password account can also select **Link … Account** in the account menu, e.g. **Link GitHub Account**, to sign in with the Git host from then on.
 
+Signing in this way happens in a popup window, which relies on a cookie on the service’s domain, so the browser has to allow cookies there.
+
 #### Signing In with a Link Sent by Email
 
 An admin can turn on signing in with a link sent by email in the [**Sign-In**](https://sveltiacms.app/docs/additions/administration#sign-in) section of the Administration page, once the service [can send email](https://sveltiacms.app/docs/additions/setup#sending-email). On the sign-in page, select **Email Me a Sign-In Link** and enter your username or email address. The service emails you a link, and opening it signs you in.
@@ -869,6 +900,7 @@ How it works:
 - The link and the code work once, within 15 minutes. Using one uses up the other.
 - They only work in the browser you asked from. Opening the link signs you in, both in the new tab and in the tab you asked from. Someone the email is forwarded to can’t use either.
 - After three wrong codes, the link and the code stop working, and you need to ask for a new one.
+- After five wrong codes in 24 hours, across all the links sent to one person, codes are refused until the 24 hours are up. Links still work.
 - Links are only sent to people with an email address on their account. Only admins set email addresses.
 - They aren’t sent to disabled accounts, or to people with a temporary password, who have to sign in with it and choose their own password first.
 - The sign-in page says the same whether or not there is such an account, so nobody can find out who has one this way.
@@ -892,6 +924,7 @@ By default, only admins add people. A sign-up rule lets the members of a GitHub 
   - **Gitea and Forgejo:** the organization must own the repository. The editor bot sees all its members only if it belongs to the organization; otherwise, only those whose membership is public can sign up.
 - A rule for a group whose members the service can’t see at all is refused when you add it. The Sign-In section warns under a rule that lets in only the public members, or nobody, e.g. after the tokens have been replaced.
 - A rule gives new accounts the editor or viewer role, never admin. Promote people by hand when needed.
+- Admins can pause sign-ups through the rules, and [**Start Over**](https://sveltiacms.app/docs/additions/setup#getting-back-in) in the setup wizard does too. See [Sign-In](https://sveltiacms.app/docs/additions/administration#sign-in).
 - The person is checked against the rule every time they sign in with the Git host, and at least once an hour while they keep using the CMS. Someone who has left the group is turned away or signed out, and their account is disabled.
 - If the Git host can’t tell, e.g. while it’s down or after the group has been renamed, the sign-in fails, but the account stays as it is.
 
