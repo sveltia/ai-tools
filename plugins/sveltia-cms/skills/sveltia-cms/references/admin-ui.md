@@ -72,7 +72,7 @@ Content editing in Sveltia CMS is designed to be intuitive and efficient. Key fe
 
 Users can switch between light and dark themes in the CMS interface. The theme setting is **Automatic** by default, meaning the CMS follows the system’s light or dark appearance and switches with it right away. Users can pick Dark or Light at any time in the application settings.
 
-Developers can change the colors, fonts and corners of the interface with the [`theme`](https://sveltiacms.app/docs/customization#theme) configuration option.
+Developers can change the colors, fonts and corners of the interface with the [`theme`](https://sveltiacms.app/docs/customization/theme) configuration option.
 
 #### Localization
 
@@ -230,7 +230,7 @@ Starting offline has some limits:
 
 - Entries in a collection with [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) can be viewed but not edited, because their pull requests aren’t stored on the device.
 - Images and other files can’t be opened. The Asset Library only shows thumbnails created on an earlier visit.
-- A site with a [private configuration](https://sveltiacms.app/docs/config-basics#private-configuration) can’t be started offline.
+- A site with a [private configuration](https://sveltiacms.app/docs/config-basics/private) can’t be started offline.
 
 If your host serves the admin page without a trailing slash, e.g. at `/admin`, put `sw.js` at the root of your site and set the option to `/sw.js`. The service worker still only handles the admin page, not the rest of your site.
 
@@ -868,7 +868,7 @@ The configuration can be edited when it comes from a single YAML, TOML or JSON f
 
 - the configuration is passed to the [`CMS.init()` method](https://sveltiacms.app/docs/api/initialization), as a whole or in part
 - it’s loaded from [more than one file](https://sveltiacms.app/docs/config-basics#multiple-configuration-files)
-- it uses a [private configuration file](https://sveltiacms.app/docs/config-basics#private-configuration)
+- it uses a [private configuration file](https://sveltiacms.app/docs/config-basics/private)
 - you can’t make changes to the repository, e.g. you’re on a locked branch, you’re an [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributor, or you don’t have the admin role in [Sveltia CMS Additions](https://sveltiacms.app/docs/additions/users)
 
 A YAML file that uses [aliases](https://sveltiacms.app/docs/config-basics#anchors-and-aliases), including merge keys, can’t be edited either, because the aliases couldn’t be kept when the file is written back. Edit such a file in a text editor, or replace the aliases with [fieldsets](https://sveltiacms.app/docs/fieldsets) if they’re only used to share fields.
@@ -905,7 +905,7 @@ Each option is labeled with its name in the configuration, marked with a red ast
   - [SEO properties](#seo-properties), for the [`fields`](https://sveltiacms.app/docs/fields/seo#properties) option of an SEO field.
 - A list of rules for the [`condition`](https://sveltiacms.app/docs/conditional-fields) option of a field. See [Conditions](#conditions).
 
-Options the editor can’t show, such as other lists of objects and [theme colors with a light and a dark version](https://sveltiacms.app/docs/customization#light-and-dark-themes), are kept as they are. Edit them in the file.
+Options the editor can’t show, such as other lists of objects and [theme colors with a light and a dark version](https://sveltiacms.app/docs/customization/theme#light-and-dark-themes), are kept as they are. Edit them in the file.
 
 #### Asset Options
 

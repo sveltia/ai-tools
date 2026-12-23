@@ -117,7 +117,7 @@ By default, the CMS only saves your changes to the files, and you commit them yo
 
 To turn it on, open the Settings, select Developer and turn on Commit Changes to Git. The setting is stored in your browser, so it only applies to you. Below the switch, the CMS shows the branch and the author it will commit with, or why it can’t commit right now.
 
-The commits use the same messages as with a Git backend, including any [custom commit messages](https://sveltiacms.app/docs/backends#commit-messages) you have configured.
+The commits use the same messages as with a Git backend, including any [custom commit messages](https://sveltiacms.app/docs/backends/commit-messages) you have configured.
 
 Only the files the CMS saves are committed. Other changes in your working tree, such as templates or styles you’re working on, are left out.
 

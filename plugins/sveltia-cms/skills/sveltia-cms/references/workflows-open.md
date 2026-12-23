@@ -199,7 +199,7 @@ If you’ve enabled [change sets](https://sveltiacms.app/docs/workflows/editoria
 
 #### Commit Messages
 
-You can mark commits made by contributors with the `openAuthoring` [commit message template](https://sveltiacms.app/docs/backends#commit-messages). It wraps the message that would normally be generated, so you can add attribution without repeating the rest:
+You can mark commits made by contributors with the `openAuthoring` [commit message template](https://sveltiacms.app/docs/backends/commit-messages). It wraps the message that would normally be generated, so you can add attribution without repeating the rest:
 
 ```yaml YAML
 backend:

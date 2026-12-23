@@ -359,7 +359,7 @@ fields:
     maxItems: 10 # custom configuration option
 ```
 
-Whenever a field uses your field type, the schema is applied to the whole field object. This is part of the [runtime validation](https://sveltiacms.app/docs/config-basics#runtime-validation) that runs each time the CMS loads. A configuration that doesn’t match is reported on the login screen, alongside the built-in checks:
+Whenever a field uses your field type, the schema is applied to the whole field object. This is part of the [runtime validation](https://sveltiacms.app/docs/config-basics/validation#runtime-validation) that runs each time the CMS loads. A configuration that doesn’t match is reported on the login screen, alongside the built-in checks:
 
 > Posts collection, `tags` field: The `maxItems` option must be an integer.
 

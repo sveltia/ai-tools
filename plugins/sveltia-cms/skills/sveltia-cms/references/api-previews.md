@@ -1238,6 +1238,48 @@ logo_url = "/path/to/your/logo.png"
 
 ### Theme
 
+With the `theme` configuration option, you can change the colors, fonts and corners of the admin interface to match your brand, and style specific fields with CSS. See [Theme](https://sveltiacms.app/docs/customization/theme) for details.
+
+### Custom Mount Element
+
+Sveltia CMS mounts the admin interface to the `<body>` element by default. However, you can specify a custom mount element by adding a `<div>` with a specific ID in your HTML. This way, you can embed the CMS admin interface within a specific section of your webpage, with a navigation bar or other content alongside the CMS.
+
+The ID of the custom mount element is `nc-root`.
+
+```html
+<div id="nc-root"></div>
+```
+
+Make sure to properly style the custom mount element to ensure the CMS interface displays correctly within your layout. You may need to set dimensions, overflow properties or other CSS styles depending on your design requirements. Otherwise, the admin interface may not render as expected.
+
+Sveltia CMS will automatically detect the presence of the `nc-root` element and mount the admin interface there instead of the default `<body>` element.
+
+**Tip**
+
+`nc-root` is short for “Netlify CMS Root,” a naming convention carried over from Netlify/Decap CMS to maintain familiarity for users transitioning between the two systems.
+
+### JavaScript API
+
+Sveltia CMS offers a comprehensive API that enables developers to extend and customize its features. You can register custom field types, preview templates, editor components and more to enhance the content management experience.
+
+For detailed information on how to use the API, please refer to the [JavaScript API guide](https://sveltiacms.app/docs/api).
+
+### Sveltia CMS Additions
+
+[Sveltia CMS Additions](https://sveltiacms.app/docs/additions) provides additional features, primarily for multi-user scenarios, including user management, entry locks and shared credentials. These features are useful for teams working collaboratively on content, as they ensure that users can manage their access and contributions effectively.
+
+### Modifying Source Code
+
+Sveltia CMS is an open source project licensed under the [MIT License](https://choosealicense.com/licenses/mit/), and its source code is available on [GitHub](https://github.com/sveltia/sveltia-cms). Advanced users and developers can fork the repository and modify the source code to implement custom features or changes that are not available through the standard customization options.
+
+However, please note that our source code is under active development with significant refactoring and improvements happening regularly. We also plan to reevaluate the UI framework, currently [Svelte](https://svelte.dev/), at some point. Direct modifications to the source code may lead to compatibility issues with future updates.
+
+Source: https://sveltiacms.app/docs/customization
+
+---
+
+## Theme
+
 With the `theme` configuration option, you can change the colors, fonts and corners of the admin interface to match your brand. The theme applies to everyone who uses the CMS, starting from the sign-in page.
 
 The `theme` object accepts the following options, all of which are optional:
@@ -1318,9 +1360,9 @@ If a color or font isn’t valid, e.g. because of a typo, the default is used in
 
 **Tip**
 
-If you use a [private configuration file](https://sveltiacms.app/docs/config-basics#private-configuration), put the `theme` option in the public one. Otherwise, the sign-in page doesn’t have the theme.
+If you use a [private configuration file](https://sveltiacms.app/docs/config-basics/private), put the `theme` option in the public one. Otherwise, the sign-in page doesn’t have the theme.
 
-#### Colors
+### Colors
 
 | Option | Default | Description |
 | --- | --- | --- |
@@ -1338,7 +1380,7 @@ With a custom background, the primary buttons placed directly on it, such as **S
 
 In YAML, put hex colors in quotes. Otherwise, `#` starts a comment, the option is left without a value and the CMS shows a configuration error.
 
-##### Light and Dark Themes
+#### Light and Dark Themes
 
 A color applies to both the light and dark [themes](https://sveltiacms.app/docs/ui#themes). To use a different color in each, set an object with the `light` and `dark` options instead. Both are required.
 
@@ -1382,7 +1424,7 @@ dark = "#a78bfa"
 }
 ```
 
-#### Fonts
+### Fonts
 
 | Option | Default | Description |
 | --- | --- | --- |
@@ -1414,38 +1456,4 @@ Every field in the Edit Pane has the `data-field-type`, `data-key-path` and `dat
 
 The default Preview Pane marks each field with the same attributes. See [Styling Specific Fields](https://sveltiacms.app/docs/api/preview-styles#styling-specific-fields) for what the attributes contain and how to style the preview.
 
-### Custom Mount Element
-
-Sveltia CMS mounts the admin interface to the `<body>` element by default. However, you can specify a custom mount element by adding a `<div>` with a specific ID in your HTML. This way, you can embed the CMS admin interface within a specific section of your webpage, with a navigation bar or other content alongside the CMS.
-
-The ID of the custom mount element is `nc-root`.
-
-```html
-<div id="nc-root"></div>
-```
-
-Make sure to properly style the custom mount element to ensure the CMS interface displays correctly within your layout. You may need to set dimensions, overflow properties or other CSS styles depending on your design requirements. Otherwise, the admin interface may not render as expected.
-
-Sveltia CMS will automatically detect the presence of the `nc-root` element and mount the admin interface there instead of the default `<body>` element.
-
-**Tip**
-
-`nc-root` is short for “Netlify CMS Root,” a naming convention carried over from Netlify/Decap CMS to maintain familiarity for users transitioning between the two systems.
-
-### JavaScript API
-
-Sveltia CMS offers a comprehensive API that enables developers to extend and customize its features. You can register custom field types, preview templates, editor components and more to enhance the content management experience.
-
-For detailed information on how to use the API, please refer to the [JavaScript API guide](https://sveltiacms.app/docs/api).
-
-### Sveltia CMS Additions
-
-[Sveltia CMS Additions](https://sveltiacms.app/docs/additions) provides additional features, primarily for multi-user scenarios, including user management, entry locks and shared credentials. These features are useful for teams working collaboratively on content, as they ensure that users can manage their access and contributions effectively.
-
-### Modifying Source Code
-
-Sveltia CMS is an open source project licensed under the [MIT License](https://choosealicense.com/licenses/mit/), and its source code is available on [GitHub](https://github.com/sveltia/sveltia-cms). Advanced users and developers can fork the repository and modify the source code to implement custom features or changes that are not available through the standard customization options.
-
-However, please note that our source code is under active development with significant refactoring and improvements happening regularly. We also plan to reevaluate the UI framework, currently [Svelte](https://svelte.dev/), at some point. Direct modifications to the source code may lead to compatibility issues with future updates.
-
-Source: https://sveltiacms.app/docs/customization
+Source: https://sveltiacms.app/docs/customization/theme

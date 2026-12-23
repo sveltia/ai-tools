@@ -154,7 +154,7 @@ You can customize the configuration file location and format by specifying a URL
 
 **Configuration is Public**
 
-Regardless of the location, the configuration file is publicly accessible on the web server. Avoid including sensitive information, such as API keys or passwords, in the configuration file. To keep your collections and other options out of public view, use a [private configuration file](#private-configuration).
+Regardless of the location, the configuration file is publicly accessible on the web server. Avoid including sensitive information, such as API keys or passwords, in the configuration file. To keep your collections and other options out of public view, use a [private configuration file](https://sveltiacms.app/docs/config-basics/private).
 
 #### Custom Configuration File Path
 
@@ -198,6 +198,18 @@ YAML anchors, aliases and merge keys only work if they are in the same file. Thi
 Also, modularized configuration files may raise errors if you enable JSON schema validation in your code editor, as the schema expects a complete configuration object.
 
 ### Private Configuration
+
+The configuration file is served along with the CMS, so anyone can read it. You can keep your collections and other options in a private file in your repository instead. See [Private Configuration](https://sveltiacms.app/docs/config-basics/private) for details.
+
+### Validation and Autocomplete
+
+Sveltia CMS provides a JSON schema and TypeScript types for autocomplete in your code editor, and validates the configuration every time it loads. See [Validation and Autocomplete](https://sveltiacms.app/docs/config-basics/validation) for details.
+
+Source: https://sveltiacms.app/docs/config-basics
+
+---
+
+## Private Configuration
 
 The configuration file is served along with the CMS, so anyone can read it and learn how your site’s content is structured: the collections, the fields, the folders and so on. If you’d rather keep that private, put everything but the backend settings in a private configuration file in your repository. Sveltia CMS reads the file once a user has signed in, using that user’s own credentials, and merges it into the public configuration.
 
@@ -259,7 +271,7 @@ The private configuration file is only private if both of the following are true
 - The **repository is private**. In a public repository, anyone can read the file on GitHub, GitLab or any other host.
 - The **file isn’t deployed** with your site. Keep it outside the folder your site serves files from, such as `static` or `public`. A folder like `.sveltia` at the repository root is a good place.
 
-#### How It Works
+### How It Works
 
 - The file can be written in YAML, TOML or JSON. The extension tells the format: `.yml`, `.yaml`, `.toml` or `.json`. It doesn’t have to match the format of the public configuration file.
 - The path is relative to the repository root, or to the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) directory if you set that option. It can’t start with a slash or contain `..`.
@@ -276,17 +288,21 @@ The option is available for all the Git-based backends and the [Test Backend](ht
 
 A private configuration file only hides your content model. It doesn’t restrict access to your content: anyone who can sign in can see the collections, as before. With [Open Authoring](https://sveltiacms.app/docs/workflows/open), every contributor who can read the repository can also read the file.
 
-Like [modularized configuration files](#multiple-configuration-files), the public and private files may raise errors if you enable JSON schema validation in your code editor, as neither of them is a complete configuration on its own.
+Like [modularized configuration files](https://sveltiacms.app/docs/config-basics#multiple-configuration-files), the public and private files may raise errors if you enable JSON schema validation in your code editor, as neither of them is a complete configuration on its own.
 
-### Validation and Autocomplete
+Source: https://sveltiacms.app/docs/config-basics/private
+
+---
+
+## Validation and Autocomplete
 
 For a better development experience, Sveltia CMS provides JSON schema support and TypeScript types for configuration validation and autocomplete.
 
-#### JSON Schema
+### JSON Schema
 
 Sveltia CMS provides a full [JSON schema](https://json-schema.org/) for the configuration file, so you can get autocomplete and validation in your favorite code editor while editing the CMS configuration. The schema is generated from the source and always up to date with the latest CMS version.
 
-##### Enabling JSON Schema Validation in VS Code
+#### Enabling JSON Schema Validation in VS Code
 
 If you use VS Code, you can enable it for the YAML configuration file by installing the [YAML extension](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml) and adding the following comment to the top of `config.yml`:
 
@@ -335,7 +351,7 @@ The configuration file location varies by framework and project structure, so ad
 
 VS Code caches the schema file and will not update it automatically when a new version of the CMS is released. To update the schema locally, reload your project’s editor by pressing `Ctrl+Shift+P` (Windows/Linux) or `Command+Shift+P` (macOS) and selecting “Developer: Reload Window.” Alternatively, relaunch VS Code.
 
-##### Other Editors
+#### Other Editors
 
 Check your code editor or IDE documentation to see if it supports JSON schema validation for YAML, TOML or JSON files. If supported, use the following schema URL:
 
@@ -345,13 +361,13 @@ https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
 
 [WebStorm](https://www.jetbrains.com/help/webstorm/yaml.html#json_schema) and other JetBrains IDEs have built-in support for JSON schema validation in YAML and JSON files. You can configure the schema in the IDE settings.
 
-#### TypeScript Support
+### TypeScript Support
 
 When using the `@sveltia/cms` package in a TypeScript-enabled project, you can get type checking and autocomplete for the [API](https://sveltiacms.app/docs/api), including the configuration object when [manually initializing](https://sveltiacms.app/docs/api/initialization) the CMS.
 
 The type definitions are generated from the JSDoc comments in the source code, ensuring they are accurate and up to date with the latest CMS version.
 
-#### Runtime Validation
+### Runtime Validation
 
 Sveltia CMS validates the configuration every time it loads. Anything that would break the CMS is listed on the login screen, and users can’t sign in until it’s fixed. This way, a broken configuration never reaches the content editor. Everything the CMS can safely work around is logged to the browser console as a warning instead.
 
@@ -363,70 +379,9 @@ Two sets of checks run. The first validates the whole configuration against the 
 
 A [custom field type](https://sveltiacms.app/docs/api/field-types#field-schema) registered with its own schema joins these checks, so the options it accepts are validated alongside the built-in ones.
 
-The second set covers the rules a schema can’t express. Most of these mistakes wouldn’t fail at all otherwise. Instead, they would quietly give you an empty collection, a random slug or a validation rule that never runs:
+The second set covers the rules a schema can’t express, across the backend, site-wide options, i18n, media storage, collections and fields. It catches problems such as references to fields that don’t exist, options that contradict each other, invalid templates and patterns, default values that don’t fit their field, and features that Sveltia CMS doesn’t support. Many of these mistakes would otherwise go unnoticed, quietly giving you an empty collection, a random slug or a validation rule that never runs.
 
-- Backend:
-  - a missing, unsupported or misspelled backend name, with a pointer to the supported backends
-  - a missing `repo`, or one that isn’t in the `owner/repo` format
-  - a missing OAuth client ID (`app_id`) for GitLab PKCE or Gitea/Forgejo
-  - the unsupported implicit flow
-  - an empty `auth_methods` list, which would leave no way to sign in
-  - Open Authoring without Editorial Workflow or without an `auth_scope`
-- Site-wide options:
-  - a `site_url` that isn’t an absolute URL, which would silently drop every preview link
-  - a missing `media_folder`, or a `public_folder` that isn’t an absolute path
-  - template tags in the top-level `media_folder`, which can’t be resolved without an entry
-  - a `sanitize_replacement` slug option that itself contains a character slugs can’t have (other than a plain space)
-  - an empty `i18n.locales` list
-  - a `default_locale` or `initial_locales` entry that isn’t one of the `locales`
-  - a collection or file `i18n` option with no site-level i18n to build on
-- Internationalization — an `i18n` option that leaves nothing to translate:
-  - a site-level configuration that no collection or singleton enables with its own `i18n` option
-  - an entry collection or collection file with i18n enabled but no field with `i18n: true` (or `translate`) or `i18n: duplicate`
-  - a file collection with i18n enabled but none of its files
-- Collections:
-  - duplicate, empty or invalid collection, file, field and variable type names (e.g. names containing `.` or `*`, or the reserved name `__proto__`)
-  - a collection with none of `folder`, `files` or `divider`, or more than one of them
-  - a collection without fields
-  - a configuration where every collection is hidden
-  - a mismatch between `format` and `extension`
-  - a `body` field that can’t hold text in a front matter format, as the file body is plain text
-  - a template tag that a collection or field `media_folder` or `public_folder` doesn’t support
-  - a `{{locale}}` placeholder in a file path without i18n
-- Entry naming:
-  - an `identifier_field` that names no field
-  - a collection with neither a `title` field nor an `identifier_field` or `slug` option
-  - a `slug` template containing slashes
-  - `slug`, `path`, `summary`, `thumbnail` and `preview_path` options that refer to fields that don’t exist, or that use date tags without a DateTime field to read them from
-- Entry lists:
-  - a `filter` on an undefined field, with neither a `value` nor a `pattern`, or with a pattern that isn’t a valid regular expression
-  - `sortable_fields`, `view_groups` and `view_filters` that refer to undefined fields
-  - a `view_groups` or `view_filters` `default` that names no group or filter
-  - a `reorder` group that isn’t defined
-  - `table_columns` or `summary_fields` that refer to undefined fields
-  - `bulk_edit` fields that aren’t defined at the top level or can’t be edited in bulk
-- Fields:
-  - widget-specific options, such as a `search_fields` list written as a string
-  - mutually exclusive options, such as `field`, `fields` and `types` on List fields
-  - an explicitly empty `fields` or `types` list on a List or Object field (omitting `fields` in a variable type remains valid)
-  - a validation `pattern` that isn’t a valid regular expression
-  - a `min` above the `max`, or a `minlength` above the `maxlength`
-  - a Number `step` of zero or less
-  - Select fields with no options or duplicate option values
-  - conflicting DateTime timezone options, or an invalid IANA timezone identifier
-- Default values — a `default` whose shape doesn’t match the field’s other options:
-  - a Select `default` that isn’t among the `options`
-  - a Select, Relation, File or Image `default` that is an array without `multiple`, or a single value with it
-  - a Number `default` that isn’t a number of the `value_type`
-  - a Code `default` object with `output_code_only`, or with a property that isn’t one of the `keys`
-  - a List or Object `default` with an object where a plain value is expected or the other way round, a property that names no subfield, or a missing or unknown variable type
-- References between fields:
-  - a Relation field whose `collection` or `file` doesn’t exist, or whose `value_field`, `display_fields`, `search_fields` or `filters` name fields the referenced collection doesn’t have
-  - a Compute `value` template that names an undefined field
-  - a List or Object `thumbnail` that names an undefined subfield, or one that isn’t an Image or File field
-- Options that Sveltia CMS doesn’t support, including deprecated camel case options such as `valueField`, the deprecated Date widget and other unsupported widgets
-
-##### Unknown Options
+#### Unknown Options
 
 An option name the schema doesn’t define is a warning rather than an error. This way, a configuration carrying leftovers from Netlify/Decap CMS — or options from a newer release — keeps working. The option has no effect, and the console says so:
 
@@ -445,7 +400,7 @@ filter: { field: category, value: [News, Tutorial] }
 
 [JSON schema validation in your editor](#json-schema) reports an unknown option as you type, before the CMS ever loads the file.
 
-Source: https://sveltiacms.app/docs/config-basics
+Source: https://sveltiacms.app/docs/config-basics/validation
 
 ---
 
@@ -1787,7 +1742,7 @@ A change to your configuration, such as a new field order or different [output o
 2. In the same Developer tab of the Settings dialog, click **Re-save All Content**.
 3. Check how many files will be updated in each collection, then click **Re-save**.
 
-All entries, including those in file collections and singletons, are saved in a single commit of the [`resave` type](https://sveltiacms.app/docs/backends#commit-messages). Only the files whose text would change are included.
+All entries, including those in file collections and singletons, are saved in a single commit of the [`resave` type](https://sveltiacms.app/docs/backends/commit-messages). Only the files whose text would change are included.
 
 The content itself stays as it is:
 

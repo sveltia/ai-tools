@@ -346,7 +346,7 @@ A few notable changes to be aware of:
 
 #### JSON Schema Setup
 
-For a better DX, we recommend [setting up the JSON schema](https://sveltiacms.app/docs/config-basics#validation-and-autocomplete) for the CMS configuration file in your code editor. If you have the YAML extension installed, VS Code may automatically apply the outdated Netlify CMS config schema to `config.yml`. To use the latest Sveltia CMS config schema instead, you need to specify its URL.
+For a better DX, we recommend [setting up the JSON schema](https://sveltiacms.app/docs/config-basics/validation) for the CMS configuration file in your code editor. If you have the YAML extension installed, VS Code may automatically apply the outdated Netlify CMS config schema to `config.yml`. To use the latest Sveltia CMS config schema instead, you need to specify its URL.
 
 #### AI Tools
 
@@ -847,7 +847,7 @@ An `include` can’t override the options of the field, such as its `name` or `l
 | Pages CMS | Sveltia CMS |
 | --- | --- |
 | `settings.content.merge` | Not needed. Sveltia CMS always keeps the properties that are not defined in the configuration, placing them after the configured fields. |
-| `settings.commit.templates` | [`commit_messages`](https://sveltiacms.app/docs/backends#commit-messages) backend option. The template tags are different, e.g. `{{collection}}`, `{{slug}}` and `{{path}}` |
+| `settings.commit.templates` | [`commit_messages`](https://sveltiacms.app/docs/backends/commit-messages) backend option. The template tags are different, e.g. `{{collection}}`, `{{slug}}` and `{{path}}` |
 | `settings.commit.identity` | Not supported. Commits are always made by the signed-in user |
 | `settings.hide` | Not needed, as there is no page for editing the configuration |
 
@@ -855,7 +855,7 @@ An `include` can’t override the options of the field, such as its `name` or `l
 
 1. Review the [key differences](#key-differences) above to make sure there are no blockers.
 2. Follow the [Start Guide](https://sveltiacms.app/docs/start) to add Sveltia CMS to your site, including the `admin/index.html` file and the [backend configuration](https://sveltiacms.app/docs/backends/github).
-3. Convert `.pages.yml` to `admin/config.yml` using the [mapping](#converting-the-configuration) above. Enable [JSON schema validation](https://sveltiacms.app/docs/config-basics#json-schema) in your code editor to catch mistakes early.
+3. Convert `.pages.yml` to `admin/config.yml` using the [mapping](#converting-the-configuration) above. Enable [JSON schema validation](https://sveltiacms.app/docs/config-basics/validation#json-schema) in your code editor to catch mistakes early.
 4. Test the configuration with the [local development workflow](https://sveltiacms.app/docs/workflows/local). Open some existing entries and save them to make sure the data output is unchanged, as there might be differences in formatting. Use the [output options](https://sveltiacms.app/docs/data-output#controlling-data-output) to adjust the output if needed.
 5. Deploy the site and [set up authentication](https://sveltiacms.app/docs/backends/github#authentication) for production.
 6. Invite your Pages CMS collaborators to the GitHub repository and share the admin URL with them.

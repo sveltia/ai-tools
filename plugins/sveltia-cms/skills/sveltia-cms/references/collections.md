@@ -217,7 +217,7 @@ folder = "content/tags"
 
 #### Dividers
 
-With Sveltia CMS, developers can add dividers to the collection list to distinguish between different types of collections. To do so, insert a new item with the `divider` option set to `true`. In VS Code, you may receive a validation error if `config.yml` is treated as a Netlify CMS configuration file. You can resolve this issue by [using our JSON schema](https://sveltiacms.app/docs/config-basics#json-schema).
+With Sveltia CMS, developers can add dividers to the collection list to distinguish between different types of collections. To do so, insert a new item with the `divider` option set to `true`. In VS Code, you may receive a validation error if `config.yml` is treated as a Netlify CMS configuration file. You can resolve this issue by [using our JSON schema](https://sveltiacms.app/docs/config-basics/validation#json-schema).
 
 ```yaml YAML
 collections:

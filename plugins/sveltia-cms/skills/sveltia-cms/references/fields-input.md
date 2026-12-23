@@ -1864,7 +1864,7 @@ A string `default` value supports the following template tags, which are filled 
 - `{{locale}}`: The current locale code when [i18n support](https://sveltiacms.app/docs/i18n) is enabled, e.g. `en` or `fr`. The tag requires i18n support for the collection or file; otherwise, a configuration error is reported, since there is no locale to fill it with.
 - `{{datetime}}`: The current date/time in [ISO 8601 format](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#date_time_string_format).
 - `{{uuid}}`, `{{uuid_short}}` and `{{uuid_shorter}}`: A random UUID or its shorter version, just like the [slug template tags](https://sveltiacms.app/docs/collections/entries/slugs#slug-template-tags).
-- `{{author-email}}`, `{{author-login}}` and `{{author-name}}`: The signed-in user’s email, login name and display name, respectively, just like [commit message tags](https://sveltiacms.app/docs/backends#commit-messages). These tags don’t work with the [local development workflow](https://sveltiacms.app/docs/workflows/local) because the user is not authenticated via a Git backend.
+- `{{author-email}}`, `{{author-login}}` and `{{author-name}}`: The signed-in user’s email, login name and display name, respectively, just like [commit message tags](https://sveltiacms.app/docs/backends/commit-messages). These tags don’t work with the [local development workflow](https://sveltiacms.app/docs/workflows/local) because the user is not authenticated via a Git backend.
 
 The default value is also applied again in the following cases:
 

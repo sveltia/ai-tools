@@ -1166,7 +1166,7 @@ Nothing is sent to the AI service until you click a button. You need an API key 
 
 #### In the Asset Library
 
-Select an asset in the Asset Library to see its metadata in the Info pane, then click **Edit Metadata** to change it. The changes are committed straight to the branch when you click **Save**, like any other change to an asset. The commit message uses the [`updateMedia` template](https://sveltiacms.app/docs/backends#commit-message-templates), which is `Update "{{path}}"` by default, with the asset’s path.
+Select an asset in the Asset Library to see its metadata in the Info pane, then click **Edit Metadata** to change it. The changes are committed straight to the branch when you click **Save**, like any other change to an asset. The commit message uses the [`updateMedia` template](https://sveltiacms.app/docs/backends/commit-messages#commit-message-templates), which is `Update "{{path}}"` by default, with the asset’s path.
 
 Metadata can’t be edited here by an [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributor, by a user who can’t push to the branch, or for an asset in a [read-only folder](https://sveltiacms.app/docs/ui/asset-library/folders#read-only-folders).
 
