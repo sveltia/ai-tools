@@ -151,7 +151,8 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | Local development, simple workflow, deploy previews | `references/workflows.md` |
 | Editorial workflow, preview workflow | `references/workflows-editorial.md` |
 | Open authoring for contributors without write access | `references/workflows-open.md` |
-| Sveltia CMS Additions: user management, password sign-in, entry locks, comments, scheduled publishing, shared API keys, audit log | `references/additions.md` |
+| Sveltia CMS Additions: users and roles, password sign-in, entry locks, comments, scheduled publishing | `references/additions.md` |
+| Deploying and maintaining Sveltia CMS Additions: setup wizard, Git host tokens and bot accounts, email, several sites, Administration page, shared API keys, audit log | `references/additions-setup.md` |
 | The admin UI: overview, themes, localization, content library, asset library, config editor | `references/admin-ui.md` |
 | The content editor: drafts, slug panel, links with default values, saving, disabling previews | `references/admin-ui-content-editor.md` |
 | `CMS.init()`, events, custom file formats | `references/api.md` |

@@ -182,7 +182,7 @@ The following features are only available with the HTML format, as Markdown has 
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the RichText field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the RichText field supports the following options:
 
 #### Required Options
 
@@ -1542,7 +1542,7 @@ If the `output_code_only` option is set to `true`, the data type will be a strin
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the Code field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the Code field supports the following options:
 
 #### Required Options
 

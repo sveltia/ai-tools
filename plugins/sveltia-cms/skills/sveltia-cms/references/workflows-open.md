@@ -95,108 +95,6 @@ backend:
 publish_mode: editorial_workflow
 ```
 
-### How It Works
-
-**Pull requests and merge requests**
-
-The rest of this page says “pull request”, the name GitHub, Gitea and Forgejo use. GitLab calls the same thing a **merge request**, and everything below applies to it unchanged — only the name differs. Where the backends genuinely behave differently, it’s called out.
-
-#### Maintainers Are Unaffected
-
-When someone who can push to the configured repository signs in, they work on the repository directly, as they always have, and get the full [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) experience, including the Ready stage and the publishing controls. Their Editorial Workflow board also lists the pull requests contributors have opened, so they can review them there. See [Reviewing in Sveltia CMS](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms).
-
-Open Authoring only kicks in for users without write access. On GitLab, that means anyone below the **Developer** role, and on Gitea/Forgejo anyone without the **Write** permission.
-
-#### Contributors Work in a Fork
-
-The first time a contributor signs in, Sveltia CMS asks for permission to create a fork — their own copy — of the repository on their account. Nothing is created until they agree, and declining stops the sign-in. If they already have a fork from an earlier visit, it’s reused.
-
-**A fork that has drifted**
-
-A contributor’s fork can fall behind, or gain commits of its own. What that means for their pull requests depends on the backend.
-
-**GitHub and GitLab** create the workflow branch at the head of your configured repository rather than at the fork’s copy of it. So a fork that has drifted passes nothing on: the pull request only ever contains the entry they edited.
-
-- On GitHub, Sveltia CMS also tries to fast-forward the fork’s copy of your branch on sign-in. A contributor can [sync it](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/syncing-a-fork) themselves if that fails.
-- On GitLab, the CMS leaves the fork as it is. A contributor can bring theirs up to date with **Update fork** on the fork’s overview page if they’d like it tidy.
-
-There’s one exception on GitHub. A sign-in without the [`workflow` scope](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps#available-scopes) can’t bring changes to your GitHub Actions workflow files into the fork. So once you’ve changed a workflow since the fork was last updated, GitHub refuses both the sync and a branch at your head.
-
-The workflow branch then starts instead from the last commit your branch shares with the fork’s copy of it. If the fork has no copy, such as for a branch you created after the fork was made, it starts from the last commit your branch shares with the fork’s default branch.
-
-The pull request still only contains the entry. But an edit to an entry that has changed in your repository since that commit can show up as a merge conflict. To avoid that, either sync the fork on GitHub, where the contributor’s own sign-in can update workflow files, or [add the `workflow` scope](https://sveltiacms.app/docs/workflows/open/setup#keeping-forks-in-sync-with-workflow-changes) to the CMS sign-in.
-
-**Gitea and Forgejo** can’t create a branch in a fork from a commit that isn’t in it, so the workflow branch starts from the fork’s own copy of your branch. That makes keeping the copy current important, so the CMS brings it up to date on sign-in. It uses each service’s own API for this: [`merge-upstream`](https://docs.gitea.com/api/next/#tag/repository/operation/repoMergeUpstream) on Gitea and [`sync_fork`](https://codeberg.org/api/swagger#/repository/repoSyncForkBranch) on Forgejo.
-
-- Gitea merges your branch in when it can’t fast-forward.
-- Forgejo only fast-forwards, and declines once the fork has commits of its own.
-
-When the sync is declined, the branch starts from the fork as it is, so the pull request carries whatever the fork was already ahead by. Merging your branch into the fork clears that.
-
-From then on, a banner at the top of the CMS names the fork their work is saved to, with a link to it. It’s a one-off notice — once dismissed, it stays dismissed.
-
-The content they see is read from the configured repository, so they’re editing what’s currently on the site. The exception is an open [change set](#change-sets), which is read from their fork. Their changes go to their fork:
-
-| Contributor action | What happens in Git |
-| --- | --- |
-| Save a new entry | A branch named `cms/[FORK_OWNER]/[FORK_NAME]/[COLLECTION_NAME]/[SLUG]` is created in their fork and the entry files are committed to it, with the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) directory after the fork name if it’s set. No pull request is opened yet |
-| Save an existing draft | Another commit is added to the same branch |
-| Move an entry to In Review | A pull request is opened from that branch to your configured branch |
-| Move an entry back to Draft | The pull request is marked as a draft, which keeps it — and any discussion on it — out of your review queue. GitHub uses a [draft pull request](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/changing-the-stage-of-a-pull-request); GitLab and Gitea/Forgejo have no separate state, so the CMS adds the title prefix each recognizes — [`Draft:`](https://docs.gitlab.com/user/project/merge_requests/drafts/) and [`WIP:`](https://docs.gitea.com/usage/pull-request#work-in-progress-pull-requests) respectively |
-| Discard | The pull request, if there is one, is closed and the branch is deleted |
-
-A draft deliberately stays a branch with no pull request, so you aren’t notified about work that isn’t ready for you yet.
-
-**Why the branch name includes the fork**
-
-A contributor can have one fork per project they contribute to, and Netlify/Decap CMS names its branches the same way. Including the fork’s path keeps the branches of different projects apart, and means a contributor who has used another CMS on the same fork keeps their work in progress.
-
-#### Saving and Sending for Review
-
-Because a draft has no pull request, saving alone leaves a contributor’s work in their own fork with nothing for you to see. So when they save an entry that’s still a draft, the CMS asks what they want to do next:
-
-- **Send for Review** opens the pull request there and then, which is the point at which the contribution reaches you.
-- **Later** leaves the work on the branch in their fork. They can send it whenever they like, using the status button in the entry editor or by dragging its card between columns on the Editorial Workflow page.
-
-The prompt only appears while an entry is still a draft. Saving one that’s already In Review adds a commit to the open pull request and leaves its status alone.
-
-#### Statuses
-
-A contributor moves an entry through two stages rather than three:
-
-| Status | Meaning | How it’s recorded |
-| --- | --- | --- |
-| Draft | Work in progress | A branch whose pull request is still a draft or work in progress, was closed, or hasn’t been opened yet |
-| In Review | Handed over for a maintainer to look at | An open pull request |
-
-There’s no Ready stage, because marking an entry ready to publish is only meaningful for someone who can publish it. The Editorial Workflow board shows two columns for a contributor, and the status button in the entry editor offers the same two options.
-
-**Different from Editorial Workflow**
-
-Editorial Workflow records the status in a [pull request label](https://sveltiacms.app/docs/workflows/editorial/branches#statuses). Labeling requires write access to the repository, which a contributor doesn’t have, so their status is read from the pull request itself instead. Nothing has to be configured for this — the CMS picks the right approach based on the signed-in user.
-
-Only a pull request the contributor opened themselves counts. One that someone else opened from the contributor’s branch is ignored, so its title doesn’t end up on their entry.
-
-A contributor’s pull request carries no CMS label, but it still shows up on your own Editorial Workflow board, where you can review and edit the entry. You merge it on your Git service, the same as any other community contribution. See [Reviewing Contributions](https://sveltiacms.app/docs/workflows/open/reviewing) and [Reviewing in Sveltia CMS](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms).
-
-#### Collections That Skip the Workflow
-
-A collection that opts out of the workflow with its own [`publish_mode: simple`](https://sveltiacms.app/docs/workflows/editorial#enabling-the-workflow-per-collection) still goes through it for a contributor. They can’t write to your configured branch at all, so their changes to such a collection are saved to their fork and sent for review like those to any other entry.
-
-A maintainer writes to the configured repository, so a collection with the simple publish mode works for them as it always has: their changes are committed straight to your configured branch.
-
-#### Assets
-
-An image or file attached to an entry is committed to the same branch as the entry, so it travels with the contribution and can be previewed in the CMS before it’s published.
-
-The [Asset Library](https://sveltiacms.app/docs/ui/asset-library) itself is read-only for a contributor. Uploading, deleting, renaming and replacing files there would commit straight to your configured branch without review, so those controls are disabled. That includes the ones outside the Asset Library, such as the Quick Add menu and the asset panel beside the entry list.
-
-[Reordering entries](https://sveltiacms.app/docs/collections/entries/operations#reordering-entries) is disabled for the same reason. The Asset Library and reordering are both available while a [change set](#change-sets) is open.
-
-#### Change Sets
-
-If you’ve enabled [change sets](https://sveltiacms.app/docs/workflows/editorial/change-sets), contributors can use them too, to propose changes to several entries and files in one pull request. The set lives in their fork, and its pull request is opened when they move it to In Review. See [Change Sets from Contributors](https://sveltiacms.app/docs/workflows/editorial/change-sets#change-sets-from-contributors) for the details.
-
 #### Commit Messages
 
 You can mark commits made by contributors with the `openAuthoring` [commit message template](https://sveltiacms.app/docs/backends/commit-messages). It wraps the message that would normally be generated, so you can add attribution without repeating the rest:
@@ -243,6 +141,24 @@ openAuthoring = "{{message}} (by {{author-login}})"
 
 The default is `{{message}}`, which leaves the message unchanged. Along with `{{message}}`, the `{{author-login}}`, `{{author-name}}` and `{{author-email}}` tags are available. The template only applies to commits made by a contributor; a maintainer’s commits are unaffected.
 
+### How It Works
+
+#### Maintainers Are Unaffected
+
+When someone who can push to the configured repository signs in, they work on the repository directly, as they always have, and get the full [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) experience, including the Ready stage and the publishing controls. Their Editorial Workflow board also lists the pull requests contributors have opened, so they can review them there. See [Reviewing in Sveltia CMS](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms).
+
+Open Authoring only kicks in for users without write access. On GitLab, that means anyone below the **Developer** role, and on Gitea/Forgejo anyone without the **Write** permission.
+
+#### Contributors Propose Changes
+
+A contributor works in their own fork of the repository, which the CMS creates for them with their permission:
+
+1. They edit an entry and save it as a draft. It stays on a branch in their fork, so you aren’t notified yet.
+2. When they send the entry for review, the CMS opens a pull request to your configured branch. On GitLab, that’s a merge request.
+3. You review the pull request and merge it, which publishes the change.
+
+See [Contributor Experience](https://sveltiacms.app/docs/workflows/open/contributing) for the details, including what contributors can’t do.
+
 ### Linking to Entries
 
 To point a contributor straight at the entry you’d like them to edit, link to the Content Editor:
@@ -252,14 +168,6 @@ https://YOUR_DOMAIN/admin/#/collections/COLLECTION_NAME/entries/ENTRY_ID
 ```
 
 See [Linking to the Editor](https://sveltiacms.app/docs/ui/content-editor/links) for the details, including the shorthand Netlify/Decap CMS uses and how to pre-fill fields for a new entry. An “Edit this page” link in your site’s footer is a common way to put this in front of readers.
-
-How you review what contributors send is described on the [Reviewing Contributions](https://sveltiacms.app/docs/workflows/open/reviewing) page.
-
-### Deleting Entries
-
-A contributor can delete their own unpublished work. The Delete button closes their pull request, if there is one, and deletes the branch from their fork. Nothing was ever merged, so nothing is left behind. If the entry updates one that’s already live, the button is labeled **Discard** instead and the published version is untouched.
-
-Taking a published entry off the site is a maintainer’s job, so contributors aren’t offered it outside a [change set](#change-sets). The Delete control is hidden for them in the entry editor, and in the entry list a selection that includes a published entry can’t be deleted. Deleting a published entry yourself works as it does in [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial/publishing#deleting-a-published-entry).
 
 ### Security Considerations
 
@@ -295,7 +203,104 @@ How you arrange that depends on the backend and on who owns the repository:
 - Netlify/Decap CMS doesn’t show contributors’ pull requests to maintainers, who review them on the Git service only. Sveltia CMS lists them on the maintainers’ Editorial Workflow board, where the entry can be viewed and edited before the pull request is merged on the Git service. See [Reviewing in Sveltia CMS](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms).
 - Git Gateway is [not supported](https://sveltiacms.app/docs/migration/netlify-decap-cms#features-not-to-be-implemented) in Sveltia CMS, so the Git Gateway alternative for external contributors described in the Decap CMS documentation doesn’t apply.
 
+### Learn More
+
+- [Repository Setup](https://sveltiacms.app/docs/workflows/open/setup) covers how to let contributors fork the repository on each Git service, and which sign-in scope they need.
+- [Keeping Forks in Sync](https://sveltiacms.app/docs/workflows/open/syncing) covers what happens when a fork falls behind your repository.
+- [Contributor Experience](https://sveltiacms.app/docs/workflows/open/contributing) covers working in a fork, sending entries for review, statuses, assets and deleting entries.
+- [Reviewing Contributions](https://sveltiacms.app/docs/workflows/open/reviewing) covers reviewing and merging what contributors send.
+
 Source: https://sveltiacms.app/docs/workflows/open
+
+---
+
+## Contributor Experience
+
+This page describes how the CMS works for a contributor who signs in without write access to your repository. See the [Open Authoring](https://sveltiacms.app/docs/workflows/open) page for how to set it up.
+
+**Pull requests and merge requests**
+
+The rest of this page says “pull request”, the name GitHub, Gitea and Forgejo use. GitLab calls the same thing a **merge request**, and everything below applies to it unchanged — only the name differs. Where the backends genuinely behave differently, it’s called out.
+
+### Working in a Fork
+
+The first time a contributor signs in, Sveltia CMS asks for permission to create a fork — their own copy — of the repository on their account. Nothing is created until they agree, and declining stops the sign-in. If they already have a fork from an earlier visit, it’s reused.
+
+From then on, a banner at the top of the CMS names the fork their work is saved to, with a link to it. It’s a one-off notice — once dismissed, it stays dismissed.
+
+A fork can fall behind your repository over time. See [Keeping Forks in Sync](https://sveltiacms.app/docs/workflows/open/syncing) for how each backend handles that.
+
+#### Where Changes Go
+
+The content contributors see is read from the configured repository, so they’re editing what’s currently on the site. The exception is an open [change set](#change-sets), which is read from their fork. Their changes go to their fork:
+
+| Contributor action | What happens in Git |
+| --- | --- |
+| Save a new entry | A branch named `cms/[FORK_OWNER]/[FORK_NAME]/[COLLECTION_NAME]/[SLUG]` is created in their fork and the entry files are committed to it, with the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) directory after the fork name if it’s set. No pull request is opened yet |
+| Save an existing draft | Another commit is added to the same branch |
+| Move an entry to In Review | A pull request is opened from that branch to your configured branch |
+| Move an entry back to Draft | The pull request is marked as a draft, which keeps it — and any discussion on it — out of your review queue. GitHub uses a [draft pull request](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/changing-the-stage-of-a-pull-request); GitLab and Gitea/Forgejo have no separate state, so the CMS adds the title prefix each recognizes — [`Draft:`](https://docs.gitlab.com/user/project/merge_requests/drafts/) and [`WIP:`](https://docs.gitea.com/usage/pull-request#work-in-progress-pull-requests) respectively |
+| Discard | The pull request, if there is one, is closed and the branch is deleted |
+
+A draft deliberately stays a branch with no pull request, so you aren’t notified about work that isn’t ready for you yet.
+
+**Why the branch name includes the fork**
+
+A contributor can have one fork per project they contribute to, and Netlify/Decap CMS names its branches the same way. Including the fork’s path keeps the branches of different projects apart, and means a contributor who has used another CMS on the same fork keeps their work in progress.
+
+### Saving and Sending for Review
+
+Because a draft has no pull request, saving alone leaves a contributor’s work in their own fork with nothing for you to see. So when they save an entry that’s still a draft, the CMS asks what they want to do next:
+
+- **Send for Review** opens the pull request there and then, which is the point at which the contribution reaches you.
+- **Later** leaves the work on the branch in their fork. They can send it whenever they like, using the status button in the entry editor or by dragging its card between columns on the Editorial Workflow page.
+
+The prompt only appears while an entry is still a draft. Saving one that’s already In Review adds a commit to the open pull request and leaves its status alone.
+
+### Statuses
+
+A contributor moves an entry through two stages rather than three:
+
+| Status | Meaning | How it’s recorded |
+| --- | --- | --- |
+| Draft | Work in progress | A branch whose pull request is still a draft or work in progress, was closed, or hasn’t been opened yet |
+| In Review | Handed over for a maintainer to look at | An open pull request |
+
+There’s no Ready stage, because marking an entry ready to publish is only meaningful for someone who can publish it. The Editorial Workflow board shows two columns for a contributor, and the status button in the entry editor offers the same two options.
+
+**Different from Editorial Workflow**
+
+Editorial Workflow records the status in a [pull request label](https://sveltiacms.app/docs/workflows/editorial/branches#statuses). Labeling requires write access to the repository, which a contributor doesn’t have, so their status is read from the pull request itself instead. Nothing has to be configured for this — the CMS picks the right approach based on the signed-in user.
+
+Only a pull request the contributor opened themselves counts. One that someone else opened from the contributor’s branch is ignored, so its title doesn’t end up on their entry.
+
+A contributor’s pull request carries no CMS label, but it still shows up on your own Editorial Workflow board, where you can review and edit the entry. You merge it on your Git service, the same as any other community contribution. See [Reviewing Contributions](https://sveltiacms.app/docs/workflows/open/reviewing) and [Reviewing in Sveltia CMS](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms).
+
+### Collections That Skip the Workflow
+
+A collection that opts out of the workflow with its own [`publish_mode: simple`](https://sveltiacms.app/docs/workflows/editorial#enabling-the-workflow-per-collection) still goes through it for a contributor. They can’t write to your configured branch at all, so their changes to such a collection are saved to their fork and sent for review like those to any other entry.
+
+A maintainer writes to the configured repository, so a collection with the simple publish mode works for them as it always has: their changes are committed straight to your configured branch.
+
+### Assets
+
+An image or file attached to an entry is committed to the same branch as the entry, so it travels with the contribution and can be previewed in the CMS before it’s published.
+
+The [Asset Library](https://sveltiacms.app/docs/ui/asset-library) itself is read-only for a contributor. Uploading, deleting, renaming and replacing files there would commit straight to your configured branch without review, so those controls are disabled. That includes the ones outside the Asset Library, such as the Quick Add menu and the asset panel beside the entry list.
+
+[Reordering entries](https://sveltiacms.app/docs/collections/entries/operations#reordering-entries) is disabled for the same reason. The Asset Library and reordering are both available while a [change set](#change-sets) is open.
+
+### Change Sets
+
+If you’ve enabled [change sets](https://sveltiacms.app/docs/workflows/editorial/change-sets), contributors can use them too, to propose changes to several entries and files in one pull request. The set lives in their fork, and its pull request is opened when they move it to In Review. See [Change Sets from Contributors](https://sveltiacms.app/docs/workflows/editorial/change-sets#change-sets-from-contributors) for the details.
+
+### Deleting Entries
+
+A contributor can delete their own unpublished work. The Delete button closes their pull request, if there is one, and deletes the branch from their fork. Nothing was ever merged, so nothing is left behind. If the entry updates one that’s already live, the button is labeled **Discard** instead and the published version is untouched.
+
+Taking a published entry off the site is a maintainer’s job, so contributors aren’t offered it outside a [change set](#change-sets). The Delete control is hidden for them in the entry editor, and in the entry list a selection that includes a published entry can’t be deleted. Deleting a published entry yourself works as it does in [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial/publishing#deleting-a-published-entry).
+
+Source: https://sveltiacms.app/docs/workflows/open/contributing
 
 ---
 
@@ -467,11 +472,57 @@ A private repository always needs the full `repo` scope, so set `auth_scope: rep
 
 The CMS can’t tell whether your repository is public until someone signs in, so it can’t choose for you. Instead, it logs a configuration warning when `open_authoring` is enabled and `auth_scope` is left unset, so the broader scope is never requested by accident. Setting either value silences it.
 
-#### Keeping Forks in Sync with Workflow Changes
+The option can also include GitHub’s `workflow` scope, which helps keep contributors’ forks up to date if you often change your GitHub Actions workflows. See [Adding the `workflow` Scope](https://sveltiacms.app/docs/workflows/open/syncing#adding-the-workflow-scope).
 
-Without GitHub’s `workflow` scope, a contributor’s sign-in can’t bring changes to your GitHub Actions workflow files into their fork. So once you change a workflow, the CMS can no longer [bring the fork up to date](https://sveltiacms.app/docs/workflows/open#contributors-work-in-a-fork) on sign-in. A fork that falls behind can lead to merge conflicts in a contributor’s pull requests.
+**Your OAuth client has to honor the option**
 
-If your workflows change often, you can add the scope by giving `auth_scope` as a list, which must include `repo` or `public_repo`:
+The CMS passes `auth_scope` to your OAuth client, and the client decides what it actually asks GitHub for. [Sveltia CMS Authenticator](https://github.com/sveltia/sveltia-cms-auth) honors it when used with an OAuth app, falling back to the default if it doesn’t recognize the value. A third-party client written for Netlify/Decap CMS may ignore it altogether, so check yours before relying on the narrower scope.
+
+The option only applies to the [OAuth sign-in flow](https://sveltiacms.app/docs/backends/github#authorization-code-flow); it has no effect on access token sign-in.
+
+**Access tokens and private repositories**
+
+A contributor can sign in with a [personal access token](https://sveltiacms.app/docs/backends/github#access-token) instead of OAuth, but it has to be a **classic** token with the `repo` scope, because the CMS creates the fork of the repository on their behalf.
+
+A fine-grained token won’t work for a private repository owned by someone else. Fine-grained tokens are limited to resources owned by a single account, and GitHub [doesn’t support](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) using them as an outside or repository collaborator. Reading the repository fails with a “not found” error, exactly as though the repository didn’t exist. OAuth is the smoother option for community contributors.
+
+Source: https://sveltiacms.app/docs/workflows/open/setup
+
+---
+
+## Keeping Forks in Sync
+
+A contributor’s fork can fall behind, or gain commits of its own. What that means for their pull requests depends on the backend.
+
+### GitHub and GitLab
+
+GitHub and GitLab create the workflow branch at the head of your configured repository rather than at the fork’s copy of it. So a fork that has drifted passes nothing on: the pull request only ever contains the entry they edited.
+
+- On GitHub, Sveltia CMS also tries to fast-forward the fork’s copy of your branch on sign-in. A contributor can [sync it](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/syncing-a-fork) themselves if that fails.
+- On GitLab, the CMS leaves the fork as it is. A contributor can bring theirs up to date with **Update fork** on the fork’s overview page if they’d like it tidy.
+
+There’s one exception on GitHub, described under [GitHub Actions Workflow Changes](#github-actions-workflow-changes).
+
+### Gitea and Forgejo
+
+Gitea and Forgejo can’t create a branch in a fork from a commit that isn’t in it, so the workflow branch starts from the fork’s own copy of your branch. That makes keeping the copy current important, so the CMS brings it up to date on sign-in. It uses each service’s own API for this: [`merge-upstream`](https://docs.gitea.com/api/next/#tag/repository/operation/repoMergeUpstream) on Gitea and [`sync_fork`](https://codeberg.org/api/swagger#/repository/repoSyncForkBranch) on Forgejo.
+
+- Gitea merges your branch in when it can’t fast-forward.
+- Forgejo only fast-forwards, and declines once the fork has commits of its own.
+
+When the sync is declined, the branch starts from the fork as it is, so the pull request carries whatever the fork was already ahead by. Merging your branch into the fork clears that.
+
+### GitHub Actions Workflow Changes
+
+A GitHub sign-in without the [`workflow` scope](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps#available-scopes) can’t bring changes to your GitHub Actions workflow files into the fork. So once you’ve changed a workflow since the fork was last updated, GitHub refuses both the sync and a branch at your head.
+
+The workflow branch then starts instead from the last commit your branch shares with the fork’s copy of it. If the fork has no copy, such as for a branch you created after the fork was made, it starts from the last commit your branch shares with the fork’s default branch.
+
+The pull request still only contains the entry. But an edit to an entry that has changed in your repository since that commit can show up as a merge conflict. To avoid that, either sync the fork on GitHub, where the contributor’s own sign-in can update workflow files, or [add the `workflow` scope](#adding-the-workflow-scope) to the CMS sign-in.
+
+#### Adding the `workflow` Scope
+
+If your workflows change often, you can add the scope to the CMS sign-in by giving the [`auth_scope`](https://sveltiacms.app/docs/workflows/open/setup#authentication-scope) option as a list, which must include `repo` or `public_repo`:
 
 ```yaml YAML
 backend:
@@ -522,16 +573,4 @@ Whether the scope reaches GitHub depends on your OAuth client:
 
 A contributor who signed in before you added the scope keeps their old token until they sign out and sign in again.
 
-**Your OAuth client has to honor the option**
-
-The CMS passes `auth_scope` to your OAuth client, and the client decides what it actually asks GitHub for. [Sveltia CMS Authenticator](https://github.com/sveltia/sveltia-cms-auth) honors it when used with an OAuth app, falling back to the default if it doesn’t recognize the value. A third-party client written for Netlify/Decap CMS may ignore it altogether, so check yours before relying on the narrower scope.
-
-The option only applies to the [OAuth sign-in flow](https://sveltiacms.app/docs/backends/github#authorization-code-flow); it has no effect on access token sign-in.
-
-**Access tokens and private repositories**
-
-A contributor can sign in with a [personal access token](https://sveltiacms.app/docs/backends/github#access-token) instead of OAuth, but it has to be a **classic** token with the `repo` scope, because the CMS creates the fork of the repository on their behalf.
-
-A fine-grained token won’t work for a private repository owned by someone else. Fine-grained tokens are limited to resources owned by a single account, and GitHub [doesn’t support](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) using them as an outside or repository collaborator. Reading the repository fails with a “not found” error, exactly as though the repository didn’t exist. OAuth is the smoother option for community contributors.
-
-Source: https://sveltiacms.app/docs/workflows/open/setup
+Source: https://sveltiacms.app/docs/workflows/open/syncing

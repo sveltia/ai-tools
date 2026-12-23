@@ -1,6 +1,6 @@
 # Installation and Framework Setup
 
-How to install Sveltia CMS, how it loads, how to check and update the installed version, the list of framework guides, and setup without a framework, using vanilla JavaScript or custom tooling such as Vite or a hand-written build script. For a specific framework, see `frameworks-js.md` or `frameworks-other.md`.
+How to install Sveltia CMS, how it loads, the CDN and npm builds, how to update, pin and self-host the CMS, how to check the installed version, the list of framework guides, and setup without a framework, using vanilla JavaScript or custom tooling such as Vite or a hand-written build script. For a specific framework, see `frameworks-js.md` or `frameworks-other.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -162,7 +162,7 @@ Similarly, some agents and templates add a `type="module"` attribute to the `<sc
 +<script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
 ```
 
-Pinning to a specific version is [discouraged](https://sveltiacms.app/docs/releases#cdn-usage), as this increases maintenance burden and security risks. Use the unversioned script URL to ensure you always get the latest version.
+Pinning to a specific version is [discouraged](https://sveltiacms.app/docs/installation#pinning-a-version), as this increases maintenance burden and security risks. Use the unversioned script URL to ensure you always get the latest version.
 
 ```diff
 -<script src="https://unpkg.com/@sveltia/cms@1.2.3/dist/sveltia-cms.js"></script>
@@ -173,7 +173,7 @@ The CMS script should be included in a static `index.html` file. Having it in a 
 
 **Advanced Setup: Using a Package Manager**
 
-You can install Sveltia CMS using a package manager like npm, pnpm or yarn, instead of using the CDN version, and [manually initialize](https://sveltiacms.app/docs/api/initialization) the CMS in your JavaScript code with a custom configuration provided directly. See the [API documentation](https://sveltiacms.app/docs/api) for more details.
+You can install Sveltia CMS using a package manager like npm, pnpm or yarn, instead of using the CDN version, and [manually initialize](https://sveltiacms.app/docs/api/initialization) the CMS in your JavaScript code with a custom configuration provided directly. See [Installation Options](https://sveltiacms.app/docs/installation#npm-package) for how it differs from the CDN version and how to set it up.
 
 #### Install YAML Extension for VS Code (Optional)
 
@@ -233,7 +233,7 @@ Depending on your framework, you may need to update your site to properly load a
 
 #### Set Up Content Security Policy
 
-If your site uses a Content Security Policy (CSP), you need to update it to allow Sveltia CMS to function properly. See the [CSP Guide](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for the required directives and values.
+If your site uses a Content Security Policy (CSP), you need to update it to allow Sveltia CMS to function properly. See the [CSP Guide](https://sveltiacms.app/docs/security/csp) for the required directives and values.
 
 ### 4. Deploy
 
@@ -262,6 +262,286 @@ Several people can edit content at the same time. Sveltia CMS notices when someo
 As you continue to develop your site, you can update the CMS configuration as needed. Use the [local development workflow](https://sveltiacms.app/docs/workflows/local) to test changes before deploying them to production, so you can ensure a smooth content management experience for your team.
 
 Source: https://sveltiacms.app/docs/start
+
+---
+
+## Installation Options
+
+You can load Sveltia CMS from a CDN or install it as an npm package. This page helps you choose, and explains how each option is updated.
+
+### Choosing a Build
+
+**Use the CDN script unless you have a reason not to.** It needs no build tool and [updates automatically](#automatic-updates). It’s also what the [start guide](https://sveltiacms.app/docs/start) uses.
+
+Consider the npm package if you need to:
+
+- import the CMS into your own JavaScript code, along with your customizations
+- serve every file from your own site, e.g. for a strict privacy policy
+
+The [`@sveltia/cms`](https://www.npmjs.com/package/@sveltia/cms) package contains three builds of the app. The CDN serves the first two:
+
+|  | CDN script | CDN module | npm package |
+| --- | --- | --- | --- |
+| File | `dist/sveltia-cms.js` | `dist/sveltia-cms.mjs` | `npm/index.js` |
+| How to load | `script` tag | `script` tag with `type="module"` | `import` from `@sveltia/cms` |
+| Format | Classic script | JavaScript module | JavaScript modules, split into files |
+| Build tool | Not needed | Not needed | Required |
+| Updates | Automatic | Automatic | With your package manager |
+| Files loaded from CDNs | Yes | Yes | No |
+
+### CDN
+
+Add this tag to your admin page to load the latest version:
+
+```html
+<script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+```
+
+#### Module Version
+
+The script doesn’t need `type="module"`. If you’d rather use a JavaScript module, load the `.mjs` file instead:
+
+```html
+<script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.mjs" type="module"></script>
+```
+
+You can also import the `CMS` object from this file. See the [API documentation](https://sveltiacms.app/docs/api#using-the-cdn) for an example.
+
+#### Automatic Updates
+
+Without a version number, the URL always serves the latest version, so there’s nothing to update yourself.
+
+The CMS also checks for a new version when it starts and every hour after that. About 10 minutes after it finds one, a notification appears. Click **Update Now** to reload the page with the new version.
+
+#### Pinning a Version
+
+You can add a version to the URL to control which updates you get:
+
+| Version | Script URL | Updates |
+| --- | --- | --- |
+| Latest (recommended) | `https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js` | All |
+| Major version | `https://unpkg.com/@sveltia/cms@^5/dist/sveltia-cms.js` | Minor and patch versions only, so no breaking changes |
+| Exact version | `https://unpkg.com/@sveltia/cms@5.0.2/dist/sveltia-cms.js` | None |
+
+The update notification only appears for a version that a reload would load. For any other new version, the CMS logs a warning in the browser console instead.
+
+**Security Risk**
+
+**We discourage pinning to an exact version.** You won’t get any bug fixes or security patches until you change the version number yourself. Only do it for a short time, e.g. for debugging or to avoid a problematic release.
+
+If you’re concerned about compromised releases, our [security practices](https://sveltiacms.app/docs/security#security-practices) include measures to reduce the risk of supply chain attacks, and npm [scans packages for malware](https://blog.github.com/changelog/2026-07-28-npm-publish-time-malware-scanning-and-dual-use-metadata/) when they’re published.
+
+If you pin a version because of a regression, please [report it](https://sveltiacms.app/feedback#bug-reports) as well. An unreported bug may never be fixed, while reported bugs are usually solved within 8 hours.
+
+#### Files Loaded from CDNs
+
+To keep the script small, the CMS loads some files only when they’re needed:
+
+- **From jsDelivr**: fonts
+- **From UNPKG**: admin interface translations, additional libraries, image decoders and syntax highlighting definitions
+- **From the `chunks` folder next to the script**: parts of the app that only some sites need, such as the GitLab and Gitea/Forgejo backends, the editorial workflow, cloud storage providers and AI features
+
+If you copy the script to your own site, copy the `dist/chunks` folder along with it. Otherwise, those parts are loaded from UNPKG. The fonts and the other files still come from the CDNs, so use the [npm package](#npm-package) to avoid them altogether.
+
+See the [privacy notes](https://sveltiacms.app/docs/privacy#content-delivery-networks) and the [Content Security Policy](https://sveltiacms.app/docs/security/csp) guide for details.
+
+### npm Package
+
+The npm package includes the files that the CDN builds load from elsewhere, except for some [PDF fonts](#pdf-thumbnails), so the CMS doesn’t need a CDN. Your build tool processes them along with the rest of your site, and each one is loaded only when it’s needed.
+
+**For Advanced Users**
+
+The npm package is for developers who are familiar with build tools and JavaScript modules. We don’t provide support for setting it up. If you’re not sure, use the [CDN script](#cdn) instead.
+
+#### Requirements
+
+Your build tool has to support JavaScript modules, workers and assets referenced with `new URL()`. [Vite](https://vite.dev/) and [webpack](https://webpack.js.org/) 5 do.
+
+If your site doesn’t use a build tool, you can still build the package once and serve the result. See [Self-Hosting Without a Build Tool](https://sveltiacms.app/docs/installation/self-hosting).
+
+#### Installing the Package
+
+Install `@sveltia/cms` with your package manager:
+
+```bash npm
+npm install @sveltia/cms
+```
+
+```bash yarn
+yarn add @sveltia/cms
+```
+
+```bash pnpm
+pnpm add @sveltia/cms
+```
+
+```bash bun
+bun add @sveltia/cms
+```
+
+Then import and initialize the CMS in the script of your admin page:
+
+```js
+import CMS from '@sveltia/cms';
+
+CMS.init();
+```
+
+See the [API documentation](https://sveltiacms.app/docs/api#using-the-npm-package) for more ways to use it.
+
+Some of the CMS’s files come with packages installed as its dependencies, such as [Leaflet](https://leafletjs.com/) for the Map field. If your site uses one of them too, both can share a single copy.
+
+#### Updating the Package
+
+The npm package doesn’t update itself or tell users about new versions, because an update requires a new build of your site. Until you update it, you won’t get any bug fixes or security patches.
+
+Update it regularly with a tool like [`ncu`](https://www.npmjs.com/package/npm-check-updates), or let a service like [Dependabot](https://github.blog/news-insights/product-news/keep-all-your-packages-up-to-date-with-dependabot/) do it for you.
+
+To update without breaking changes, install the latest release of the major version you use:
+
+```bash npm
+npm install @sveltia/cms@^5
+```
+
+```bash yarn
+yarn add @sveltia/cms@^5
+```
+
+```bash pnpm
+pnpm add @sveltia/cms@^5
+```
+
+```bash bun
+bun add @sveltia/cms@^5
+```
+
+See the [npm documentation](https://docs.npmjs.com/about-semantic-versioning) for more details on version ranges.
+
+#### PDF Thumbnails
+
+Like the CDN builds, the npm package creates thumbnails of PDF files with [PDF.js](https://github.com/mozilla/pdf.js). However, it leaves out the library’s hundreds of character maps, standard fonts and color profiles, so a thumbnail may look different:
+
+- Text in a font that isn’t embedded in the file is drawn with a font installed on the user’s system.
+- Some Chinese, Japanese or Korean text may be missing.
+
+Source: https://sveltiacms.app/docs/installation
+
+---
+
+## Self-Hosting Without a Build Tool
+
+You can serve Sveltia CMS entirely from your own site even if the site doesn’t use a JavaScript build tool, e.g. a plain HTML site or one made with [Hugo](https://sveltiacms.app/docs/frameworks/hugo) or [Eleventy](https://sveltiacms.app/docs/frameworks/eleventy). Build the [npm package](https://sveltiacms.app/docs/installation#npm-package) once with [Vite](https://vite.dev/), commit the resulting static files and serve them like any others.
+
+**Before You Start**
+
+The CMS won’t update itself, so you have to [update it](#updating-the-cms) regularly to get bug fixes and security patches. We also don’t provide support for this setup. Use the [CDN script](https://sveltiacms.app/docs/installation#cdn) unless you need to avoid CDNs.
+
+### Creating the Build Folder
+
+Create a `cms` folder at the root of your project, outside of the folders your site is generated or served from. Add these three files to it:
+
+```json cms/package.json
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@sveltia/cms": "^5.5.0",
+    "vite": "^8.4.1"
+  }
+}
+```
+
+```js cms/vite.config.js
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  // Load the files of the CMS relative to the script, wherever the folder is served from
+  base: './',
+  build: {
+    outDir: '../public/admin/cms',
+    emptyOutDir: true,
+    // The main script is large, but the rest is split into files that are only loaded when needed
+    chunkSizeWarningLimit: 4000,
+    rolldownOptions: {
+      input: 'main.js',
+      output: {
+        entryFileNames: 'sveltia-cms.js',
+      },
+    },
+  },
+});
+```
+
+```js cms/main.js
+import CMS from '@sveltia/cms';
+
+// Register your customizations here, e.g. CMS.registerPreviewStyle('/styles.css');
+
+CMS.init();
+```
+
+The example assumes that your static files are in a `public` folder and the CMS is served at `/admin`. Otherwise, change `outDir`, e.g. to `../static/admin/cms` for Hugo. Vite empties this folder before each build, so don’t keep other files in it.
+
+### Building the CMS
+
+Install the dependencies and run the build in the `cms` folder:
+
+```bash npm
+npm install && npm run build
+```
+
+```bash yarn
+yarn && yarn build
+```
+
+```bash pnpm
+pnpm install && pnpm build
+```
+
+```bash bun
+bun install && bun run build
+```
+
+This writes `sveltia-cms.js` and an `assets` folder to `public/admin/cms`, about 490 files and 26 MB in total. They cover every feature, language and font, but users only load the files they need.
+
+Commit these files and the `cms` folder, but not `cms/node_modules`.
+
+### Loading the CMS
+
+In `admin/index.html`, replace the `<script>` tag that loads the CMS from UNPKG with this one:
+
+```html admin/index.html
+<script type="module" src="./cms/sveltia-cms.js"></script>
+```
+
+Your `config.yml` stays in the `admin` folder as before.
+
+#### Moving Your Customizations
+
+If your page has a `<script>` that uses the `CMS` object, it no longer works as is. A script with `type="module"` runs only after the page has been parsed, so `CMS` isn’t available yet to a classic script that follows it.
+
+Do one of the following:
+
+- Move your customizations to `cms/main.js`, before `CMS.init()`.
+- Add `type="module"` to the `<script>` tags that use `CMS`, so they run in order after the CMS script.
+
+#### Removing CDNs from Your Policies
+
+As the CMS no longer loads files from CDNs, you can:
+
+- remove `https://unpkg.com` and `https://cdn.jsdelivr.net` from your [Content Security Policy](https://sveltiacms.app/docs/security/csp#npm-package)
+- leave the CDNs out of your [privacy policy](https://sveltiacms.app/docs/privacy#content-delivery-networks)
+
+### Updating the CMS
+
+1. [Update the `@sveltia/cms` package](https://sveltiacms.app/docs/installation#updating-the-package) in the `cms` folder.
+1. Run the build again.
+1. Commit the result.
+
+Source: https://sveltiacms.app/docs/installation/self-hosting
 
 ---
 
@@ -425,242 +705,44 @@ Source: https://sveltiacms.app/docs/architecture
 
 ## Releases
 
-This document provides information about Sveltia CMS releases, including how to find release notes, versioning practices and update instructions.
+Sveltia CMS is updated often, and most sites get each new version automatically. This page explains how releases work and how to follow them. To choose a build or update your installation, see [Installation Options](https://sveltiacms.app/docs/installation).
 
 ### Release Frequency
 
-Sveltia CMS ships new versions quite frequently, usually several times a week or even multiple times a day. Instead of following a strict release schedule, we prioritize releasing updates as soon as they are ready. This approach allows us to deliver new features, improvements and bug fixes to users more rapidly.
+New versions usually come out several times a week, and sometimes several times a day. There’s no fixed schedule: new features, improvements and bug fixes are released as soon as they’re ready.
 
-And this approach works because our product is a [CDN-served SPA](https://sveltiacms.app/docs/architecture#how-sveltia-cms-works). As long as you use the CDN script without pinning to a specific version, there is no maintenance overhead for users to update their installations. End users can always access the latest version of Sveltia CMS without needing to manually update their software.
-
-### Release Information
-
-Here are some ways to stay informed about new releases:
-
-- Our [release notes](https://github.com/sveltia/sveltia-cms/releases) are available on GitHub. There are a couple of ways to receive notifications about new releases:
-  - [Watch the repository](https://docs.github.com/en/subscriptions-and-notifications/get-started/configuring-notifications#configuring-your-watch-settings-for-an-individual-repository) (select Watch → Custom → Releases on the [repository homepage](https://github.com/sveltia/sveltia-cms)) and you’ll get release notifications in:
-    - The [Notifications](https://github.com/notifications) and [Feed](https://github.com/feed) pages on the web
-    - The Inbox and Explore tabs in the [GitHub Mobile](https://github.com/mobile) app
-  - Join the #cms-announcements channel on our [Discord server](https://discord.com/invite/5hwCGqup5b).
-  - Subscribe to the Atom feed in your feed reader:
-    ```
-    https://github.com/sveltia/sveltia-cms/releases.atom
-    ```
-- Major, minor and security releases are also announced on our [Bluesky account](https://bsky.app/profile/sveltiacms.app). Follow us there for the latest updates!
-- Interested in what’s coming next? Check out our [roadmap](https://sveltiacms.app/docs/roadmap). We have a lot of exciting ideas to make Sveltia CMS the best Git-based CMS out there.
-- Deprecated features and breaking changes are documented in the [migration guide](https://sveltiacms.app/docs/migration/earlier-versions).
+This doesn’t mean more maintenance for you. If you load the CMS from the CDN, it [updates automatically](https://sveltiacms.app/docs/installation#automatic-updates).
 
 ### Versioning Policy
 
-We follow [semantic versioning](https://semver.org/) for our releases. We don’t typically maintain multiple release lines, but we may do so for critical security fixes if necessary. We don’t offer long-term support (LTS) versions.
+Releases follow [semantic versioning](https://semver.org/):
 
-Breaking changes are only introduced in major version updates (e.g. from 5.x.x to 6.0.0). Minor and patch releases (e.g. from 5.0.0 to 5.1.0 or 5.0.1) are backward-compatible, though unintended issues may occasionally arise.
+- **Major versions**, e.g. from 5.x.x to 6.0.0, can include breaking changes.
+- **Minor and patch versions**, e.g. from 5.0.0 to 5.1.0 or 5.0.1, are backward-compatible, though unintended issues may occasionally arise.
 
-### CDN or npm Package
+Deprecated features and breaking changes are documented in the [migration guide](https://sveltiacms.app/docs/migration/earlier-versions).
 
-Sveltia CMS is published as the [`@sveltia/cms`](https://www.npmjs.com/package/@sveltia/cms) package, which contains three builds of the app. See the [API documentation](https://sveltiacms.app/docs/api#accessing-the-cms-object) for how to load each one.
+There are no long-term support (LTS) versions. We don’t typically maintain more than one release line, but we may do so for a critical security fix.
 
-|  | CDN script | CDN module | npm package |
-| --- | --- | --- | --- |
-| File | `dist/sveltia-cms.js` | `dist/sveltia-cms.mjs` | `npm/index.js` |
-| How to load | `script` tag | `script` tag with `type="module"` | `import` from `@sveltia/cms` |
-| Format | Classic script, single file | JavaScript module, single file | JavaScript modules, split into files |
-| Build tool | Not needed | Not needed | Required |
-| Updates | Automatic | Automatic | With your package manager |
-| Files loaded from CDNs | Yes | Yes | No |
+### Release Notes and Announcements
 
-The CDN builds are self-contained scripts that work on any site. To keep them small, they load some files from public CDNs as needed: fonts from jsDelivr, and admin interface translations, additional libraries, image decoders and syntax highlighting definitions from UNPKG. This is still the case if you copy the script to your own site. Parts of the app that only some sites need, such as the GitLab and Gitea/Forgejo backends, local repository access, the editorial workflow, TOML files, cloud storage providers, AI translation, the Map field and WebP encoding in browsers that lack it, are loaded from the `chunks` folder next to the script, so copy `dist/chunks` along with it, or they’re loaded from UNPKG as well. See the [privacy notes](https://sveltiacms.app/docs/privacy#content-delivery-networks) and the [Content Security Policy](https://sveltiacms.app/docs/security#setting-up-content-security-policy) guide for details.
+The [release notes](https://github.com/sveltia/sveltia-cms/releases) are published on GitHub. To hear about new releases, use any of these:
 
-The npm package includes all of these files instead, so the CMS contacts no CDN. Your build tool processes them along with the rest of your site and loads each one only when it’s needed. This requires a build tool that supports JavaScript modules, workers and assets referenced with `new URL()`, such as [Vite](https://vite.dev/) and [webpack](https://webpack.js.org/) 5.
+- **GitHub notifications**: On the [repository page](https://github.com/sveltia/sveltia-cms), select Watch → Custom → Releases. See the [GitHub documentation](https://docs.github.com/en/subscriptions-and-notifications/get-started/configuring-notifications#configuring-your-watch-settings-for-an-individual-repository) for details.
+- **Atom feed**: Add `https://github.com/sveltia/sveltia-cms/releases.atom` to your feed reader.
+- **Discord**: Join the #cms-announcements channel on our [server](https://discord.com/invite/5hwCGqup5b).
+- **Bluesky**: Follow [our account](https://bsky.app/profile/sveltiacms.app) for major, minor and security releases only.
 
-Some of those files, including libraries like [Leaflet](https://leafletjs.com/) for the Map field and the syntax highlighting definitions, come with packages that your package manager installs as dependencies of Sveltia CMS. If your site uses one of them too, both can share a single copy.
-
-**Security Risk**
-
-Using the npm version means that you will not receive any updates, including important bug fixes and security patches, until you manually update the package. This can lead to potential security risks and increased maintenance costs.
-
-Sveltia CMS is designed to [update automatically](https://sveltiacms.app/docs/architecture#how-sveltia-cms-works), and our [security practices](https://sveltiacms.app/docs/security#security-practices) include mitigating supply chain attacks. npm also performs [publish-time malware scanning](https://blog.github.com/changelog/2026-07-28-npm-publish-time-malware-scanning-and-dual-use-metadata/) for further protection. Use the CDN version unless you require advanced framework integration or a strictly privacy-compliant setup.
-
-**No Support for npm Package Setup**
-
-The npm package is aimed at advanced users who are familiar with build tools and JavaScript modules. We do not provide support for using it. If you are not comfortable with build tools, we recommend using the CDN builds instead.
-
-**PDF Thumbnails in the npm Package**
-
-The npm package generates thumbnails for PDF files with [PDF.js](https://github.com/mozilla/pdf.js), like the CDN builds. However, it doesn’t include the hundreds of character maps, standard fonts and color profiles that come with the library. As a result, text in fonts that are not embedded in a PDF file is drawn with a font installed on the user’s system instead. Some text in Chinese, Japanese or Korean may also be left out of the thumbnail. The image decoders for JPEG 2000 and JBIG2 images are included.
-
-#### Self-Hosting Without a Build Tool
-
-If your site doesn’t use a JavaScript build tool, for example a plain HTML site or a static site generator like [Hugo](https://sveltiacms.app/docs/frameworks/hugo) or [Eleventy](https://sveltiacms.app/docs/frameworks/eleventy) where the CMS lives in a static `admin` folder, you can still serve every file of the CMS from your own site. Build the npm package once with [Vite](https://vite.dev/) into a folder of static files, commit the result and serve it like any other file. You only have to build it again when you update the CMS.
-
-Create a `cms` folder at the root of your project, outside of the folders your site is generated or served from, with the following three files. The example assumes that your site’s static files are in a `public` folder, from which the CMS is served at `/admin`. Adjust `outDir` to match your setup, e.g. `../static/admin/cms` for Hugo.
-
-```json cms/package.json
-{
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "build": "vite build"
-  },
-  "devDependencies": {
-    "@sveltia/cms": "^5.5.0",
-    "vite": "^8.4.1"
-  }
-}
-```
-
-```js cms/vite.config.js
-import { defineConfig } from 'vite';
-
-export default defineConfig({
-  // Load the files of the CMS relative to the script, wherever the folder is served from
-  base: './',
-  build: {
-    outDir: '../public/admin/cms',
-    emptyOutDir: true,
-    // The main script is large, but the rest is split into files that are only loaded when needed
-    chunkSizeWarningLimit: 3000,
-    rolldownOptions: {
-      input: 'main.js',
-      output: {
-        entryFileNames: 'sveltia-cms.js',
-      },
-    },
-  },
-});
-```
-
-```js cms/main.js
-import CMS from '@sveltia/cms';
-
-// Register your customizations here, e.g. CMS.registerPreviewStyle('/styles.css');
-
-CMS.init();
-```
-
-Then install the dependencies and run the build in the `cms` folder:
-
-```bash npm
-npm install && npm run build
-```
-
-```bash yarn
-yarn && yarn build
-```
-
-```bash pnpm
-pnpm install && pnpm build
-```
-
-```bash bun
-bun install && bun run build
-```
-
-This writes `sveltia-cms.js` and an `assets` folder of about 460 files to `public/admin/cms`. They add up to about 22 MB, as they include the code of every feature, the admin interface translations, the fonts and the syntax highlighting definitions, but users only load the files for the features they use. Commit them along with the `cms` folder, but not `cms/node_modules`.
-
-Finally, in `admin/index.html`, replace the `<script>` element that loads the CMS from UNPKG with one that loads the new script with `type="module"`:
-
-```html admin/index.html
-<script type="module" src="./cms/sveltia-cms.js"></script>
-```
-
-Your `config.yml` stays in the `admin` folder as before. Like the npm package, the CMS then loads no files from CDNs, so you can remove `https://unpkg.com` and `https://cdn.jsdelivr.net` from your [Content Security Policy](https://sveltiacms.app/docs/security#setting-up-content-security-policy) and leave the CDNs out of your [privacy policy](https://sveltiacms.app/docs/privacy#content-delivery-networks).
-
-Unlike the classic CDN script, a script with `type="module"` doesn’t run until the page has been parsed, so the `CMS` object isn’t available yet to a classic `<script>` that follows it. Move your customizations to `main.js`, or add `type="module"` to the `<script>` elements that use `CMS`, so they run in order after the CMS script.
-
-The security risk and the lack of support described above apply here as well, as this is the npm package. The CMS doesn’t update itself: to update it, update the `@sveltia/cms` package as described in [npm Package Usage](#npm-package-usage), run the build again and commit the result.
+To see what’s coming next, check out our [roadmap](https://sveltiacms.app/docs/roadmap).
 
 ### Checking Your Current Version
 
-The current version of Sveltia CMS can be viewed by enabling [Developer Mode](https://sveltiacms.app/docs/ui#developer-mode) in the application:
+The version number is displayed in the Help menu, which is only available in [Developer Mode](https://sveltiacms.app/docs/ui#developer-mode):
 
-1. Click on the avatar in the top right corner of the application to open the Account menu.
-1. Click Settings.
-1. Click the Developer tab.
-1. Enable Developer Mode.
+1. Click your avatar in the top right corner to open the Account menu, and then click **Settings**.
+1. In the Developer tab, enable Developer Mode.
 1. Close the Settings dialog.
-
-A Release Notes link will now appear under the Help menu with the `?` icon, displaying the current application version.
-
-### Updating Your Installation
-
-#### CDN Usage
-
-Updating Sveltia CMS when using the CDN is automatic, unless you have pinned to a specific version. The CDN always serves the latest version, so you don’t need to take any action to receive updates.
-
-To use the latest version of Sveltia CMS via the CDN, include the following script tag in your HTML, as the [start guide](https://sveltiacms.app/docs/start) suggests:
-
-```html
-<script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
-```
-
-**Module Version**
-
-Earlier versions of Sveltia CMS were bundled as a [JavaScript module](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules), so you needed `type="module"` in the script. The current version is a classic [IIFE](https://developer.mozilla.org/en-US/docs/Glossary/IIFE) script, so the `type` attribute is no longer necessary. If you still need to use the module version for some reason, you can use this tag instead, which loads the `.mjs` file:
-
-```html
-<script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.mjs" type="module"></script>
-```
-
-You can also explicitly import the script to use the [JavaScript API](https://sveltiacms.app/docs/api#using-the-cdn):
-
-```html
-<script type="module">
-  import CMS from 'https://unpkg.com/@sveltia/cms/dist/sveltia-cms.mjs';
-</script>
-```
-
-The CMS also periodically checks for updates and notifies users when a new version is available. When the notification appears, simply click the “Update Now” button to refresh the application and load the latest version. This works with both the classic `sveltia-cms.js` script and the `sveltia-cms.mjs` module.
-
-To avoid major version updates that may include breaking changes, you can pin to a specific major version using the caret symbol (`^`) followed by the major version number:
-
-```html
-<script src="https://unpkg.com/@sveltia/cms@^5/dist/sveltia-cms.js"></script>
-```
-
-With such a version range, the notification appears for a new version within the range, which a reload picks up. A release outside the range, or any release when you pin to an exact version, only logs a warning in the browser console, because reloading wouldn’t load it.
-
-You can also pin to an exact version, but this is not recommended unless you have a specific reason, like debugging or temporarily avoiding a problematic release:
-
-```html
-<script src="https://unpkg.com/@sveltia/cms@5.0.2/dist/sveltia-cms.js"></script>
-```
-
-**Security Risk**
-
-If you pin to an exact version, you will not receive any updates, including important bug fixes and security patches, until you manually update the version number in your script tag. This can lead to potential security risks and increased maintenance costs.
-
-Sveltia CMS is designed to [update automatically](https://sveltiacms.app/docs/architecture#how-sveltia-cms-works), and our [security practices](https://sveltiacms.app/docs/security#security-practices) include mitigating supply chain attacks. npm also performs [publish-time malware scanning](https://blog.github.com/changelog/2026-07-28-npm-publish-time-malware-scanning-and-dual-use-metadata/) for further protection. **Pinning to an exact version is discouraged**, as the disadvantages outweigh the advantages.
-
-Please [report any regressions](https://sveltiacms.app/feedback#bug-reports) you encounter to us. Keep in mind that pinning is only a temporary solution and that unreported bugs may be overlooked forever. Reported bugs are usually solved within 8 hours.
-
-#### npm Package Usage
-
-If you’ve chosen to install the CMS using a package manager, updating the package is your responsibility. The CMS doesn’t notify users of new versions in this case, as updating requires a new build of your site. We strongly recommend using [`ncu`](https://www.npmjs.com/package/npm-check-updates) or a service like [Dependabot](https://github.blog/news-insights/product-news/keep-all-your-packages-up-to-date-with-dependabot/) to keep dependencies up to date. Otherwise, you’ll miss important bug fixes and new features.
-
-**ProTip**
-
-We update our dependencies using `ncu -u && pnpm up` at least once a week.
-
-The pinning methods described in the CDN section above also apply to npm package versions. For example, to pin to a specific major version, you can run:
-
-```bash npm
-npm install @sveltia/cms@^5
-```
-
-```bash yarn
-yarn add @sveltia/cms@^5
-```
-
-```bash pnpm
-pnpm add @sveltia/cms@^5
-```
-
-```bash bun
-bun add @sveltia/cms@^5
-```
-
-See the [npm semantic versioning documentation](https://docs.npmjs.com/about-semantic-versioning) for more details on version ranges.
+1. Click the `?` icon in the toolbar to open the Help menu. The version is displayed next to **Release Notes**.
 
 Source: https://sveltiacms.app/docs/releases
 

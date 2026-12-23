@@ -35,7 +35,7 @@ If the `required` option is set to `false` and subfields are not added, the valu
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the Object field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the Object field supports the following options:
 
 #### Required Options
 
@@ -64,7 +64,7 @@ Each type definition is an object with the following properties:
 - `label` (string, optional): The display label for the type. Defaults to `name`.
 - `widget` (string, optional): The field type for this type. It must be `object` if not omitted. Another field type is reported as a config validation error on the login screen.
 - `description` (string, optional): A short description of the type, displayed below its label in the Add button’s dropdown menu. Markdown is not supported.
-- `hint` (string, optional): A help message displayed above the subfields of this type, like a field’s [`hint`](https://sveltiacms.app/docs/fields#hint). Limited Markdown formatting is supported: bold, italic, strikethrough, inline code and links. A line break can be given as `\n`. The hint is not displayed while the field is read-only.
+- `hint` (string, optional): A help message displayed above the subfields of this type, like a field’s [`hint`](https://sveltiacms.app/docs/field-options#hint). Limited Markdown formatting is supported: bold, italic, strikethrough, inline code and links. A line break can be given as `\n`. The hint is not displayed while the field is read-only.
 - `summary` (string, optional): A template for the summary shown when the object of this type is collapsed. Overrides the field-level [`summary`](#summary).
 - `fields` (array of field definitions, optional): The subfields for this type.
 
@@ -671,7 +671,7 @@ If the `required` option is set to `false` and the field is left empty, the valu
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the KeyValue field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the KeyValue field supports the following options:
 
 #### Required Options
 
@@ -1227,7 +1227,7 @@ You can also [include a fieldset](https://sveltiacms.app/docs/fieldsets). In a f
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the SEO field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the SEO field supports the following options:
 
 #### Required Options
 

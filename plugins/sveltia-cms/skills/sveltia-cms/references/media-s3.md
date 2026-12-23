@@ -262,7 +262,7 @@ img-src     https://*.s3.us-east-1.amazonaws.com
 
 The asset host must be in `connect-src` because the Download and Copy buttons and the text preview in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library) fetch the file from its public URL. For the same reason, a custom domain must also send CORS headers that allow the CMS origin. Otherwise, downloads fail.
 
-See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Accessing the Storage
 
@@ -515,7 +515,7 @@ Replace `us-east-005` and `my-bucket` with your actual region and bucket name.
 
 The asset host must be in `connect-src` because the Download and Copy buttons and the text preview in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library) fetch the file from its public URL. For the same reason, a CDN must also send CORS headers that allow the CMS origin. Otherwise, downloads fail.
 
-See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### B2-Specific Notes
 
@@ -692,7 +692,7 @@ Replace `de` and `my-zone.b-cdn.net` with your actual region code and pull zone 
 
 The pull zone hostname must be in `connect-src` because the Download and Copy buttons and the text preview in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library) fetch the file from it. For the same reason, the pull zone must also send CORS headers that allow the CMS origin. Otherwise, downloads fail.
 
-See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Bunny Storage-Specific Notes
 
@@ -931,7 +931,7 @@ img-src     https://pub-abcdef1234567890abcdef1234567890.r2.dev;
 
 The public URL host must be in `connect-src` because the Download and Copy buttons and the text preview in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library) fetch the file from it. For the same reason, it must also send CORS headers that allow the CMS origin. Otherwise, downloads fail.
 
-See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Accessing the Storage
 
@@ -1114,7 +1114,7 @@ Replace `nyc3` and `my-space` with your actual region and bucket name. If you us
 
 The asset host must be in `connect-src` because the Download and Copy buttons and the text preview in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library) fetch the file from its public URL. For the same reason, a CDN or custom subdomain must also send CORS headers that allow the CMS origin. Otherwise, downloads fail.
 
-See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Accessing the Storage
 
@@ -1291,7 +1291,7 @@ Replace the endpoint and domain with your own.
 
 The asset host must be in `connect-src` because the Download and Copy buttons and the text preview in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library) fetch the file from its public URL. For the same reason, a CDN or custom domain must also send CORS headers that allow the CMS origin. Otherwise, downloads fail.
 
-See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Neon Object Storage-Specific Notes
 
@@ -1466,7 +1466,7 @@ Replace `fr-par` and `my-bucket` with your actual region and bucket name.
 
 The asset host must be in `connect-src` because the Download and Copy buttons and the text preview in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library) fetch the file from its public URL. For the same reason, a CDN or custom domain must also send CORS headers that allow the CMS origin. Otherwise, downloads fail.
 
-See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Accessing the Storage
 
@@ -1632,7 +1632,7 @@ Replace `abcdefghijklmnopqrst` with your actual Project ID.
 
 The asset host must be in `connect-src` because the Download and Copy buttons and the text preview in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library) fetch the file from its public URL. For the same reason, a custom domain must also send CORS headers that allow the CMS origin. Otherwise, downloads fail.
 
-See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Accessing the Storage
 

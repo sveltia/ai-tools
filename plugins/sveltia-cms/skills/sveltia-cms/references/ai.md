@@ -64,7 +64,7 @@ The following models are built in:
 - Mistral AI: [Mistral Small 4 and Large 4](https://docs.mistral.ai/getting-started/models/models_overview/)
 - OpenAI: [GPT-6 Luna, GPT-6.1 Terra, GPT-6.2 Sol and GPT-6.3 Astra](https://developers.openai.com/api/docs/models)
 
-You can also add any other model whose endpoint is compatible with the Chat Completions, Responses or Messages API, such as a gateway or a local model. See [Custom AI Providers](#custom-ai-providers) below.
+You can also add any other model whose endpoint is compatible with the Chat Completions, Responses or Messages API, such as a gateway or a local model. See [Custom AI Models](https://sveltiacms.app/docs/integrations/ai/custom-models).
 
 ### Choosing a Provider
 
@@ -77,7 +77,7 @@ A few notes to help you choose a provider:
 
 ### Getting an API Key
 
-You need to obtain an API key from the provider of your choice. Some providers may require you to set up billing information, even for free tiers. A [custom AI provider](#custom-ai-providers) may not need a key at all.
+You need to obtain an API key from the provider of your choice. Some providers may require you to set up billing information, even for free tiers. A [custom model](https://sveltiacms.app/docs/integrations/ai/custom-models#api-keys) may not need a key at all.
 
 See the instructions below for each provider:
 
@@ -101,7 +101,7 @@ See the instructions below for each provider:
   1.  Add a credit balance (minimum $5) to your account.
   1.  Create a [new API key](https://platform.openai.com/api-keys) and copy it.
 
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to the provider. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to the provider. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Managing API Keys
 
@@ -115,232 +115,9 @@ With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin ca
 
 Alternatively, each user can provide their own API key. However, this is not recommended for instances with non-technical users, because generating and managing API keys may be challenging for them.
 
-### Custom AI Providers
+### Custom Models
 
-The `ai_providers` option adds AI models that Sveltia CMS doesn’t know about for everyone who uses the CMS. It follows the format of VS Code’s [`chatLanguageModels.json`](https://code.visualstudio.com/docs/agent-customization/model-providers), so you can copy a model configured for VS Code as is. To let each user add their own models instead, see [Adding Your Own Models](#adding-your-own-models).
-
-#### Custom Endpoints
-
-A provider with the `customendpoint` vendor adds an endpoint compatible with one of these APIs. Select the API with the `apiType` option of the provider or of each model:
-
-- `chat-completions` (default): OpenAI Chat Completions API, supported by most gateways and local runtimes such as [Ollama](https://ollama.com/), [LM Studio](https://lmstudio.ai/) and [vLLM](https://docs.vllm.ai/)
-- `responses`: OpenAI Responses API
-- `messages`: Anthropic Messages API
-
-For example, this adds a local model running on Ollama and a model behind a gateway:
-
-```yaml YAML
-ai_providers:
-  - vendor: customendpoint
-    name: Ollama
-    url: http://localhost:11434
-    models:
-      - id: llama3.1:8b
-        name: Llama 3.1 8B
-  - vendor: customendpoint
-    name: My Gateway
-    apiKey: ${input:gatewayKey}
-    apiType: responses
-    models:
-      - id: my-model
-        name: My Model
-        url: https://gateway.example.com/v1/responses
-        supportsReasoningEffort: [low, medium, high]
-```
-
-```toml TOML
-[[ai_providers]]
-vendor = "customendpoint"
-name = "Ollama"
-url = "http://localhost:11434"
-
-[[ai_providers.models]]
-id = "llama3.1:8b"
-name = "Llama 3.1 8B"
-
-[[ai_providers]]
-vendor = "customendpoint"
-name = "My Gateway"
-apiKey = "${input:gatewayKey}"
-apiType = "responses"
-
-[[ai_providers.models]]
-id = "my-model"
-name = "My Model"
-url = "https://gateway.example.com/v1/responses"
-supportsReasoningEffort = ["low", "medium", "high"]
-```
-
-```json JSON
-{
-  "ai_providers": [
-    {
-      "vendor": "customendpoint",
-      "name": "Ollama",
-      "url": "http://localhost:11434",
-      "models": [
-        {
-          "id": "llama3.1:8b",
-          "name": "Llama 3.1 8B"
-        }
-      ]
-    },
-    {
-      "vendor": "customendpoint",
-      "name": "My Gateway",
-      "apiKey": "${input:gatewayKey}",
-      "apiType": "responses",
-      "models": [
-        {
-          "id": "my-model",
-          "name": "My Model",
-          "url": "https://gateway.example.com/v1/responses",
-          "supportsReasoningEffort": ["low", "medium", "high"]
-        }
-      ]
-    }
-  ]
-}
-```
-
-```js JavaScript
-{
-  ai_providers: [
-    {
-      vendor: "customendpoint",
-      name: "Ollama",
-      url: "http://localhost:11434",
-      models: [
-        {
-          id: "llama3.1:8b",
-          name: "Llama 3.1 8B",
-        },
-      ],
-    },
-    {
-      vendor: "customendpoint",
-      name: "My Gateway",
-      apiKey: "${input:gatewayKey}",
-      apiType: "responses",
-      models: [
-        {
-          id: "my-model",
-          name: "My Model",
-          url: "https://gateway.example.com/v1/responses",
-          supportsReasoningEffort: ["low", "medium", "high"],
-        },
-      ],
-    },
-  ],
-}
-```
-
-A model’s `url` is either the full endpoint or a base URL that the API path is appended to. For example, `http://localhost:11434` becomes `http://localhost:11434/v1/chat/completions` with the Chat Completions API. A model without a `url` uses the provider’s.
-
-Unlike VS Code, Sveltia CMS doesn’t discover models from the provider’s `url`, so list them all in `models`. The first model is used by default unless a user picks another one, so put the one you recommend first. To let a model [describe images](https://sveltiacms.app/docs/integrations/ai/images#image-description) and accept images [attached to a chat](https://sveltiacms.app/docs/integrations/ai/assistant#attaching-files) as well, add `vision: true` to it.
-
-The `apiKey` option tells whether the provider takes an API key:
-
-- Write it as an input variable like `${input:gatewayKey}`. Each user then enters their own key in the AI panel of the Settings dialog, and the key is stored in the browser.
-- A key written in the configuration file would be visible to anyone who can read the file, so it’s ignored.
-- Without the `apiKey` option, no key is sent, which suits a local model.
-
-A saved key is tied to the hosts of the provider’s endpoints. If you point a model to another host, users need to enter the key again, so it’s never sent to a server it wasn’t meant for.
-
-Besides `id` and `url`, a model supports the `name`, `apiType`, `maxOutputTokens`, `thinking`, `vision`, `supportsReasoningEffort`, `reasoningEffortFormat`, `modelOptions` and `requestHeaders` options, as described in the VS Code documentation. The options VS Code uses for its agent, such as `toolCalling`, are accepted but ignored.
-
-**CORS**
-
-Sveltia CMS calls a custom endpoint from the browser, so the endpoint has to allow cross-origin requests from your CMS. Otherwise, it fails in the CMS even if it works with `curl`. It has to allow:
-
-- the `POST` method
-- the `Content-Type` header
-- the `Authorization` header, or `x-api-key` with the Messages API
-- any header you add with `requestHeaders`
-
-For Ollama, set the [`OLLAMA_ORIGINS`](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama) environment variable to the origin of your CMS. If your site uses a [CSP](https://sveltiacms.app/docs/security#setting-up-content-security-policy), allow the endpoint there as well.
-
-#### Built-In Providers
-
-A provider with a built-in vendor (`anthropic`, `deepseek`, `gemini`, `mistral` or `openai`) adds its `models` to the ones Sveltia CMS knows. This is handy when a new model is released.
-
-Such a model always uses the provider’s own endpoint, so a user’s API key for the provider is never sent anywhere else. Its `url`, `apiType`, `reasoningEffortFormat` and `requestHeaders` options are ignored, with a warning. To route requests through a proxy, use a `customendpoint` provider instead.
-
-For example, this adds a hypothetical future model:
-
-```yaml YAML
-ai_providers:
-  - vendor: anthropic
-    models:
-      - id: claude-haiku-6-0
-        name: Claude Haiku 6.0
-        thinking: true
-```
-
-```toml TOML
-[[ai_providers]]
-vendor = "anthropic"
-
-[[ai_providers.models]]
-id = "claude-haiku-6-0"
-name = "Claude Haiku 6.0"
-thinking = true
-```
-
-```json JSON
-{
-  "ai_providers": [
-    {
-      "vendor": "anthropic",
-      "models": [
-        {
-          "id": "claude-haiku-6-0",
-          "name": "Claude Haiku 6.0",
-          "thinking": true
-        }
-      ]
-    }
-  ]
-}
-```
-
-```js JavaScript
-{
-  ai_providers: [
-    {
-      vendor: "anthropic",
-      models: [
-        {
-          id: "claude-haiku-6-0",
-          name: "Claude Haiku 6.0",
-          thinking: true,
-        },
-      ],
-    },
-  ],
-}
-```
-
-### Adding Your Own Models
-
-Users can add models of their own in the AI panel of the Settings dialog, without any change to the CMS configuration. This is useful for an open source project, where each contributor may want to use a different service, or a model served on their own computer by [Ollama](https://ollama.com/) or [LM Studio](https://lmstudio.ai/).
-
-To add a model:
-
-1.  Open the AI panel of the Settings dialog and click **Add Model** in the Your Own Models section.
-1.  Select the provider: a built-in one, a custom endpoint you added earlier or **New Custom Endpoint**.
-1.  For a new custom endpoint, enter a name and the endpoint URL, and optionally the API type and an API key. You can leave the URL empty if you give each model its own. Click **Next**.
-1.  Enter the model ID, and optionally a display name, an endpoint URL and API type for this model only, the maximum output tokens, and whether the model accepts images or thinks before answering. Click **Save**.
-
-The model then appears in the model pickers for translation, image descriptions and the other AI features, just like a model added with the `ai_providers` option. The models, and the API key you entered, are stored in the browser’s local storage only. Use the buttons on each row to edit or delete a model. Deleting the last model of a custom endpoint removes the endpoint and its API key.
-
-A few things to know:
-
-- A model added to a built-in provider, e.g. one released after your version of Sveltia CMS, always uses the provider’s own endpoint, so your API key is never sent anywhere else.
-- A custom endpoint can’t share its name with a built-in provider or a provider in the `ai_providers` option.
-- The API key is tied to the origin of the endpoint. If you change the endpoint URL, the key moves along with it.
-- A request goes straight from the browser to the endpoint, so the server has to allow your CMS origin. For Ollama, set the [`OLLAMA_ORIGINS`](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama) environment variable. If your site uses a [CSP](https://sveltiacms.app/docs/security#setting-up-content-security-policy), allow the endpoint there too. Chrome may also ask for permission before an HTTPS site can reach `localhost`.
-- Options such as `requestHeaders`, `modelOptions` and `supportsReasoningEffort` aren’t available in the form. Add the model with the `ai_providers` option to use them.
+If the model you want isn’t built in, you can add it yourself. A developer can add models for everyone with the `ai_providers` configuration option, and users can add models of their own in the Settings dialog. See [Custom AI Models](https://sveltiacms.app/docs/integrations/ai/custom-models) for details.
 
 Source: https://sveltiacms.app/docs/integrations/ai
 
@@ -354,9 +131,9 @@ The assistant can also propose changes to the fields. Nothing changes until you�
 
 ### Requirements
 
-You need an API key for one of the [supported models](https://sveltiacms.app/docs/integrations/ai#supported-models). See [Getting an API Key](https://sveltiacms.app/docs/integrations/ai#getting-an-api-key) for how to obtain one. A [custom AI provider](https://sveltiacms.app/docs/integrations/ai#custom-ai-providers) may not need a key at all.
+You need an API key for one of the [supported models](https://sveltiacms.app/docs/integrations/ai#supported-models). See [Getting an API Key](https://sveltiacms.app/docs/integrations/ai#getting-an-api-key) for how to obtain one. A [custom model](https://sveltiacms.app/docs/integrations/ai/custom-models#api-keys) may not need a key at all.
 
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to the provider. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to the provider. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Chatting About an Entry
 
@@ -572,6 +349,288 @@ Source: https://sveltiacms.app/docs/integrations/ai/assistant
 
 ---
 
+## Custom AI Models
+
+You can use AI models that Sveltia CMS doesn’t know about, such as a model behind a gateway, a local model or one released after your version of the CMS. There are two ways to add them:
+
+| | [In the configuration](#adding-models-for-everyone) | [In the settings](#adding-your-own-models) |
+| --- | --- | --- |
+| Added by | A developer, with the `ai_providers` option | Any user, in the Settings dialog |
+| Available to | Everyone who uses the CMS | Only the user who added it |
+| Stored in | The CMS configuration | The browser’s local storage |
+| Model options | All | The most common ones |
+
+A custom model works with the AI features that use a language model, such as the AI Assistant and translation. It can’t be used to [generate images](https://sveltiacms.app/docs/integrations/ai/images#image-generation).
+
+### Adding Models for Everyone
+
+The `ai_providers` option adds models for everyone who uses the CMS. It follows the format of VS Code’s [`chatLanguageModels.json`](https://code.visualstudio.com/docs/agent-customization/model-providers), so you can copy a model configured for VS Code as is.
+
+#### Custom Endpoints
+
+A provider with the `customendpoint` vendor adds an endpoint compatible with one of these APIs. Select the API with the `apiType` option of the provider or of each model:
+
+- `chat-completions` (default): OpenAI Chat Completions API, supported by most gateways and local runtimes such as [Ollama](https://ollama.com/), [LM Studio](https://lmstudio.ai/) and [vLLM](https://docs.vllm.ai/)
+- `responses`: OpenAI Responses API
+- `messages`: Anthropic Messages API
+
+For example, this adds a local model running on Ollama and a model behind a gateway:
+
+```yaml YAML
+ai_providers:
+  - vendor: customendpoint
+    name: Ollama
+    url: http://localhost:11434
+    models:
+      - id: llama3.1:8b
+        name: Llama 3.1 8B
+  - vendor: customendpoint
+    name: My Gateway
+    apiKey: ${input:gatewayKey}
+    apiType: responses
+    models:
+      - id: my-model
+        name: My Model
+        url: https://gateway.example.com/v1/responses
+        supportsReasoningEffort: [low, medium, high]
+```
+
+```toml TOML
+[[ai_providers]]
+vendor = "customendpoint"
+name = "Ollama"
+url = "http://localhost:11434"
+
+[[ai_providers.models]]
+id = "llama3.1:8b"
+name = "Llama 3.1 8B"
+
+[[ai_providers]]
+vendor = "customendpoint"
+name = "My Gateway"
+apiKey = "${input:gatewayKey}"
+apiType = "responses"
+
+[[ai_providers.models]]
+id = "my-model"
+name = "My Model"
+url = "https://gateway.example.com/v1/responses"
+supportsReasoningEffort = ["low", "medium", "high"]
+```
+
+```json JSON
+{
+  "ai_providers": [
+    {
+      "vendor": "customendpoint",
+      "name": "Ollama",
+      "url": "http://localhost:11434",
+      "models": [
+        {
+          "id": "llama3.1:8b",
+          "name": "Llama 3.1 8B"
+        }
+      ]
+    },
+    {
+      "vendor": "customendpoint",
+      "name": "My Gateway",
+      "apiKey": "${input:gatewayKey}",
+      "apiType": "responses",
+      "models": [
+        {
+          "id": "my-model",
+          "name": "My Model",
+          "url": "https://gateway.example.com/v1/responses",
+          "supportsReasoningEffort": ["low", "medium", "high"]
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  ai_providers: [
+    {
+      vendor: "customendpoint",
+      name: "Ollama",
+      url: "http://localhost:11434",
+      models: [
+        {
+          id: "llama3.1:8b",
+          name: "Llama 3.1 8B",
+        },
+      ],
+    },
+    {
+      vendor: "customendpoint",
+      name: "My Gateway",
+      apiKey: "${input:gatewayKey}",
+      apiType: "responses",
+      models: [
+        {
+          id: "my-model",
+          name: "My Model",
+          url: "https://gateway.example.com/v1/responses",
+          supportsReasoningEffort: ["low", "medium", "high"],
+        },
+      ],
+    },
+  ],
+}
+```
+
+The endpoint also has to [allow requests from the CMS](#allowing-requests-from-the-cms).
+
+#### Provider Options
+
+A custom endpoint takes these options:
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `vendor` | Required | `customendpoint`. |
+| `name` | Required | Display name of the provider. It has to be unique. |
+| `models` | Required | List of [models](#model-options). |
+| `url` | — | Endpoint URL for models without a `url` of their own. |
+| `apiType` | `chat-completions` | API type for models without an `apiType` of their own. |
+| `apiKey` | — | Whether the provider takes an [API key](#api-keys), written as an input variable. |
+
+Unlike VS Code, Sveltia CMS doesn’t discover models from the provider’s `url`, so list them all in `models`. The first model is used by default unless a user picks another one, so put the one you recommend first.
+
+#### Model Options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `id` | Required | Model identifier sent to the API, e.g. `llama3.1:8b`. |
+| `name` | The `id` value | Display name shown in the model pickers. |
+| `url` | The provider’s `url` | [Endpoint URL](#endpoint-urls). Required if the provider has no `url`. |
+| `apiType` | The provider’s `apiType` | API type of the endpoint. If the provider has none either, it’s taken from the end of the `url`, if possible. |
+| `maxOutputTokens` | — | Maximum number of output tokens the model generates. A request asks for 16,000 tokens at most. |
+| `thinking` | `false` | Whether the model thinks before answering. |
+| `vision` | `false` | Whether the model accepts images. Needed to [describe images](https://sveltiacms.app/docs/integrations/ai/images#image-description) and to read images [attached to a chat](https://sveltiacms.app/docs/integrations/ai/assistant#attaching-files). |
+| `supportsReasoningEffort` | — | List of reasoning effort levels the model accepts, e.g. `[low, medium, high]`. Without it, no reasoning effort is sent. |
+| `reasoningEffortFormat` | The model’s API type | API type whose format is used to send the reasoning effort. |
+| `modelOptions` | — | Object with request parameters sent with every request, such as `temperature`. |
+| `requestHeaders` | — | Object with additional HTTP headers sent with every request. `${apiKey}` in a value is replaced with the API key. |
+
+The options VS Code uses for its agent, such as `toolCalling`, are accepted but ignored.
+
+##### Endpoint URLs
+
+A `url` is either the full endpoint or a base URL that the API path is appended to. For example, `http://localhost:11434` becomes `http://localhost:11434/v1/chat/completions` with the Chat Completions API.
+
+#### API Keys
+
+The `apiKey` option tells whether the provider takes an API key:
+
+- Write it as an input variable like `${input:gatewayKey}`. Each user then enters their own key in the AI panel of the Settings dialog, and the key is stored in the browser.
+- A key written in the configuration file would be visible to anyone who can read the file, so it’s ignored.
+- Without the `apiKey` option, no key is sent, which suits a local model.
+
+A saved key is tied to the hosts of the provider’s endpoints. If you point a model to another host, users need to enter the key again, so it’s never sent to a server it wasn’t meant for.
+
+#### Built-In Providers
+
+A provider with a built-in vendor (`anthropic`, `deepseek`, `gemini`, `mistral` or `openai`) adds its `models` to the ones Sveltia CMS knows. This is handy when a new model is released.
+
+Such a model always uses the provider’s own endpoint, so a user’s API key for the provider is never sent anywhere else. Its `url`, `apiType`, `reasoningEffortFormat` and `requestHeaders` options are ignored, with a warning. To route requests through a proxy, use a `customendpoint` provider instead.
+
+For example, this adds a hypothetical future model:
+
+```yaml YAML
+ai_providers:
+  - vendor: anthropic
+    models:
+      - id: claude-haiku-6-0
+        name: Claude Haiku 6.0
+        thinking: true
+```
+
+```toml TOML
+[[ai_providers]]
+vendor = "anthropic"
+
+[[ai_providers.models]]
+id = "claude-haiku-6-0"
+name = "Claude Haiku 6.0"
+thinking = true
+```
+
+```json JSON
+{
+  "ai_providers": [
+    {
+      "vendor": "anthropic",
+      "models": [
+        {
+          "id": "claude-haiku-6-0",
+          "name": "Claude Haiku 6.0",
+          "thinking": true
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  ai_providers: [
+    {
+      vendor: "anthropic",
+      models: [
+        {
+          id: "claude-haiku-6-0",
+          name: "Claude Haiku 6.0",
+          thinking: true,
+        },
+      ],
+    },
+  ],
+}
+```
+
+### Adding Your Own Models
+
+Users can add models of their own in the AI panel of the Settings dialog, without any change to the CMS configuration. This is useful for an open source project, where each contributor may want to use a different service, or a model served on their own computer by [Ollama](https://ollama.com/) or [LM Studio](https://lmstudio.ai/).
+
+To add a model:
+
+1.  Open the AI panel of the Settings dialog and click **Add Model** in the Your Own Models section.
+1.  Select the provider: a built-in one, a custom endpoint you added earlier or **New Custom Endpoint**.
+1.  For a new custom endpoint, enter a name and the endpoint URL, and optionally the API type and an API key. You can leave the URL empty if you give each model its own. Click **Next**.
+1.  Enter the model ID, and optionally a display name, an endpoint URL and API type for this model only, the maximum output tokens, and whether the model accepts images or thinks before answering. Click **Save**.
+
+The model then appears in the model pickers for translation, image descriptions and the other AI features, just like a model added with the `ai_providers` option. The models, and the API key you entered, are stored in the browser’s local storage only. Use the buttons on each row to edit or delete a model. Deleting the last model of a custom endpoint removes the endpoint and its API key.
+
+#### Good to Know
+
+- A model added to a built-in provider, e.g. one released after your version of Sveltia CMS, always uses the provider’s own endpoint, so your API key is never sent anywhere else.
+- A custom endpoint can’t share its name with a built-in provider or a provider in the `ai_providers` option.
+- The API key is tied to the origin of the endpoint. If you change the endpoint URL, the key moves along with it.
+- For a custom endpoint, the server has to [allow requests from the CMS](#allowing-requests-from-the-cms).
+- Options such as `requestHeaders`, `modelOptions` and `supportsReasoningEffort` aren’t available in the form. [Add the model in the configuration](#adding-models-for-everyone) to use them.
+
+### Allowing Requests from the CMS
+
+Sveltia CMS calls a custom endpoint straight from the browser, so the endpoint has to allow [cross-origin requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) (CORS) from your CMS. Otherwise, it fails in the CMS even if it works with `curl`. It has to allow:
+
+- the origin of your CMS, e.g. `https://example.com`
+- the `POST` method
+- the `Content-Type` header
+- the `Authorization` header, or `x-api-key` with the Messages API
+- any header you add with `requestHeaders`
+
+For Ollama, set the [`OLLAMA_ORIGINS`](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama) environment variable to the origin of your CMS.
+
+If your site uses a [Content Security Policy](https://sveltiacms.app/docs/security/csp) (CSP), allow the endpoint there as well. Chrome may also ask for permission before an HTTPS site can reach `localhost`.
+
+Source: https://sveltiacms.app/docs/integrations/ai/custom-models
+
+---
+
 ## AI Images
 
 Sveltia CMS can use AI models to work with images in two ways:
@@ -587,7 +646,7 @@ See [AI Services](https://sveltiacms.app/docs/integrations/ai#getting-an-api-key
 
 #### CSP
 
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to the AI providers. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to the AI providers. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Image Description
 
@@ -613,7 +672,7 @@ AI can make mistakes, so check the result before publishing. That matters most f
 
 Pick a model under **Default Model for Images** in the Assets panel of the Settings dialog. Until you do, the CMS uses the smallest model of the first provider it has an API key for. If there’s no key yet, it asks for one when you click the button.
 
-All the [built-in models](https://sveltiacms.app/docs/integrations/ai#supported-models) can describe images except DeepSeek V4 Pro. A model you add needs the [`vision`](https://sveltiacms.app/docs/integrations/ai#custom-ai-providers) option.
+All the [built-in models](https://sveltiacms.app/docs/integrations/ai#supported-models) can describe images except DeepSeek V4 Pro. A model you add needs the [`vision`](https://sveltiacms.app/docs/integrations/ai/custom-models#model-options) option.
 
 #### What Is Sent
 
@@ -642,7 +701,7 @@ The following models are available:
 - Google: [Nano Banana 2 Lite and Nano Banana 3](https://aistudio.google.com/docs/image-generation)
 - OpenAI: [GPT-Image-2.6 Flare and GPT-Image-2.6 Sunburst](https://developers.openai.com/api/docs/guides/image-generation)
 
-Custom endpoints and models added with the [`ai_providers`](https://sveltiacms.app/docs/integrations/ai#custom-ai-providers) option can’t be used to generate images.
+Custom endpoints and models added with the [`ai_providers`](https://sveltiacms.app/docs/integrations/ai/custom-models#adding-models-for-everyone) option can’t be used to generate images.
 
 #### Things to Keep in Mind
 
@@ -704,11 +763,11 @@ You also need an API key for the translation service of your choice:
   1.  Sign in or sign up for [Google Cloud](https://cloud.google.com/) and create a new project.
   1.  Enable the [Cloud Translation API](https://console.cloud.google.com/apis/library/translate.googleapis.com).
   1.  Create a [new API key](https://console.cloud.google.com/apis/api/translate.googleapis.com/credentials) and copy it.
-- LLMs: See [Getting an API Key](https://sveltiacms.app/docs/integrations/ai#getting-an-api-key). A [custom AI provider](https://sveltiacms.app/docs/integrations/ai#custom-ai-providers) may not need a key at all.
+- LLMs: See [Getting an API Key](https://sveltiacms.app/docs/integrations/ai#getting-an-api-key). A [custom model](https://sveltiacms.app/docs/integrations/ai/custom-models#api-keys) may not need a key at all.
 
 #### CSP
 
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to translation service providers. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to translation service providers. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Using the Translation Feature
 

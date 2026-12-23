@@ -1,6 +1,6 @@
 # Publishing Workflows
 
-Local development, the simple publishing workflow, CI/CD deployments and how to disable them, and deploy previews. For the editorial and preview workflows, see `workflows-editorial.md`; for open authoring, see `workflows-open.md`.
+Local development, the simple publishing workflow, CI/CD deployments, deploy previews and manual deployments. For the editorial and preview workflows, see `workflows-editorial.md`; for open authoring, see `workflows-open.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -279,142 +279,9 @@ Nothing needs to be turned on. Set a [`preview_path`](https://sveltiacms.app/doc
 
 See [Deploy Previews](https://sveltiacms.app/docs/deployments/previews) for which providers are recognized and how the links behave while a build is running.
 
-### Disabling Automatic Deployments
+### Manual Deployments
 
-You may already have a CI/CD tool set up on your Git repository to automatically deploy changes to production. Sometimes you make so many content changes that you quickly reach your CI/CD provider’s (free) build limits. Or you may just not want a build triggered for every small change.
-
-With Sveltia CMS, you can disable automatic deployments by default and manually trigger deployments at your convenience. This is done by adding the `[skip ci]` prefix to commit messages. This convention is supported by [GitHub Actions](https://docs.github.com/en/actions/managing-workflow-runs/skipping-workflow-runs), [GitLab CI/CD](https://docs.gitlab.com/ee/ci/pipelines/#skip-a-pipeline), [CircleCI](https://circleci.com/docs/skip-build/#skip-jobs), [Travis CI](https://docs.travis-ci.com/user/customizing-the-build/#skipping-a-build), [Netlify](https://docs.netlify.com/site-deploys/manage-deploys/#skip-a-deploy), [Cloudflare Pages](https://developers.cloudflare.com/pages/platform/branch-build-controls/#skip-builds) and others.
-
-**No build, no preview**
-
-A skipped commit produces no build, so there’s nothing for [Deploy Previews](https://sveltiacms.app/docs/deployments/previews) to report and the entry keeps its plain live-site link. This applies to Editorial Workflow saves too, where the prefix is added to the pull request’s commits. Deletion commits are never skipped.
-
-#### Configuration
-
-Here are the steps to use this feature:
-
-1. Add the `skip_ci` property to your `backend` configuration with a value of `true`:
-
-   ```yaml YAML
-   backend:
-     name: github
-     repo: owner/repo
-     branch: main
-     skip_ci: true
-   ```
-
-   ```toml TOML
-   [backend]
-   name = "github"
-   repo = "owner/repo"
-   branch = "main"
-   skip_ci = true
-   ```
-
-   ```json JSON
-   {
-     "backend": {
-       "name": "github",
-       "repo": "owner/repo",
-       "branch": "main",
-       "skip_ci": true
-     }
-   }
-   ```
-
-   ```js JavaScript
-   {
-     backend: {
-       name: "github",
-       repo: "owner/repo",
-       branch: "main",
-       skip_ci: true,
-     },
-   }
-   ```
-
-1. Commit and deploy the change to the config file and reload the CMS.
-1. Now, whenever an entry or asset is saved, `[skip ci]` is automatically added to each commit message. However, deletions are always committed without the prefix, so that deleted data doesn’t unexpectedly stay on the site.
-1. To deploy a new or updated entry, along with any other unpublished entries and assets, click the arrow next to the Save button in the Content Editor, then select **Save and Publish**. This omits `[skip ci]` and so triggers CI/CD.
-
-If you set `skip_ci` to `false`, the behavior is reversed. CI/CD is triggered by default, and a **Save without Publishing** option adds `[skip ci]` to that one commit only.
-
-**Unpublished vs. Drafts**
-
-Unpublished entries and assets are not drafts. Once committed to your repository, those changes can be deployed any time another commit is pushed without `[skip ci]`, or when a manual deployment is triggered.
-
-#### Manual Deployment Trigger
-
-If the `skip_ci` property is defined, you can manually trigger a deployment by clicking the **Publish Changes** button on the application header. To use this feature:
-
-##### GitHub Actions
-
-Without any configuration, Publish Changes will [trigger a `repository_dispatch` event](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event) with the `sveltia-cms-publish` event type. Update your build workflow to receive this event:
-
-```yaml
-on:
-  push:
-    branches: [$default-branch]
-  repository_dispatch:
-    types: [sveltia-cms-publish]
-```
-
-A `repository_dispatch` event always runs the workflow on the default branch. With the [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) option, the branch open in the CMS is also sent as `github.event.client_payload.branch`, so the workflow can check it out:
-
-```yaml
-steps:
-  - uses: actions/checkout@v4
-    with:
-      ref: ${{ github.event.client_payload.branch || github.ref }}
-```
-
-A branch name can contain characters that a shell treats specially, such as `$(…)` or `;`. Don’t put `github.event.client_payload.branch` straight into a `run` script. Pass it through an environment variable and quote it:
-
-```yaml
-steps:
-  - run: echo "Building $BRANCH"
-    env:
-      BRANCH: ${{ github.event.client_payload.branch }}
-```
-
-With GitLab CI/CD, the pipeline is created on the open branch. A [deploy hook](#other-ci-cd-providers), on the other hand, always builds the branch its provider is set up for, so the CMS doesn’t call it while another branch is open. Publish Changes is then only available with GitHub Actions and GitLab CI/CD.
-
-##### GitLab CI/CD
-
-Without any configuration, Publish Changes will [create a new pipeline](https://docs.gitlab.com/api/pipelines/#create-a-new-pipeline) on the configured branch with the signed-in user’s access token. A pipeline created this way runs even when the latest commit has the `[skip ci]` prefix, so there’s no deploy hook URL to set up.
-
-The user needs the Developer role or higher on the project, and if the branch is [protected](https://docs.gitlab.com/user/project/repository/branches/protected/), permission to push or merge to it.
-
-The pipeline has `api` as its [`CI_PIPELINE_SOURCE`](https://docs.gitlab.com/ci/jobs/job_rules/#ci_pipeline_source-predefined-variable). If your `.gitlab-ci.yml` only runs on push, GitLab refuses to create the pipeline and the CMS shows an error. Allow the `api` source as well:
-
-```yaml
-workflow:
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "api"
-```
-
-##### Other CI/CD Providers
-
-To use Publish Changes with a CI/CD provider other than GitHub Actions or GitLab CI/CD, you need to set up a [webhook](https://en.wikipedia.org/wiki/Webhook) in your CI/CD provider that triggers a build when called. Check your provider’s documentation for instructions on how to create a deploy hook URL. Here are some examples:
-
-- [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/deploy-hooks/)
-- [Netlify](https://docs.netlify.com/build/configure-builds/build-hooks/)
-- [Vercel](https://vercel.com/docs/deploy-hooks)
-
-Then, configure Sveltia CMS to use this URL:
-
-1. Select Settings under the Account button in the top right corner of the CMS.
-1. Select the Developer tab.
-1. Enter the deploy hook URL for your provider.
-1. [Configure the CSP](https://sveltiacms.app/docs/security#setting-up-content-security-policy) if necessary.
-
-**Why Deploy Hook URL Is Stored in User Settings**
-
-Deploy hook URLs are confidential, so they can’t be stored in the CMS configuration file, which is usually readable on a public website. Sveltia CMS works entirely in the frontend, so it has no other secure place to store such credentials. That’s why they are managed in the user settings, which are stored securely in the browser’s local storage.
-
-When the user signs out, the deploy hook URL and its authorization header are removed from the browser, along with the API keys for other integrations. They need to be entered again after signing back in.
-
-With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin can instead [share the deploy hook](https://sveltiacms.app/docs/additions/administration#credentials) with everyone who signs in, so nobody has to enter it.
+With a CI/CD provider connected, each change saved in the CMS triggers a build by default. If you’d rather save several changes and deploy them together, or you’re reaching your provider’s build limits, set the `skip_ci` backend option to skip automatic deployments. You can then start one with the **Publish Changes** button when you’re ready. See [Manual Deployments](https://sveltiacms.app/docs/deployments/manual) for the setup.
 
 ### Rebuilding on Future Dates
 
@@ -668,3 +535,162 @@ Setting this option narrows the search deliberately. If nothing matches, the CMS
 - A preview behind access control, such as Vercel’s Deployment Protection, answers the liveness check with an authentication error rather than a page. The CMS treats that as “can’t tell” and leaves the link alone, since it works for anyone signed in.
 
 Source: https://sveltiacms.app/docs/deployments/previews
+
+---
+
+## Manual Deployments
+
+You may already have a CI/CD tool set up on your Git repository to automatically deploy changes to production. Sometimes you make so many content changes that you quickly reach your CI/CD provider’s (free) build limits. Or you may just not want a build triggered for every small change.
+
+You can skip automatic deployments and trigger them yourself when you’re ready. Sveltia CMS does this by adding the `[skip ci]` prefix to commit messages. This convention is supported by [GitHub Actions](https://docs.github.com/en/actions/managing-workflow-runs/skipping-workflow-runs), [GitLab CI/CD](https://docs.gitlab.com/ee/ci/pipelines/#skip-a-pipeline), [CircleCI](https://circleci.com/docs/skip-build/#skip-jobs), [Travis CI](https://docs.travis-ci.com/user/customizing-the-build/#skipping-a-build), [Netlify](https://docs.netlify.com/site-deploys/manage-deploys/#skip-a-deploy), [Cloudflare Pages](https://developers.cloudflare.com/pages/platform/branch-build-controls/#skip-builds) and others.
+
+**No build, no preview**
+
+A skipped commit produces no build, so there’s nothing for [Deploy Previews](https://sveltiacms.app/docs/deployments/previews) to report and the entry keeps its plain live-site link. This applies to Editorial Workflow saves too, where the prefix is added to the pull request’s commits. Deletion commits are never skipped.
+
+### Skipping Automatic Deployments
+
+The `skip_ci` backend option decides whether a save triggers a deployment:
+
+| Value | Default | Option in the Save menu |
+| --- | --- | --- |
+| `true` | Changes are saved without a deployment | **Save and Publish** |
+| `false` | Changes are deployed when saved | **Save without Publishing** |
+| Not set | Changes are deployed when saved | None |
+
+#### Skipping by Default
+
+To skip deployments unless a user asks for one:
+
+1. Add the `skip_ci` property to your `backend` configuration with a value of `true`:
+
+   ```yaml YAML
+   backend:
+     name: github
+     repo: owner/repo
+     branch: main
+     skip_ci: true
+   ```
+
+   ```toml TOML
+   [backend]
+   name = "github"
+   repo = "owner/repo"
+   branch = "main"
+   skip_ci = true
+   ```
+
+   ```json JSON
+   {
+     "backend": {
+       "name": "github",
+       "repo": "owner/repo",
+       "branch": "main",
+       "skip_ci": true
+     }
+   }
+   ```
+
+   ```js JavaScript
+   {
+     backend: {
+       name: "github",
+       repo: "owner/repo",
+       branch: "main",
+       skip_ci: true,
+     },
+   }
+   ```
+
+1. Commit and deploy the change to the config file and reload the CMS.
+1. From then on, whenever an entry or asset is saved, `[skip ci]` is automatically added to each commit message. However, deletions are always committed without the prefix, so that deleted data doesn’t unexpectedly stay on the site.
+1. To deploy a new or updated entry, along with any other unpublished entries and assets, click the arrow next to the Save button in the Content Editor, then select **Save and Publish**. This omits `[skip ci]` and so triggers CI/CD.
+
+**Unpublished vs. Drafts**
+
+Unpublished entries and assets are not drafts. Once committed to your repository, those changes can be deployed any time another commit is pushed without `[skip ci]`, or when a manual deployment is triggered.
+
+#### Skipping Single Saves
+
+If you set `skip_ci` to `false`, the behavior is reversed: CI/CD is triggered by default, and a **Save without Publishing** option in the same menu adds `[skip ci]` to that one commit only. This suits a site where most changes should go live right away.
+
+### Triggering a Deployment
+
+If the `skip_ci` option is set to either value, you can trigger a deployment by clicking the **Publish Changes** button in the application header. The setup depends on your CI/CD provider.
+
+#### GitHub Actions
+
+Without any configuration, Publish Changes will [trigger a `repository_dispatch` event](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event) with the `sveltia-cms-publish` event type. Update your build workflow to receive this event:
+
+```yaml
+on:
+  push:
+    branches: [$default-branch]
+  repository_dispatch:
+    types: [sveltia-cms-publish]
+```
+
+#### GitLab CI/CD
+
+Without any configuration, Publish Changes will [create a new pipeline](https://docs.gitlab.com/api/pipelines/#create-a-new-pipeline) on the configured branch with the signed-in user’s access token. A pipeline created this way runs even when the latest commit has the `[skip ci]` prefix, so there’s no deploy hook URL to set up.
+
+The user needs the Developer role or higher on the project, and if the branch is [protected](https://docs.gitlab.com/user/project/repository/branches/protected/), permission to push or merge to it.
+
+The pipeline has `api` as its [`CI_PIPELINE_SOURCE`](https://docs.gitlab.com/ci/jobs/job_rules/#ci_pipeline_source-predefined-variable). If your `.gitlab-ci.yml` only runs on push, GitLab refuses to create the pipeline and the CMS shows an error. Allow the `api` source as well:
+
+```yaml
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "api"
+```
+
+#### Other CI/CD Providers
+
+To use Publish Changes with a CI/CD provider other than GitHub Actions or GitLab CI/CD, you need to set up a [webhook](https://en.wikipedia.org/wiki/Webhook) in your CI/CD provider that triggers a build when called. Check your provider’s documentation for instructions on how to create a deploy hook URL. Here are some examples:
+
+- [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/deploy-hooks/)
+- [Netlify](https://docs.netlify.com/build/configure-builds/build-hooks/)
+- [Vercel](https://vercel.com/docs/deploy-hooks)
+
+Then, configure Sveltia CMS to use this URL:
+
+1. Select Settings under the Account button in the top right corner of the CMS.
+1. Select the Developer tab.
+1. Enter the deploy hook URL for your provider.
+1. [Configure the CSP](https://sveltiacms.app/docs/security/csp) if necessary.
+
+**Why Deploy Hook URL Is Stored in User Settings**
+
+Deploy hook URLs are confidential, so they can’t be stored in the CMS configuration file, which is usually readable on a public website. Sveltia CMS works entirely in the frontend, so it has no other secure place to store such credentials. That’s why they are managed in the user settings, which are stored securely in the browser’s local storage.
+
+When the user signs out, the deploy hook URL and its authorization header are removed from the browser, along with the API keys for other integrations. They need to be entered again after signing back in.
+
+With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin can instead [share the deploy hook](https://sveltiacms.app/docs/additions/administration#credentials) with everyone who signs in, so nobody has to enter it.
+
+### Deploying Other Branches
+
+With the [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) option, users can open a branch other than the configured one. Publish Changes is then only available with GitHub Actions and GitLab CI/CD:
+
+- **GitHub Actions:** The open branch is sent with the event, but your workflow has to check it out, as described below.
+- **GitLab CI/CD:** The pipeline is created on the open branch.
+- **Other providers:** A [deploy hook](#other-ci-cd-providers) always builds the branch its provider is set up for, so the CMS doesn’t call it while another branch is open.
+
+A `repository_dispatch` event always runs the workflow on the default branch. The branch open in the CMS is also sent as `github.event.client_payload.branch`, so the workflow can check it out:
+
+```yaml
+steps:
+  - uses: actions/checkout@v4
+    with:
+      ref: ${{ github.event.client_payload.branch || github.ref }}
+```
+
+A branch name can contain characters that a shell treats specially, such as `$(…)` or `;`. Don’t put `github.event.client_payload.branch` straight into a `run` script. Pass it through an environment variable and quote it:
+
+```yaml
+steps:
+  - run: echo "Building $BRANCH"
+    env:
+      BRANCH: ${{ github.event.client_payload.branch }}
+```
+
+Source: https://sveltiacms.app/docs/deployments/manual

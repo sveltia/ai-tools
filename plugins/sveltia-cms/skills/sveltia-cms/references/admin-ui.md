@@ -1,6 +1,6 @@
 # Admin User Interface
 
-The admin UI overview, themes, localization, keyboard shortcuts and accessibility, plus the content library, asset library and config editor. For the content editor, see `admin-ui-content-editor.md`.
+The admin UI overview, themes, localization, keyboard shortcuts, offline support and accessibility, plus the content library, asset library and config editor. For the content editor, see `admin-ui-content-editor.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -72,7 +72,7 @@ Content editing in Sveltia CMS is designed to be intuitive and efficient. Key fe
 
 Users can switch between light and dark themes in the CMS interface. The theme setting is **Automatic** by default, meaning the CMS follows the system’s light or dark appearance and switches with it right away. Users can pick Dark or Light at any time in the application settings.
 
-Developers can change the colors, fonts and corners of the interface with the [`theme`](https://sveltiacms.app/docs/customization/theme) configuration option.
+Developers can change the colors, fonts and corners of the interface with the [`theme`](https://sveltiacms.app/docs/customization/branding#theme) configuration option.
 
 #### Localization
 
@@ -132,7 +132,7 @@ Unlike Netlify CMS and Decap CMS, Sveltia CMS does not require developers to con
 
 **CSP Consideration**
 
-If the site uses a strict Content Security Policy (CSP), you may need to add the `connect-src` directive with the value `https://unpkg.com` to the CSP header. This allows the CMS to retrieve locale files for the admin interface other than English (US). See the [Setting up Content Security Policy](https://sveltiacms.app/docs/security#setting-up-content-security-policy) section for more details.
+If the site uses a strict Content Security Policy (CSP), you may need to add the `connect-src` directive with the value `https://unpkg.com` to the CSP header. This allows the CMS to retrieve locale files for the admin interface other than English (US). See [Content Security Policy](https://sveltiacms.app/docs/security/csp) for more details.
 
 **Localizers Wanted**
 
@@ -161,17 +161,59 @@ If the user dismisses the notification, the mobile login option will still be av
 
 #### Installing as an App
 
-Sveltia CMS is a [progressive web app](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps) (PWA), which means users can [install it](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Installing) on their device and use it like a native application. It can even start without an internet connection if you turn that on for your site. See [Working Offline](#working-offline) for details.
+Sveltia CMS is a [progressive web app](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps) (PWA), which means users can [install it](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Installing) on their device and use it like a native application. It can even start without an internet connection if you [turn that on](https://sveltiacms.app/docs/ui/offline#starting-the-cms-offline) for your site.
 
-The application logo and title can be [customized](https://sveltiacms.app/docs/customization) with the `logo` and `app_title` configuration options. The default title is “Sveltia CMS”.
+The application logo and title can be [customized](https://sveltiacms.app/docs/customization/branding) with the `logo` and `app_title` configuration options. The default title is “Sveltia CMS”.
 
 **CSP Consideration**
 
-If the site uses a strict Content Security Policy (CSP), you may need to add the `manifest-src` directive with the value `blob:` to the CSP header. This allows the CMS to be installed as an app. See the [Setting up Content Security Policy](https://sveltiacms.app/docs/security#setting-up-content-security-policy) section for more details.
+If the site uses a strict Content Security Policy (CSP), you may need to add the `manifest-src` directive with the value `blob:` to the CSP header. This allows the CMS to be installed as an app. See [Content Security Policy](https://sveltiacms.app/docs/security/csp) for more details.
 
 #### Working Offline
 
+If the connection is lost while the CMS is open, users can keep editing and save their changes once they’re back online. With the `service_worker` option, they can also start the CMS without an internet connection. See [Working Offline](https://sveltiacms.app/docs/ui/offline) for details.
+
+#### Developer Mode
+
+Developer Mode can be enabled in the Developer tab of the Settings dialog. When enabled, it provides additional features useful for developers, such as:
+
+- Displays the Help menu in the navigation bar, including a link to the release notes with the current CMS version number.
+- Additional debugging information in the browser console.
+- The browser’s native context menu.
+- The [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor) on the Administration page.
+- The **Re-save All Content** button in the Developer tab, which [applies configuration changes to all your files](https://sveltiacms.app/docs/data-output/re-saving).
+
+### Accessibility
+
+Sveltia CMS is meant to be usable by everyone who edits content, whether they use a keyboard, a screen reader, voice control, a touchscreen or a mouse. See [Accessibility](https://sveltiacms.app/docs/ui/accessibility) for our goals, the supported features and how to report an issue.
+
+### Supported Browsers
+
+Sveltia CMS works with all modern browsers. It relies on some recent JavaScript features, so the following versions or later are required:
+
+- Chrome and Edge 140
+- Firefox 133
+- Safari 18.4
+
+An older browser is detected when the CMS loads, and an error message asking the user to update the browser is shown instead of the sign-in page.
+
+There are also a few limitations because Sveltia CMS utilizes some new web technologies:
+
+- The [local workflow](https://sveltiacms.app/docs/workflows/local) requires a Chromium-based browser, including Chrome, Edge and Brave.
+- Safari: The [Test backend](https://sveltiacms.app/docs/backends/test) requires version 26 or later; [image optimization](https://sveltiacms.app/docs/media/features#image-optimization) is slower than in other browsers.
+- Firefox Extended Support Release (ESR) and its derivatives, including Tor Browser and Mullvad Browser, are not officially supported, although they may still work.
+
+Make sure to use the latest version of the browser for the best experience.
+
+Source: https://sveltiacms.app/docs/ui
+
+---
+
+## Working Offline
+
 If the connection is lost while the CMS is open, users can keep working. You can also let them [start the CMS offline](#starting-the-cms-offline).
+
+### Losing the Connection
 
 While the browser is offline:
 
@@ -180,15 +222,21 @@ While the browser is offline:
 - The CMS stops checking for other people’s changes, service incidents and updates.
 - Features that rely on an online service, such as maps and translation, aren’t available.
 
+#### Reconnecting
+
 Once the browser is back online, the CMS checks the repository for changes right away. Any part of the page that failed to load because of the lost connection is loaded again. Unsaved drafts aren’t saved automatically. Users have to open each one from the list and save it.
+
+#### When the Git Service Can’t Be Reached
 
 If the Git service can’t be reached when the CMS starts, users stay signed in and can click **Try Again**. The CMS also tries again automatically when the browser is back online.
 
 To use another account or the [local workflow](https://sveltiacms.app/docs/workflows/local) instead, click **Other Sign-In Options**.
 
-##### Starting the CMS Offline
+### Starting the CMS Offline
 
 With the `service_worker` option, users can open the CMS without an internet connection. They see the content from their last visit, can edit entries, and save them once they’re back online.
+
+#### Setting Up the Service Worker
 
 The option works with any Git backend. It relies on a [service worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API), which browsers only accept from your own site, so you need to add a small file:
 
@@ -220,6 +268,14 @@ service_worker = "sw.js"
 }
 ```
 
+If your host serves the admin page without a trailing slash, e.g. at `/admin`, put `sw.js` at the root of your site and set the option to `/sw.js`. The service worker still only handles the admin page, not the rest of your site.
+
+**CSP Consideration**
+
+If the site uses a strict Content Security Policy (CSP), check the policy sent with the `sw.js` file as well. The service worker requests the app files and fonts on behalf of the page, so the policy has to allow `https://unpkg.com` in `script-src`, and both `https://unpkg.com` and `https://cdn.jsdelivr.net` in `connect-src`. See [Content Security Policy](https://sveltiacms.app/docs/security/csp) for more details.
+
+#### Signing In and Syncing
+
 Users have to sign in online once before they can start the CMS offline. The stored content is only shown to the user who loaded it, and only until they sign out.
 
 Once the browser is back online, the CMS checks the user’s access and loads the latest content. An open entry stays as it is, but nothing can be saved until this is done.
@@ -227,82 +283,60 @@ Once the browser is back online, the CMS checks the user’s access and loads th
 - If someone else has changed the entry in the meantime, the CMS [asks before overwriting it](https://sveltiacms.app/docs/ui/content-editor/saving#conflict-resolution).
 - If the user no longer has access, the content is hidden and they’re asked to sign in again.
 
+#### Limitations
+
 Starting offline has some limits:
 
 - Entries in a collection with [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) can be viewed but not edited, because their pull requests aren’t stored on the device.
 - Images and other files can’t be opened. The Asset Library only shows thumbnails created on an earlier visit.
 - A site with a [private configuration](https://sveltiacms.app/docs/config-basics/private) can’t be started offline.
 
-If your host serves the admin page without a trailing slash, e.g. at `/admin`, put `sw.js` at the root of your site and set the option to `/sw.js`. The service worker still only handles the admin page, not the rest of your site.
+#### Turning It Off
 
-To turn this off, remove the option but keep the `sw.js` file for a while. The service worker and the files it stored are removed the next time each user opens the CMS online.
+To turn off offline start, remove the `service_worker` option, but keep the `sw.js` file for a while. The service worker and the files it stored are removed the next time each user opens the CMS online.
 
-**CSP Consideration**
+Source: https://sveltiacms.app/docs/ui/offline
 
-If the site uses a strict Content Security Policy (CSP), check the policy sent with the `sw.js` file as well. The service worker requests the app files and fonts on behalf of the page, so the policy has to allow `https://unpkg.com` in `script-src`, and both `https://unpkg.com` and `https://cdn.jsdelivr.net` in `connect-src`. See the [Setting up Content Security Policy](https://sveltiacms.app/docs/security#setting-up-content-security-policy) section for more details.
+---
 
-#### Developer Mode
-
-Developer Mode can be enabled in the Developer tab of the Settings dialog. When enabled, it provides additional features useful for developers, such as:
-
-- Displays the Help menu in the navigation bar, including a link to the release notes with the current CMS version number.
-- Additional debugging information in the browser console.
-- The browser’s native context menu.
-- The [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor) on the Administration page.
-- The **Re-save All Content** button in the Developer tab, which [applies configuration changes to all your files](https://sveltiacms.app/docs/data-output/re-saving).
-
-### Accessibility
+## Accessibility
 
 Sveltia CMS is meant to be usable by everyone who edits content, however they work: with a keyboard, a screen reader, voice control, a touchscreen or a mouse.
 
 We work toward [WCAG 2.2](https://w3c.github.io/wcag/guidelines/22/) Level AA. This is our target, not a claim of conformance: we have conducted an automated self-audit, which can’t find every barrier, and we’ll continue to test and improve the application.
 
-Our [accessibility statement](https://github.com/sveltia/sveltia-cms/blob/main/ACCESSIBILITY.md) covers supported environments, known limitations and how we respond to reports. If you encounter any accessibility issues, please report them by [creating an issue](https://github.com/sveltia/sveltia-cms/issues/new?type=bug) on our GitHub repository or by emailing [hello@sveltia.dev](mailto:hello@sveltia.dev).
+Our [accessibility statement](https://github.com/sveltia/sveltia-cms/blob/main/ACCESSIBILITY.md) covers supported environments, known limitations and how we respond to reports.
 
-#### Keyboard Navigation
+### Keyboard Navigation
 
 - Navigate through UI elements using the Tab, Space, Enter and arrow keys.
-- [Keyboard shortcuts](#keyboard-shortcuts) are also available for common actions.
+- [Keyboard shortcuts](https://sveltiacms.app/docs/ui#keyboard-shortcuts) are also available for common actions.
 - Mouse interactions, such as drag-and-drop, have keyboard alternatives.
 - Our [custom UI component library](https://github.com/sveltia/sveltia-ui) is built with keyboard use in mind.
 
-#### Screen Reader Support
+### Screen Reader Support
 
 - The UI uses [WAI-ARIA](https://w3c.github.io/aria/) roles and labels to support screen readers like NVDA and VoiceOver.
 - Announcements are read out when the user navigates to another page.
 
-#### Rich Text Editor
+### Rich Text Editor
 
-- The rich text editor is built with [Lexical](https://lexical.dev/), which follows accessibility best practices and includes [Dragon NaturallySpeaking support](https://lexical.dev/docs/packages/lexical-dragon).
+The rich text editor is built with [Lexical](https://lexical.dev/), which follows accessibility best practices and includes [Dragon NaturallySpeaking support](https://lexical.dev/docs/packages/lexical-dragon).
 
-#### Visual Design
+### Visual Design
 
 - We aim for sufficient contrast between foreground text and background colors.
 - Links are underlined by default for easy recognition (configurable in the Accessibility tab of the Settings dialog).
 
-#### System Preferences
+### System Preferences
 
-- The CMS honors the operating system’s [reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion), [reduced transparency](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-transparency) and [increased contrast](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-contrast) settings.
+The CMS honors the operating system’s [reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion), [reduced transparency](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-transparency) and [increased contrast](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-contrast) settings.
 
-### Supported Browsers
+### Reporting Issues
 
-Sveltia CMS works with all modern browsers. It relies on some recent JavaScript features, so the following versions or later are required:
+If you encounter any accessibility issues, please report them by [creating an issue](https://github.com/sveltia/sveltia-cms/issues/new?type=bug) on our GitHub repository or by emailing [hello@sveltia.dev](mailto:hello@sveltia.dev).
 
-- Chrome and Edge 140
-- Firefox 133
-- Safari 18.4
-
-An older browser is detected when the CMS loads, and an error message asking the user to update the browser is shown instead of the sign-in page.
-
-There are also a few limitations because Sveltia CMS utilizes some new web technologies:
-
-- The [local workflow](https://sveltiacms.app/docs/workflows/local) requires a Chromium-based browser, including Chrome, Edge and Brave.
-- Safari: The [Test backend](https://sveltiacms.app/docs/backends/test) requires version 26 or later; [image optimization](https://sveltiacms.app/docs/media/features#image-optimization) is slower than in other browsers.
-- Firefox Extended Support Release (ESR) and its derivatives, including Tor Browser and Mullvad Browser, are not officially supported, although they may still work.
-
-Make sure to use the latest version of the browser for the best experience.
-
-Source: https://sveltiacms.app/docs/ui
+Source: https://sveltiacms.app/docs/ui/accessibility
 
 ---
 
@@ -528,7 +562,7 @@ Upload multiple assets at once by browsing or dragging and dropping files direct
 
 The CMS prevents the same file from being uploaded twice by comparing file hashes and selecting an existing asset instead.
 
-With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial#asset-library-changes) or Preview Workflow, uploads, deletions and metadata edits are saved to a pull request and have to be published, from the file’s details or the Editorial Workflow page, before they take effect, unless the `direct_asset_changes` option is enabled.
+With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial/assets) or Preview Workflow, uploads, deletions and metadata edits are saved to a pull request and have to be published, from the file’s details or the Editorial Workflow page, before they take effect, unless the `direct_asset_changes` option is enabled.
 
 To add an image without having a file, click **New** next to the **Upload** button and [create one](https://sveltiacms.app/docs/ui/image-creation): a QR code, a photo, a screenshot or an AI-generated image.
 
@@ -551,7 +585,7 @@ View comprehensive asset details including:
 - File size and dimensions
 - Commit author and date information, or the modification date of a file in a [local repository](https://sveltiacms.app/docs/workflows/local)
 - A list of entries that use the selected asset
-- For a file with a change waiting for [review](https://sveltiacms.app/docs/workflows/editorial#asset-library-changes), the status of the pull request and what it changes, with buttons to publish or discard it
+- For a file with a change waiting for [review](https://sveltiacms.app/docs/workflows/editorial/assets), the status of the pull request and what it changes, with buttons to publish or discard it
 - Exif metadata when available, including creation date and GPS coordinates displayed on a map
 - [Asset metadata](https://sveltiacms.app/docs/media/internal#asset-metadata) such as the credit, alternative text, license, tags and the [focal point](https://sveltiacms.app/docs/media/internal/metadata#image-focal-point) of an image, editable with the **Edit Metadata** button when the `metadata` option is enabled
 
@@ -906,7 +940,7 @@ Each option is labeled with its name in the configuration, marked with a red ast
   - [SEO properties](#seo-properties), for the [`fields`](https://sveltiacms.app/docs/fields/seo#properties) option of an SEO field.
 - A list of rules for the [`condition`](https://sveltiacms.app/docs/conditional-fields) option of a field. See [Conditions](#conditions).
 
-Options the editor can’t show, such as other lists of objects and [theme colors with a light and a dark version](https://sveltiacms.app/docs/customization/theme#light-and-dark-themes), are kept as they are. Edit them in the file.
+Options the editor can’t show, such as other lists of objects and [theme colors with a light and a dark version](https://sveltiacms.app/docs/customization/branding#light-and-dark-themes), are kept as they are. Edit them in the file.
 
 #### Asset Options
 
@@ -1034,7 +1068,7 @@ The file is written in its original format, keeping its style where the editor c
 
 YAML and TOML files are written out anew, so their comments are lost. The editor asks before saving a file that has any. A `$schema` comment on the first line is kept.
 
-With a Git backend, the change is committed with the message “Update CMS configuration”. The commit always triggers a deployment, even when [`skip_ci`](https://sveltiacms.app/docs/deployments#disabling-automatic-deployments) is enabled. With a local repository, the file is saved to your project folder, and committed if you’ve turned on [Git commits](https://sveltiacms.app/docs/workflows/local#git-commits).
+With a Git backend, the change is committed with the message “Update CMS configuration”. The commit always triggers a deployment, even when [`skip_ci`](https://sveltiacms.app/docs/deployments/manual#skipping-automatic-deployments) is enabled. With a local repository, the file is saved to your project folder, and committed if you’ve turned on [Git commits](https://sveltiacms.app/docs/workflows/local#git-commits).
 
 Select **Discard** to throw away your changes.
 

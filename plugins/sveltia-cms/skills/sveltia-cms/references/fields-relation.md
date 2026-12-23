@@ -138,12 +138,12 @@ The [Backlinks sidebar panel](https://sveltiacms.app/docs/ui/content-editor/side
 
 - If the `required` option is set to `true`, at least one related entry must be selected.
 - If the `multiple` option is enabled, the number of selected entries must be between the `min` and `max` limits, if specified.
-- If the [`pattern`](https://sveltiacms.app/docs/fields#pattern) option is provided, the stored value of the selected entry, as defined by the `value_field` option, must match the regular expression. Numbers are tested as strings, and the pattern is not tested while nothing is selected.
+- If the [`pattern`](https://sveltiacms.app/docs/field-options#pattern) option is provided, the stored value of the selected entry, as defined by the `value_field` option, must match the regular expression. Numbers are tested as strings, and the pattern is not tested while nothing is selected.
   - For multi select, the stored values joined with commas, e.g. `foo,bar,baz`, must match instead. As with Decap CMS, the pattern is tested against the whole selection, not against each value. To accept lowercase slugs only, use `^[a-z-]+(,[a-z-]+)*$` rather than `^[a-z-]+$`.
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the Relation field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the Relation field supports the following options:
 
 #### Required Options
 
@@ -925,7 +925,7 @@ The Compute field type stores read-only values computed from other fields in the
 
 #### Editor
 
-The field isn’t shown in the editor; its value is computed from other fields and updated automatically when they change. It can’t be edited, regardless of the [`readonly`](https://sveltiacms.app/docs/fields#readonly) option.
+The field isn’t shown in the editor; its value is computed from other fields and updated automatically when they change. It can’t be edited, regardless of the [`readonly`](https://sveltiacms.app/docs/field-options#readonly) option.
 
 #### Preview
 
@@ -947,7 +947,7 @@ No specific data validation is applied to the Compute field, as its value is der
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the Compute field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the Compute field supports the following options:
 
 #### Required Options
 
@@ -1799,7 +1799,7 @@ The UUID field type provides a read-only field that automatically generates and 
 
 #### Editor
 
-Read-only display of a [UUID](https://developer.mozilla.org/en-US/docs/Glossary/UUID) (Universally Unique Identifier) value. The UUID is automatically generated when a new entry is created and can’t be modified by default, because the [`readonly`](https://sveltiacms.app/docs/fields#readonly) option defaults to `true` for this field type. Set it to `false` to make the value editable.
+Read-only display of a [UUID](https://developer.mozilla.org/en-US/docs/Glossary/UUID) (Universally Unique Identifier) value. The UUID is automatically generated when a new entry is created and can’t be modified by default, because the [`readonly`](https://sveltiacms.app/docs/field-options#readonly) option defaults to `true` for this field type. Set it to `false` to make the value editable.
 
 A duplicated entry gets a new UUID, and so does a duplicated List item. With [i18n](https://sveltiacms.app/docs/i18n):
 
@@ -1822,7 +1822,7 @@ No specific data validation is applied to the UUID field, as its value is automa
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the UUID field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the UUID field supports the following options:
 
 #### Required Options
 
@@ -1854,7 +1854,7 @@ A string prefix to prepend to the generated UUID. Useful for adding context or c
 - **Type**: `boolean`
 - **Default**: `true`
 
-Whether to make the field read-only. Set it to `false` to let users change the generated value. This option is compatible with Decap CMS. The [`readonly`](https://sveltiacms.app/docs/fields#readonly) common field option, which also defaults to `true` for the UUID field type, works the same way and takes precedence if both are set.
+Whether to make the field read-only. Set it to `false` to let users change the generated value. This option is compatible with Decap CMS. The [`readonly`](https://sveltiacms.app/docs/field-options#readonly) common field option, which also defaults to `true` for the UUID field type, works the same way and takes precedence if both are set.
 
 ##### `use_b32_encoding`
 

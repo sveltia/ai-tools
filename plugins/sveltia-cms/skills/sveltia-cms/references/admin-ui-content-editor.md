@@ -100,7 +100,7 @@ The Content Editor keeps your work safe while you edit and lets you go back to e
 
 When creating or editing content, Sveltia CMS automatically saves draft backups in the browser. This ensures that work is not lost if the user accidentally navigates away from the page or the browser crashes. Drafts are saved shortly after each change, and can be restored when the user returns.
 
-Backups also work [offline](https://sveltiacms.app/docs/ui#working-offline).
+Backups also work [offline](https://sveltiacms.app/docs/ui/offline).
 
 Auto-saving drafts can be disabled in User Preferences. Unsaved drafts are then no longer listed or restored.
 
@@ -679,7 +679,7 @@ This page covers what happens when you save or delete an entry in the Content Ed
 
 ### Save and Publish Options
 
-When the `skip_ci` backend option is enabled, the Save button in the Content Editor has a dropdown menu that allows users to choose between two saving options. See the [Disabling Automatic Deployments](https://sveltiacms.app/docs/deployments#disabling-automatic-deployments) section for more details.
+When the `skip_ci` backend option is set, the Save button in the Content Editor has a dropdown menu that allows users to choose between two saving options. See [Skipping Automatic Deployments](https://sveltiacms.app/docs/deployments/manual#skipping-automatic-deployments) for more details.
 
 ### Auto-Close Editor
 
@@ -730,7 +730,7 @@ The Content Editor includes a sidebar that provides additional information and t
 
 ### Validation Panel
 
-Shows any [field validation](https://sveltiacms.app/docs/fields#field-validation) errors in the content. Clicking an error highlights the corresponding field in the editor. Results appear when an entry is saved. The Validate button in the panel header checks the entry at any time against every rule, including the [required fields](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) that an Editorial Workflow draft can be saved without. This way, users can see what’s still missing before the entry can be published.
+Shows any [field validation](https://sveltiacms.app/docs/field-validation) errors in the content. Clicking an error highlights the corresponding field in the editor. Results appear when an entry is saved. The Validate button in the panel header checks the entry at any time against every rule, including the [required fields](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) that an Editorial Workflow draft can be saved without. This way, users can see what’s still missing before the entry can be published.
 
 ### History Panel
 

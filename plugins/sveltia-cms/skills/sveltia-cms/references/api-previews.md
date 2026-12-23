@@ -1127,118 +1127,23 @@ logout_redirect_url = "https://example.com/logged-out"
 }
 ```
 
-### Custom Application Title
+### Branding
 
-With the `app_title` configuration option, you can set a custom title for the Sveltia CMS admin interface. This title will be displayed on the login page and in the browser tab. You may want to replace the default “Sveltia CMS” title with your company name or a specific title that reflects the purpose of the admin interface.
+You can replace the title and logo of the admin interface with your own, and change its colors, fonts and corners to match your brand. See [Branding](https://sveltiacms.app/docs/customization/branding) for details.
 
-```yaml YAML
-app_title: Acme Inc. Site Admin
-```
+### Styling Fields
 
-```toml TOML
-app_title = "Acme Inc. Site Admin"
-```
+Every field in the Edit Pane has the `data-field-type`, `data-key-path` and `data-typed-key-path` attributes, so you can style specific fields with CSS on your admin page:
 
-```json JSON
-{
-  "app_title": "Acme Inc. Site Admin"
-}
-```
-
-```js JavaScript
-{
-  app_title: 'Acme Inc. Site Admin',
-}
-```
-
-Note that this is not a white-label solution, so the name of Sveltia CMS will remain visible in some places. When a custom title is set, a small “Powered by Sveltia CMS” label will appear in the footer of the login page.
-
-### Custom Logo
-
-You can customize the logo displayed in the Sveltia CMS admin interface by specifying a custom logo URL in the configuration file. This allows you to replace the default Sveltia CMS logo with your own branding.
-
-The `logo` configuration option, defined at the root level of the configuration file, accepts an object with the following properties:
-
-| Property | Default | Description |
-| --- | --- | --- |
-| `src` | The `logo_url` value, or the Sveltia CMS logo | The URL or path to the custom logo image. The deprecated `logo_url` option is used if `src` is omitted. |
-| `show_in_header` | `true` | Whether to display the logo in the header. It has no effect without a custom logo. |
-
-Configuration example:
-
-```yaml YAML
-logo:
-  src: /path/to/your/logo.png
-  show_in_header: true
-```
-
-```toml TOML
-[logo]
-src = "/path/to/your/logo.png"
-show_in_header = true
-```
-
-```json JSON
-{
-  "logo": {
-    "src": "/path/to/your/logo.png",
-    "show_in_header": true
+```html
+<style>
+  [data-key-path='title'] input {
+    font-size: 1.5em;
   }
-}
+</style>
 ```
 
-```js JavaScript
-{
-  logo: {
-    src: '/path/to/your/logo.png',
-    show_in_header: true,
-  },
-}
-```
-
-**Breaking change from Netlify/Decap CMS**
-
-In Sveltia CMS, the `show_in_header` option defaults to `true`, so your logo appears in the header without extra configuration. In Decap CMS, the logo is shown in the header only when the option is explicitly set to `true`. To hide the logo from the header, set `show_in_header` to `false`.
-
-For backward compatibility, the `logo_url` configuration option is still supported but deprecated. It is recommended to use the `logo` object for better flexibility and future-proofing.
-
-```yaml YAML
-logo_url: /path/to/your/logo.png
-```
-
-```toml TOML
-logo_url = "/path/to/your/logo.png"
-```
-
-```json JSON
-{
-  "logo_url": "/path/to/your/logo.png"
-}
-```
-
-```js JavaScript
-{
-  logo_url: '/path/to/your/logo.png',
-}
-```
-
-#### Where the Logo Appears
-
-- Login page
-- Header of the admin interface (when `show_in_header` is set to `true`)
-- Browser tab (favicon)
-- Application icon when [installed as an app](https://sveltiacms.app/docs/ui#installing-as-an-app) on desktop and mobile devices
-
-#### Logo Image Requirements
-
-- Both raster (PNG, WebP, JPEG) and vector (SVG) formats are supported
-- A square image works best
-- The recommended size is 512 × 512 pixels, but the logo will be scaled down to fit the interface
-- It is recommended to use a transparent background for better visual integration with the interface, especially for dark mode users
-
-### Theme
-
-With the `theme` configuration option, you can change the colors, fonts and corners of the admin interface to match your brand, and style specific fields with CSS. See [Theme](https://sveltiacms.app/docs/customization/theme) for details.
+The default Preview Pane marks each field with the same attributes. See [Styling Specific Fields](https://sveltiacms.app/docs/api/preview-styles#styling-specific-fields) for what the attributes contain and how to style the preview.
 
 ### Custom Mount Element
 
@@ -1278,11 +1183,103 @@ Source: https://sveltiacms.app/docs/customization
 
 ---
 
-## Theme
+## Branding
 
-With the `theme` configuration option, you can change the colors, fonts and corners of the admin interface to match your brand. The theme applies to everyone who uses the CMS, starting from the sign-in page.
+You can give Sveltia CMS your own title, logo, colors and fonts. They apply to everyone who uses the CMS, starting from the sign-in page.
 
-The `theme` object accepts the following options, all of which are optional:
+This isn’t a white-label solution, so the Sveltia CMS name remains visible in some places. With a custom title, a small “Powered by Sveltia CMS” label also appears in the footer of the sign-in page.
+
+**Using a Private Configuration File**
+
+If you use a [private configuration file](https://sveltiacms.app/docs/config-basics/private), put the options on this page in the public one. Otherwise, the sign-in page shows the default title, logo and theme.
+
+### Application Title
+
+The `app_title` option replaces the default “Sveltia CMS” title on the sign-in page and in the browser tab. It’s also the name of the app when it’s [installed](https://sveltiacms.app/docs/ui#installing-as-an-app). Use your company name, for example, or a title that describes the site.
+
+```yaml YAML
+app_title: Acme Inc. Site Admin
+```
+
+```toml TOML
+app_title = "Acme Inc. Site Admin"
+```
+
+```json JSON
+{
+  "app_title": "Acme Inc. Site Admin"
+}
+```
+
+```js JavaScript
+{
+  app_title: 'Acme Inc. Site Admin',
+}
+```
+
+### Logo
+
+The `logo` option replaces the Sveltia CMS logo with your own. It accepts an object with the following properties:
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `src` | The Sveltia CMS logo | The URL or path of your logo image. |
+| `show_in_header` | `true` | Whether to display the logo in the header. It has no effect without a custom logo. |
+
+Configuration example:
+
+```yaml YAML
+logo:
+  src: /path/to/your/logo.png
+  show_in_header: true
+```
+
+```toml TOML
+[logo]
+src = "/path/to/your/logo.png"
+show_in_header = true
+```
+
+```json JSON
+{
+  "logo": {
+    "src": "/path/to/your/logo.png",
+    "show_in_header": true
+  }
+}
+```
+
+```js JavaScript
+{
+  logo: {
+    src: '/path/to/your/logo.png',
+    show_in_header: true,
+  },
+}
+```
+
+The older `logo_url` option is deprecated. It still works if `logo.src` is omitted, but use `logo.src` instead.
+
+**Breaking change from Netlify/Decap CMS**
+
+In Sveltia CMS, the `show_in_header` option defaults to `true`, so your logo appears in the header without extra configuration. In Decap CMS, the logo is shown in the header only when the option is explicitly set to `true`. To hide the logo from the header, set `show_in_header` to `false`.
+
+#### Where the Logo Appears
+
+- Sign-in page
+- Header of the admin interface, unless `show_in_header` is `false`
+- Browser tab (favicon)
+- Application icon when [installed as an app](https://sveltiacms.app/docs/ui#installing-as-an-app) on desktop and mobile devices
+
+#### Logo Image Requirements
+
+- Use a raster (PNG, WebP or JPEG) or vector (SVG) image.
+- A square image works best. The recommended size is 512 × 512 pixels, and it’s scaled down to fit the interface.
+- A transparent background is recommended, especially for users of the dark theme.
+
+### Theme
+
+The `theme` option changes the colors, fonts and corners of the admin interface. It accepts an object with the following options, all of which are optional:
 
 | Option | Default | Description |
 | --- | --- | --- |
@@ -1358,11 +1355,7 @@ monospace = "JetBrains Mono"
 
 If a color or font isn’t valid, e.g. because of a typo, the default is used instead and a warning is shown in the browser console.
 
-**Tip**
-
-If you use a [private configuration file](https://sveltiacms.app/docs/config-basics/private), put the `theme` option in the public one. Otherwise, the sign-in page doesn’t have the theme.
-
-### Colors
+#### Colors
 
 | Option | Default | Description |
 | --- | --- | --- |
@@ -1380,7 +1373,7 @@ With a custom background, the primary buttons placed directly on it, such as **S
 
 In YAML, put hex colors in quotes. Otherwise, `#` starts a comment, the option is left without a value and the CMS shows a configuration error.
 
-#### Light and Dark Themes
+##### Light and Dark Themes
 
 A color applies to both the light and dark [themes](https://sveltiacms.app/docs/ui#themes). To use a different color in each, set an object with the `light` and `dark` options instead. Both are required.
 
@@ -1424,7 +1417,7 @@ dark = "#a78bfa"
 }
 ```
 
-### Fonts
+#### Fonts
 
 | Option | Default | Description |
 | --- | --- | --- |
@@ -1440,20 +1433,6 @@ The CMS doesn’t load custom fonts for you. Unless every user has them installe
 <link rel="stylesheet" href="/fonts/inter.css" />
 ```
 
-If your site has a [Content Security Policy](https://sveltiacms.app/docs/security#setting-up-content-security-policy), make sure it allows the style sheet and the font files.
+If your site has a [Content Security Policy](https://sveltiacms.app/docs/security/csp), make sure it allows the style sheet and the font files.
 
-### Styling Fields
-
-Every field in the Edit Pane has the `data-field-type`, `data-key-path` and `data-typed-key-path` attributes, so you can style specific fields with CSS on your admin page:
-
-```html
-<style>
-  [data-key-path='title'] input {
-    font-size: 1.5em;
-  }
-</style>
-```
-
-The default Preview Pane marks each field with the same attributes. See [Styling Specific Fields](https://sveltiacms.app/docs/api/preview-styles#styling-specific-fields) for what the attributes contain and how to style the preview.
-
-Source: https://sveltiacms.app/docs/customization/theme
+Source: https://sveltiacms.app/docs/customization/branding

@@ -1,6 +1,6 @@
-# Field Types: Common Options, Fieldsets, Field Groups and Conditional Fields
+# Fields: Common Options, Validation, Fieldsets, Field Groups and Conditional Fields
 
-The list of built-in field types and how to create custom ones, options shared by every field type, fieldsets (reusable field sets), field groups (tabs in the Content Editor) and conditional fields. For the simple input types, see `fields-input.md`.
+The list of built-in field types and how to create custom ones, options shared by every field type, field validation, fieldsets (reusable field sets), field groups (tabs in the Content Editor) and conditional fields. For the simple input types, see `fields-input.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -10,7 +10,7 @@ Each collection requires a `fields` property that defines the structure of the c
 
 ### Field Types
 
-A field type determines how a field is rendered and interacted with in the CMS. Set it with the [`widget`](#widget) option. See [Field Types](https://sveltiacms.app/docs/field-types) for the list of [built-in field types](https://sveltiacms.app/docs/field-types#built-in-field-types) and how to create [custom ones](https://sveltiacms.app/docs/field-types#custom-field-types).
+A field type determines how a field is rendered and interacted with in the CMS. Set it with the [`widget`](https://sveltiacms.app/docs/field-options#widget) option. See [Field Types](https://sveltiacms.app/docs/field-types) for the list of [built-in field types](https://sveltiacms.app/docs/field-types#built-in-field-types) and how to create [custom ones](https://sveltiacms.app/docs/field-types#custom-field-types).
 
 ### Fieldsets
 
@@ -37,248 +37,20 @@ When designing fields for a collection, consider the following best practices:
 - Use [conditions](https://sveltiacms.app/docs/conditional-fields) to hide fields that don’t apply.
 - Leverage the [relation field](https://sveltiacms.app/docs/fields/relation) to create connections between different collections, enhancing data integrity and usability.
 - Consider the use of [i18n](https://sveltiacms.app/docs/i18n) for fields that require localization.
-- Take advantage of [field validation](#field-validation) to enforce data integrity.
+- Take advantage of [field validation](https://sveltiacms.app/docs/field-validation) to enforce data integrity.
 - Plan for scalability by anticipating future data requirements and structuring fields accordingly.
 - Regularly review and update field configurations to adapt to changing content needs.
 - Test field configurations thoroughly to ensure they meet user requirements and function as expected.
 
 See also the [Content Modeling Guide](https://sveltiacms.app/docs/content-modeling) for more in-depth advice on designing content structures.
 
-### Common Options
+### Field Options
 
-In addition to field-specific options, all field types support the following common options.
-
-An exception is the Hidden field type that only supports `name`, `widget`, `default` and `i18n` options since it has no UI.
-
-#### Required Options
-
-##### `name`
-
-- **Type**: `string`
-
-The unique identifier for the field among its sibling fields. This option is required for all field types, including the [Hidden](https://sveltiacms.app/docs/fields/hidden) field type. It’s used as the key in the output data and to reference the field in various contexts, such as in [Compute](https://sveltiacms.app/docs/fields/compute) and [Relation](https://sveltiacms.app/docs/fields/relation) fields as well as an [entry collection](https://sveltiacms.app/docs/collections/entries)’s `identifier_field`, `summary`, `sortable_fields` and so on.
-
-The naming convention for field names is typically `snake_case` or `camelCase` — the choice is yours, but keep the style consistent. However, it cannot contain spaces, periods (`.`), asterisks (`*`), colons (`:`) or angle brackets (`<`, `>`).
-
-There are two special field names to be aware of:
-
-- A field named `title` is treated as the default `identifier_field` for an [entry collection](https://sveltiacms.app/docs/collections/entries), meaning it will be used as the entry title and slug unless another field is explicitly set as the `identifier_field`.
-- A field named `body` is treated as the main content of the entry, and its value will be placed below the front matter if the collection uses a front matter format like YAML, TOML or JSON. This behavior can be configured using the [`body_field` option](https://sveltiacms.app/docs/collections/entries/formats#body-field-for-front-matter-formats) for collections and collection files.
-
-#### Optional Options
-
-##### `widget`
-
-- **Type**: `string`
-- **Default**: `string`
-
-A field type. It’s one of the lowercase names of the [built-in field types](https://sveltiacms.app/docs/field-types#built-in-field-types) or a registered [custom field type](https://sveltiacms.app/docs/api/field-types) name. If not specified, it defaults to `string`, which is a single-line text input.
-
-##### `label`
-
-- **Type**: `string`
-- **Default**: value of the `name` option
-
-The human-readable label for the field. It’s displayed in the UI as the field’s title.
-
-##### `label_localized`
-
-- **Type**: `object`
-
-Labels for specific locales, keyed by locale code, taking precedence over `label`. See [Localized Field Options](https://sveltiacms.app/docs/i18n/options#localized-field-options) for details.
-
-##### `comment`
-
-- **Type**: `string`
-- **Default**: `""`
-
-A comment to be added before the field in the output file. It’s only supported for the `yaml` format and front matter in YAML. Other formats, such as JSON and TOML, ignore this option. The comment is not displayed in the UI; use the [`hint`](#hint) option to show a description to users. A line break can be given as `\n`.
-
-For example, with the following field definition:
-
-```yaml
-- name: title
-  label: Title
-  comment: The title of the post, used in the page header
-```
-
-The output file will look like this:
-
-```yaml
-# The title of the post, used in the page header
-title: My First Post
-```
-
-Comments on subfields of an [Object](https://sveltiacms.app/docs/fields/object) field are also added before the corresponding keys, while comments on subfields of a [List](https://sveltiacms.app/docs/fields/list) field or a [variable-type](https://sveltiacms.app/docs/fields/object#variable-type) Object field are ignored.
-
-##### `hint`
-
-- **Type**: `string`
-- **Default**: `""`
-
-A short description or hint for the field value, which provides additional context to users. It’s displayed below the field input in the UI, but not while the field is [read-only](#readonly). Basic Markdown formatting is supported, including bold, italics, strikethrough, links and inline code.
-
-To add a line break, use a literal backslash followed by `n`. In a plain or single-quoted YAML string, that’s `\n`. In JSON or a double-quoted YAML/TOML string, escape the backslash: `\\n`. A real newline is rendered as a space.
-
-##### `hint_localized`
-
-- **Type**: `object`
-
-Hints for specific locales, keyed by locale code, taking precedence over `hint`. See [Localized Field Options](https://sveltiacms.app/docs/i18n/options#localized-field-options) for details.
-
-##### `required`
-
-- **Type**: `boolean` or array of locale codes
-- **Default**: `true`
-
-A boolean indicating whether **data input** is required for the field. Unless explicitly set to `false`, fields are required by default, meaning users must provide a value when creating or editing an entry.
-
-If [i18n](https://sveltiacms.app/docs/i18n) is enabled, the option accepts an array of locale codes to specify which locales require input. For example, `required: [en, fr]` means that input is required for English and French locales only.
-
-With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) enabled, an entry in draft can be saved with its required fields left empty, so unfinished work isn’t held up. They’re enforced again once the entry moves on from the drafting stage. See [Required Fields](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields).
-
-If the `omit_empty_optional_fields` [output option](https://sveltiacms.app/docs/data-output#controlling-data-output) is enabled, this option affects **data output** as well. The default value is `true`, meaning optional fields left empty will be omitted from the output. If set to `false`, optional fields left empty will be included in the output with a value of `null`, empty string or empty array/object, depending on the field type.
-
-##### `pattern`
-
-- **Type**: `array` of `string` (or `RegExp` in JavaScript API)
-
-An array containing a [regular expression](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions) pattern and an error message to validate the field’s value. The regular expression can be provided in one of the following formats:
-
-- A string representing the regex pattern without delimiters, e.g. `'^[A-Za-z0-9]+$'`.
-- A string representing the regex pattern with delimiters and flags, e.g. `'/^[a-z0-9]+$/i'`. The delimiters must be slashes `/`.
-- A `RegExp` object when using the [JavaScript API](https://sveltiacms.app/docs/api/initialization).
-
-For example, to restrict a string field to only alphanumeric characters, you can use the following configuration:
-
-```yaml YAML
-pattern:
-  - '^[A-Za-z0-9]+$'
-  - 'Only alphanumeric characters are allowed.'
-```
-
-```toml TOML
-pattern = [ "^[A-Za-z0-9]+$", "Only alphanumeric characters are allowed." ]
-```
-
-```json JSON
-"pattern": [
-  "^[A-Za-z0-9]+$",
-  "Only alphanumeric characters are allowed."
-]
-```
-
-```js JavaScript
-pattern: [/^[A-Za-z0-9]+$/, 'Only alphanumeric characters are allowed.'];
-```
-
-##### `unique`
-
-- **Type**: `boolean`
-- **Default**: `false`
-
-Whether the field’s value must be different from the value of the same field in every other entry of the collection, like a `UNIQUE` constraint in a relational database. An entry whose value is already used by another entry can’t be saved until the value is changed. This is useful for a product code, an ISBN or an email address that has to be distinct.
-
-The option is available for the [String](https://sveltiacms.app/docs/fields/string), [Text](https://sveltiacms.app/docs/fields/text), [Number](https://sveltiacms.app/docs/fields/number), [Color](https://sveltiacms.app/docs/fields/color), [DateTime](https://sveltiacms.app/docs/fields/datetime), [Markdown](https://sveltiacms.app/docs/fields/markdown) and [RichText](https://sveltiacms.app/docs/fields/richtext) fields, as well as the [File](https://sveltiacms.app/docs/fields/file), [Image](https://sveltiacms.app/docs/fields/image), [Relation](https://sveltiacms.app/docs/fields/relation) and [Select](https://sveltiacms.app/docs/fields/select) fields taking a single value.
-
-```yaml YAML
-- name: sku
-  label: SKU
-  unique: true
-```
-
-```toml TOML
-[[fields]]
-name = "sku"
-label = "SKU"
-unique = true
-```
-
-```json JSON
-{
-  "name": "sku",
-  "label": "SKU",
-  "unique": true
-}
-```
-
-```js JavaScript
-{
-  name: 'sku',
-  label: 'SKU',
-  unique: true,
-}
-```
-
-How values are compared:
-
-- The value is compared with the value of the same field in the same locale of the other entries in the collection, including the unpublished entries with [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial). The entries the collection’s [`filter`](https://sveltiacms.app/docs/collections/entries/listings#filtering-entries) option leaves out don’t count.
-- Leading and trailing whitespace is ignored, and the comparison is case-sensitive, except for a Color field, where `#FF0000` and `#ff0000` are the same color. A Number field value is compared numerically, so `1` and `01` are the same number.
-- An empty value is never a duplicate. A field with `required: false` can therefore be left empty in any number of entries.
-- A file just uploaded to a File or Image field is a new file, so it’s never a duplicate.
-
-The option is only available in an [entry collection](https://sveltiacms.app/docs/collections/entries). It’s ignored in:
-
-- a [file collection](https://sveltiacms.app/docs/collections/files)
-- the [Hugo’s special index file](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file)
-- a field taking multiple values
-- a field in a [List](https://sveltiacms.app/docs/fields/list) field or a rich text editor component, because it can appear more than once in an entry
-
-**Tip**
-
-If entries already share a value when the option is added, each of them has to be given a distinct value before it can be saved again.
-
-##### `readonly`
-
-- **Type**: `boolean`
-- **Default**: `false` (except for UUID fields, which default to `true`)
-
-A boolean indicating whether the field is read-only. It’s useful for fields with a default value that should not be modified by users.
-
-On a [List](https://sveltiacms.app/docs/fields/list) or [Object](https://sveltiacms.app/docs/fields/object) field, the subfields are read-only as well, and no subfield can opt out. On a [RichText](https://sveltiacms.app/docs/fields/richtext) field, the editor components in the value can’t be changed or removed either, and no image can be dropped or pasted into it.
-
-##### `condition`
-
-- **Type**: `object`
-
-A condition to show the field, based on the values of other fields. While the field is hidden, it’s not validated and its value isn’t saved. See [Conditional Fields](https://sveltiacms.app/docs/conditional-fields) for details.
-
-##### `preview`
-
-- **Type**: `boolean`
-- **Default**: `true`
-
-Whether to show a preview of the field’s value in the entry’s preview pane. This is useful for fields with large content, such as rich text or code fields, where a preview may not be necessary.
-
-##### `i18n`
-
-- **Type**: `boolean`, `translate`, `duplicate`, `sync`, `duplicate_if_empty` or `none`
-- **Default**: `false`, or the parent field’s option for a subfield whose parent uses `duplicate` or `sync`
-
-Indicates whether the field supports internationalization (i18n). The values are:
-
-- `true` (or `translate`): The field is enabled in all locales.
-- `false` (or `none`): The field is enabled in the default locale only.
-- `duplicate`: The field is read-only in non-default locales, and the default locale’s value is copied to them.
-- `sync`: The field can be edited in every locale, and a change made in any locale is copied to the other locales, so every locale keeps the same value.
-- `duplicate_if_empty`: The default locale’s value is copied only to the non-default locales where the field is empty. The field can still be edited there. This value is available for the Code, DateTime, File, Image, Number, Relation, RichText, Select, String and Text field types.
-
-A subfield without its own `i18n` option follows its parent’s `duplicate` or `sync` strategy. Under a parent with `true`, such a subfield is hidden in non-default locales. See the [i18n documentation](https://sveltiacms.app/docs/i18n/options#field-level-configuration) for more details.
+Field types share a set of [common options](https://sveltiacms.app/docs/field-options), such as `name`, `label`, `hint` and `required`. Only `name` is required. Each [field type](https://sveltiacms.app/docs/field-types#built-in-field-types) also has options of its own.
 
 ### Field Validation
 
-All visible fields support various validation options to ensure data integrity. Common validation options include:
-
-- By default, fields are required to be filled out unless the `required` option is explicitly set to `false`. If i18n is enabled for a field, all localized versions of the field are required unless [specified otherwise](https://sveltiacms.app/docs/i18n/options#field-level-configuration).
-- String-type and some other simple array-type fields support the `pattern` option, which allows you to define a regular expression that the field’s value must match. This is useful for enforcing specific formats.
-- String, Number and several other single-value fields support the [`unique`](#unique) option, which makes sure the value isn’t used in the same field of any other entry in the collection.
-- Some fields support minimum and maximum values/items/lengths or value types, depending on the field type. For example:
-  - The [String](https://sveltiacms.app/docs/fields/string) field supports `minlength` and `maxlength` options as well as the `type` option that can enforce formats like `email` or `url`.
-  - The [Number](https://sveltiacms.app/docs/fields/number) field supports `min`, `max` and `value_type` options.
-  - Other multi-value fields like [List](https://sveltiacms.app/docs/fields/list) and [KeyValue](https://sveltiacms.app/docs/fields/keyvalue) support `min` and `max` options.
-- Validation options other than `required` describe a value, so they only apply to a field that has one. An optional field left empty is valid even when a `pattern`, `minlength`, `min` or similar option is set on it — those rules take effect as soon as something is entered.
-
-If more complicated validation logic is needed, consider creating a [custom field type](https://sveltiacms.app/docs/api/field-types) that implements the desired validation behavior.
+[Validation rules](https://sveltiacms.app/docs/field-validation) make sure content is complete and in the right format. Fields are required by default, and you can also check values against a pattern, limit their length or range, or require them to be unique in the collection.
 
 ### Examples
 
@@ -1238,6 +1010,598 @@ Source: https://sveltiacms.app/docs/field-groups
 
 ---
 
+## Field Options
+
+The options on this page are shared by the field types. Each type also has options of its own, described on [its page](https://sveltiacms.app/docs/field-types#built-in-field-types). Only [`name`](#name) is required.
+
+Most options work with every field type, except [`pattern`](#pattern) and [`unique`](#unique), which only apply to certain types. Another exception is the [Hidden](https://sveltiacms.app/docs/fields/hidden) field type, which only supports the `name`, `widget`, `default` and `i18n` options since it has no UI.
+
+### Basic Options
+
+These options identify a field and describe it to users.
+
+#### `name`
+
+- **Type**: `string`
+
+The unique identifier for the field among its sibling fields. This option is required for all field types, including the [Hidden](https://sveltiacms.app/docs/fields/hidden) field type. It’s used as the key in the output data and to reference the field in various contexts, such as in [Compute](https://sveltiacms.app/docs/fields/compute) and [Relation](https://sveltiacms.app/docs/fields/relation) fields as well as an [entry collection](https://sveltiacms.app/docs/collections/entries)’s `identifier_field`, `summary`, `sortable_fields` and so on.
+
+The naming convention for field names is typically `snake_case` or `camelCase` — the choice is yours, but keep the style consistent. However, it cannot contain spaces, periods (`.`), asterisks (`*`), colons (`:`) or angle brackets (`<`, `>`).
+
+There are two special field names to be aware of:
+
+- A field named `title` is treated as the default `identifier_field` for an [entry collection](https://sveltiacms.app/docs/collections/entries), meaning it will be used as the entry title and slug unless another field is explicitly set as the `identifier_field`.
+- A field named `body` is treated as the main content of the entry, and its value will be placed below the front matter if the collection uses a front matter format like YAML, TOML or JSON. This behavior can be configured using the [`body_field` option](https://sveltiacms.app/docs/collections/entries/formats#body-field-for-front-matter-formats) for collections and collection files.
+
+#### `widget`
+
+- **Type**: `string`
+- **Default**: `string`
+
+A field type. It’s one of the lowercase names of the [built-in field types](https://sveltiacms.app/docs/field-types#built-in-field-types) or a registered [custom field type](https://sveltiacms.app/docs/api/field-types) name. If not specified, it defaults to `string`, which is a single-line text input.
+
+#### `label`
+
+- **Type**: `string`
+- **Default**: value of the `name` option
+
+The human-readable label for the field. It’s displayed in the UI as the field’s title.
+
+#### `label_localized`
+
+- **Type**: `object`
+
+Labels for specific locales, keyed by locale code, taking precedence over `label`. See [Localized Field Options](https://sveltiacms.app/docs/i18n/options#localized-field-options) for details.
+
+#### `hint`
+
+- **Type**: `string`
+- **Default**: `""`
+
+A short description or hint for the field value, which provides additional context to users. It’s displayed below the field input in the UI, but not while the field is [read-only](#readonly). Basic Markdown formatting is supported, including bold, italics, strikethrough, links and inline code.
+
+To add a line break, use a literal backslash followed by `n`. In a plain or single-quoted YAML string, that’s `\n`. In JSON or a double-quoted YAML/TOML string, escape the backslash: `\\n`. A real newline is rendered as a space.
+
+#### `hint_localized`
+
+- **Type**: `object`
+
+Hints for specific locales, keyed by locale code, taking precedence over `hint`. See [Localized Field Options](https://sveltiacms.app/docs/i18n/options#localized-field-options) for details.
+
+#### `comment`
+
+- **Type**: `string`
+- **Default**: `""`
+
+A comment to be added before the field in the output file. It’s only supported for the `yaml` format and front matter in YAML. Other formats, such as JSON and TOML, ignore this option. The comment is not displayed in the UI. Use the [`hint`](#hint) option to show a description to users. A line break can be given as `\n`.
+
+For example, with the following field definition:
+
+```yaml
+- name: title
+  label: Title
+  comment: The title of the post, used in the page header
+```
+
+The output file will look like this:
+
+```yaml
+# The title of the post, used in the page header
+title: My First Post
+```
+
+Comments on subfields of an [Object](https://sveltiacms.app/docs/fields/object) field are also added before the corresponding keys, while comments on subfields of a [List](https://sveltiacms.app/docs/fields/list) field or a [variable-type](https://sveltiacms.app/docs/fields/object#variable-type) Object field are ignored.
+
+### Validation Options
+
+These options restrict the values a field accepts. See [Field Validation](https://sveltiacms.app/docs/field-validation) for a guide with examples, including the options specific to some field types.
+
+#### `required`
+
+- **Type**: `boolean` or array of locale codes
+- **Default**: `true`
+
+A boolean indicating whether **data input** is required for the field. Unless explicitly set to `false`, fields are required by default, meaning users must provide a value when creating or editing an entry.
+
+If [i18n](https://sveltiacms.app/docs/i18n) is enabled, the option accepts an array of locale codes to specify which locales require input. For example, `required: [en, fr]` means that input is required for English and French locales only.
+
+With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) enabled, an entry in draft can be saved with its required fields left empty, so unfinished work isn’t held up. They’re enforced again once the entry moves on from the drafting stage.
+
+If the `omit_empty_optional_fields` [output option](https://sveltiacms.app/docs/data-output#controlling-data-output) is enabled, this option affects **data output** as well: a field with `required: false` is left out of the output when it’s empty. Otherwise, an empty optional field is saved as `null`, an empty string or an empty array/object, depending on the field type.
+
+See [Required Fields](https://sveltiacms.app/docs/field-validation#required-fields) for examples.
+
+#### `pattern`
+
+- **Type**: `array` of `string` (or `RegExp` in JavaScript API)
+
+An array containing a [regular expression](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions) pattern used to validate the field’s value and an error message to show when it doesn’t match. The regular expression can be provided in one of the following formats:
+
+- A string representing the regex pattern without delimiters, e.g. `'^[A-Za-z0-9]+$'`.
+- A string representing the regex pattern with delimiters and flags, e.g. `'/^[a-z0-9]+$/i'`. The delimiters must be slashes `/`.
+- A `RegExp` object when using the [JavaScript API](https://sveltiacms.app/docs/api/initialization).
+
+For example, to restrict a String field to alphanumeric characters, you can use the following configuration:
+
+```yaml YAML
+pattern:
+  - '^[A-Za-z0-9]+$'
+  - 'Only alphanumeric characters are allowed.'
+```
+
+```toml TOML
+pattern = [ "^[A-Za-z0-9]+$", "Only alphanumeric characters are allowed." ]
+```
+
+```json JSON
+"pattern": [
+  "^[A-Za-z0-9]+$",
+  "Only alphanumeric characters are allowed."
+]
+```
+
+```js JavaScript
+pattern: [/^[A-Za-z0-9]+$/, 'Only alphanumeric characters are allowed.'];
+```
+
+See [Patterns](https://sveltiacms.app/docs/field-validation#patterns) for the field types that support this option, more examples and how values are matched.
+
+#### `unique`
+
+- **Type**: `boolean`
+- **Default**: `false`
+
+Whether the field’s value must be different from the value of the same field in every other entry of the collection, like a `UNIQUE` constraint in a relational database. An entry whose value is already used by another entry can’t be saved until the value is changed. This is useful for a product code, an ISBN or an email address that has to be distinct.
+
+The option is available for the [String](https://sveltiacms.app/docs/fields/string), [Text](https://sveltiacms.app/docs/fields/text), [Number](https://sveltiacms.app/docs/fields/number), [Color](https://sveltiacms.app/docs/fields/color), [DateTime](https://sveltiacms.app/docs/fields/datetime), [Markdown](https://sveltiacms.app/docs/fields/markdown) and [RichText](https://sveltiacms.app/docs/fields/richtext) fields, as well as the [File](https://sveltiacms.app/docs/fields/file), [Image](https://sveltiacms.app/docs/fields/image), [Relation](https://sveltiacms.app/docs/fields/relation) and [Select](https://sveltiacms.app/docs/fields/select) fields taking a single value.
+
+See [Unique Values](https://sveltiacms.app/docs/field-validation#unique-values) for an example, how values are compared and where the option is ignored.
+
+### Behavior Options
+
+These options control how a field works in the Content Editor.
+
+#### `readonly`
+
+- **Type**: `boolean`
+- **Default**: `false` (except for UUID fields, which default to `true`)
+
+A boolean indicating whether the field is read-only. It’s useful for fields with a default value that should not be modified by users.
+
+On a [List](https://sveltiacms.app/docs/fields/list) or [Object](https://sveltiacms.app/docs/fields/object) field, the subfields are read-only as well, and no subfield can opt out. On a [RichText](https://sveltiacms.app/docs/fields/richtext) field, the editor components in the value can’t be changed or removed either, and no image can be dropped or pasted into it.
+
+#### `condition`
+
+- **Type**: `object`
+
+A condition to show the field, based on the values of other fields. While the field is hidden, it’s not validated and its value isn’t saved. See [Conditional Fields](https://sveltiacms.app/docs/conditional-fields) for details.
+
+#### `preview`
+
+- **Type**: `boolean`
+- **Default**: `true`
+
+Whether to show a preview of the field’s value in the Preview Pane. This is useful for fields with large content, such as rich text or code fields, where a preview may not be necessary.
+
+#### `i18n`
+
+- **Type**: `boolean`, `translate`, `duplicate`, `sync`, `duplicate_if_empty` or `none`
+- **Default**: `false`, or the parent field’s option for a subfield whose parent uses `duplicate` or `sync`
+
+Indicates whether the field supports internationalization (i18n). The values are:
+
+- `true` (or `translate`): The field is enabled in all locales.
+- `false` (or `none`): The field is enabled in the default locale only.
+- `duplicate`: The field is read-only in non-default locales, and the default locale’s value is copied to them.
+- `sync`: The field can be edited in every locale, and a change made in any locale is copied to the other locales, so every locale keeps the same value.
+- `duplicate_if_empty`: The default locale’s value is copied only to the non-default locales where the field is empty. The field can still be edited there. This value is available for the Code, DateTime, File, Image, Number, Relation, RichText, Select, String and Text field types.
+
+A subfield without its own `i18n` option follows its parent’s `duplicate` or `sync` strategy. Under a parent with `true`, such a subfield is hidden in non-default locales. See the [i18n documentation](https://sveltiacms.app/docs/i18n/options#field-level-configuration) for more details.
+
+Source: https://sveltiacms.app/docs/field-options
+
+---
+
+## Field Validation
+
+Validation rules make sure the content your editors enter is complete and in the format your site expects. An entry with an invalid value can’t be saved until the value is corrected.
+
+You set the rules with field options. The [`required`](https://sveltiacms.app/docs/field-options#required), [`pattern`](https://sveltiacms.app/docs/field-options#pattern) and [`unique`](https://sveltiacms.app/docs/field-options#unique) options are shared by many field types, while others, such as `minlength`, belong to specific ones. For the exact rules of a field type, see the Data Validation section of its page, e.g. [String](https://sveltiacms.app/docs/fields/string#data-validation).
+
+### When Fields Are Validated
+
+An entry is validated when it’s saved. Each invalid field shows an error message, and the [Validation Panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#validation-panel) lists all the errors. From then on, a field is checked again as its value changes. Users can also check an entry at any time with the Validate button in the panel.
+
+Some fields are not validated:
+
+- a field hidden by a [condition](https://sveltiacms.app/docs/conditional-fields#what-happens-to-hidden-fields) or in a hidden [field group](https://sveltiacms.app/docs/field-groups)
+- a field that can’t be edited in a given locale because of its [`i18n`](https://sveltiacms.app/docs/field-options#i18n) option
+- a DateTime field with the [`auto_now`](https://sveltiacms.app/docs/fields/datetime#auto-now) option or a Number field with the [`auto_increment`](https://sveltiacms.app/docs/fields/number#auto-increment) option, as the value is set automatically
+
+#### Empty Fields
+
+Built-in rules other than `required` describe a value, so they only apply to a field that has one. An optional field left empty is valid even when it has a `pattern`, `minlength`, `min` or similar option. Those rules take effect as soon as something is entered.
+
+### Required Fields
+
+Fields are required by default. To make a field optional, set the `required` option to `false`:
+
+```yaml YAML
+- name: subtitle
+  label: Subtitle
+  required: false
+```
+
+```toml TOML
+[[fields]]
+name = "subtitle"
+label = "Subtitle"
+required = false
+```
+
+```json JSON
+{
+  "name": "subtitle",
+  "label": "Subtitle",
+  "required": false
+}
+```
+
+```js JavaScript
+{
+  name: 'subtitle',
+  label: 'Subtitle',
+  required: false,
+}
+```
+
+A value made up only of whitespace counts as empty. A Boolean field always has a value, either `true` or `false`, so `required` can’t be used to make users turn it on.
+
+#### Requiring Specific Locales
+
+If [i18n](https://sveltiacms.app/docs/i18n/options#field-level-configuration) is enabled for a field, a value is required in every locale by default. To require it in some locales only, pass an array of locale codes. In this example, the title is required in English and French, and optional in any other locale:
+
+```yaml YAML
+- name: title
+  label: Title
+  i18n: true
+  required: [en, fr]
+```
+
+```toml TOML
+[[fields]]
+name = "title"
+label = "Title"
+i18n = true
+required = ["en", "fr"]
+```
+
+```json JSON
+{
+  "name": "title",
+  "label": "Title",
+  "i18n": true,
+  "required": ["en", "fr"]
+}
+```
+
+```js JavaScript
+{
+  name: 'title',
+  label: 'Title',
+  i18n: true,
+  required: ['en', 'fr'],
+}
+```
+
+#### Required Fields in Drafts
+
+With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) enabled, an entry in draft can be saved with its required fields left empty by default. They’re enforced once the entry moves on from the drafting stage. All the other rules still apply to drafts. See [Required Fields](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) in the workflow documentation for details.
+
+### Patterns
+
+Use the `pattern` option to match a value against a regular expression. It takes an array of the expression and the error message to show when the value doesn’t match. This example accepts a product code like `ABC-1234`:
+
+```yaml YAML
+- name: sku
+  label: SKU
+  hint: Three capital letters, a hyphen and four digits
+  pattern:
+    - '^[A-Z]{3}-\d{4}$'
+    - 'Use a format like ABC-1234.'
+```
+
+```toml TOML
+[[fields]]
+name = "sku"
+label = "SKU"
+hint = "Three capital letters, a hyphen and four digits"
+pattern = ['^[A-Z]{3}-\d{4}$', 'Use a format like ABC-1234.']
+```
+
+```json JSON
+{
+  "name": "sku",
+  "label": "SKU",
+  "hint": "Three capital letters, a hyphen and four digits",
+  "pattern": ["^[A-Z]{3}-\\d{4}$", "Use a format like ABC-1234."]
+}
+```
+
+```js JavaScript
+{
+  name: 'sku',
+  label: 'SKU',
+  hint: 'Three capital letters, a hyphen and four digits',
+  pattern: [/^[A-Z]{3}-\d{4}$/, 'Use a format like ABC-1234.'],
+}
+```
+
+Tell users about the expected format in the [`hint`](https://sveltiacms.app/docs/field-options#hint) option as well, so they don’t have to run into the error first.
+
+The option is available for the Code, Color, DateTime, File, Image, Map, Markdown, Number, Relation, RichText, Select, String and Text fields, as well as a [simple List field](https://sveltiacms.app/docs/fields/list#simple-list-field). See [`pattern`](https://sveltiacms.app/docs/field-options#pattern) for the formats a regular expression can be written in.
+
+#### Common Patterns
+
+| Accepted value | Pattern |
+| --- | --- |
+| Lowercase letters, numbers and single hyphens, e.g. `my-first-post` | `^[a-z0-9]+(-[a-z0-9]+)*$` |
+| Version number, e.g. `1.20.3` | `^\d+\.\d+\.\d+$` |
+| HTTPS URL | `^https://` |
+| Text that doesn’t end with a period | `[^.]$` |
+| Text starting with `DOI:` in any letter case | `/^doi:/i` |
+
+**Tip**
+
+A backslash has to be escaped in JSON and in a double-quoted YAML or TOML string, e.g. `"^\\d+$"`. In a single-quoted YAML or TOML string, write it as is: `'^\d+$'`.
+
+#### How Values Are Matched
+
+- The pattern can match any part of the value. Add `^` and `$` to match the whole value.
+- Leading and trailing whitespace in the value is ignored.
+- A number is tested as a string.
+- A file just uploaded to a File or Image field is tested by its name until the entry is saved. After that, its path or URL is tested.
+- For a String field with the [`prefix`](https://sveltiacms.app/docs/fields/string#prefix) or [`suffix`](https://sveltiacms.app/docs/fields/string#suffix) option, the pattern is tested against the saved value, which includes them.
+- For a field with multiple values, the pattern is tested against all the values joined with commas, e.g. `foo,bar,baz`, rather than against each one. To accept lowercase words only, use `^[a-z]+(,[a-z]+)*$`.
+
+### Lengths, Ranges and Item Counts
+
+Some field types have options to limit the length of the text, the range of the value or the number of items:
+
+| Field type | Options | What’s limited |
+| --- | --- | --- |
+| [String](https://sveltiacms.app/docs/fields/string#minlength), [Text](https://sveltiacms.app/docs/fields/text#minlength) | `minlength`, `maxlength` | Number of characters |
+| [Number](https://sveltiacms.app/docs/fields/number#min) | `min`, `max` | Value |
+| [DateTime](https://sveltiacms.app/docs/fields/datetime#min) | `min`, `max` | Date or time |
+| [List](https://sveltiacms.app/docs/fields/list#min) | `min`, `max` | Number of items |
+| [KeyValue](https://sveltiacms.app/docs/fields/keyvalue#min) | `min`, `max` | Number of key-value pairs |
+| [File](https://sveltiacms.app/docs/fields/file#min), [Image](https://sveltiacms.app/docs/fields/image), [Relation](https://sveltiacms.app/docs/fields/relation#min), [Select](https://sveltiacms.app/docs/fields/select#min) | `min`, `max` | Number of selected files, entries or options, if `multiple` is enabled |
+
+This example requires a summary of 50 to 160 characters and a rating from 1 to 5. The tags can be left out, but if there are any, there must be 2 to 5 of them:
+
+```yaml YAML
+- name: summary
+  label: Summary
+  widget: text
+  minlength: 50
+  maxlength: 160
+- name: rating
+  label: Rating
+  widget: number
+  min: 1
+  max: 5
+- name: tags
+  label: Tags
+  widget: list
+  required: false
+  min: 2
+  max: 5
+```
+
+```toml TOML
+[[fields]]
+name = "summary"
+label = "Summary"
+widget = "text"
+minlength = 50
+maxlength = 160
+
+[[fields]]
+name = "rating"
+label = "Rating"
+widget = "number"
+min = 1
+max = 5
+
+[[fields]]
+name = "tags"
+label = "Tags"
+widget = "list"
+required = false
+min = 2
+max = 5
+```
+
+```json JSON
+[
+  {
+    "name": "summary",
+    "label": "Summary",
+    "widget": "text",
+    "minlength": 50,
+    "maxlength": 160
+  },
+  {
+    "name": "rating",
+    "label": "Rating",
+    "widget": "number",
+    "min": 1,
+    "max": 5
+  },
+  {
+    "name": "tags",
+    "label": "Tags",
+    "widget": "list",
+    "required": false,
+    "min": 2,
+    "max": 5
+  }
+]
+```
+
+```js JavaScript
+[
+  {
+    name: 'summary',
+    label: 'Summary',
+    widget: 'text',
+    minlength: 50,
+    maxlength: 160,
+  },
+  {
+    name: 'rating',
+    label: 'Rating',
+    widget: 'number',
+    min: 1,
+    max: 5,
+  },
+  {
+    name: 'tags',
+    label: 'Tags',
+    widget: 'list',
+    required: false,
+    min: 2,
+    max: 5,
+  },
+];
+```
+
+A Number field accepts integers only by default. Set its [`value_type`](https://sveltiacms.app/docs/fields/number#value-type) option to `float` to accept decimals.
+
+### Email Addresses and URLs
+
+Set the [`type`](https://sveltiacms.app/docs/fields/string#type) option of a String field to `email` or `url` to accept only a valid email address or URL. You don’t need a pattern for these:
+
+```yaml YAML
+- name: contact_email
+  label: Contact Email
+  type: email
+- name: website
+  label: Website
+  type: url
+  required: false
+```
+
+```toml TOML
+[[fields]]
+name = "contact_email"
+label = "Contact Email"
+type = "email"
+
+[[fields]]
+name = "website"
+label = "Website"
+type = "url"
+required = false
+```
+
+```json JSON
+[
+  {
+    "name": "contact_email",
+    "label": "Contact Email",
+    "type": "email"
+  },
+  {
+    "name": "website",
+    "label": "Website",
+    "type": "url",
+    "required": false
+  }
+]
+```
+
+```js JavaScript
+[
+  {
+    name: 'contact_email',
+    label: 'Contact Email',
+    type: 'email',
+  },
+  {
+    name: 'website',
+    label: 'Website',
+    type: 'url',
+    required: false,
+  },
+];
+```
+
+A URL has to be absolute, including the scheme, e.g. `https://example.com`. To restrict the URL further, e.g. to a certain domain, add a [pattern](#patterns).
+
+### Unique Values
+
+Set the `unique` option to `true` to make sure a value isn’t used in the same field of any other entry in the collection:
+
+```yaml YAML
+- name: sku
+  label: SKU
+  unique: true
+```
+
+```toml TOML
+[[fields]]
+name = "sku"
+label = "SKU"
+unique = true
+```
+
+```json JSON
+{
+  "name": "sku",
+  "label": "SKU",
+  "unique": true
+}
+```
+
+```js JavaScript
+{
+  name: 'sku',
+  label: 'SKU',
+  unique: true,
+}
+```
+
+See [`unique`](https://sveltiacms.app/docs/field-options#unique) for the field types that support the option.
+
+**Tip**
+
+If entries already share a value when the option is added, none of them can be saved again until its value is distinct.
+
+#### How Values Are Compared
+
+- The value is compared with the value of the same field in the same locale of the other entries in the collection, including the unpublished entries with [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial). The entries the collection’s [`filter`](https://sveltiacms.app/docs/collections/entries/listings#filtering-entries) option leaves out don’t count.
+- Leading and trailing whitespace is ignored, and the comparison is case-sensitive, except for a Color field, where `#FF0000` and `#ff0000` are the same color. A Number field value is compared numerically, so `1` and `01` are the same number.
+- An empty value is never a duplicate. A field with `required: false` can therefore be left empty in any number of entries.
+- A file just uploaded to a File or Image field is a new file, so it’s never a duplicate.
+
+#### Where the Option Is Ignored
+
+The option is only available in an [entry collection](https://sveltiacms.app/docs/collections/entries). It’s ignored in:
+
+- a [file collection](https://sveltiacms.app/docs/collections/files)
+- [Hugo’s special index file](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file)
+- a field taking multiple values
+- a field in a [List](https://sveltiacms.app/docs/fields/list) field or a rich text editor component, because it can appear more than once in an entry
+
+### Custom Validation
+
+If the built-in options aren’t enough, create a [custom field type](https://sveltiacms.app/docs/api/field-types) with its own validation logic. Its `isValid` method can compare the value with other fields, call an external service and return its own error message. See [Custom Validation](https://sveltiacms.app/docs/api/field-types#custom-validation) for details.
+
+Source: https://sveltiacms.app/docs/field-validation
+
+---
+
 ## Conditional Fields
 
 A conditional field is shown only when other fields have certain values. For example, a “Columns” field can appear only when the “Layout” field is set to “Grid”, so editors don’t see options that don’t apply.
@@ -1760,6 +2124,6 @@ The deprecated Date widget is not supported in Sveltia CMS (and Decap CMS). Use 
 
 Developers can create [custom field types](https://sveltiacms.app/docs/api/field-types) to extend the functionality of Sveltia CMS.
 
-See [Fields](https://sveltiacms.app/docs/fields) for the options shared by every field type, validation and design tips.
+See [Field Options](https://sveltiacms.app/docs/field-options) for the options shared by every field type, [Field Validation](https://sveltiacms.app/docs/field-validation) for validation rules and [Fields](https://sveltiacms.app/docs/fields#designing-fields) for design tips.
 
 Source: https://sveltiacms.app/docs/field-types

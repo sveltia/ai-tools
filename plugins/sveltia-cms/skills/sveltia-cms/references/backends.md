@@ -156,7 +156,7 @@ While another branch is open, the branch button in the toolbar is highlighted, o
 - Draft backups are kept for each branch.
 - The [configuration editor](https://sveltiacms.app/docs/ui/config-editor) is unavailable, because the site serves the configuration of its own deployed branch, not the one being edited.
 - The deployment status of the branch’s latest commit is shown as a preview, not as production.
-- With GitHub Actions and GitLab CI/CD, [Publish Changes](https://sveltiacms.app/docs/deployments#github-actions) runs for the open branch. A [deploy hook](https://sveltiacms.app/docs/deployments#other-ci-cd-providers) isn’t called, as it would build another branch.
+- With GitHub Actions and GitLab CI/CD, [Publish Changes](https://sveltiacms.app/docs/deployments/manual#deploying-other-branches) runs for the open branch. A [deploy hook](https://sveltiacms.app/docs/deployments/manual#other-ci-cd-providers) isn’t called, as it would build another branch.
 - The link to a published entry points to the branch’s own deploy preview, if the provider reports one, not to the live site.
 
 ##### Limitations
@@ -597,7 +597,7 @@ The `create`, `update` and `delete` templates can include the entry’s values w
 Each value is cleaned up so that an entry can’t change what a commit does:
 
 - Line breaks and repeated spaces become single spaces.
-- The brackets of a [skip CI marker](https://sveltiacms.app/docs/deployments#disabling-automatic-deployments) like `[skip ci]` are removed.
+- The brackets of a [skip CI marker](https://sveltiacms.app/docs/deployments/manual#skipping-automatic-deployments) like `[skip ci]` are removed.
 - A value longer than 100 characters is cut.
 
 The same message is used as the title of an [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) pull request, where it’s cut to fit within 255 characters, the limit of Git providers.
@@ -833,7 +833,7 @@ The default is `false`. The option is available with the GitHub, GitLab and Gite
 
 ### Skipping CI/CD
 
-It’s also possible to add the `[skip ci]` prefix to commit messages to prevent triggering CI/CD pipelines. See the [deployments guide](https://sveltiacms.app/docs/deployments#disabling-automatic-deployments) for more details.
+It’s also possible to add the `[skip ci]` prefix to commit messages to prevent triggering CI/CD pipelines. See [Manual Deployments](https://sveltiacms.app/docs/deployments/manual) for more details.
 
 Source: https://sveltiacms.app/docs/backends/commit-messages
 
@@ -862,7 +862,7 @@ Sveltia CMS requires newer versions of Gitea/Forgejo than Netlify/Decap CMS did 
 
 #### CSP
 
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to Gitea or Forgejo. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to Gitea or Forgejo. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 #### CORS
 
@@ -1062,7 +1062,7 @@ You can [disable token authentication](https://sveltiacms.app/docs/backends#auth
 
 If your editors don’t have accounts on your instance, use [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), a free service you deploy to Cloudflare Workers. People sign in with a username and password it manages, and get a token of one of two bot accounts you give the service, depending on their role. It also adds entry locks, comments and shared credentials.
 
-It’s set up with `auth_type: additions`, the service’s URL as `base_url`, and `api_root` pointing at your instance. Use the `forgejo` backend name for Forgejo, including Codeberg, so the tokens are limited to the repository, which takes Forgejo 15 or later. See [Setting Up Sveltia CMS Additions](https://sveltiacms.app/docs/additions/setup) and [Preparing Gitea or Forgejo](https://sveltiacms.app/docs/additions/setup#preparing-gitea-or-forgejo) for details.
+It’s set up with `auth_type: additions`, the service’s URL as `base_url`, and `api_root` pointing at your instance. Use the `forgejo` backend name for Forgejo, including Codeberg, so the tokens are limited to the repository, which takes Forgejo 15 or later. See [Setting Up Sveltia CMS Additions](https://sveltiacms.app/docs/additions/setup) and [Preparing Gitea or Forgejo](https://sveltiacms.app/docs/additions/setup/git-hosts#gitea-or-forgejo) for details.
 
 #### PKCE Authorization
 
@@ -1170,7 +1170,7 @@ If the configured branch is [protected](https://docs.github.com/en/repositories/
 
 #### CSP
 
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to GitHub. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to GitHub. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Configuration
 
@@ -1432,7 +1432,7 @@ If the configured branch is [protected](https://docs.gitlab.com/user/project/rep
 
 #### CSP
 
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to GitLab. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to GitLab. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Configuration
 
@@ -1603,7 +1603,7 @@ Users’ OAuth tokens will be automatically renewed as needed, so there’s no n
 
 If your editors don’t have GitLab accounts, use [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), a free service you deploy to Cloudflare Workers. People sign in with a username and password it manages, and get one of two access tokens you give the service, depending on their role. It also adds entry locks, comments and shared credentials.
 
-It’s set up with `auth_type: additions` and the service’s URL as `base_url`, with `api_root` pointing at a self-managed instance. See [Setting Up Sveltia CMS Additions](https://sveltiacms.app/docs/additions/setup) and [Preparing GitLab](https://sveltiacms.app/docs/additions/setup#preparing-gitlab) for details.
+It’s set up with `auth_type: additions` and the service’s URL as `base_url`, with `api_root` pointing at a self-managed instance. See [Setting Up Sveltia CMS Additions](https://sveltiacms.app/docs/additions/setup) and [Preparing GitLab](https://sveltiacms.app/docs/additions/setup/git-hosts#gitlab) for details.
 
 #### Authorization Code Flow (Legacy)
 

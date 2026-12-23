@@ -73,13 +73,13 @@ With the [`map_key_field`](#map-key-field) option, the list is stored as an obje
 
 - If the `required` option is set to `true`, the list must contain at least one item.
 - If the `min` and/or `max` options are specified, the number of items in the list must be within the defined limits.
-- For a [simple list](#simple-list-field), if the [`pattern`](https://sveltiacms.app/docs/fields#pattern) option is provided, the list items joined with commas, e.g. `foo,bar,baz`, must match the regular expression. As with Decap CMS, the pattern is tested against the whole list, not against each item. A pattern that describes a single item therefore has to allow for the commas. To accept lowercase words only, use `^[a-z]+(,[a-z]+)*$` rather than `^[a-z]+$`.
+- For a [simple list](#simple-list-field), if the [`pattern`](https://sveltiacms.app/docs/field-options#pattern) option is provided, the list items joined with commas, e.g. `foo,bar,baz`, must match the regular expression. As with Decap CMS, the pattern is tested against the whole list, not against each item. A pattern that describes a single item therefore has to allow for the commas. To accept lowercase words only, use `^[a-z]+(,[a-z]+)*$` rather than `^[a-z]+$`.
 - Each item in the list is validated according to the subfield definitions, if applicable.
 - With the [`map_key_field`](#map-key-field) option, the key of each item is required, even in an [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) draft, must be unique within the list, and can’t be a whole number such as `1` or `2024`.
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the List field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the List field supports the following options:
 
 #### Required Options
 
@@ -180,7 +180,7 @@ Each type definition is an object with the following properties:
 - `label` (string, optional): The display label for the type. Defaults to `name`.
 - `widget` (string, optional): The field type for this type. It must be `object` if not omitted. Another field type is reported as a config validation error on the login screen.
 - `description` (string, optional): A short description of the type, displayed below its label in the Add button’s dropdown menu. Markdown is not supported.
-- `hint` (string, optional): A help message displayed above the subfields of this type, like a field’s [`hint`](https://sveltiacms.app/docs/fields#hint). Limited Markdown formatting is supported: bold, italic, strikethrough, inline code and links. A line break can be given as `\n`. The hint is not displayed while the field is read-only.
+- `hint` (string, optional): A help message displayed above the subfields of this type, like a field’s [`hint`](https://sveltiacms.app/docs/field-options#hint). Limited Markdown formatting is supported: bold, italic, strikethrough, inline code and links. A line break can be given as `\n`. The hint is not displayed while the field is read-only.
 - `summary` (string, optional): A template for the summary shown on a collapsed item of this type. Overrides the field-level [`summary`](#summary).
 - `fields` (array of field definitions, optional): The subfields for this type.
 
@@ -299,7 +299,7 @@ darwin:
   title: On the Origin of Species
 ```
 
-In the editor, the key is a regular subfield. It can be placed anywhere among the subfields, used in the [`summary`](#summary) template and given a [`hint`](https://sveltiacms.app/docs/fields#hint), or a [`pattern`](https://sveltiacms.app/docs/fields#pattern) if it’s a String field. The items are kept in the order of the object, and reordering them changes the order of the keys.
+In the editor, the key is a regular subfield. It can be placed anywhere among the subfields, used in the [`summary`](#summary) template and given a [`hint`](https://sveltiacms.app/docs/field-options#hint), or a [`pattern`](https://sveltiacms.app/docs/field-options#pattern) if it’s a String field. The items are kept in the order of the object, and reordering them changes the order of the keys.
 
 The key can also be picked from a list instead of typed:
 

@@ -85,7 +85,7 @@ There are several types of build errors that can occur when using Sveltia CMS. T
 
 Some frameworks, like [Astro](https://docs.astro.build/en/guides/content-collections/#defining-the-collection-schema), rely on strict schema validation for content files, which can lead to build errors if the content does not conform to the expected structure.
 
-By default, Sveltia CMS does not omit empty [optional fields](https://sveltiacms.app/docs/fields#required) from the content data, which can cause validation errors in frameworks that expect only defined fields. To resolve this issue, set the `omit_empty_optional_fields` global output option to `true` to automatically remove undefined fields from the serialized content data. See the [Empty and Unset Values](https://sveltiacms.app/docs/data-output/empty-values) documentation for details.
+By default, Sveltia CMS does not omit empty [optional fields](https://sveltiacms.app/docs/field-options#required) from the content data, which can cause validation errors in frameworks that expect only defined fields. To resolve this issue, set the `omit_empty_optional_fields` global output option to `true` to automatically remove undefined fields from the serialized content data. See the [Empty and Unset Values](https://sveltiacms.app/docs/data-output/empty-values) documentation for details.
 
 See [issue #241](https://github.com/sveltia/sveltia-cms/issues/241) for details.
 
@@ -126,7 +126,7 @@ Sveltia CMS employs multiple layers of security measures to protect data and ens
 - **Automatic referrer policy**: The `same-origin` policy is automatically set globally in the app. An exception is the OpenStreetMap integration for the [Map field type](https://sveltiacms.app/docs/fields/map), which requires `strict-origin` to [load tiles properly](https://wiki.openstreetmap.org/wiki/Referer).
 - **Link rel attributes**: All external links in the admin interface have `rel="noopener noreferrer"` to prevent tabnabbing and protect user privacy.
 - **Sandboxed iframes**: All iframes in the admin interface are sandboxed with appropriate restrictions to prevent malicious content from executing harmful actions.
-- **Simplified CSP**: No `unsafe-eval` or `unsafe-inline` needed in `script-src`. We provide a [CSP builder](#setting-up-content-security-policy) tool to help users generate a secure policy based on their specific configuration and deployment setup.
+- **Simplified CSP**: No `unsafe-eval` or `unsafe-inline` needed in `script-src`. We provide a [CSP builder](https://sveltiacms.app/docs/security/csp) tool to help users generate a secure policy based on their specific configuration and deployment setup.
 - **Signed commits**: GitHub commits are automatically GPG-signed and [verified](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification).
 - **Signed uploads**: [Media uploads to Uploadcare](https://sveltiacms.app/docs/media/uploadcare) are signed using secure API keys.
 
@@ -146,17 +146,25 @@ Sveltia CMS employs multiple layers of security measures to protect data and ens
 
 To protect your Sveltia CMS installation and data, follow these best practices:
 
-- Keep your Sveltia CMS installation [up to date](https://sveltiacms.app/docs/releases). If you use the CDN version, you’ll always get the latest version unless you specify an exact version number in the URL. If you self-host, regularly check for updates and apply them promptly.
+- Keep your Sveltia CMS installation [up to date](https://sveltiacms.app/docs/installation). If you use the CDN version, you’ll always get the latest version unless you specify an exact version number in the URL. If you self-host, regularly check for updates and apply them promptly.
 - Set up PKCE authentication for your Git backend if possible. Sveltia CMS supports quick PAT authentication, but it’s mainly for individual developers and not recommended for multi-user teams, especially when non-technical members are involved.
 - Set up two-factor authentication (2FA) for your Git instance.
 - Keep your Git instance up to date if you’re self-hosting it.
 - Use HTTPS for your site to ensure secure communication between the client and server. All major hosting providers use HTTPS by default. If you self-host, consider using [Let’s Encrypt](https://letsencrypt.org/) to obtain free TLS certificates. Sveltia CMS doesn’t work on HTTP sites.
-- Set up Content Security Policy (CSP) for your site. See the section below for recommended policies.
+- Set up a Content Security Policy (CSP) for your site. Use our [CSP builder](https://sveltiacms.app/docs/security/csp) to generate one for your configuration.
 - Do not disable the `sanitize_preview` option for [RichText](https://sveltiacms.app/docs/fields/richtext) and [Markdown](https://sveltiacms.app/docs/fields/markdown) fields unless you fully understand the implications. Disabling this option may expose your site to XSS attacks if untrusted users can edit content.
 
-### Setting up Content Security Policy
+Source: https://sveltiacms.app/docs/security
 
-If your site adopts Content Security Policy (CSP), use the tool below to generate a CSP header based on your specific configuration and deployment setup. You can copy the generated header and add it to your server configuration or use it in a `<meta>` tag in your HTML.
+---
+
+## Content Security Policy
+
+A [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP) (CSP) tells the browser which sources a page can load scripts, images and other resources from. If your site uses one, it has to allow the services Sveltia CMS connects to. Otherwise, the browser blocks them, and some features or the whole CMS won’t work.
+
+### Building Your Policy
+
+Select the services you use to generate a policy for your configuration:
 
 Start with the base policy below and add the origins for any features you use.
 
@@ -387,7 +395,7 @@ Required if [HEIC photos](https://sveltiacms.app/docs/media/features#heic-photos
 
 #### CI/CD Providers
 
-If you choose to [disable automatic deployments](https://sveltiacms.app/docs/deployments#disabling-automatic-deployments) and have configured a webhook URL, you may need to add the origin to the `connect-src` directive. Here are some examples:
+If you choose to [disable automatic deployments](https://sveltiacms.app/docs/deployments/manual#skipping-automatic-deployments) and have configured a webhook URL, you may need to add the origin to the `connect-src` directive. Here are some examples:
 
 ##### Cloudflare Pages
 
@@ -410,11 +418,22 @@ If you choose to [disable automatic deployments](https://sveltiacms.app/docs/dep
   https://api.vercel.com
   ```
 
+Then add the policy to your site in one of these ways:
+
+- Send it as the `Content-Security-Policy` HTTP header, which you set in your server or hosting provider’s configuration.
+- Add it to the `<head>` of your CMS page as a `<meta http-equiv="Content-Security-Policy" content="…">` tag.
+
+If your site already has a policy, add the missing sources to it instead. When a page has more than one policy, each of them has to allow a resource.
+
 **Note for Netlify/Decap CMS users**
 
 Sveltia CMS does not require the `unsafe-eval` and `unsafe-inline` keywords in the `script-src` CSP directive. Also, the `script-src` CSP directive is not required for the Cloudinary integration to work, as we implemented it without using their hosted widget script.
 
-#### Allowing All Image Sources
+### Adjusting the Policy
+
+Depending on your setup, you may need to change the generated policy.
+
+#### Images from Any Source
 
 If you have image field(s) and expect that images will be inserted as URLs, you may want to allow any source using a wildcard instead of specifying individual origins:
 
@@ -428,9 +447,13 @@ Please refer to the documentation for your specific storage provider for recomme
 
 #### Sveltia CMS Additions
 
-With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), also allow the Worker’s origin in `connect-src`, with both `https:` and `wss:`. In the builder above, select your backend and **Sveltia CMS Additions**, and enter your Worker URL. See also [Configuring the CMS](https://sveltiacms.app/docs/additions/setup#configuring-the-cms).
+With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), also allow the Worker’s origin in `connect-src`, with both `https:` and `wss:`. In the [builder](#building-your-policy), select your backend and **Sveltia CMS Additions**, and enter your Worker URL. See also [Configuring the CMS](https://sveltiacms.app/docs/additions/setup#configuring-the-cms).
 
-#### About UNPKG origin
+#### npm Package
+
+The [npm package](https://sveltiacms.app/docs/installation#npm-package) serves the [files loaded from UNPKG](#why-unpkg-is-needed), along with the fonts, from your own site. If you use it, you can remove `https://unpkg.com` and `https://cdn.jsdelivr.net` from the policy, and the HEIC conversion doesn’t need `blob:` in `worker-src`.
+
+### Why UNPKG Is Needed
 
 The [UNPKG](https://unpkg.com/) CDN is used for the following purposes in Sveltia CMS:
 
@@ -444,13 +467,9 @@ The [UNPKG](https://unpkg.com/) CDN is used for the following purposes in Svelti
 - Retrieve [Day.js](https://day.js.org/) locale data for DateTime fields with the [`localize_format`](https://sveltiacms.app/docs/fields/datetime#localize-format) option
 - Retrieve the [transliterate](https://github.com/sindresorhus/transliterate) library for the [`clean_accents`](https://sveltiacms.app/docs/collections/entries/slugs#global-slug-options) slug option
 
-The npm package doesn’t use UNPKG for any of these. See below.
+The [npm package](#npm-package) doesn’t use UNPKG for any of these.
 
-#### npm Package
-
-The [npm package](https://sveltiacms.app/docs/releases#cdn-or-npm-package) serves all the files above, along with the fonts, from your own site. If you use it, you can remove `https://unpkg.com` and `https://cdn.jsdelivr.net` from the policy, and the HEIC conversion doesn’t need `blob:` in `worker-src`.
-
-Source: https://sveltiacms.app/docs/security
+Source: https://sveltiacms.app/docs/security/csp
 
 ---
 

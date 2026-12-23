@@ -25,6 +25,27 @@ The workflow opens, labels, merges and closes a pull request for each entry, so 
 - On GitLab, a token with the `api` scope covers it.
 - On [Gitea/Forgejo](https://sveltiacms.app/docs/backends/gitea-forgejo#access-token), the CMS asks for the `read:issue` and `write:issue` scopes on top of the repository ones, because labels live under the issue scope there. A token generated before the workflow was enabled doesn’t have them, so generate a new one.
 
+### How It Works
+
+Nothing an editor does in the CMS touches the configured branch until the change is published. Each entry with unsaved work lives on its own branch with an open pull request, so making a change and releasing it are two separate steps.
+
+| Editor action | What happens in Git |
+| --- | --- |
+| Save a new entry | A branch named `cms/[COLLECTION_NAME]/[SLUG]` is created off the configured branch, the entry files are committed to it and a pull request is opened |
+| Save an existing draft | Another commit is added to the same branch. An upload the draft no longer uses, e.g. an image replaced with another one, is removed from the branch in the same commit. If it had overwritten a published file, that file is restored instead |
+| Change the status | The pull request’s label is updated. Moving the entry to Ready also [approves](https://sveltiacms.app/docs/workflows/editorial/publishing#approvals) the pull request, and moving it back withdraws the approval |
+| Delete a published entry | A pull request is opened that removes the entry files |
+| Publish | The pull request is merged and its branch is deleted |
+| Discard | The pull request is closed without merging and its branch is deleted |
+
+On GitLab the same applies, with merge requests in place of pull requests. Gitea and Forgejo call them pull requests, like GitHub.
+
+Once an entry can be published, the entry editor has a single button for saving and publishing. It reads **Save** (**Save Draft** with Preview Workflow) while there are unsaved changes, as only what’s saved is published, and **Publish** once they’re saved. The other action is listed in its dropdown menu. With [Preview Workflow](https://sveltiacms.app/docs/workflows/preview) and [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), there are two separate buttons instead.
+
+**Pull CMS Changes to Your Local Repository**
+
+Sveltia CMS commits changes to the remote repository, not to the copy on your computer. To see content published in the CMS on your local development server, run `git pull` first. Pulling before you make your own changes also helps avoid merge conflicts when you push. This doesn’t apply to the [local development workflow](https://sveltiacms.app/docs/workflows/local), where the CMS writes to your local files instead.
+
 ### Configuration
 
 Add the `publish_mode` option to the top level of the CMS configuration file:
@@ -128,8 +149,8 @@ The object form of the `publish_mode` option fine-tunes the workflow:
 | --- | --- | --- |
 | `type` | `simple` | Publish mode: `simple`, `preview` or `editorial_workflow`. A collection without it inherits the top-level publish mode. |
 | `stages` | `[draft, pending_review, pending_publish]` | [Review stages](#review-stages) an entry moves through. Editorial Workflow only. |
-| `direct_publish` | `false` | Whether an entry can be [saved and published in one go](#direct-publishing), bypassing the review. |
-| `direct_asset_changes` | `false` | Whether the Asset Library commits its [changes to files](#asset-library-changes) straight to the configured branch, bypassing the review. |
+| `direct_publish` | `false` | Whether an entry can be [saved and published in one go](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), bypassing the review. |
+| `direct_asset_changes` | `false` | Whether the Asset Library commits its [changes to files](https://sveltiacms.app/docs/workflows/editorial/assets) straight to the configured branch, bypassing the review. |
 | `change_sets` | `false` | Whether changes to several entries and files can be grouped in a [change set](https://sveltiacms.app/docs/workflows/editorial/change-sets), reviewed and published together. Top level only. |
 | `allow_incomplete_drafts` | `true` | Whether a draft can be saved with its [required fields](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) left empty. |
 
@@ -189,87 +210,9 @@ The Editorial Workflow page shows a column for each stage that any collection us
 
 A pull request may be labeled with a stage its collection doesn’t use, because the option was changed or the label was set by another CMS. It’s then shown in the nearest earlier stage, so it never skips a step. Its label is left alone until the entry is moved.
 
-#### Direct Publishing
-
-With `direct_publish: true`, the Save button in the entry editor turns into a split button. Save keeps the entry as a draft for review, as usual, while **Save and Publish** in its menu puts the change live right away. That’s handy for a quick fix, such as correcting a phone number, that doesn’t need a review or a deploy preview.
-
-With [Preview Workflow](https://sveltiacms.app/docs/workflows/preview), the two actions have buttons of their own instead: **Save Draft** and **Publish**. Publish asks you to confirm, then saves any changes and puts them live. Save and Publish stays in the menu on a small screen, and while it’s disabled because [related entries need a review](https://sveltiacms.app/docs/workflows/editorial/branches#entries-added-or-edited-from-a-relation-field).
-
-- If the entry has no pull request, the change is committed straight to the configured branch, as with the [Simple Workflow](https://sveltiacms.app/docs/workflows/simple). No branch or pull request is created. The commit triggers a deployment even when [automatic deployments are disabled](https://sveltiacms.app/docs/deployments#disabling-automatic-deployments) with the `skip_ci` option, as the change is meant to go live.
-- If the entry already has a pull request, the change is saved to it, and the pull request is then merged. A draft pull request is marked ready first, as the Git service won’t merge a draft. Anything saved to the pull request earlier is published along with it. If the merge fails, the change stays saved to the pull request and the error is shown.
-
-The Publish Entry button is also available at every stage, in the entry editor and on the Editorial Workflow page, so a draft saved earlier can be published without changing anything or moving it through the stages first.
-
-Required fields have to be filled in either way, as the entry goes live.
-
-Entries [added or edited from a Relation field](https://sveltiacms.app/docs/workflows/editorial/branches#entries-added-or-edited-from-a-relation-field) are published along with the entry, so they can only skip the review if their own collections allow it too. If one of them is in a collection under the Editorial Workflow without `direct_publish: true`:
-
-- **Save and Publish** is disabled, and its label says the related entries need a review.
-- The Publish Entry button is only available at the last stage.
-
-The option isn’t offered:
-
-- for a collection with [`publish: false`](https://sveltiacms.app/docs/workflows/editorial/publishing#restricting-publishing-and-deletion)
-- to an [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributor
-- to a user who can’t push to the configured branch or merge the pull request
-
-#### Asset Library Changes
-
-Changes made in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library#asset-upload) are reviewed too, so a file can’t be added to or removed from your site, triggering a build, by accident. That covers uploading and replacing files, deleting them, and editing their [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata). Each change is saved to a pull request of its own, on a branch named `cms/=assets/` followed by a short ID, instead of being committed to the configured branch. A further change to a file that already has a pull request is added to that pull request.
-
-Each pull request has a card on the [Editorial Workflow dashboard](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard), in the column of its status. Drag the card to another column, or use its button to move it to the next [stage](#review-stages), the way you do an entry. The stages are those of the collection whose media folder the files are in, or of the site for the global media folder.
-
-A file waiting for review is also listed in the Asset Library with an **Awaiting Review** section in its details, which says what the pull request does and lists the files it uploads, deletes and edits the metadata of. A deleted file stays in the Asset Library, and on your site, until the deletion is published. Once the files are in the last stage, or `direct_publish` is `true`, a user who can merge pull requests can **Publish** them from either place, which merges the pull request, or **Discard** them, which closes the pull request and deletes the branch. Both ask you to confirm first, and the dialog says what is about to happen.
-
-Publishing merges the whole pull request, so the other changes in it, such as the other files of the same batch, are published with it. Until then, the file can’t be renamed, moved, edited or deleted, and an uploaded file isn’t on your site.
-
-Before publishing, the confirmation dialog lists any files that aren’t ordinary media or documents, such as SVG images and HTML pages, as they may run scripts on your site or change how it’s built. Publish them only if you trust them.
-
-The CMS only merges the pull request if it still holds the files you were shown, so a commit someone pushed to the branch in the meantime has to be reviewed first. A pull request that deletes or changes anything but the files and metadata it shows, such as another file in the repository, is refused and has to be merged on the Git service.
-
-The media folder of a collection follows the publish mode of the collection, and the global media folder follows the top-level one. Set `direct_asset_changes: true` to let the Asset Library commit its changes straight to the configured branch instead, as it does with the [Simple Workflow](https://sveltiacms.app/docs/workflows/simple). The option applies to both Editorial Workflow and [Preview Workflow](https://sveltiacms.app/docs/workflows/preview).
-
-**Limitations**
-
-- Moving and renaming files, and creating, renaming and deleting folders, are still committed straight to the configured branch.
-- Replacing or deleting a file that entries use also rewrites those entries, which can’t be reviewed from the Asset Library yet. The CMS refuses the change rather than commit the entries without review, unless `direct_asset_changes` is `true`.
-- A file waiting for review can’t be picked in an entry until it’s published, and neither can a file whose deletion is waiting. A deletion is refused when it’s published if an entry has come to use the file by then.
-- A file whose deletion or metadata edit is waiting for review can’t be replaced until it’s published or discarded.
-- Files that are waiting for review in different pull requests can’t be replaced in one go. Publish or discard them first.
-
 #### Scheduled Publishing
 
 With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an entry can also be [scheduled to be published](https://sveltiacms.app/docs/additions/scheduling) at a set time, rather than right away. So can a [pending deletion](https://sveltiacms.app/docs/workflows/editorial/publishing#deleting-a-published-entry).
-
-### How It Works
-
-Nothing an editor does in the CMS touches the configured branch until the change is published. Each entry with unsaved work lives on its own branch with an open pull request, so making a change and releasing it are two separate steps.
-
-| Editor action | What happens in Git |
-| --- | --- |
-| Save a new entry | A branch named `cms/[COLLECTION_NAME]/[SLUG]` is created off the configured branch, the entry files are committed to it and a pull request is opened |
-| Save an existing draft | Another commit is added to the same branch. An upload the draft no longer uses, e.g. an image replaced with another one, is removed from the branch in the same commit. If it had overwritten a published file, that file is restored instead |
-| Change the status | The pull request’s label is updated. Moving the entry to Ready also [approves](https://sveltiacms.app/docs/workflows/editorial/publishing#approvals) the pull request, and moving it back withdraws the approval |
-| Delete a published entry | A pull request is opened that removes the entry files |
-| Publish | The pull request is merged and its branch is deleted |
-| Discard | The pull request is closed without merging and its branch is deleted |
-
-On GitLab the same applies, with merge requests in place of pull requests. Gitea and Forgejo call them pull requests, like GitHub.
-
-Once an entry can be published, the entry editor has a single button for saving and publishing. It reads **Save** (**Save Draft** with Preview Workflow) while there are unsaved changes, as only what’s saved is published, and **Publish** once they’re saved. The other action is listed in its dropdown menu. With [Preview Workflow](https://sveltiacms.app/docs/workflows/preview) and [direct publishing](#direct-publishing), there are two separate buttons instead.
-
-With the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) option, the directory comes after `cms/` in the branch name, e.g. `cms/apps/blog/posts/hello-world`, so the sites of a monorepo keep their branches apart. While a branch other than the configured one is open with the [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) option, the base branch is added before the collection name, e.g. `cms/=staging/posts/hello-world` or `cms/apps/blog/=staging/posts/hello-world`. Sveltia CMS 5.17.0 and earlier used `@` instead of `=` in these names and those of asset and [change set](https://sveltiacms.app/docs/workflows/editorial/change-sets) branches. Existing branches keep their names and still work, but update any branch filters in your CI/CD configuration.
-
-**Pull CMS Changes to Your Local Repository**
-
-Sveltia CMS commits changes to the remote repository, not to the copy on your computer. To see content published in the CMS on your local development server, run `git pull` first. Pulling before you make your own changes also helps avoid merge conflicts when you push. This doesn’t apply to the [local development workflow](https://sveltiacms.app/docs/workflows/local), where the CMS writes to your local files instead.
-
-The details are split across these pages:
-
-- [Dashboard and Entry List](https://sveltiacms.app/docs/workflows/editorial/ui) covers where unpublished entries appear in the CMS, and how both views keep up with remote changes.
-- [Branches and Pull Requests](https://sveltiacms.app/docs/workflows/editorial/branches) covers sharing a branch, entries added from a relation field, statuses, labels and squash merges.
-- [Publishing and Deleting](https://sveltiacms.app/docs/workflows/editorial/publishing) covers the checks, approvals and required fields that gate publishing, and how entries are deleted.
-- [Change Sets](https://sveltiacms.app/docs/workflows/editorial/change-sets) covers reviewing and publishing changes to several entries and files together.
 
 ### Event Hooks
 
@@ -286,13 +229,119 @@ The `preUnpublish` and `postUnpublish` hooks fire when a deletion is **published
 
 None of these fire for an entry published or deleted [on schedule](https://sveltiacms.app/docs/additions/scheduling) by Sveltia CMS Additions, as no CMS is open at that time to run them.
 
+### Learn More
+
+- [Dashboard and Entry List](https://sveltiacms.app/docs/workflows/editorial/ui) covers where unpublished entries appear in the CMS, and how both views keep up with remote changes.
+- [Branches and Pull Requests](https://sveltiacms.app/docs/workflows/editorial/branches) covers branch names, sharing a branch, entries added from a relation field, statuses, labels and squash merges.
+- [Publishing and Deleting](https://sveltiacms.app/docs/workflows/editorial/publishing) covers the checks, approvals and required fields that gate publishing, and how entries are deleted.
+- [Direct Publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing) covers saving and publishing an entry in one go, bypassing the review.
+- [Reviewing Asset Changes](https://sveltiacms.app/docs/workflows/editorial/assets) covers how changes made in the Asset Library are reviewed and published.
+- [Change Sets](https://sveltiacms.app/docs/workflows/editorial/change-sets) covers reviewing and publishing changes to several entries and files together.
+
 Source: https://sveltiacms.app/docs/workflows/editorial
+
+---
+
+## Reviewing Asset Changes
+
+With Editorial Workflow, changes made in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library#asset-upload) are reviewed too, so a file can’t be added to or removed from your site, triggering a build, by accident. The same goes for [Preview Workflow](https://sveltiacms.app/docs/workflows/preview).
+
+### Which Changes Are Reviewed
+
+The review covers:
+
+- uploading and replacing files
+- deleting files
+- editing the [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata) of files
+
+The media folder of a collection follows the publish mode of the collection, and the global media folder follows the top-level one. Some other changes are still committed directly. See [Limitations](#limitations).
+
+### How Changes Are Saved
+
+Each change is saved to a pull request of its own, on a branch named `cms/=assets/` followed by a short ID, instead of being committed to the configured branch. A further change to a file that already has a pull request is added to that pull request.
+
+Until the pull request is published or discarded, the file can’t be renamed, moved, edited or deleted, and an uploaded file isn’t on your site. A deleted file stays in the Asset Library, and on your site, until the deletion is published.
+
+### Reviewing Changes
+
+Each pull request has a card on the [Editorial Workflow dashboard](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard), in the column of its status. Drag the card to another column, or use its button to move it to the next [stage](https://sveltiacms.app/docs/workflows/editorial#review-stages), the way you do an entry. The stages are those of the collection whose media folder the files are in, or of the site for the global media folder.
+
+A file waiting for review is also listed in the Asset Library with an **Awaiting Review** section in its details, which says what the pull request does and lists the files it uploads, deletes and edits the metadata of.
+
+### Publishing or Discarding Changes
+
+Once the files are in the last stage, or [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing) is enabled, a user who can merge pull requests can **Publish** them from the dashboard or the Asset Library, which merges the pull request, or **Discard** them, which closes the pull request and deletes the branch. Both ask you to confirm first, and the dialog says what is about to happen.
+
+Publishing merges the whole pull request, so the other changes in it, such as the other files of the same batch, are published with it.
+
+#### Safety Checks
+
+Before publishing, the confirmation dialog lists any files that aren’t ordinary media or documents, such as SVG images and HTML pages, as they may run scripts on your site or change how it’s built. Publish them only if you trust them.
+
+The CMS only merges the pull request if it still holds the files you were shown, so a commit someone pushed to the branch in the meantime has to be reviewed first. A pull request that deletes or changes anything but the files and metadata it shows, such as another file in the repository, is refused and has to be merged on the Git service.
+
+### Skipping the Review
+
+Set the `direct_asset_changes` option to `true` in the object form of the [`publish_mode`](https://sveltiacms.app/docs/workflows/editorial#options) option to let the Asset Library commit its changes straight to the configured branch instead, as it does with the [Simple Workflow](https://sveltiacms.app/docs/workflows/simple):
+
+```yaml YAML
+publish_mode:
+  type: editorial_workflow
+  direct_asset_changes: true
+```
+
+```toml TOML
+[publish_mode]
+type = "editorial_workflow"
+direct_asset_changes = true
+```
+
+```json JSON
+{
+  "publish_mode": {
+    "type": "editorial_workflow",
+    "direct_asset_changes": true
+  }
+}
+```
+
+```js JavaScript
+{
+  publish_mode: {
+    type: 'editorial_workflow',
+    direct_asset_changes: true,
+  },
+}
+```
+
+### Limitations
+
+- Moving and renaming files, and creating, renaming and deleting folders, are still committed straight to the configured branch.
+- Replacing or deleting a file that entries use also rewrites those entries, which can’t be reviewed from the Asset Library yet. The CMS refuses the change rather than commit the entries without review, unless `direct_asset_changes` is `true`.
+- A file waiting for review can’t be picked in an entry until it’s published, and neither can a file whose deletion is waiting. A deletion is refused when it’s published if an entry has come to use the file by then.
+- A file whose deletion or metadata edit is waiting for review can’t be replaced until it’s published or discarded.
+- Files that are waiting for review in different pull requests can’t be replaced in one go. Publish or discard them first.
+
+Source: https://sveltiacms.app/docs/workflows/editorial/assets
 
 ---
 
 ## Branches and Pull Requests
 
 The editorial workflow keeps each entry’s unpublished work on its own branch with a pull request. This page describes how those branches and pull requests are named, shared, labeled and merged. See the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) page for how to set it up.
+
+### Branch Names
+
+An entry’s branch is named `cms/[COLLECTION_NAME]/[SLUG]`, e.g. `cms/posts/hello-world`. Two options add to the name:
+
+- With the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) option, the directory comes after `cms/` in the branch name, e.g. `cms/apps/blog/posts/hello-world`, so the sites of a monorepo keep their branches apart.
+- While a branch other than the configured one is open with the [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) option, the base branch is added before the collection name, e.g. `cms/=staging/posts/hello-world` or `cms/apps/blog/=staging/posts/hello-world`.
+
+Branches for [asset changes](https://sveltiacms.app/docs/workflows/editorial/assets) and [change sets](https://sveltiacms.app/docs/workflows/editorial/change-sets#branch-names) have names of their own.
+
+**Branches from Earlier Versions**
+
+Sveltia CMS 5.17.0 and earlier used `@` instead of `=` in branch names. Existing branches keep their names and still work, but update any branch filters in your CI/CD configuration.
 
 ### Sharing a Branch
 
@@ -368,7 +417,7 @@ Saving an entry doesn’t hand it to anyone — it stays a draft until someone m
 - **Send for Review** moves the entry to In Review straight away, ready for someone to look at.
 - **Later** leaves it as a draft. It can be sent whenever the user likes, using the status button in the entry editor or by dragging its card between columns on the Editorial Workflow page.
 
-When the In Review stage is left out with the [`stages`](https://sveltiacms.app/docs/workflows/editorial#review-stages) option, the prompt offers **Mark as Ready** instead, which moves the entry to Ready. With [direct publishing](https://sveltiacms.app/docs/workflows/editorial#direct-publishing), Save and Publish doesn’t ask anything, as there’s nothing left to do.
+When the In Review stage is left out with the [`stages`](https://sveltiacms.app/docs/workflows/editorial#review-stages) option, the prompt offers **Mark as Ready** instead, which moves the entry to Ready. With [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), Save and Publish doesn’t ask anything, as there’s nothing left to do.
 
 The prompt only appears while an entry is still a draft. Saving one that’s already In Review or Ready leaves its status alone. The prompt is also withheld while the entry still has required fields to fill in, because there’s nothing worth handing over yet.
 
@@ -540,7 +589,7 @@ While you’re in a set:
 - You see the site as it will be once the set is published. A new entry can be selected in a Relation field right away, and published with the entry that refers to it.
 - Every change goes to the set, including changes to Asset Library files and to collections using the [Simple Workflow](https://sveltiacms.app/docs/workflows/simple).
 - Entries waiting for review in other pull requests aren’t listed.
-- Commits aren’t marked to skip your site’s build, even with [automatic deployments disabled](https://sveltiacms.app/docs/deployments#disabling-automatic-deployments), so the deploy preview stays up to date.
+- Commits aren’t marked to skip your site’s build, even with [automatic deployments disabled](https://sveltiacms.app/docs/deployments/manual#skipping-automatic-deployments), so the deploy preview stays up to date.
 
 The set’s pull request is opened after the first save. Anyone with write access to the repository can then open the set from the Editorial Workflow page and add to it, so a team can work on it together.
 
@@ -557,7 +606,7 @@ The review screen takes the place of the Editorial Workflow page while a set is 
 - **Publish** the set, which merges the pull request
 - **Discard** the set, which closes the pull request and deletes the branch
 
-A set can be published once it reaches the last stage, or at any stage with [direct publishing](https://sveltiacms.app/docs/workflows/editorial#direct-publishing), which the site and every reviewed collection in the set have to allow. You need permission to merge the pull request, and no collection in the set can have [`publish: false`](https://sveltiacms.app/docs/workflows/editorial/publishing#restricting-publishing-and-deletion). Once the set is published or discarded, the CMS goes back to your usual branch.
+A set can be published once it reaches the last stage, or at any stage with [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), which the site and every reviewed collection in the set have to allow. You need permission to merge the pull request, and no collection in the set can have [`publish: false`](https://sveltiacms.app/docs/workflows/editorial/publishing#restricting-publishing-and-deletion). Once the set is published or discarded, the CMS goes back to your usual branch.
 
 The [`prePublish` and `postPublish`](https://sveltiacms.app/docs/api/events) hooks run for each entry the set adds or changes. Deleting entries through a set doesn’t run the `preUnpublish` and `postUnpublish` hooks.
 
@@ -587,7 +636,7 @@ The CMS only publishes what it has shown you:
 
 The branch is named `cms/=changes/` followed by an ID made from the set’s name, e.g. `cms/=changes/spring-launch-3f2a9c`. In a contributor’s fork, the fork’s path comes after `cms/`, e.g. `cms/[FORK_OWNER]/[FORK_NAME]/=changes/spring-launch-3f2a9c`.
 
-The [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) and [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) options add to it the same way as to [other workflow branches](https://sveltiacms.app/docs/workflows/editorial#how-it-works).
+The [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) and [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) options add to it the same way as to [other workflow branches](https://sveltiacms.app/docs/workflows/editorial/branches#branch-names).
 
 ### Limitations
 
@@ -597,6 +646,80 @@ The [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) and [`other_bra
 - A set can’t be [scheduled](https://sveltiacms.app/docs/additions/scheduling) for publishing.
 
 Source: https://sveltiacms.app/docs/workflows/editorial/change-sets
+
+---
+
+## Direct Publishing
+
+Direct publishing lets editors put a change live right away, without moving the entry through the [review stages](https://sveltiacms.app/docs/workflows/editorial#review-stages). That’s handy for a quick fix, such as correcting a phone number, that doesn’t need a review or a deploy preview.
+
+### Enabling Direct Publishing
+
+Set the `direct_publish` option to `true` in the object form of the [`publish_mode`](https://sveltiacms.app/docs/workflows/editorial#options) option, at the top level or on a collection:
+
+```yaml YAML
+publish_mode:
+  type: editorial_workflow
+  direct_publish: true
+```
+
+```toml TOML
+[publish_mode]
+type = "editorial_workflow"
+direct_publish = true
+```
+
+```json JSON
+{
+  "publish_mode": {
+    "type": "editorial_workflow",
+    "direct_publish": true
+  }
+}
+```
+
+```js JavaScript
+{
+  publish_mode: {
+    type: 'editorial_workflow',
+    direct_publish: true,
+  },
+}
+```
+
+The option works with both Editorial Workflow and [Preview Workflow](https://sveltiacms.app/docs/workflows/preview).
+
+### Publishing from the Editor
+
+With the option enabled, the Save button in the entry editor turns into a split button. Save keeps the entry as a draft for review, as usual, while **Save and Publish** in its menu puts the change live right away.
+
+With [Preview Workflow](https://sveltiacms.app/docs/workflows/preview), the two actions have buttons of their own instead: **Save Draft** and **Publish**. Publish asks you to confirm, then saves any changes and puts them live. Save and Publish stays in the menu on a small screen, and while it’s disabled because [related entries need a review](https://sveltiacms.app/docs/workflows/editorial/branches#entries-added-or-edited-from-a-relation-field).
+
+What happens in Git depends on whether the entry already has a pull request:
+
+- If the entry has no pull request, the change is committed straight to the configured branch, as with the [Simple Workflow](https://sveltiacms.app/docs/workflows/simple). No branch or pull request is created. The commit triggers a deployment even when [automatic deployments are disabled](https://sveltiacms.app/docs/deployments/manual#skipping-automatic-deployments) with the `skip_ci` option, as the change is meant to go live.
+- If the entry already has a pull request, the change is saved to it, and the pull request is then merged. A draft pull request is marked ready first, as the Git service won’t merge a draft. Anything saved to the pull request earlier is published along with it. If the merge fails, the change stays saved to the pull request and the error is shown.
+
+The Publish Entry button is also available at every stage, in the entry editor and on the Editorial Workflow page, so a draft saved earlier can be published without changing anything or moving it through the stages first.
+
+[Required fields](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) have to be filled in either way, as the entry goes live.
+
+### Related Entries
+
+Entries [added or edited from a Relation field](https://sveltiacms.app/docs/workflows/editorial/branches#entries-added-or-edited-from-a-relation-field) are published along with the entry, so they can only skip the review if their own collections allow it too. If one of them is in a collection under the Editorial Workflow without `direct_publish: true`:
+
+- **Save and Publish** is disabled, and its label says the related entries need a review.
+- The Publish Entry button is only available at the last stage.
+
+### When It Isn’t Available
+
+Direct publishing isn’t offered:
+
+- for a collection with [`publish: false`](https://sveltiacms.app/docs/workflows/editorial/publishing#restricting-publishing-and-deletion)
+- to an [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributor
+- to a user who can’t push to the configured branch or merge the pull request
+
+Source: https://sveltiacms.app/docs/workflows/editorial/direct-publishing
 
 ---
 
@@ -664,7 +787,7 @@ On GitHub, the repository has to [allow auto-merge](https://docs.github.com/en/r
 
 The configured branch can require a pull request to be approved before it’s merged: a [required review](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-pull-request-reviews-before-merging) on GitHub, an [approval rule](https://docs.gitlab.com/user/project/merge_requests/approvals/) on GitLab or a protected branch that requires approvals on Gitea and Forgejo.
 
-Marking an entry as Ready is how you approve it in the CMS. Moving it there from Draft or In Review also approves its pull request on your behalf, without a trip to the Git service. Publishing an entry straight from Draft, with [Preview Workflow](https://sveltiacms.app/docs/workflows/preview) or [direct publishing](https://sveltiacms.app/docs/workflows/editorial#direct-publishing), marks it as Ready first, so it’s approved as well.
+Marking an entry as Ready is how you approve it in the CMS. Moving it there from Draft or In Review also approves its pull request on your behalf, without a trip to the Git service. Publishing an entry straight from Draft, with [Preview Workflow](https://sveltiacms.app/docs/workflows/preview) or [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), marks it as Ready first, so it’s approved as well.
 
 The approval is given for the commit the entry was reviewed at. GitLab refuses it if the branch has moved on since, while GitHub, Gitea and Forgejo record it against that commit.
 
@@ -685,7 +808,7 @@ The CMS approves and withdraws with your own access. If the Git service doesn’
 
 ### Required Fields
 
-A draft is work in progress, so an entry in the Draft status can be saved with its [required fields](https://sveltiacms.app/docs/fields#required) left empty. Nothing is marked as an error, and the entry keeps its pull request like any other draft.
+A draft is work in progress, so an entry in the Draft status can be saved with its [required fields](https://sveltiacms.app/docs/field-validation#required-fields) left empty. Nothing is marked as an error, and the entry keeps its pull request like any other draft.
 
 Required fields are enforced as soon as the entry leaves the drafting stage. While a required field is empty, moving the entry to In Review or Ready and publishing it are all refused, in the entry editor and on the Editorial Workflow page alike. The fields that need attention are marked so that they are easy to find.
 
@@ -745,7 +868,7 @@ An entry deleted on its own, from the Content Editor or as the only entry of its
 
 Two collection options let you limit what editors can do. Both are set on the collection, not on the backend:
 
-- `publish: false` hides the publishing controls, including Save and Publish with [direct publishing](https://sveltiacms.app/docs/workflows/editorial#direct-publishing), so editors can move an entry through the review stages but someone else has to publish it.
+- `publish: false` hides the publishing controls, including Save and Publish with [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), so editors can move an entry through the review stages but someone else has to publish it.
 - `delete: false` prevents entries from being deleted. Discarding unpublished changes is still allowed, because that leaves the published version untouched.
 
 ```yaml YAML
@@ -874,7 +997,7 @@ publish_mode = "preview"
 
 Like the other publish modes, `preview` can also be set on a collection, overriding the top-level setting. See [Enabling the Workflow per Collection](https://sveltiacms.app/docs/workflows/editorial#enabling-the-workflow-per-collection).
 
-The object form of the option takes the [`direct_publish`](https://sveltiacms.app/docs/workflows/editorial#direct-publishing), [`direct_asset_changes`](https://sveltiacms.app/docs/workflows/editorial#asset-library-changes), [`allow_incomplete_drafts`](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) and [`change_sets`](https://sveltiacms.app/docs/workflows/editorial/change-sets) options too. For example, to let editors skip the preview for a quick fix:
+The object form of the option takes the [`direct_publish`](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), [`direct_asset_changes`](https://sveltiacms.app/docs/workflows/editorial/assets#skipping-the-review), [`allow_incomplete_drafts`](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) and [`change_sets`](https://sveltiacms.app/docs/workflows/editorial/change-sets) options too. For example, to let editors skip the preview for a quick fix:
 
 ```yaml YAML
 publish_mode:
@@ -917,7 +1040,7 @@ Scheduling needs a pull request, so this is the workflow to use for it if you ha
 Preview Workflow is Editorial Workflow with a single stage, Draft, so everything described under [How It Works](https://sveltiacms.app/docs/workflows/editorial#how-it-works) for Editorial Workflow applies, including the checks made before publishing. The differences are:
 
 - An entry can be published as soon as it’s saved, with the Publish button in the entry editor or on the Drafts page.
-- The Save button in the entry editor reads **Save Draft**. With [`direct_publish`](https://sveltiacms.app/docs/workflows/editorial#direct-publishing), a **Publish** button sits next to it.
+- The Save button in the entry editor reads **Save Draft**. With [`direct_publish`](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), a **Publish** button sits next to it.
 - [Unsaved drafts](https://sveltiacms.app/docs/ui/content-editor/drafts#unsaved-drafts-in-a-workflow), which are only stored in your browser, are listed at the top of the Drafts page.
 - The entry editor shows a Draft badge rather than a status menu, and the CMS doesn’t ask to send a saved entry for review.
 - The Editorial Workflow page is called **Drafts**, and lays the unpublished entries out in a single column. If another collection uses Editorial Workflow with more than one stage, the page is a board with a column for each stage again, and an Open Authoring contributor always gets the board.
@@ -934,7 +1057,7 @@ Switching between Preview Workflow and Editorial Workflow keeps every unpublishe
 
 #### Required Fields
 
-A draft can be saved with its [required fields](https://sveltiacms.app/docs/fields#required) left empty, but they have to be filled in before the entry is published. See [Required Fields](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) for details, including how to turn this off.
+A draft can be saved with its [required fields](https://sveltiacms.app/docs/field-validation#required-fields) left empty, but they have to be filled in before the entry is published. See [Required Fields](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) for details, including how to turn this off.
 
 ### Open Authoring
 

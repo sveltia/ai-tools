@@ -548,7 +548,7 @@ A list of uploaded filenames with links to access each file. For images, a thumb
 
 **CSP**
 
-If your site uses a Content Security Policy (CSP), you may need to update it to display external images properly. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+If your site uses a Content Security Policy (CSP), you may need to update it to display external images properly. See the [CSP documentation](https://sveltiacms.app/docs/security/csp#images-from-any-source) for more details.
 
 ### Data Type
 
@@ -563,12 +563,12 @@ By default, Sveltia CMS does not slugify uploaded filenames. If your site genera
 - If the `required` option is set to `true`, at least one file must be selected.
 - If the `multiple` option is enabled, the number of selected files must be between the `min` and `max` limits, if specified.
 - The selected file(s) must match the allowed file types specified in the `accept` option, if provided.
-- If the [`pattern`](https://sveltiacms.app/docs/fields#pattern) option is provided, the file path or URL must match the regular expression. A file just uploaded is tested by its name until the entry is saved. The pattern is not tested while no file is selected.
+- If the [`pattern`](https://sveltiacms.app/docs/field-options#pattern) option is provided, the file path or URL must match the regular expression. A file just uploaded is tested by its name until the entry is saved. The pattern is not tested while no file is selected.
   - If the `multiple` option is enabled, the paths or URLs joined with commas, e.g. `/uploads/a.jpg,/uploads/b.jpg`, must match instead. As with Decap CMS, the pattern is tested against all the files together, not against each one. A pattern like `\.pdf$` would therefore only check the last file. To accept PDF files only, use `^[^,]+\.pdf(,[^,]+\.pdf)*$`.
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the File field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the File field supports the following options:
 
 #### Required Options
 
@@ -930,7 +930,7 @@ A field with the [`auto_now`](#auto-now) option is not validated, as its value i
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the DateTime field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the DateTime field supports the following options:
 
 #### Required Options
 
@@ -1107,7 +1107,7 @@ The locale also applies to the `date` [string transformation](https://sveltiacms
 
 The option has no effect without a custom format, because an ISO 8601 value doesn’t depend on the locale. A locale code Day.js doesn’t [support](https://github.com/iamkun/dayjs/tree/dev/src/locale) falls back to English. Both cases are reported as a warning in the browser console, as is `true` in a collection without i18n support.
 
-The locale data is loaded from the UNPKG CDN when the CMS starts, or bundled with the [npm package](https://sveltiacms.app/docs/releases#cdn-or-npm-package). If it can’t be loaded, values are written in English.
+The locale data is loaded from the UNPKG CDN when the CMS starts, or bundled with the [npm package](https://sveltiacms.app/docs/installation#npm-package). If it can’t be loaded, values are written in English.
 
 **Limitations**
 
@@ -1872,7 +1872,7 @@ The map UI is built with the [Leaflet](https://leafletjs.com/) and [Terra Draw](
 
 **CSP**
 
-You may need to update your Content Security Policy (CSP) to allow loading map tiles and making search API requests. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+You may need to update your Content Security Policy (CSP) to allow loading map tiles and making search API requests. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 **Future Plans**
 
@@ -1914,7 +1914,7 @@ If the `required` option is set to `false` and locations are not selected, the v
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the Map field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the Map field supports the following options:
 
 #### Required Options
 

@@ -95,7 +95,7 @@ This page documents the key changes and deprecations when upgrading from earlier
 
 These options were deprecated during the 0.x period and have been removed in Sveltia CMS 5.0 (versions 1.x to 4.x were skipped for a [couple of reasons](https://sveltiacms.app/docs/faq#what-happened-to-sveltia-cms-versions-1x-through-4x)). A configuration that still uses any of them now fails to load, with an error that names the replacement, so update it as follows:
 
-- The `automatic_deployments` backend option: Use the [`skip_ci` option](https://sveltiacms.app/docs/deployments#disabling-automatic-deployments) instead. `automatic_deployments: false` is equivalent to `skip_ci: true`, and `automatic_deployments: true` is equivalent to `skip_ci: false`.
+- The `automatic_deployments` backend option: Use the [`skip_ci` option](https://sveltiacms.app/docs/deployments/manual#skipping-automatic-deployments) instead. `automatic_deployments: false` is equivalent to `skip_ci: true`, and `automatic_deployments: true` is equivalent to `skip_ci: false`.
 - The `save_all_locales` i18n option: Use the [`initial_locales` option](https://sveltiacms.app/docs/i18n/options#disabling-non-default-locale-content) instead. `save_all_locales: false` is equivalent to `initial_locales: all`, and `save_all_locales: true` is equivalent to leaving `initial_locales` out.
 - The `omit_default_locale_from_filename` i18n option: Use the [`omit_default_locale_from_file_path` option](https://sveltiacms.app/docs/i18n/options#top-level-configuration) instead, which applies to all multiple files/folders structures, not just `multiple_files`.
 - The `multiple_folders_i18n_root` i18n structure: Use the [`multiple_root_folders` structure](https://sveltiacms.app/docs/i18n/structures/entry-collections#multiple-root-folders) instead, which has the same file structure.
@@ -107,7 +107,7 @@ These options were deprecated during the 0.x period and have been removed in Sve
 
 These features and options are deprecated and will be removed in a future release:
 
-- The `logo_url` option: Use the [new `logo.src` option](https://sveltiacms.app/docs/customization#custom-logo) instead.
+- The `logo_url` option: Use the [new `logo.src` option](https://sveltiacms.app/docs/customization/branding#logo) instead.
 - The flat keys of the [`fieldsMetaData` prop](https://sveltiacms.app/docs/api/preview-templates): Use the nested path instead: `fieldsMetaData.getIn(['books', 'author'])` rather than `fieldsMetaData.get('books.0.author')`, and `fieldsMetaData.getIn(['tags', 'tag'])` rather than `fieldsMetaData.get('tags')` for the single `field` of a List field.
 
 Source: https://sveltiacms.app/docs/migration/earlier-versions
@@ -141,7 +141,7 @@ The following features will not be implemented in Sveltia CMS due to deprecation
 
 ##### Deprecated Features
 
-Other than the recently deprecated [`logo_url` option](https://sveltiacms.app/docs/customization#custom-logo), we will not support any deprecated features in Netlify/Decap CMS:
+Other than the recently deprecated [`logo_url` option](https://sveltiacms.app/docs/customization/branding#logo), we will not support any deprecated features in Netlify/Decap CMS:
 
 - **Git Gateway backend**: Git Gateway has been [deprecated](https://docs.netlify.com/manage/security/secure-access-to-sites/git-gateway/) by Netlify. Due to its performance limitations, we don’t plan to support it anyway. Instead, [Sveltia CMS Additions](https://sveltiacms.app/docs/additions) lets people without a GitHub or GitLab account sign in and save, while the CMS still talks to the Git host directly, so it stays fast.
 - The deprecated client-side implicit grant for the GitLab backend: It has already been [removed from GitLab 15.0](https://gitlab.com/gitlab-org/gitlab/-/issues/344609). Use the [client-side PKCE authorization](https://sveltiacms.app/docs/backends/gitlab#pkce-authorization) instead.
@@ -209,7 +209,7 @@ There are some differences in behavior between Sveltia CMS and Netlify/Decap CMS
 - In some cases, the [data output](https://sveltiacms.app/docs/data-output) of Sveltia CMS may differ from that of Netlify/Decap CMS. Notably, Sveltia CMS does not omit empty optional fields by default. If you have data validation in your site generator, this could cause issues. Use the `omit_empty_optional_fields` [output option](https://sveltiacms.app/docs/data-output#controlling-data-output) if needed.
 - Sveltia CMS requires a [secure context](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts), meaning it only works with HTTPS, `localhost`, `127.0.0.1` or `[::1]` URLs. If you’re running your own remote server and serving content over HTTP, the CMS will not work. We recommend obtaining a TLS certificate from [Let’s Encrypt](https://letsencrypt.org/).
 - In Sveltia CMS, the `sanitize_preview` option for the [Markdown](https://sveltiacms.app/docs/fields/markdown) field type is set to `true` by default to prevent potential XSS attacks via entry previews. Decap CMS made the same change in version 3.13.0, so this only affects sites migrating from Netlify CMS or an earlier version of Decap CMS. We recommend keeping this option enabled unless disabling it fixes a broken preview and you fully trust all users of the CMS.
-- In Sveltia CMS, the `show_in_header` option for the [custom logo](https://sveltiacms.app/docs/customization#custom-logo) defaults to `true`, so the logo appears in the header of the admin interface. In Decap CMS, it’s hidden unless the option is set to `true`. To hide it, set `show_in_header: false` explicitly.
+- In Sveltia CMS, the `show_in_header` option for the [custom logo](https://sveltiacms.app/docs/customization/branding#logo) defaults to `true`, so the logo appears in the header of the admin interface. In Decap CMS, it’s hidden unless the option is set to `true`. To hide it, set `show_in_header: false` explicitly.
 - In Sveltia CMS, the `create` option for [entry collections](https://sveltiacms.app/docs/collections/entries) defaults to `true` because, in 99.99% of cases, users want to create new entries and adding `create: true` to every collection is redundant. To disable entry creation, set `create: false` explicitly.
 - We provide only one npm package, `@sveltia/cms`, which includes all necessary code, while Netlify/Decap CMS provides [many packages](https://github.com/decaporg/decap-cms/tree/main/packages). This means `import` statement migration is not always straightforward. See the [migration steps](#migration-steps) below for details.
 
@@ -364,7 +364,7 @@ If you currently use Netlify to sign in with GitHub or GitLab and stay on Netlif
 
 #### Content Security Policy (CSP)
 
-Unlike Netlify/Decap CMS, Sveltia CMS does not require the `unsafe-eval` and `unsafe-inline` keywords in the `script-src` CSP directive. However, new CSP rules may be needed depending on your configuration, such as the media storage providers you use. See [setting up Content Security Policy](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more information.
+Unlike Netlify/Decap CMS, Sveltia CMS does not require the `unsafe-eval` and `unsafe-inline` keywords in the `script-src` CSP directive. However, new CSP rules may be needed depending on your configuration, such as the media storage providers you use. See [setting up Content Security Policy](https://sveltiacms.app/docs/security/csp) for more information.
 
 ### Other Notable Differences
 
@@ -457,7 +457,7 @@ For collaborators without a GitHub account, use [Sveltia CMS Additions](https://
 The following Pages CMS features have no direct equivalent in Sveltia CMS:
 
 - **Branch creation and per-branch configuration**: Pages CMS reads `.pages.yml` from the branch being edited and lets users create branches. Sveltia CMS can switch between existing branches with the [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) option, using a branch menu or the `branch` URL parameter, but it can’t create a branch. Each switch reloads the page, and the configuration still comes from the deployed site rather than the selected branch. The [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) can be used to review changes in separate branches before publishing them.
-- **Actions**: Pages CMS can run GitHub Actions workflows from buttons with custom inputs. When automatic deployments are disabled, Sveltia CMS can trigger a deployment with the [Publish Changes](https://sveltiacms.app/docs/deployments#manual-deployment-trigger) button. The button sends a `repository_dispatch` event to GitHub Actions, creates a GitLab CI/CD pipeline or calls a webhook. Other workflows and inputs are not supported.
+- **Actions**: Pages CMS can run GitHub Actions workflows from buttons with custom inputs. When automatic deployments are disabled, Sveltia CMS can trigger a deployment with the [Publish Changes](https://sveltiacms.app/docs/deployments/manual#triggering-a-deployment) button. The button sends a `repository_dispatch` event to GitHub Actions, creates a GitLab CI/CD pipeline or calls a webhook. Other workflows and inputs are not supported.
   - As a workaround, a [custom page](https://sveltiacms.app/docs/api/custom-pages) can provide your own form and start a workflow through the GitHub API. It appears as a separate page rather than as buttons on entry, collection or media pages. The CMS doesn’t give the page the user’s access token, so the page has to handle authentication itself.
   - [Event hooks](https://sveltiacms.app/docs/api/events) such as `postSave` and `postPublish` can start a workflow automatically, but not on demand.
 - **Commit identity**: Pages CMS can commit as the GitHub App. Sveltia CMS always commits as the signed-in user.
@@ -625,16 +625,16 @@ The `view` options are converted as follows. See [Entry Listings](https://svelti
 
 #### Fields
 
-The common field options are converted as follows. See [Fields](https://sveltiacms.app/docs/fields#common-options) for details.
+The common field options are converted as follows. See [Field Options](https://sveltiacms.app/docs/field-options) for details.
 
 | Pages CMS | Sveltia CMS |
 | --- | --- |
 | `name`, `label` | `name`, `label` |
-| `type` | [`widget`](https://sveltiacms.app/docs/fields#widget) |
-| `description` | [`hint`](https://sveltiacms.app/docs/fields#hint) |
-| `required` (default: `false`) | [`required`](https://sveltiacms.app/docs/fields#required) (default: `true`) |
-| `readonly` | [`readonly`](https://sveltiacms.app/docs/fields#readonly) |
-| `pattern: '^[a-z]+$'` | `pattern: ['^[a-z]+$', 'Error message']`. See [`pattern`](https://sveltiacms.app/docs/fields#pattern) |
+| `type` | [`widget`](https://sveltiacms.app/docs/field-options#widget) |
+| `description` | [`hint`](https://sveltiacms.app/docs/field-options#hint) |
+| `required` (default: `false`) | [`required`](https://sveltiacms.app/docs/field-options#required) (default: `true`) |
+| `readonly` | [`readonly`](https://sveltiacms.app/docs/field-options#readonly) |
+| `pattern: '^[a-z]+$'` | `pattern: ['^[a-z]+$', 'Error message']`. See [`pattern`](https://sveltiacms.app/docs/field-options#pattern) |
 | `pattern: { regex, message }` | `pattern: [regex, message]` |
 | `hidden: true` | `widget: hidden` with a `default` value. See [Hidden](https://sveltiacms.app/docs/fields/hidden) |
 | `default` | `default` |

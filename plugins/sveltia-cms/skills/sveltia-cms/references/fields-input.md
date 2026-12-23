@@ -36,7 +36,7 @@ If the string is a regular URL, it will be displayed as a clickable link that op
 
 **CSP**
 
-You may need to update your Content Security Policy (CSP) to allow embedding YouTube videos. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+You may need to update your Content Security Policy (CSP) to allow embedding YouTube videos. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Data Type
 
@@ -51,7 +51,7 @@ A string. If the `required` option is set to `false` and the field is left empty
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the String field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the String field supports the following options:
 
 #### Optional Options
 
@@ -448,7 +448,7 @@ A string with possible line breaks (`\n` characters) representing the entered te
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the Text field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the Text field supports the following options:
 
 #### Required Options
 
@@ -646,13 +646,13 @@ If `value_type` is other than `int` or `float`, the value will be stored as a st
 - The number value must be within the range defined by the `min` and `max` options, if specified.
 - The number value must conform to the type defined by the `value_type` option.
 - The input must be a number the field can store. Text that isn’t a number, such as `abc`, an infinite number and, with `value_type: int`, an integer beyond the range JavaScript can represent exactly (2<sup>53</sup>) are reported as invalid rather than being saved as an empty value.
-- If the [`unique`](https://sveltiacms.app/docs/fields#unique) option is set to `true`, the number must not be used in the same field of any other entry in the collection.
+- If the [`unique`](https://sveltiacms.app/docs/field-options#unique) option is set to `true`, the number must not be used in the same field of any other entry in the collection.
 
 A field with the [`auto_increment`](#auto-increment) option is not validated, as its value is assigned automatically.
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the Number field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the Number field supports the following options:
 
 #### Required Options
 
@@ -1020,7 +1020,7 @@ No special validation is performed for Boolean fields as the value will always b
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the Boolean field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the Boolean field supports the following options:
 
 #### Required Options
 
@@ -1145,12 +1145,12 @@ If the `required` option is set to `false` and no option is selected, the value 
 
 - If the `required` option is set to `true`, at least one option must be selected. An option with the value `null` or an empty string counts as a selection.
 - If the `multiple` option is enabled, the number of selected options must be between the `min` and `max` limits, if specified.
-- If the [`pattern`](https://sveltiacms.app/docs/fields#pattern) option is provided, the selected option value must match the regular expression. Numbers are tested as strings, and the pattern is not tested while nothing is selected.
+- If the [`pattern`](https://sveltiacms.app/docs/field-options#pattern) option is provided, the selected option value must match the regular expression. Numbers are tested as strings, and the pattern is not tested while nothing is selected.
   - For multi select, the selected values joined with commas, e.g. `foo,bar,baz`, must match instead. As with Decap CMS, the pattern is tested against the whole selection, not against each value. To accept lowercase values only, use `^[a-z]+(,[a-z]+)*$` rather than `^[a-z]+$`.
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the Select field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the Select field supports the following options:
 
 #### Required Options
 
@@ -1667,7 +1667,7 @@ If the `required` option is set to `false` and the field is left empty, the valu
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the Color field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the Color field supports the following options:
 
 #### Required Options
 
@@ -1839,7 +1839,7 @@ No specific data validation is applied to the Hidden field, as its value is not 
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/fields#common-options), the Hidden field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the Hidden field supports the following options:
 
 #### Required Options
 

@@ -429,7 +429,7 @@ Photos taken on an iPhone or a recent Android phone are often saved in HEIC (HEI
 - A HEIC photo saved with a `.jpg` extension is detected by its content and converted as well. This happens when a photo is renamed rather than converted. Without HEIC conversion, such a file is rejected as unusable, because browsers other than Safari can’t display it.
 - A HEIC photo that can’t be decoded is rejected rather than uploaded as is.
 - Use the `heic` key to give HEIC photos their own options, such as a smaller maximum dimension, since they’re typically full-resolution camera shots.
-- If your site adopts a [Content Security Policy](https://sveltiacms.app/docs/security#setting-up-content-security-policy), add `blob:` to the `worker-src` directive so that the decoder can run in a Web Worker. The decoder falls back to the main thread otherwise, which freezes the interface during decoding.
+- If your site adopts a [Content Security Policy](https://sveltiacms.app/docs/security/csp), add `blob:` to the `worker-src` directive so that the decoder can run in a Web Worker. The decoder falls back to the main thread otherwise, which freezes the interface during decoding.
 
 Without HEIC conversion, Image fields don’t offer HEIC photos in the file picker, while `.heic` files uploaded to the Asset Library are stored as they are.
 
@@ -685,7 +685,7 @@ For example, `camera=()` blocks the camera even if the user allows the CMS to us
 
 #### CSP
 
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to the AI providers. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to the AI providers. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Configuration
 

@@ -198,7 +198,7 @@ Source: https://sveltiacms.app/docs/media/cloud
 
 #### CSP
 
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to Cloudinary. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to Cloudinary. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Configuration
 
@@ -551,7 +551,7 @@ The widget is loaded from ImageKit’s domain, and it keeps the user signed in w
 
 #### CSP
 
-If your site uses a Content Security Policy (CSP), you may need to update it to allow the widget and the images on ImageKit. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+If your site uses a Content Security Policy (CSP), you may need to update it to allow the widget and the images on ImageKit. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Configuration
 
@@ -799,7 +799,7 @@ Also, in the `config` object, only the `publicKey`, `multiple` and `cdnBase` opt
 
 #### CSP
 
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to Uploadcare. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to Uploadcare. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Configuration
 
@@ -1217,7 +1217,7 @@ The asset host must be in `connect-src` because the Download and Copy buttons an
 
 Replace `mystorageaccount` with your actual storage account name.
 
-See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Accessing the Storage
 
@@ -1282,7 +1282,7 @@ Except for Lorem Picsum, which does not require an API key, you must obtain an A
 
 #### CSP
 
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to stock photo providers. See the [CSP documentation](https://sveltiacms.app/docs/security#setting-up-content-security-policy) for more details.
+If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to stock photo providers. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Configuration
 
