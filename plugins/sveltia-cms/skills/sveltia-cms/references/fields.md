@@ -2030,7 +2030,7 @@ Add a field for the choice instead, and let both fields depend on it:
 
 ### Limitations
 
-- Fields with a condition can’t be changed with [bulk editing](https://sveltiacms.app/docs/collections/entries/operations#bulk-editing-entries).
+- Fields with a condition can’t be changed with [bulk editing](https://sveltiacms.app/docs/collections/entries/reordering#bulk-editing-entries).
 - The key subfield of a list with the [`map_key_field`](https://sveltiacms.app/docs/fields/list#map-key-field) option can’t have a condition, because each item needs a key.
 - The option is ignored on the fields of a [rich text](https://sveltiacms.app/docs/fields/richtext) editor component.
 - [Field groups](https://sveltiacms.app/docs/field-groups) can’t have a condition. Add one to each field in the group instead.

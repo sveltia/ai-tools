@@ -24,7 +24,7 @@ For multi-select options with many entries, a tag input UI will be used instead 
 The options are listed in the order defined by the [`sort_by`](#sort-by) option, if any. Otherwise, they are listed in the following order:
 
 - List items in a file, with the [`file`](#file) option: the order of the items in the list.
-- Entries in an entry collection with the [`reorder`](https://sveltiacms.app/docs/collections/entries/operations#reordering-entries) option: the manual order of the entries. Entries without an order value, such as the ones just created with the [**Add**](#creating-related-entries) button, come last.
+- Entries in an entry collection with the [`reorder`](https://sveltiacms.app/docs/collections/entries/reordering#reordering-entries) option: the manual order of the entries. Entries without an order value, such as the ones just created with the [**Add**](#creating-related-entries) button, come last.
 - Entries in a [single-file collection](https://sveltiacms.app/docs/collections/entries/single-file): the order of the entries in the array.
 - Entries in any other entry collection: alphabetical order of the labels.
 
@@ -424,7 +424,7 @@ Defines the order of the related entries in the Relation field UI. The object ha
 
 | Property | Default | Description |
 | --- | --- | --- |
-| `field` | Required | The field name in the **related** collection to sort by. Nested fields can be specified with dot notation, like `meta.date`. The field type is respected: [DateTime](https://sveltiacms.app/docs/fields/datetime) fields are sorted by date, [Number](https://sveltiacms.app/docs/fields/number) fields numerically and others alphabetically. You can also use `slug` (entry slug), `commit_author`, `commit_date` or `_manual` (the manual order of a collection with the [`reorder`](https://sveltiacms.app/docs/collections/entries/operations#reordering-entries) option). |
+| `field` | Required | The field name in the **related** collection to sort by. Nested fields can be specified with dot notation, like `meta.date`. The field type is respected: [DateTime](https://sveltiacms.app/docs/fields/datetime) fields are sorted by date, [Number](https://sveltiacms.app/docs/fields/number) fields numerically and others alphabetically. You can also use `slug` (entry slug), `commit_author`, `commit_date` or `_manual` (the manual order of a collection with the [`reorder`](https://sveltiacms.app/docs/collections/entries/reordering#reordering-entries) option). |
 | `direction` | `ascending` | `ascending` or `descending`. |
 
 Entries without a value come last in either direction. Entries with the same value are sorted by their labels. With [i18n](https://sveltiacms.app/docs/i18n) enabled, the values are read from the current locale, falling back to the default locale.

@@ -6,7 +6,9 @@ Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 ## Entry Operations
 
-Sveltia CMS provides options to control entry creation, deletion and duplication, limit the number of entries, make content read-only, hide collections from the interface and let editors reorder entries manually.
+Sveltia CMS provides options to control entry creation, deletion and duplication, limit the number of entries, make content read-only and hide collections from the interface.
+
+To let editors arrange entries manually or change many of them at once, see [Reordering and Bulk Editing](https://sveltiacms.app/docs/collections/entries/reordering).
 
 ### Disabling Creation and Deletion
 
@@ -380,6 +382,17 @@ widget = "richtext"
 ```
 
 When the `hide` option is set to `true`, the collection will not appear in the Sveltia CMS interface, and editors will not be able to access or modify its entries. Its entries are also left out of the global search results and of the list of entries using an asset in the [Asset Library](https://sveltiacms.app/docs/ui/asset-library).
+
+Source: https://sveltiacms.app/docs/collections/entries/operations
+
+---
+
+## Reordering and Bulk Editing
+
+Sveltia CMS can let editors change many entries at once from the entry list, without opening each one. Both features are turned off by default and enabled per entry collection:
+
+- [Reordering](#reordering-entries), with the `reorder` option, lets editors arrange entries manually.
+- [Bulk editing](#bulk-editing-entries), with the `bulk_edit` option, lets editors change field values in a spreadsheet-like table.
 
 ### Reordering Entries
 
@@ -817,7 +830,7 @@ Other fields, such as Text, Rich Text, List and Object fields, can only be edite
 - Only the entries with changed values are saved. A DateTime field with the `auto_now` option is updated in each of them, as it would be in the content editor.
 - With [i18n](https://sveltiacms.app/docs/i18n) enabled, the table shows the values in the default locale. A field with `i18n: duplicate` gets the new value in every locale. A translatable field only changes in the default locale; the other locales can be updated in the content editor.
 - The changes are applied to the entries as they are in the repository when you click **Save**, so a change someone else has made to another field of the same entry in the meantime is kept.
-- The collection’s [index file](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file) and [read-only](#making-content-read-only) entries are not listed.
+- The collection’s [index file](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file) and [read-only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only) entries are not listed.
 
 Like [reordering](#reordering-entries), bulk editing writes the changes to the configured branch directly, even if [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) is enabled. This is because it doesn’t go through the review of each entry. An entry with unpublished changes is edited in its published version, so publishing those changes later may revert the bulk edit.
 
@@ -826,7 +839,7 @@ The **Edit** button is not available:
 - to [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributors, or to users who can’t push to the branch, for the same reason
 - on small screens, where a table doesn’t fit
 
-Source: https://sveltiacms.app/docs/collections/entries/operations
+Source: https://sveltiacms.app/docs/collections/entries/reordering
 
 ---
 

@@ -486,7 +486,7 @@ The file doesn’t have to exist yet: it’s created when the first entry is sav
 - Each object in the array is an entry. The entries are listed in the order of the array.
 - A new entry is added to the end of the array.
 - Deleting an entry removes its object from the array.
-- The entries can always be [reordered](https://sveltiacms.app/docs/collections/entries/operations#reordering-entries) with the drag-and-drop UI, without the `reorder` option. The objects are moved within the array, and no `order` field is written.
+- The entries can always be [reordered](https://sveltiacms.app/docs/collections/entries/reordering#reordering-entries) with the drag-and-drop UI, without the `reorder` option. The objects are moved within the array, and no `order` field is written.
 - Saving an entry rewrites the whole file, but only the object of that entry changes. Items that aren’t objects, and properties that aren’t defined as fields, are kept as they are.
 
 Other entry collection options, such as `create`, `delete`, `duplicate`, `limit`, `filter`, `summary`, `sortable_fields`, `view_filters`, `view_groups`, `bulk_edit` and `media_folder`, work as usual. A relative `media_folder` is relative to the folder of the file. Images are not deleted along with an entry, because all the entries share that folder and can use any image in it.
@@ -898,7 +898,7 @@ Frameworks that define routes in code, such as Astro, Next.js and SvelteKit, hav
 
 - The path is filled in each time an entry is saved, for both new and existing entries, because it can depend on the slug and on any field.
 - An existing entry gets the property the next time it’s saved. The CMS doesn’t update entries in bulk when you enable the option.
-- [Bulk editing](https://sveltiacms.app/docs/collections/entries/operations#bulk-editing-entries), [relation updates](https://sveltiacms.app/docs/fields/relation#cascading-updates) and moving a folder of [nested entries](https://sveltiacms.app/docs/collections/entries/nested) also update the entries they rewrite. Renaming an asset and reordering entries don’t, so an entry whose path depends on an asset or its order is updated the next time it’s saved.
+- [Bulk editing](https://sveltiacms.app/docs/collections/entries/reordering#bulk-editing-entries), [relation updates](https://sveltiacms.app/docs/fields/relation#cascading-updates) and moving a folder of [nested entries](https://sveltiacms.app/docs/collections/entries/nested) also update the entries they rewrite. Renaming an asset and reordering entries don’t, so an entry whose path depends on an asset or its order is updated the next time it’s saved.
 - The path always starts with a slash, whether or not `preview_path` does. The rest is kept as written, so a trailing slash has to come from `preview_path`.
 - If the path can’t be filled in, such as when an entry’s date is empty, the property is removed so an outdated path can’t remain.
 

@@ -104,7 +104,8 @@ The remaining entry collection options are documented on the following pages:
 - [Single-File Collections](https://sveltiacms.app/docs/collections/entries/single-file): Store all the entries in one JSON file, as an array of objects.
 - [Preview Paths](https://sveltiacms.app/docs/collections/entries/previews): Point the CMS at an entry’s URL on your site, so it can link to the live site and deploy previews.
 - [Permalinks and Redirects](https://sveltiacms.app/docs/collections/entries/permalinks): Store each entry’s path in its front matter, and record redirects when slugs change.
-- [Entry Operations](https://sveltiacms.app/docs/collections/entries/operations): Disable creation, deletion or duplication, limit the entry count, hide the collection and enable manual reordering.
+- [Entry Operations](https://sveltiacms.app/docs/collections/entries/operations): Disable creation, deletion or duplication, limit the entry count, make content read-only and hide the collection.
+- [Reordering and Bulk Editing](https://sveltiacms.app/docs/collections/entries/reordering): Let editors arrange entries manually and change many entries at once in a table.
 - [Entry Templates](https://sveltiacms.app/docs/collections/entries/templates): Pre-fill new entries with templates stored in your repository.
 - [Entry Listings](https://sveltiacms.app/docs/collections/entries/listings): Customize entry summaries and thumbnails, manage Hugo’s index file, and include or exclude entries.
 - [Entry Views](https://sveltiacms.app/docs/collections/entries/views): Define sorting, grouping and filtering options for the listing view.

@@ -626,7 +626,7 @@ When both the [`min`](#min) and [`max`](#max) options are set, a slider is also 
 - Stepping is disabled with `step: -1`.
 - The [`value_type`](#value-type) takes integers, and `min`, `max` or `step` has a fraction.
 - The [`auto_increment`](#auto-increment) option is enabled.
-- The field is in the [bulk editor](https://sveltiacms.app/docs/collections/entries/operations#bulk-editing-entries), or is shown within a line of text in a rich text editor component.
+- The field is in the [bulk editor](https://sveltiacms.app/docs/collections/entries/reordering#bulk-editing-entries), or is shown within a line of text in a rich text editor component.
 
 A field with the [`auto_increment`](#auto-increment) option is read-only, as its value is assigned automatically. The field is hidden while a new entry is being created.
 

@@ -198,7 +198,7 @@ The values come back as unsaved changes. Check them in the preview, then save th
 
 - If the entry has unsaved changes, you’re asked to confirm first, since restoring replaces them.
 - The current revision can’t be restored, as there’s nothing to bring back. Nor can any revision of an entry you can’t edit, e.g. a read-only entry.
-- Only the content is restored. The entry’s slug, file path and [manual sort order](https://sveltiacms.app/docs/collections/entries/operations#reordering-entries) stay as they are now.
+- Only the content is restored. The entry’s slug, file path and [manual sort order](https://sveltiacms.app/docs/collections/entries/reordering#reordering-entries) stay as they are now.
 - With i18n enabled, a locale the revision has is turned on again if it’s been turned off since. A locale added since keeps its content, except for fields that hold the same value in every locale, which take the restored value.
 - In a [single-file collection](https://sveltiacms.app/docs/collections/entries/single-file), an entry is found in an older revision by its `identifier_field` value. If that has changed since, or other entries have the same one, the revision can’t be restored.
 

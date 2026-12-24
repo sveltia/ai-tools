@@ -290,7 +290,7 @@ An image or file attached to an entry is committed to the same branch as the ent
 
 The [Asset Library](https://sveltiacms.app/docs/ui/asset-library) itself is read-only for a contributor. Uploading, deleting, renaming and replacing files there would commit straight to your configured branch without review, so those controls are disabled. That includes the ones outside the Asset Library, such as the Quick Add menu and the asset panel beside the entry list.
 
-[Reordering entries](https://sveltiacms.app/docs/collections/entries/operations#reordering-entries) is disabled for the same reason. The Asset Library and reordering are both available while a [change set](#change-sets) is open.
+[Reordering entries](https://sveltiacms.app/docs/collections/entries/reordering#reordering-entries) is disabled for the same reason. The Asset Library and reordering are both available while a [change set](#change-sets) is open.
 
 ### Change Sets
 

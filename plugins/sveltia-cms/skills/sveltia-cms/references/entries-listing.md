@@ -790,9 +790,9 @@ The entry list can be shown in three views: a table, a list and a grid of thumbn
 
 The table view is the default, until a user picks another view with the buttons in the toolbar. A collection opened before the table view was introduced keeps the view it was shown in then, usually the list view, until the user picks the table.
 
-The table view is shown on a large screen, where the columns fit. On a smaller screen, the list view is shown instead. In [reorder mode](https://sveltiacms.app/docs/collections/entries/operations#reordering-entries), the entries are always shown in a list.
+The table view is shown on a large screen, where the columns fit. On a smaller screen, the list view is shown instead. In [reorder mode](https://sveltiacms.app/docs/collections/entries/reordering#reordering-entries), the entries are always shown in a list.
 
-The table is read-only: click a row to open the entry, as in the list view. To change the values of many entries at once, use [bulk editing](https://sveltiacms.app/docs/collections/entries/operations#bulk-editing-entries).
+The table is read-only: click a row to open the entry, as in the list view. To change the values of many entries at once, use [bulk editing](https://sveltiacms.app/docs/collections/entries/reordering#bulk-editing-entries).
 
 #### Choosing Columns
 
@@ -946,7 +946,7 @@ By default, Sveltia CMS supports sorting by `title`, `name`, `date`, `author` an
 
 When the [`summary` option](https://sveltiacms.app/docs/collections/entries/listings#summaries) is defined for a collection, Sveltia CMS also enables sorting by entry summaries. This allows you to sort entries based on the customized summary content, which can include multiple fields and string transformations.
 
-When the [`reorder` option](https://sveltiacms.app/docs/collections/entries/operations#reordering-entries) is enabled for a collection, Sveltia CMS enables manual sorting of entries in the listing view. This allows users to drag and drop entries to reorder them as needed.
+When the [`reorder` option](https://sveltiacms.app/docs/collections/entries/reordering#reordering-entries) is enabled for a collection, Sveltia CMS enables manual sorting of entries in the listing view. This allows users to drag and drop entries to reorder them as needed.
 
 You can customize the sortable fields using the `sortable_fields` option. It accepts an array of field names that you want to enable for sorting in the entry listing view. It also accepts the following special keys, which read entry metadata instead of a field:
 
@@ -1259,7 +1259,7 @@ sortable_fields:
     direction: descending
 ```
 
-A named view group can also be used with the [`reorder` option](https://sveltiacms.app/docs/collections/entries/operations#reordering-within-groups) to let editors reorder entries within their own group.
+A named view group can also be used with the [`reorder` option](https://sveltiacms.app/docs/collections/entries/reordering#reordering-within-groups) to let editors reorder entries within their own group.
 
 #### Grouping by a Comparison
 
