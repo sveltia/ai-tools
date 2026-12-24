@@ -102,7 +102,8 @@ The remaining entry collection options are documented on the following pages:
 - [File Paths](https://sveltiacms.app/docs/collections/entries/file-paths): Organize entries into subfolders and page bundles, and see how file paths are constructed.
 - [Nested Entries](https://sveltiacms.app/docs/collections/entries/nested): Manage hierarchical content in a folder tree that editors can browse and organize.
 - [Single-File Collections](https://sveltiacms.app/docs/collections/entries/single-file): Store all the entries in one JSON file, as an array of objects.
-- [Preview Paths, Permalinks and Redirects](https://sveltiacms.app/docs/collections/entries/previews): Point the CMS at an entry’s URL on your site for previews, store each entry’s path in its front matter, and record redirects when slugs change.
+- [Preview Paths](https://sveltiacms.app/docs/collections/entries/previews): Point the CMS at an entry’s URL on your site, so it can link to the live site and deploy previews.
+- [Permalinks and Redirects](https://sveltiacms.app/docs/collections/entries/permalinks): Store each entry’s path in its front matter, and record redirects when slugs change.
 - [Entry Operations](https://sveltiacms.app/docs/collections/entries/operations): Disable creation, deletion or duplication, limit the entry count, hide the collection and enable manual reordering.
 - [Entry Templates](https://sveltiacms.app/docs/collections/entries/templates): Pre-fill new entries with templates stored in your repository.
 - [Entry Listings](https://sveltiacms.app/docs/collections/entries/listings): Customize entry summaries and thumbnails, manage Hugo’s index file, and include or exclude entries.
@@ -938,7 +939,7 @@ editable = ["create"]
 
 **Locking entry URLs**
 
-Renaming an entry changes its URL on your live site, unless your framework [redirects the old URL](https://sveltiacms.app/docs/collections/entries/previews#redirects). If your editors shouldn’t change the slug once an entry has been published, set `editable` to `[create]`, or to `false` to have the slug always generated from the template.
+Renaming an entry changes its URL on your live site, unless your framework [redirects the old URL](https://sveltiacms.app/docs/collections/entries/permalinks#redirects). If your editors shouldn’t change the slug once an entry has been published, set `editable` to `[create]`, or to `false` to have the slug always generated from the template.
 
 #### Having Users Type the Slug
 

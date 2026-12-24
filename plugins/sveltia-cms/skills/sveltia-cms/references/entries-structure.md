@@ -1,6 +1,6 @@
 # Entry Collections: Nested, Single-File and Preview Paths
 
-Nested entries, single-file collections and preview paths. For collection options, file formats and slugs, see `entries.md`. For listing and view options, see `entries-listing.md`. For operation options, see `entries-operations.md`.
+Nested entries, single-file collections, preview paths, permalinks and redirects. For collection options, file formats and slugs, see `entries.md`. For listing and view options, see `entries-listing.md`. For operation options, see `entries-operations.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -555,11 +555,11 @@ Source: https://sveltiacms.app/docs/collections/entries/single-file
 
 ---
 
-## Preview Paths, Permalinks and Redirects
+## Preview Paths
 
-The `preview_path` option tells Sveltia CMS where an entry lives on your site. The CMS uses the path to link to the entry’s page, and [several other features](#features-using-preview-paths) rely on it too, including permalinks stored in the entry itself and automatic redirects when an entry’s slug changes.
+The `preview_path` option tells Sveltia CMS where an entry lives on your site. The CMS uses the path to link to the entry’s page, and [several other features](#features-using-preview-paths) rely on it too, including [permalinks and redirects](https://sveltiacms.app/docs/collections/entries/permalinks).
 
-### Preview Paths
+### Defining Preview Paths
 
 Set the `preview_path` option on a collection to define the URL path of its entries. It’s a string with [template tags](#template-tags), which are replaced with each entry’s own values.
 
@@ -642,7 +642,7 @@ The path is appended to your site’s own address, or to the address of a build 
 
 In a [file collection](https://sveltiacms.app/docs/collections/files#preview-path), set the `preview_path` and `preview_path_date_field` options on each file instead. The collection-level options have no effect there.
 
-#### Template Tags
+### Template Tags
 
 The following template tags are supported in the `preview_path` option:
 
@@ -664,13 +664,13 @@ You can use [string transformations](https://sveltiacms.app/docs/string-transfor
 
 Don’t use the unique identifier tags available for slugs, such as `{{uuid}}`. They generate a new random value each time the path is filled in, so the link wouldn’t match the entry’s page. If your slugs contain such an identifier, use `{{slug}}`.
 
-#### Date and Time Tags
+### Date and Time Tags
 
 The date and time tags are based on the entry’s [DateTime field](https://sveltiacms.app/docs/fields/datetime). By default, the CMS uses the first DateTime field in the collection. To use a different top-level DateTime field, specify its name with the `preview_path_date_field` option.
 
 If the collection has no such field, a `preview_path` with date and time tags is ignored. A configuration warning is shown so the missing link doesn’t go unexplained.
 
-#### Where Links Appear
+### Where Links Appear
 
 The link appears in the entry editor toolbar as **View on Live Site**, or **View Preview** when it leads to a deploy preview. It’s also offered:
 
@@ -680,7 +680,7 @@ The link appears in the entry editor toolbar as **View on Live Site**, or **View
 
 See [Where Links Appear](https://sveltiacms.app/docs/deployments/previews#where-links-appear) on the Deploy Previews page for details.
 
-#### Entries without a Link
+### Entries without a Link
 
 An entry has no preview link if its `preview_path` can’t be filled in, such as when:
 
@@ -692,7 +692,7 @@ Without the `preview_path` option, the CMS can’t tell where an entry lives, so
 - A published entry has no preview link.
 - An unpublished entry in [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) links to the root of its [deploy preview](https://sveltiacms.app/docs/deployments/previews). The deploy preview’s address changes with each pull request, so the link is the easiest way to find it.
 
-#### Hiding Preview Links
+### Hiding Preview Links
 
 Some entries have no page of their own, such as authors who only appear in the bylines of blog posts. To hide the preview links for such a collection, set its `show_preview_links` option to `false`.
 
@@ -768,23 +768,36 @@ To hide every link, set the top-level option to `false`. You can then turn the l
 
 Hiding the links doesn’t disable the `preview_path` option. The [other features](#features-using-preview-paths) that rely on it, such as redirects and link suggestions, still work.
 
-#### Features Using Preview Paths
+### Features Using Preview Paths
 
 The `preview_path` option does more than link to the live site. Once it’s set, the following features use it too:
 
 - [Deploy previews](https://sveltiacms.app/docs/deployments/previews): An unpublished entry links to its own page on the build made for it, rather than to the root of the build.
 - [Link suggestions](https://sveltiacms.app/docs/fields/richtext#link-suggestions): The rich text editor suggests the pages of your site when you add or edit a link. The [`link_path`](https://sveltiacms.app/docs/fields/richtext#customizing-the-link-path) option can replace the path suggested.
-- [Redirects](#redirects): When you change an entry’s slug, its previous path is recorded, so your framework can keep old links working.
+- [Redirects](https://sveltiacms.app/docs/collections/entries/permalinks#redirects): When you change an entry’s slug, its previous path is recorded, so your framework can keep old links working.
 - [History](https://sveltiacms.app/docs/ui/content-editor/sidebar#history-panel): The commits made before an entry was renamed are still listed, as long as the entry redirects from its earlier URL and the `preview_path` contains the `{{slug}}` tag. [Comments](https://sveltiacms.app/docs/additions/collaboration#conversation-panel) on an entry renamed outside the CMS are found the same way.
 - [SEO fields](https://sveltiacms.app/docs/fields/seo#preview): The search result preview shows the URL of the page.
 
-[Permalinks](#permalinks) use it as well, to tell your framework where to build an entry, but you need to turn them on with the `permalink_field` option.
+[Permalinks](https://sveltiacms.app/docs/collections/entries/permalinks#permalinks) use it as well, to tell your framework where to build an entry, but you need to turn them on with the `permalink_field` option.
 
 Redirects and permalinks are only available for entry collections.
 
+Source: https://sveltiacms.app/docs/collections/entries/previews
+
+---
+
+## Permalinks and Redirects
+
+Sveltia CMS can write an entry’s URL path to its front matter for your framework to use:
+
+- [Permalinks](#permalinks) store the current path, so your site is built at the path the CMS links to.
+- [Redirects](#redirects) store the previous paths, so old links keep working after an entry’s slug changes.
+
+Both need the [`preview_path` option](https://sveltiacms.app/docs/collections/entries/previews), which tells the CMS where an entry lives on your site. They’re only available for entry collections.
+
 ### Permalinks
 
-Some frameworks read an entry’s output path from a front matter property. Sveltia CMS can fill that property from the [`preview_path` option](#preview-paths), so your site is built at the same path the CMS links to. You don’t have to reproduce the framework’s slug rules in `preview_path` or add the slug to each entry by hand.
+Some frameworks read an entry’s output path from a front matter property. Sveltia CMS can fill that property from the [`preview_path` option](https://sveltiacms.app/docs/collections/entries/previews), so your site is built at the same path the CMS links to. You don’t have to reproduce the framework’s slug rules in `preview_path` or add the slug to each entry by hand.
 
 This is turned off by default. Set the `permalink_field` option on an entry collection to enable it:
 
@@ -906,14 +919,14 @@ The path is stored exactly as filled in. Eleventy renders a `permalink` value as
 
 Changing an entry’s slug usually changes its URL, which breaks existing links to it, including internal links, external links and search engine results. To prevent this, Sveltia CMS can record the entry’s previous path in its data, so your framework can redirect visitors from the old URL to the new one.
 
-This requires the [`preview_path` option](#preview-paths), because that option is what tells the CMS where an entry lives on your live site. Once it’s set, saving an entry with a modified slug adds the previous path to the entry’s `aliases` property:
+This requires the [`preview_path` option](https://sveltiacms.app/docs/collections/entries/previews), because that option is what tells the CMS where an entry lives on your live site. Once it’s set, saving an entry with a modified slug adds the previous path to the entry’s `aliases` property:
 
 - If the property doesn’t exist yet, it’s created as a list with a single item.
 - If the property already exists as a list, the previous path is appended to it, so redirects accumulate as an entry is renamed over time.
 
 Entry slugs can be changed in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel) of the Content Editor’s sidebar.
 
-With the `preview_path` configuration shown under [Preview Paths](#preview-paths), renaming a June 2025 blog post from `my-first-post` to `hello-world` results in the following front matter:
+For example, if the `preview_path` is `/blog/{{year}}/{{month}}/{{slug}}`, as in the [Preview Paths example](https://sveltiacms.app/docs/collections/entries/previews#preview-paths), renaming a June 2025 blog post from `my-first-post` to `hello-world` results in the following front matter:
 
 ```yaml
 ---
@@ -1028,4 +1041,4 @@ aliases_field = false
 
 The same applies if you define a field with the same name as the redirect property in the `fields` option. The CMS assumes that the redirects are to be managed in the Content Editor, so it won’t write to the property on its own. This is the way to go to curate the list by hand while still being able to see and edit it in the CMS.
 
-Source: https://sveltiacms.app/docs/collections/entries/previews
+Source: https://sveltiacms.app/docs/collections/entries/permalinks
