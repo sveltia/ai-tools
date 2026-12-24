@@ -492,7 +492,7 @@ Whether to allow nested rich text editor components within editor components.
 
 **Regex Matching Considerations**
 
-When nesting a component inside itself (enabled with `allow_nested_components: true`), ensure your component’s regex `pattern` can correctly handle nested instances. Simple patterns may incorrectly match the opening tag of the parent with the closing tag of the nested child.
+When nesting a component inside itself (enabled with `allow_nested_components: true`), ensure your component’s regex `pattern` can correctly handle nested instances. Simple patterns may incorrectly match the opening tag of the parent with the closing tag of the nested child. To avoid this, add the [`delimiters`](https://sveltiacms.app/docs/api/editor-components#nesting-a-component-in-itself) property to the component.
 
 ##### `linked_images`
 

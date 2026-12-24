@@ -12,8 +12,10 @@ A custom field type allows you to create reusable, complex input controls and pr
 
 Because there is little [Netlify/Decap CMS documentation](https://decapcms.org/docs/custom-widgets/#registerwidget) on this topic, Sveltia CMS may not be fully compatible with existing preview templates. Our implementation does not include undocumented component props, with these exceptions:
 
-- the [`entry` and `getAsset` props](#control-component-props) for control components
+- the [`entry`, `getAsset` and `locale` props](#control-component-props) for control components
 - the [`entry`, `getAsset` and `fieldsMetaData` props](#preview-component-props) for preview components
+
+Netlify/Decap CMS passes `locale` to control components only. Sveltia CMS also passes it to [preview](#preview-component-props) and [summary](#summary-component) components.
 
 Two sets of undocumented props are replaced:
 
@@ -84,6 +86,7 @@ The control component receives the following props:
 | `forID` | string | The HTML `id` attribute that should be used for the main input element. This enables proper label association and accessibility. |
 | `classNameWrapper` | string | A CSS class name that can be applied to your input element for consistent styling with built-in field controls. |
 | `entry` | [Immutable Map](https://immutable-js.com/docs/v5/Map/) | The data of the entry being edited. Read the content with `entry.getIn(['data', 'fieldName'])`. This lets your control display values derived from other fields in the same entry, such as dynamically generated select options. The prop is updated whenever any field in the entry is modified, so your control always sees the latest content. See the [Dependent Select](#dependent-select) example below. |
+| `locale` | string or `undefined` | The locale code of the content being edited, e.g. `en`. It’s `undefined` when the collection or file doesn’t use [i18n](https://sveltiacms.app/docs/i18n). |
 | `getAsset` | function | Returns an asset object for a given file path, or `undefined` if not found, just like the [`getAsset` prop](#preview-component-props) of a preview component. Use its `url` property to display a file stored in the value, such as an image the user picked with the [`pickFile` prop](#picking-files). See the [Image with Derived Files](#image-with-derived-files) example below. |
 | `onChange` | function | A callback function that must be called with the new value whenever the user modifies the field. This updates the entry draft in the CMS. |
 | `addFile` | function | A function that adds a file to the entry draft, so that the file is uploaded along with the entry when it’s saved. It returns a Promise that resolves to a temporary URL to be stored in the field value. See [Uploading Files](#uploading-files) below. |
@@ -199,6 +202,8 @@ See [Using Hooks](https://sveltiacms.app/docs/api#using-hooks). The method shoul
 - `false` or `{ error: { message: "text" } }` when the value is invalid.
 - A Promise that resolves to any of the above formats for async validation.
 
+To add a rule to a built-in field, or to compare fields with each other, use a [custom validator](https://sveltiacms.app/docs/api/validators) instead.
+
 The method is called with two arguments: the current field value and the field configuration as an [Immutable Map](https://immutable-js.com/docs/v5/Map/), the same as the `field` prop.
 
 It runs whenever any field in the entry is modified, not only your field. This means it can also check the value against other fields read from the `entry` prop.
@@ -294,8 +299,52 @@ The preview component receives the following props:
 | `field` | [Immutable Map](https://immutable-js.com/docs/v5/Map/) | An Immutable Map of the current field configuration. Use `field.get('name')` to access properties. |
 | `metadata` | Immutable Map | Any available metadata for the current field, looked up in `fieldsMetaData` by the names of the field and its parent fields, so it works for a field nested in an Object or List field too. For relation fields, it contains referenced entry data. Use Immutable Map methods to access nested data. |
 | `entry` | [Immutable Map](https://immutable-js.com/docs/v5/Map/) | The data of the entry being edited, with the same structure as the [`entry` prop](https://sveltiacms.app/docs/api/preview-templates#component-props) of a custom preview template. Read the content with `entry.getIn(['data', 'fieldName'])`. |
+| `locale` | string or `undefined` | The locale code of the content being previewed, e.g. `en`. It’s `undefined` when the collection or file doesn’t use [i18n](https://sveltiacms.app/docs/i18n). See [Using the Locale](#using-the-locale) below. |
 | `getAsset` | function | Returns an asset object for a given file path, or `undefined` if not found. Use its `url` property to display an image. The path can also be a temporary `blob:` URL returned from the [`addFile`](#uploading-files) or [`pickFile`](#picking-files) prop. See the [`getAsset` prop](https://sveltiacms.app/docs/api/preview-templates#component-props) of a custom preview template for the object’s properties. |
 | `fieldsMetaData` | Immutable Map | Metadata for each field in the entry, keyed by the field’s name, with the names of its parent fields first for a nested field. It’s the same as the [`fieldsMetaData` prop](https://sveltiacms.app/docs/api/preview-templates#component-props) of a custom preview template. `metadata` is the item of this map for the current field. |
+
+##### Using the Locale
+
+A component can use the `locale` prop to show content in the language being edited or previewed.
+
+For example, a field with [`i18n: duplicate`](https://sveltiacms.app/docs/i18n/options#field-level-configuration) stores the same product ID in every locale. The following preview uses the ID to fetch the product name from a remote API in the current language:
+
+```js
+const { useEffect, useState } = CMS.React;
+
+const ProductPreview = ({ value, locale }) => {
+  const [label, setLabel] = useState('');
+
+  useEffect(() => {
+    let ignore = false;
+
+    setLabel('');
+
+    if (value) {
+      const url = `https://api.example.com/products/${encodeURIComponent(value)}`;
+
+      fetch(`${url}?lang=${locale ?? 'en'}`)
+        .then((response) => (response.ok ? response.json() : undefined))
+        .then((product) => {
+          if (!ignore) {
+            setLabel(product?.name ?? '');
+          }
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      ignore = true;
+    };
+  }, [value, locale]);
+
+  return html`<span>${label || value}</span>`;
+};
+```
+
+Include `locale` in the dependency list of the effect. When the user switches languages, the component is rendered again rather than remounted, so the effect wouldn’t run again otherwise.
+
+The cleanup function makes the effect ignore a response that arrives after the value or locale has changed.
 
 #### Summary Component
 

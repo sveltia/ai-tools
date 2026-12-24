@@ -409,7 +409,7 @@ The data output conventions of Sveltia CMS may differ from those of Netlify/Deca
 You don’t need to manually update your existing content — the CMS automatically handles these differences when loading existing content. However, there are two notable differences to be aware of:
 
 - Sveltia CMS does not omit empty optional fields by default. If you have data validation in your framework, this could cause issues. Use the `omit_empty_optional_fields` [output option](https://sveltiacms.app/docs/data-output#controlling-data-output) if needed.
-- Markdown uses soft line breaks (single line breaks) instead of hard line breaks (escaped line breaks `\`). In your framework, you may need to [enable the appropriate option](https://sveltiacms.app/docs/how-tos#rendering-soft-line-breaks-as-hard-line-breaks-in-markdown) to render soft line breaks as hard line breaks.
+- A line break added in the rich text editor is saved as a soft line break (a single line break) instead of a hard line break (an escaped line break `\`). In your framework, you may need to [enable the appropriate option](https://sveltiacms.app/docs/how-tos#rendering-soft-line-breaks-as-hard-line-breaks-in-markdown) to render soft line breaks as hard line breaks.
 
 #### Preview Styles
 

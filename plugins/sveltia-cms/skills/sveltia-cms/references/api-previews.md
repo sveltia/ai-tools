@@ -12,6 +12,8 @@ A custom preview template allows you to define how content entries are displayed
 
 Because there is little [Netlify/Decap CMS documentation](https://decapcms.org/docs/customization/#registerpreviewtemplate) on this topic, Sveltia CMS may not be fully compatible with existing preview templates. Our implementation does not include any undocumented component props.
 
+The [`locale` prop](#component-props) is an addition: Netlify/Decap CMS doesn’t pass it to preview templates.
+
 ### Overview
 
 To register a custom preview template, use the `registerPreviewTemplate` method on the [`CMS` object](https://sveltiacms.app/docs/api#accessing-the-cms-object):
@@ -34,6 +36,7 @@ The component you register receives the following props during render:
 | Prop | Type | Description |
 | --- | --- | --- |
 | `entry` | [Immutable Map](https://immutable-js.com/docs/v5/Map/) | Contains the entry data. See [Entry Structure](#entry-structure) below. |
+| `locale` | string or `undefined` | The locale code of the content being previewed, e.g. `en`. It’s `undefined` when the collection or file doesn’t use [i18n](https://sveltiacms.app/docs/i18n). |
 | `widgetFor` | function | Returns a React element rendering a Svelte field preview for a given field key path. Useful for rendering individual field previews. |
 | `widgetsFor` | function | Returns widget data for a given top-level field name: an array of Immutable Maps for a List field, a single Immutable Map for an Object field or the raw value for any other field. See [`widgetsFor` Return Value](#widgetsfor-return-value) below. |
 | `getAsset` | function | Takes a file path and returns an asset object, or `undefined` if no matching asset is found. The path is typically a File or Image field value, including the temporary `blob:` URL the field holds for a file that hasn’t been saved yet. See [Asset Object](#asset-object) below. |

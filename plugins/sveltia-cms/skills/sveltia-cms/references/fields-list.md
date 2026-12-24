@@ -854,6 +854,8 @@ The following example defines a variable type List field named `sections` with t
 
 You cannot have a List field directly under the `types` option; it must be nested within a type Object field, as shown in this example.
 
+To let editors nest the same types within each other, define them in a [fieldset that includes itself](https://sveltiacms.app/docs/fieldsets#nesting-a-fieldset-in-itself).
+
 ```yaml YAML
 - name: sections
   label: Sections

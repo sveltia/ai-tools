@@ -1,6 +1,6 @@
 # JavaScript API
 
-Accessing the `CMS` object, writing React components, manual initialization, events, custom file formats, custom string transformations and custom pages. For custom field types, see `api-field-types.md`; for editor components, see `api-editor-components.md`; for preview customization, see `api-previews.md`.
+Accessing the `CMS` object, writing React components, manual initialization, events, custom validators, custom file formats, custom string transformations and custom pages. For custom field types, see `api-field-types.md`; for editor components, see `api-editor-components.md`; for preview customization, see `api-previews.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -96,6 +96,7 @@ Currently, the following methods are available on the `CMS` object:
 | [Custom File Formats](https://sveltiacms.app/docs/api/file-formats) | `registerCustomFormat` |
 | [Custom String Transformations](https://sveltiacms.app/docs/api/string-transformations) | `registerStringTransformation` |
 | [Custom Pages](https://sveltiacms.app/docs/api/custom-pages) | `registerCustomPage` |
+| [Custom Validators](https://sveltiacms.app/docs/api/validators) | `registerValidator` |
 | [Event Hooks](https://sveltiacms.app/docs/api/events) | `registerEventListener` |
 | [Rendering Markdown](https://sveltiacms.app/docs/api/rendering-markdown) | `renderRichText` |
 
@@ -589,6 +590,236 @@ The [`toJS`](<https://immutable-js.com/docs/v5/Map/#toJS()>) method from Immutab
 Real-world examples of event hooks can be found in our [showcase](https://sveltiacms.app/showcase?feature=events).
 
 Source: https://sveltiacms.app/docs/api/events
+
+---
+
+## Custom Validators
+
+Built-in [validation rules](https://sveltiacms.app/docs/field-validation) check one field at a time. With a custom validator, you can write your own rules in JavaScript and apply them to an entry:
+
+- add a rule to a built-in field without replacing its input
+- compare fields with each other, e.g. an end date with a start date
+- check the whole entry against a schema, such as a [Zod](https://zod.dev/) one
+- look something up in an external service
+
+If a rule belongs to an input control rather than to a particular collection, use the [`isValid` method](https://sveltiacms.app/docs/api/field-types#custom-validation) of a [custom field type](https://sveltiacms.app/docs/api/field-types) instead. The rule then applies wherever the field type is used.
+
+### Overview
+
+To register a validator, use the `registerValidator` method on the [`CMS` object](https://sveltiacms.app/docs/api#accessing-the-cms-object):
+
+```js
+CMS.registerValidator({ collection, file, validate });
+```
+
+You can register multiple validators. All those that match the entry run, and their error messages are shown in the order the validators were registered.
+
+#### Parameters
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `collection` | string | — | The name of the collection to validate, or `_singletons` for [singletons](https://sveltiacms.app/docs/collections/singletons). If omitted, the validator applies to all collections. |
+| `file` | string | — | The name of a file in a [file collection](https://sveltiacms.app/docs/collections/files), or of a singleton. It requires `collection`. |
+| `validate` | function | Required | A function that validates the content. See [Validate Function](#validate-function) below. |
+
+### Validate Function
+
+The `validate` function receives an object and returns the result, or a Promise that resolves to it:
+
+```js
+const validate = ({ data, locale, defaultLocale, i18n, slug, isNew, collection, file, signal }) => {
+  // Return the errors, if any
+};
+```
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `data` | object | The content of the locale being validated, as a plain object with nested objects and arrays. Fields hidden by a [condition](https://sveltiacms.app/docs/conditional-fields) are not included. |
+| `locale` | string | The locale code of the content being validated, or `_default` if [internationalization](https://sveltiacms.app/docs/i18n) isn’t enabled. |
+| `defaultLocale` | string | The code of the default locale, or `_default` if internationalization isn’t enabled. |
+| `i18n` | object | The content of the other enabled locales, as `{ [locale]: { data } }`. |
+| `slug` | string | The slug of the saved entry, or an empty string for a new one. |
+| `isNew` | boolean | Whether the entry is new. |
+| `collection` | string | The collection name, or `_singletons` for a singleton. |
+| `file` | string | The file or singleton name. It’s `undefined` for an entry collection. |
+| `signal` | [AbortSignal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) | Aborted when the result is no longer needed, because validation has been restarted. |
+
+The objects are copies, so changing them doesn’t change the entry.
+
+**Empty values**
+
+An optional field can be missing from `data`, or be empty, e.g. `undefined`, `null` or an empty string. Check that a value exists before you test it.
+
+An image or file that has just been added, but not saved yet, appears in `data` as a temporary [blob URL](https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static) rather than its final path.
+
+The values inside [rich text editor components](https://sveltiacms.app/docs/api/editor-components) are not provided separately. They’re only available as part of the text of the field, such as `data.body`.
+
+#### Return Values
+
+| Value | Result |
+| --- | --- |
+| `undefined`, `null`, `true` or `{}` | The content is valid. |
+| An object | Field errors. Each key is a [key path](#key-paths), and each value is an error message or an array of messages. Empty strings and arrays are ignored. |
+| A string | An error about the whole entry. |
+| `false` | An error about the whole entry, with a generic “invalid value” message. |
+
+An error about the whole entry isn’t attached to any field. It’s shown in the notification when a save fails, and at the top of the [Validation Panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#validation-panel). You can also return one along with field errors by using an empty string as the key:
+
+```js
+return {
+  '': 'Add either a photo or a video',
+  title: 'The title is too generic',
+};
+```
+
+#### Key Paths
+
+A key path is the name of a field. For a nested field, join the names and list item positions with dots, starting at `0`:
+
+| Key path | Field |
+| --- | --- |
+| `title` | The `title` field |
+| `address.city` | The `city` subfield of the `address` Object field |
+| `speakers.0.name` | The `name` subfield of the first item of the `speakers` List field |
+
+A few kinds of values can’t show an error of their own, so the error is shown on the field that contains them:
+
+- an item of a List field without subfields, or of a field with multiple values, e.g. `tags.0` is shown on `tags`
+- a pair of a [KeyValue](https://sveltiacms.app/docs/fields/keyvalue) field
+- the code or language of a [Code](https://sveltiacms.app/docs/fields/code) field
+
+An error for a field that the CMS [doesn’t validate](https://sveltiacms.app/docs/field-validation#when-fields-are-validated), such as one hidden by a condition or one that can’t be edited in the locale, is ignored. An error for a [Hidden](https://sveltiacms.app/docs/fields/hidden) field is shown as an error about the whole entry, prefixed with the key path, because the field isn’t displayed. The same happens if a key path doesn’t match any field, and a warning is logged to the browser console.
+
+### When Validators Run
+
+Validators run along with the [built-in rules](https://sveltiacms.app/docs/field-validation#when-fields-are-validated), so all the errors are shown at once. They run:
+
+- when an entry is saved
+- when the user clicks the Validate button in the [Validation Panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#validation-panel)
+- before an [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) entry is sent for review, marked as ready, scheduled or published
+- shortly after each edit, once the entry has been validated
+
+With Editorial Workflow, validators are skipped when an entry in the drafting stage is saved, because a draft can be [incomplete](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields). To run them on every draft save too, set the `allow_incomplete_drafts` option to `false`.
+
+**Changes made without the editor**
+
+Validators don’t run when entries are changed by [bulk editing](https://sveltiacms.app/docs/collections/entries/reordering#bulk-editing-entries), [re-saving](https://sveltiacms.app/docs/data-output/re-saving) or [automatic reference updates](https://sveltiacms.app/docs/fields/relation#cascading-updates).
+
+#### Locales
+
+With [internationalization](https://sveltiacms.app/docs/i18n) enabled, `validate` is called once for each enabled locale. The errors it returns apply to the locale given in `locale`. Use `i18n` to compare the content with other locales.
+
+### Async Validators
+
+`validate` can be an async function, and saving waits for it to finish. There’s no time limit, so add one of your own if a service may be slow to respond, for example with [`AbortSignal.any()`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/any_static) and [`AbortSignal.timeout()`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static). If the user edits the entry in the meantime, the validators run again with the new content before it’s saved.
+
+While the user is editing, a validator can be started again before the previous run has finished. The result of the previous run is then discarded. Pass `signal` to `fetch()` to cancel its requests as well.
+
+### Errors
+
+If `validate` throws an error or returns a rejected Promise, the entry is considered invalid. The error message is shown as an error about the whole entry, and the error is logged to the browser console.
+
+This means a failed network request blocks saving. If users should be able to save anyway, catch the error in your validator.
+
+### Examples
+
+#### Date Range
+
+The following example makes sure an event doesn’t end before it starts. The error is shown on the end date field:
+
+```js
+CMS.registerValidator({
+  collection: 'events',
+  validate: ({ data: { start_date: start, end_date: end } }) => {
+    if (start && end && new Date(end) < new Date(start)) {
+      return { end_date: 'The end date must not be earlier than the start date' };
+    }
+
+    return undefined;
+  },
+});
+```
+
+The values of a [DateTime](https://sveltiacms.app/docs/fields/datetime) field are strings in the format they’re saved in. If you use a custom [`format`](https://sveltiacms.app/docs/fields/datetime#format) that `new Date()` can’t read, parse the strings accordingly.
+
+#### Zod Schema
+
+A schema library can check the whole entry. With [Zod](https://zod.dev/), join the `path` of each issue to get the key path, and collect the messages, as one field can have several:
+
+```js
+import CMS from '@sveltia/cms';
+import { z } from 'zod';
+
+// Treat an empty value as missing
+const optional = (schema) =>
+  z.preprocess((value) => (value === '' || value === null ? undefined : value), schema.optional());
+
+const eventSchema = z.object({
+  code: optional(
+    z
+      .string()
+      .regex(/^[A-Z]*$/, 'Use capital letters only')
+      .length(6, 'Use 6 characters'),
+  ),
+  website: optional(z.url('Enter a valid URL')),
+  speakers: z
+    .array(z.object({ profile: optional(z.url('Enter a valid URL')) }))
+    .nullish(),
+});
+
+CMS.registerValidator({
+  collection: 'events',
+  validate: ({ data }) => {
+    const { error } = eventSchema.safeParse(data);
+    const errors = {};
+
+    error?.issues.forEach(({ path, message }) => {
+      (errors[path.join('.')] ??= []).push(message);
+    });
+
+    return errors;
+  },
+});
+```
+
+An issue with an empty `path` becomes an error about the whole entry.
+
+#### API Check
+
+The following example asks an API whether a product code is already taken. It passes `signal` to `fetch()`, and lets users save the entry if the API can’t be reached:
+
+```js
+CMS.registerValidator({
+  collection: 'products',
+  validate: async ({ data: { sku }, slug, signal }) => {
+    if (!sku) {
+      return undefined;
+    }
+
+    const params = new URLSearchParams({ sku, entry: slug });
+
+    try {
+      const response = await fetch(`https://api.example.com/skus?${params}`, { signal });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const { taken } = await response.json();
+
+      return taken ? { sku: 'This SKU is already in use' } : undefined;
+    } catch (error) {
+      console.warn('Could not check the SKU', error);
+
+      return undefined;
+    }
+  },
+});
+```
+
+To only check that a value is unique within a collection, you don’t need a validator. Use the [`unique`](https://sveltiacms.app/docs/field-validation#unique-values) field option.
+
+Source: https://sveltiacms.app/docs/api/validators
 
 ---
 

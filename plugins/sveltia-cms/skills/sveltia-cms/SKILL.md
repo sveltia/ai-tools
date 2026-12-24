@@ -157,7 +157,8 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | The content editor: sidebar panels, drafts, revisions, links with default values, saving, disabling previews | `references/admin-ui-content-editor.md` |
 | `CMS.init()`, events, custom file formats, string transformations, custom pages | `references/api.md` |
 | Custom field types (widgets) | `references/api-field-types.md` |
-| Custom RichText editor components, editor syntaxes (shortcodes, template tags), Markdown rendering | `references/api-editor-components.md` |
+| Custom RichText editor components | `references/api-editor-components.md` |
+| Editor syntaxes (shortcodes, template tags), Markdown rendering | `references/api-markdown.md` |
 | Preview templates, preview styles, UI customization, branding (title, logo, colors, fonts) | `references/api-previews.md` |
 
 For anything not covered, fetch the live documentation at <https://sveltiacms.app> — the index is at <https://sveltiacms.app/llms.txt> and the full text at <https://sveltiacms.app/llms-full.txt> (large; prefer a specific page).

@@ -4,7 +4,7 @@ The admin UI overview, themes, localization, keyboard shortcuts, offline support
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
-## User Interface Overview
+## Admin UI Overview
 
 This section provides an overview of the application user interface (UI) of Sveltia CMS. It covers the main features and components of the UI, including navigation, content editing, asset management and customization options.
 
@@ -386,7 +386,7 @@ The grid view is especially useful when entries have associated images. If no Im
 Entry collections can be sorted, filtered and grouped based on various criteria to help users find specific entries quickly:
 
 - **Sorting**: by fields such as date created, date modified, title or any custom field defined in the collection.
-- **Filtering**: narrows down entries based on specific field values.
+- **Filtering**: narrows down entries based on specific field values, with preset filters or by [choosing from the values](https://sveltiacms.app/docs/collections/entries/views#choosing-from-existing-values) the entries have, such as an author or a category.
 - **Grouping**: organizes entries into categories for easier navigation.
 
 See [Entry Views](https://sveltiacms.app/docs/collections/entries/views) for how to configure these options.
@@ -1036,7 +1036,7 @@ The **Fieldsets** tab lists your [fieldsets](https://sveltiacms.app/docs/fieldse
 
 - **Add Fieldset** asks for a name and creates an empty fieldset.
 - **Rename** changes the name of the selected fieldset and updates every include of it.
-- The trash button deletes the selected fieldset. If it’s included anywhere, its fields are copied there first, so no collection loses a field.
+- The trash button deletes the selected fieldset. If it’s included anywhere, its fields are copied there first, so no collection loses a field. A fieldset that includes itself can’t be deleted while it’s included elsewhere, so remove those includes first.
 
 ##### Including a Fieldset
 
@@ -1044,10 +1044,12 @@ Select **Add Field**, **Add Subfield** or **Add Variable Type**, then **Fieldset
 
 - is already included in the same list
 - has a field with the same name as another one in the list
-- would end up including itself
+- would end up directly in its own list of fields
 - has anything but Object fields with subfields, when you’re adding a variable type
 
 An include appears in the field tree under the name of the fieldset. To go to its fields, select the include, then **Edit Fieldset**.
+
+You can also include a fieldset [in itself](https://sveltiacms.app/docs/fieldsets#nesting-a-fieldset-in-itself), directly or through another one, within a List or Object field. The include is added with the `max_depth` option set to 3. Select it to change the depth.
 
 ##### Extracting Fields to a Fieldset
 

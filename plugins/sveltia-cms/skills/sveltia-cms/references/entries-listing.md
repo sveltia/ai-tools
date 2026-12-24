@@ -1294,6 +1294,8 @@ When the entries are grouped this way, each group stays collapsed until the user
 
 The `view_filters` option allows you to define preset filters that editors can quickly apply to the entry listing view. This is useful for quickly accessing specific subsets of entries based on common criteria.
 
+A filter usually has a `pattern`, a regular expression or an exact value that the field value has to match. It can also [compare the value](#comparing-values), or let users [choose from the existing values](#choosing-from-existing-values).
+
 ```yaml YAML
 collections:
   - name: posts
@@ -1722,6 +1724,145 @@ ne = "canceled"
   ],
 }
 ```
+
+#### Choosing from Existing Values
+
+A view filter with a `field` but no `pattern` or [comparison option](#comparing-values) lets users pick among the values the entries have for that field. You don’t have to write a filter for each author or category, and new values are offered as soon as an entry uses them.
+
+```yaml YAML
+collections:
+  - name: posts
+    label: Blog posts
+    folder: /content/posts
+    fields:
+      - { name: title, label: Title }
+      - { name: author, label: Author, widget: relation, collection: authors }
+      - { name: category, label: Category, widget: select, options: [Travel, Food] }
+      - { name: tags, label: Tags, widget: list }
+      - { name: body, label: Body, widget: richtext }
+    view_filters:
+      - field: author
+      - field: category
+      - field: tags
+        label: Topic
+```
+
+```toml TOML
+[[collections]]
+name = "posts"
+label = "Blog posts"
+folder = "/content/posts"
+view_filters = [
+  { field = "author" },
+  { field = "category" },
+  { field = "tags", label = "Topic" },
+]
+
+[[collections.fields]]
+name = "title"
+label = "Title"
+
+[[collections.fields]]
+name = "author"
+label = "Author"
+widget = "relation"
+collection = "authors"
+
+[[collections.fields]]
+name = "category"
+label = "Category"
+widget = "select"
+options = ["Travel", "Food"]
+
+[[collections.fields]]
+name = "tags"
+label = "Tags"
+widget = "list"
+
+[[collections.fields]]
+name = "body"
+label = "Body"
+widget = "richtext"
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "posts",
+      "label": "Blog posts",
+      "folder": "/content/posts",
+      "fields": [
+        { "name": "title", "label": "Title" },
+        { "name": "author", "label": "Author", "widget": "relation", "collection": "authors" },
+        { "name": "category", "label": "Category", "widget": "select", "options": ["Travel", "Food"] },
+        { "name": "tags", "label": "Tags", "widget": "list" },
+        { "name": "body", "label": "Body", "widget": "richtext" }
+      ],
+      "view_filters": [
+        { "field": "author" },
+        { "field": "category" },
+        { "field": "tags", "label": "Topic" }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: "posts",
+      label: "Blog posts",
+      folder: "/content/posts",
+      fields: [
+        { name: "title", label: "Title" },
+        { name: "author", label: "Author", widget: "relation", collection: "authors" },
+        { name: "category", label: "Category", widget: "select", options: ["Travel", "Food"] },
+        { name: "tags", label: "Tags", widget: "list" },
+        { name: "body", label: "Body", widget: "richtext" },
+      ],
+      view_filters: [
+        { field: "author" },
+        { field: "category" },
+        { field: "tags", label: "Topic" },
+      ],
+    },
+  ],
+}
+```
+
+The `label` option is optional for this kind of filter: the field’s label is used by default. Both kinds can be combined in one list, but a filter with a `pattern` or a comparison option needs a `label`.
+
+##### Picking Values
+
+Each field is listed in the **Filter** menu with its values. When there are more than 20, the menu item opens a dialog with a search box instead.
+
+- A Relation field shows the display values of the referenced entries, and a Select field shows the labels of its options.
+- If some entries have no value for the field, pick **None** at the end of the list to find them.
+- When you pick several values of one field, an entry has to match any of them.
+- When you use filters on several fields, an entry has to match all of them.
+
+Select **Clear Filters** in the menu to list all the entries again.
+
+##### Supported Fields
+
+This kind of filter works with the following field types:
+
+- [Boolean](https://sveltiacms.app/docs/fields/boolean)
+- [List](https://sveltiacms.app/docs/fields/list) without subfields
+- [Relation](https://sveltiacms.app/docs/fields/relation)
+- [Select](https://sveltiacms.app/docs/fields/select)
+- [String](https://sveltiacms.app/docs/fields/string)
+
+The field can be nested in an Object field, using dot notation like `author.name`. Sveltia CMS raises a configuration error on startup if:
+
+- the field has another type
+- the field is a subfield of a List field without an item index, e.g. `authors.name`
+- the field is a subfield of a List or Object field with [variable types](https://sveltiacms.app/docs/fields/object#variable-type)
+- the `field` is a special key, such as `slug` or `_locales`
+- the filter is set as the `default` filter in the [extended syntax](#filtering), because it has no value to apply
 
 #### Filtering by Locale
 

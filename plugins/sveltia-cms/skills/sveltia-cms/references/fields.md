@@ -693,7 +693,207 @@ include = "link"
 }
 ```
 
-A fieldset can’t include itself, directly or through another one, so blocks can’t be nested indefinitely.
+### Nesting a Fieldset in Itself
+
+A fieldset can also include itself within a List or Object field, up to a depth you choose. This lets editors nest blocks in a page builder, or build a tree such as a multilevel menu. Add the `max_depth` option to the include that repeats the fieldset:
+
+```yaml YAML
+fieldsets:
+  blocks:
+    - name: text
+      label: Text
+      widget: object
+      fields:
+        - { name: body, label: Body, widget: richtext }
+    - name: section
+      label: Section
+      widget: object
+      fields:
+        - { name: heading, label: Heading }
+        - name: children
+          label: Blocks
+          widget: list
+          required: false
+          types:
+            - include: blocks
+              max_depth: 3
+
+collections:
+  - name: pages
+    label: Pages
+    folder: content/pages
+    fields:
+      - { name: title, label: Title }
+      - name: content
+        label: Content
+        widget: list
+        types:
+          - include: blocks
+```
+
+```toml TOML
+[[fieldsets.blocks]]
+name = "text"
+label = "Text"
+widget = "object"
+
+[[fieldsets.blocks.fields]]
+name = "body"
+label = "Body"
+widget = "richtext"
+
+[[fieldsets.blocks]]
+name = "section"
+label = "Section"
+widget = "object"
+
+[[fieldsets.blocks.fields]]
+name = "heading"
+label = "Heading"
+
+[[fieldsets.blocks.fields]]
+name = "children"
+label = "Blocks"
+widget = "list"
+required = false
+
+[[fieldsets.blocks.fields.types]]
+include = "blocks"
+max_depth = 3
+
+[[collections]]
+name = "pages"
+label = "Pages"
+folder = "content/pages"
+
+[[collections.fields]]
+name = "title"
+label = "Title"
+
+[[collections.fields]]
+name = "content"
+label = "Content"
+widget = "list"
+
+[[collections.fields.types]]
+include = "blocks"
+```
+
+```json JSON
+{
+  "fieldsets": {
+    "blocks": [
+      {
+        "name": "text",
+        "label": "Text",
+        "widget": "object",
+        "fields": [{ "name": "body", "label": "Body", "widget": "richtext" }]
+      },
+      {
+        "name": "section",
+        "label": "Section",
+        "widget": "object",
+        "fields": [
+          { "name": "heading", "label": "Heading" },
+          {
+            "name": "children",
+            "label": "Blocks",
+            "widget": "list",
+            "required": false,
+            "types": [{ "include": "blocks", "max_depth": 3 }]
+          }
+        ]
+      }
+    ]
+  },
+  "collections": [
+    {
+      "name": "pages",
+      "label": "Pages",
+      "folder": "content/pages",
+      "fields": [
+        { "name": "title", "label": "Title" },
+        {
+          "name": "content",
+          "label": "Content",
+          "widget": "list",
+          "types": [{ "include": "blocks" }]
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fieldsets: {
+    blocks: [
+      {
+        name: 'text',
+        label: 'Text',
+        widget: 'object',
+        fields: [{ name: 'body', label: 'Body', widget: 'richtext' }],
+      },
+      {
+        name: 'section',
+        label: 'Section',
+        widget: 'object',
+        fields: [
+          { name: 'heading', label: 'Heading' },
+          {
+            name: 'children',
+            label: 'Blocks',
+            widget: 'list',
+            required: false,
+            types: [{ include: 'blocks', max_depth: 3 }],
+          },
+        ],
+      },
+    ],
+  },
+  collections: [
+    {
+      name: 'pages',
+      label: 'Pages',
+      folder: 'content/pages',
+      fields: [
+        { name: 'title', label: 'Title' },
+        {
+          name: 'content',
+          label: 'Content',
+          widget: 'list',
+          types: [{ include: 'blocks' }],
+        },
+      ],
+    },
+  ],
+}
+```
+
+The `max_depth` option is an integer from 2 to 10. It’s the number of times the fieldset can appear within itself, counting the outermost one. In this example, a page can have a section in a section in a section, and the innermost section has no **Blocks** field.
+
+If fieldsets include each other, e.g. `card` includes `link` and `link` includes `card`, add the option to one of the includes. That’s enough for the whole loop.
+
+**Make the nested list optional**
+
+Set `required: false` on a List field that repeats its fieldset, as in the example. A List field is required by default, so every section would need at least one block before the entry can be saved.
+
+#### What Happens at the Limit
+
+The include gives nothing once the limit is reached, so whatever depends on it is left out at the deepest level:
+
+- a field or variable type that has no subfields or types left
+- a field whose [`condition`](https://sveltiacms.app/docs/conditional-fields) refers to a field that was left out
+- a `default` value or `thumbnail` option that refers to a field that was left out
+
+Content that is already nested deeper than the limit isn’t shown in the Content Editor, but it’s kept when the entry is saved.
+
+#### Limits on Recursion
+
+- The include has to be within a List or Object field. A fieldset can’t include itself directly in its own list of fields.
+- Without the `max_depth` option, a fieldset that includes itself is reported as a config validation error.
+- Fieldsets that include themselves can produce up to 20,000 fields in total across the configuration. The number grows quickly when a fieldset includes itself in several places, so use a lower `max_depth` in that case.
 
 ### Limitations
 
@@ -1213,7 +1413,7 @@ Source: https://sveltiacms.app/docs/field-options
 
 Validation rules make sure the content your editors enter is complete and in the format your site expects. An entry with an invalid value can’t be saved until the value is corrected.
 
-You set the rules with field options. The [`required`](https://sveltiacms.app/docs/field-options#required), [`pattern`](https://sveltiacms.app/docs/field-options#pattern) and [`unique`](https://sveltiacms.app/docs/field-options#unique) options are shared by many field types, while others, such as `minlength`, belong to specific ones. For the exact rules of a field type, see the Data Validation section of its page, e.g. [String](https://sveltiacms.app/docs/fields/string#data-validation).
+You set most rules with field options, and write [your own](#custom-validation) in JavaScript for anything else. The [`required`](https://sveltiacms.app/docs/field-options#required), [`pattern`](https://sveltiacms.app/docs/field-options#pattern) and [`unique`](https://sveltiacms.app/docs/field-options#unique) options are shared by many field types, while others, such as `minlength`, belong to specific ones. For the exact rules of a field type, see the Data Validation section of its page, e.g. [String](https://sveltiacms.app/docs/fields/string#data-validation).
 
 ### When Fields Are Validated
 
@@ -1603,7 +1803,24 @@ The option is only available in an [entry collection](https://sveltiacms.app/doc
 
 ### Custom Validation
 
-If the built-in options aren’t enough, create a [custom field type](https://sveltiacms.app/docs/api/field-types) with its own validation logic. Its `isValid` method can compare the value with other fields, call an external service and return its own error message. See [Custom Validation](https://sveltiacms.app/docs/api/field-types#custom-validation) for details.
+If the built-in options aren’t enough, register a [custom validator](https://sveltiacms.app/docs/api/validators) with JavaScript. It can add rules to built-in fields, compare fields with each other, check an entry against a schema or call an external service.
+
+For example, this validator makes sure an event doesn’t end before it starts:
+
+```js
+CMS.registerValidator({
+  collection: 'events',
+  validate: ({ data: { start_date: start, end_date: end } }) => {
+    if (start && end && new Date(end) < new Date(start)) {
+      return { end_date: 'The end date must not be earlier than the start date' };
+    }
+
+    return undefined;
+  },
+});
+```
+
+If a rule belongs to an input control, create a [custom field type](https://sveltiacms.app/docs/api/field-types) instead. Its `isValid` method validates the value wherever the field type is used. See [Custom Validation](https://sveltiacms.app/docs/api/field-types#custom-validation) for details.
 
 Source: https://sveltiacms.app/docs/field-validation
 
