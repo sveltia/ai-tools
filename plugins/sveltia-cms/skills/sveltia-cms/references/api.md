@@ -1,6 +1,6 @@
 # JavaScript API
 
-Manual initialization, events, custom file formats, custom string transformations and custom pages. For custom field types, see `api-field-types.md`; for editor components, see `api-editor-components.md`; for preview customization, see `api-previews.md`.
+Accessing the `CMS` object, writing React components, manual initialization, events, custom file formats, custom string transformations and custom pages. For custom field types, see `api-field-types.md`; for editor components, see `api-editor-components.md`; for preview customization, see `api-previews.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 

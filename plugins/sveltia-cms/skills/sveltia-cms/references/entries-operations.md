@@ -1,4 +1,4 @@
-# Entry Collections: Operations
+# Entry Collections: Operations, Reordering and Templates
 
 What editors can do with entries: disabling creation, deletion and duplication, limiting the entry count, read-only content, hiding the collection, reordering and bulk editing, plus entry templates that pre-fill new entries. For summaries, thumbnails, sorting, grouping and filtering, see `entries-listing.md`.
 

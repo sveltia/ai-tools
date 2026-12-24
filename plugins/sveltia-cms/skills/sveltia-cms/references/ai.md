@@ -1,6 +1,6 @@
 # AI and Translation Services
 
-An overview of third-party integrations, the AI model setup (`ai_providers`), the AI Assistant that chats about an entry and proposes changes, AI image description and generation, and translation services. For stock photos, see `media-external.md`.
+An overview of third-party integrations, the AI model setup, custom models (`ai_providers`), the AI Assistant that chats about an entry and proposes changes, AI image description and generation, and translation services. For stock photos, see `media-external.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 

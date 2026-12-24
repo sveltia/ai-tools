@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Known issues and their fixes, Content Security Policy directives, and frequently asked questions.
+Known issues and their fixes, security features and practices, Content Security Policy directives, and frequently asked questions.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 

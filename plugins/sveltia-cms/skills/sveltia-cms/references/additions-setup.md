@@ -1,6 +1,6 @@
 # Sveltia CMS Additions: Setup and Administration
 
-Deploying Sveltia CMS Additions and connecting it to GitHub, GitLab, Gitea or Forgejo, sending email, serving several sites, the Administration page with shared credentials and the audit log, updating, recovering access and rotating the data key. For what it does, users and roles, collaboration and scheduled publishing, see `additions.md`.
+Deploying Sveltia CMS Additions and connecting it to GitHub, GitLab, Gitea or Forgejo, sending email, serving several sites, the Administration page with shared credentials and the audit log, updating, moving the repository, recovering access and rotating the data key. For what it does, users and roles, collaboration and scheduled publishing, see `additions.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 

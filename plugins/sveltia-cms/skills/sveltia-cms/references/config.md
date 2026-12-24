@@ -1,6 +1,6 @@
 # Configuration Reference
 
-Configuration file formats, global options, string transformations and data output options. For fieldsets (reusable field sets), see `fields.md`.
+Configuration file formats, locations and splitting, the private configuration file, validation and autocomplete, string transformations, data output options and conventions, and re-saving all content after a configuration change. For fieldsets (reusable field sets), see `fields.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 

@@ -1,6 +1,6 @@
 # Publishing Workflows
 
-Local development, the simple publishing workflow, CI/CD deployments, deploy previews and manual deployments. For the editorial and preview workflows, see `workflows-editorial.md`; for open authoring, see `workflows-open.md`.
+An overview of the workflows, local development, the simple publishing workflow, CI/CD deployments, deploy previews and manual deployments. For the editorial and preview workflows, see `workflows-editorial.md`; for open authoring, see `workflows-open.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 

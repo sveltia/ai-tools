@@ -1,6 +1,6 @@
 # Entry Collections: Listings and Views
 
-How entries appear in the content library: summaries, thumbnails, index files, the table view, sorting, grouping and filtering. For creation, deletion, reordering and bulk editing controls, see `entries-operations.md`.
+How entries appear in the content library: summaries, thumbnails, index files, including and excluding entries, the table view, sorting, grouping and filtering. For creation, deletion, reordering and bulk editing controls, see `entries-operations.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 

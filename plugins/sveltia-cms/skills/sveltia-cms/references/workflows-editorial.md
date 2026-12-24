@@ -1,6 +1,6 @@
 # Publishing Workflows: Editorial Workflow and Preview Workflow
 
-The editorial workflow that saves drafts as pull requests and moves them through review, and the preview workflow that does the same without review stages. Both can group changes to several entries and files into change sets, which are reviewed and published together. For open authoring, which extends them to contributors without write access, see `workflows-open.md`. For local development, the simple workflow and deploy previews, see `workflows.md`.
+The editorial workflow that saves drafts as pull requests and moves them through review, and the preview workflow that does the same without review stages. Also covers the dashboard, branches and pull requests, checks and approvals before publishing, direct publishing that skips the review, asset changes, and change sets that group changes to several entries and files. For open authoring, which extends both workflows to contributors without write access, see `workflows-open.md`. For local development, the simple workflow and deploy previews, see `workflows.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 

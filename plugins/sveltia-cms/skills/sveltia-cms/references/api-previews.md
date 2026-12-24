@@ -1,6 +1,6 @@
-# JavaScript API: Preview Templates, Styles and Customization
+# JavaScript API: Preview Templates and Styles, and UI Customization
 
-Custom preview templates, preview styles and other admin UI customization.
+Custom preview templates and preview styles, plus admin UI customization: site URLs, branding (title, logo, colors and fonts), field styles and a custom mount element.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 

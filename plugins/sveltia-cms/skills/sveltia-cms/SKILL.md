@@ -1,6 +1,6 @@
 ---
 name: sveltia-cms
-description: Set up, configure and debug Sveltia CMS, the Git-based headless CMS that replaces Netlify CMS and Decap CMS. Use when adding a CMS to a static site (Astro, Eleventy, Hugo, Jekyll, MkDocs, Next.js, Nuxt, SvelteKit, TanStack Start, VitePress, Zola, a Vite app, a custom build script or any other), writing or reviewing an admin config file (config.yml, config.toml, config.json) with backend, collections, fields or i18n options, migrating from Netlify/Decap/Static CMS, or troubleshooting a CMS admin page that shows a blank screen, fails to authenticate, or reports config validation errors on the login screen. Also use whenever a project contains a config file with a `backend` and `collections` structure, or an admin page loading sveltia-cms.js.
+description: Set up, configure and debug Sveltia CMS, the Git-based headless CMS that replaces Netlify CMS and Decap CMS. Use when adding a CMS to a static site (Astro, Eleventy, Hugo, Jekyll, MkDocs, Next.js, Nuxt, SvelteKit, TanStack Start, VitePress, Zola, a Vite app, a custom build script or any other), writing or reviewing an admin config file (config.yml, config.toml, config.json) with backend, collections, fields or i18n options, migrating from Netlify/Decap/Static/Pages CMS, or troubleshooting a CMS admin page that shows a blank screen, fails to authenticate, or reports config validation errors on the login screen. Also use whenever a project contains a config file with a `backend` and `collections` structure, or an admin page loading sveltia-cms.js.
 license: MIT
 compatibility: Works anywhere. No tools, dependencies or network access are required.
 metadata:
@@ -15,7 +15,7 @@ Sveltia CMS is a Git-based headless CMS delivered as a single JavaScript bundle 
 
 It is a drop-in replacement for Netlify CMS and Decap CMS: the configuration format is largely compatible, so an existing config usually works after swapping the script tag.
 
-Sveltia CMS is pre-1.0 and ships several times a week. Never state a version number or claim a feature exists from memory — check the configuration schema or the documentation instead.
+Sveltia CMS follows semantic versioning and ships several times a week. Never state a version number or claim a feature exists from memory — check the configuration schema or the documentation instead.
 
 ## Ground rules
 
@@ -46,7 +46,7 @@ Two files in a folder named `admin` inside the site's static folder.
 Three mistakes to avoid in that file, all of which break the CMS:
 
 - **Do not add a stylesheet link.** There is no `sveltia-cms.css`. Every style is bundled in the JavaScript file. A `<link rel="stylesheet" href=".../sveltia-cms.css">` tag is a Static CMS artifact and is always wrong here.
-- **Do not add `type="module"` to the script tag.** Sveltia CMS is not distributed as an ES module, and the attribute can break the JavaScript API.
+- **Do not add `type="module"` to the script tag.** `sveltia-cms.js` is a classic script, and the attribute can break the JavaScript API. The separate module build, `sveltia-cms.mjs`, is the only file that takes it.
 - **Do not add a favicon, analytics or any other markup.** Keep the page standalone.
 
 `admin/config.yml`:
@@ -106,11 +106,11 @@ Two checks cover a configuration between them, and each catches what the other c
 
 **The editor, as you type.** The schema reference above makes any editor with JSON schema support validate the file live. This is the only check that catches a _misspelled option name_: the published schema rejects properties it doesn't know, so `requird: true` is flagged where you wrote it.
 
-**The CMS, when the admin page loads.** Sveltia CMS validates the whole configuration against the schema published for the version it is running, on every load, and lists what it finds on the sign-in screen — each message naming the collection, file and field it belongs to. It reports wrong value types, values outside an allowed set and missing required options, plus the rules a schema cannot express: a `name` containing a space, dot or asterisk, a duplicate name, a Relation field pointing at a collection that doesn't exist, an option Sveltia CMS doesn't support. Unrecognized options are deliberately ignored here, so a configuration still carrying Netlify/Decap leftovers loads rather than being rejected.
+**The CMS, when the admin page loads.** Sveltia CMS validates the whole configuration against the schema published for the version it is running, on every load, and lists what it finds on the sign-in screen — each message naming the collection, file and field it belongs to. It reports wrong value types, values outside an allowed set and missing required options, plus the rules a schema cannot express: a `name` containing a space, dot, asterisk, colon or angle bracket, a duplicate name, a Relation field pointing at a collection that doesn't exist, an option Sveltia CMS doesn't support. Unrecognized options are deliberately ignored here, so a configuration still carrying Netlify/Decap leftovers loads rather than being rejected.
 
 Load `/admin/` after writing a configuration and read the sign-in screen. To do that without deploying, use the local development workflow or the `test-repo` backend — see [Testing a setup](#testing-a-setup).
 
-Neither check helps if the admin page itself is wrong. A `sveltia-cms.css` link or `type="module"` on the script tag stops the CMS loading at all, so nothing is validated and the page stays blank. Check `admin/index.html` against [Minimal setup](#minimal-setup) first.
+Neither check helps if the admin page itself is wrong. A `sveltia-cms.css` link or `type="module"` on the `sveltia-cms.js` script tag stops the CMS loading at all, so nothing is validated and the page stays blank. Check `admin/index.html` against [Minimal setup](#minimal-setup) first.
 
 A configuration split across several files with `<link rel="cms-config-url">` is validated as the merged whole, so a fragment cannot be checked on its own.
 
@@ -120,45 +120,45 @@ Read the file that covers the area before writing options. Each is plain Markdow
 
 | Working on | Read |
 | --- | --- |
-| Installing, static folders, how the CMS loads; vanilla JavaScript, Vite apps, custom build scripts | `references/setup.md` |
+| Installing, static folders, how the CMS loads; CDN and npm builds, updating, pinning, self-hosting; vanilla JavaScript, Vite apps, custom build scripts | `references/setup.md` |
 | Astro, Docusaurus, Eleventy, Next.js, Nuxt, Starlight, SvelteKit, TanStack Start, VitePress | `references/frameworks-js.md` |
 | Hugo, Jekyll, Middleman, MkDocs, Zola | `references/frameworks-other.md` |
-| Global options, config file formats, string transformations, output and slug options | `references/config.md` |
-| `backend`, OAuth clients, authentication | `references/backends.md` |
+| Config file formats and locations, private configuration file, validation, string transformations, output options and conventions | `references/config.md` |
+| `backend`, OAuth clients, authentication, commit messages, Test backend | `references/backends.md` |
 | Collection types, file collections, singletons | `references/collections.md` |
 | Planning collections; complete example configs for common site types | `references/content-modeling.md` |
-| Entry collection options, file formats, slugs | `references/entries.md` |
-| Nested entries, single-file collections, preview paths | `references/entries-structure.md` |
+| Entry collection options, file formats, slugs, file paths, page bundles | `references/entries.md` |
+| Nested entries, single-file collections, preview paths, permalinks, redirects | `references/entries-structure.md` |
 | Summaries, thumbnails, index files, table view, sorting, grouping, filtering | `references/entries-listing.md` |
-| Create/delete/duplicate controls, entry limits, read-only content, reordering, bulk editing | `references/entries-operations.md` |
-| Built-in field type list; shared field options; fieldsets (reusable field sets); field groups (`field_groups`, editor tabs) | `references/fields.md` |
+| Create/delete/duplicate controls, entry limits, read-only content, reordering, bulk editing, entry templates | `references/entries-operations.md` |
+| Built-in field type list; shared field options; validation; conditional fields; fieldsets (reusable field sets); field groups (`field_groups`, editor tabs) | `references/fields.md` |
 | String, Text, Number, Boolean, Select, Color, Hidden fields | `references/fields-input.md` |
 | List field | `references/fields-list.md` |
 | Object, KeyValue, SEO fields | `references/fields-structural.md` |
 | RichText/Markdown, Code fields; editing MDX files and their JSX components | `references/fields-richtext.md` |
 | Image, File, DateTime, Map fields | `references/fields-media.md` |
 | Relation, Compute, UUID fields | `references/fields-relation.md` |
-| `media_libraries`, image optimization, file size limits, filename templates, image creation | `references/media.md` |
+| `media_libraries`, image optimization, file size limits, filename handling, image creation | `references/media.md` |
 | `media_folder`, `public_folder`, internal Git media storage, asset collections, asset metadata | `references/media-internal.md` |
-| Cloudinary, Uploadcare, Azure Blob Storage, stock photos | `references/media-external.md` |
-| Amazon S3 and S3-compatible storage (R2, B2, Spaces, Bunny, Scaleway, Supabase) | `references/media-s3.md` |
+| Cloudinary, ImageKit, Uploadcare, Azure Blob Storage, stock photos | `references/media-external.md` |
+| Amazon S3 and S3-compatible storage (R2, B2, Spaces, Bunny, Neon, Scaleway, Supabase) | `references/media-s3.md` |
 | Multilingual content, `i18n` options | `references/i18n.md` |
 | I18n file structures (single file, multiple files/folders), localized slugs | `references/i18n-structures.md` |
-| AI models (`ai_providers`), AI Assistant, AI image description and generation, translation services | `references/ai.md` |
-| Moving from Netlify CMS, Decap CMS or Static CMS; version upgrades | `references/migration.md` |
+| AI models, custom models (`ai_providers`), AI Assistant, AI image description and generation, translation services | `references/ai.md` |
+| Moving from Netlify CMS, Decap CMS, Static CMS or Pages CMS; version upgrades | `references/migration.md` |
 | Recipes: entry tags, raw text files, deployment config files, conditional fields, soft line breaks | `references/how-tos.md` |
-| Blank page, auth failures, build errors, CSP, FAQs | `references/troubleshooting.md` |
-| Local development, simple workflow, deploy previews | `references/workflows.md` |
-| Editorial workflow, preview workflow | `references/workflows-editorial.md` |
-| Open authoring for contributors without write access | `references/workflows-open.md` |
-| Sveltia CMS Additions: users and roles, password sign-in, entry locks, comments, scheduled publishing | `references/additions.md` |
-| Deploying and maintaining Sveltia CMS Additions: setup wizard, Git host tokens and bot accounts, email, several sites, Administration page, shared API keys, audit log | `references/additions-setup.md` |
-| The admin UI: overview, themes, localization, content library, asset library, config editor | `references/admin-ui.md` |
-| The content editor: drafts, slug panel, links with default values, saving, disabling previews | `references/admin-ui-content-editor.md` |
-| `CMS.init()`, events, custom file formats | `references/api.md` |
+| Blank page, auth failures, build errors, security, CSP, FAQs | `references/troubleshooting.md` |
+| Local development, simple workflow, CI/CD, deploy previews, manual deployments | `references/workflows.md` |
+| Editorial workflow, preview workflow, direct publishing, change sets, asset reviews | `references/workflows-editorial.md` |
+| Open authoring for contributors without write access: repository setup, reviewing, syncing forks | `references/workflows-open.md` |
+| Sveltia CMS Additions: users and roles, password sign-in, entry locks, comments, scheduled publishing and deletion | `references/additions.md` |
+| Deploying and maintaining Sveltia CMS Additions: setup wizard, Git host tokens and bot accounts, email, several sites, Administration page, shared API keys, audit log, updating, recovering access | `references/additions-setup.md` |
+| The admin UI: overview, themes, localization, keyboard shortcuts, offline support, accessibility, content library, asset library, config editor | `references/admin-ui.md` |
+| The content editor: sidebar panels, drafts, revisions, links with default values, saving, disabling previews | `references/admin-ui-content-editor.md` |
+| `CMS.init()`, events, custom file formats, string transformations, custom pages | `references/api.md` |
 | Custom field types (widgets) | `references/api-field-types.md` |
 | Custom RichText editor components, editor syntaxes (shortcodes, template tags), Markdown rendering | `references/api-editor-components.md` |
-| Preview templates, preview styles, UI customization | `references/api-previews.md` |
+| Preview templates, preview styles, UI customization, branding (title, logo, colors, fonts) | `references/api-previews.md` |
 
 For anything not covered, fetch the live documentation at <https://sveltiacms.app> — the index is at <https://sveltiacms.app/llms.txt> and the full text at <https://sveltiacms.app/llms-full.txt> (large; prefer a specific page).
 
@@ -166,7 +166,7 @@ For anything not covered, fetch the live documentation at <https://sveltiacms.ap
 
 ### Backend
 
-Supported: `github`, `gitlab`, `gitea` (also Forgejo), and `test-repo` for local testing without a repository.
+Supported: `github`, `gitlab`, `gitea` (`forgejo` also works, but requires `api_root`), and `test-repo` for local testing without a repository.
 
 Not supported, unlike Netlify/Decap CMS: **Azure DevOps**, **Bitbucket** and **Git Gateway**. A site using one of those must switch hosting before migrating. `CMS.registerBackend()` is a no-op.
 
@@ -182,7 +182,7 @@ Field types are declared with `widget`, the name kept for Netlify/Decap compatib
 
 `markdown` is an alias of `richtext`. The Netlify CMS `date` widget does not exist — use `datetime` with `type: date`.
 
-Every `name` — collection, file, field and variable type — must be unique in its scope and must not contain spaces, dots or asterisks. Dots and asterisks are reserved for nested key paths and wildcards. Use nested objects rather than a dotted name.
+Every `name` — collection, file, field and variable type — must be unique in its scope and must not contain spaces, dots, asterisks, colons or angle brackets. Dots and asterisks are reserved for nested key paths and wildcards. Use nested objects rather than a dotted name.
 
 ### Media
 
@@ -195,9 +195,9 @@ Match the symptom, then read the linked section of `references/troubleshooting.m
 | Symptom | Cause and fix |
 | --- | --- |
 | Blank admin page on Cloudflare | Rocket Loader interferes with the bundle. Add `data-cfasync="false"` to the script tag. |
-| Blank page, or a stylesheet 404 | A `sveltia-cms.css` link or `type="module"` on the script tag. Remove both. |
+| Blank page, or a stylesheet 404 | A `sveltia-cms.css` link, or `type="module"` on the `sveltia-cms.js` script tag. Remove both. |
 | "Authentication Aborted" on sign-in | A `Cross-Origin-Opener-Policy` header breaks the OAuth popup. Use `same-origin-allow-popups`; for GitLab remove the header entirely. |
-| Config validation errors on the login screen | A wrong value type, an unsupported option, or a `name` with a space, dot or asterisk. Each message names the collection, file and field. |
+| Config validation errors on the login screen | A wrong value type, an unsupported option, or a `name` with a space, dot, asterisk, colon or angle bracket. Each message names the collection, file and field. |
 | Broken or unstyled CMS UI | The admin page uses a framework layout. Apply a blank layout; Tailwind in particular conflicts. |
 | Astro build fails on content schema validation | Set `omit_empty_optional_fields: true` so empty optional fields are dropped from the output. |
 | Build fails on special characters in image paths | Set `encode_file_path: true`. |

@@ -1,6 +1,6 @@
 # Publishing Workflows: Open Authoring
 
-Open authoring, which extends the editorial and preview workflows to contributors without write access to the repository by saving their drafts as pull requests from a fork. For the editorial and preview workflows themselves, see `workflows-editorial.md`.
+Open authoring, which extends the editorial and preview workflows to contributors without write access to the repository by saving their drafts as pull requests from a fork: repository setup, the contributor experience, reviewing contributions and keeping forks in sync. For the editorial and preview workflows themselves, see `workflows-editorial.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 

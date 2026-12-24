@@ -1,6 +1,6 @@
-# Entry Collections: Nested, Single-File and Preview Paths
+# Entry Collections: Nested Entries, Single-File Collections, Preview Paths and Permalinks
 
-Nested entries, single-file collections, preview paths, permalinks and redirects. For collection options, file formats and slugs, see `entries.md`. For listing and view options, see `entries-listing.md`. For operation options, see `entries-operations.md`.
+Nested entries, single-file collections, preview paths, permalinks and redirects. For collection options, file formats, slugs and file paths, see `entries.md`. For listing and view options, see `entries-listing.md`. For operation options, see `entries-operations.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 

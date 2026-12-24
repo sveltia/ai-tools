@@ -1,6 +1,6 @@
 # Media Storage
 
-The `media_libraries` option and the media features shared by the storage providers: image optimization, file size limits, filename templates and creating images in the CMS. For media folders and asset metadata, see `media-internal.md`. For third-party services, see `media-external.md` and `media-s3.md`.
+The storage options, the `media_libraries` option and the media features shared by the storage providers: image optimization, file size limits, filename slugification and renaming, and creating images in the CMS. For media folders and asset metadata, see `media-internal.md`. For third-party services, see `media-external.md` and `media-s3.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 

@@ -238,6 +238,7 @@ Here are some starter templates built by the community using Eleventy:
 - [ZeroPoint](https://getzeropoint.com/) by [MWDelaney](https://github.com/MWDelaney)
 - [Huwindty](https://github.com/aloxe/huwindty) by [aloxe](https://github.com/aloxe)
 - [One Starter](https://github.com/buildawesome-one/starter) by [buildawesome-one](https://github.com/buildawesome-one)
+- [ArtStuTemp](https://github.com/lennartvanlaake/art-stu-temp) by [lennartvanlaake](https://github.com/lennartvanlaake)
 
 **Disclaimer**
 

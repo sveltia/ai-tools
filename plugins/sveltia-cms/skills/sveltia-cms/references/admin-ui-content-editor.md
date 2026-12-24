@@ -1,6 +1,6 @@
 # Admin User Interface: Content Editor
 
-The content editor: its panes and sidebar, auto-saved drafts, the slug panel, linking to the editor with dynamic default values, saving and conflict resolution, and disabling the second pane or previews. For the rest of the admin UI, see `admin-ui.md`; for custom preview templates, see `api-previews.md`.
+The content editor: its panes, sidebar panels and keyboard shortcuts, auto-saved drafts, comparing and restoring revisions, linking to the editor with dynamic default values, saving, conflict resolution and deletion, and disabling the second pane or previews. For the rest of the admin UI, see `admin-ui.md`; for custom preview templates, see `api-previews.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 

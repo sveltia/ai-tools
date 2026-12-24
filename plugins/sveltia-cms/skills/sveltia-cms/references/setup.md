@@ -32,6 +32,7 @@ While we don’t have official starter templates yet, the community has created 
 - [ZeroPoint](https://getzeropoint.com/) by [MWDelaney](https://github.com/MWDelaney)
 - [Huwindty](https://github.com/aloxe/huwindty) by [aloxe](https://github.com/aloxe)
 - [One Starter](https://github.com/buildawesome-one/starter) by [buildawesome-one](https://github.com/buildawesome-one)
+- [ArtStuTemp](https://github.com/lennartvanlaake/art-stu-temp) by [lennartvanlaake](https://github.com/lennartvanlaake)
 
 ##### HonoX
 
@@ -155,7 +156,7 @@ Some AI agents include a stylesheet `<link>` tag in Sveltia CMS setups, apparent
 -<link rel="stylesheet" href="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.css" />
 ```
 
-Similarly, some agents and templates add a `type="module"` attribute to the `<script>` tag, but this is unnecessary for the current version of Sveltia CMS because it’s not distributed as an ES module. Adding the attribute may lead to unexpected behavior when using the [JavaScript API](https://sveltiacms.app/docs/api), so it’s best to leave it out.
+Similarly, some agents and templates add a `type="module"` attribute to the `<script>` tag, but this is unnecessary because `sveltia-cms.js` is a classic script. Adding the attribute may lead to unexpected behavior when using the [JavaScript API](https://sveltiacms.app/docs/api), so it’s best to leave it out. Only the separate [module version](https://sveltiacms.app/docs/installation#module-version), `sveltia-cms.mjs`, needs it.
 
 ```diff
 -<script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js" type="module"></script>

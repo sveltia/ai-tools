@@ -1,6 +1,6 @@
 # Backends and Authentication
 
-Git backend configuration, commit messages and OAuth setup for GitHub, GitLab and Gitea/Forgejo.
+Git backend configuration, commit messages and OAuth setup for GitHub, GitLab and Gitea/Forgejo, plus the Test backend that works without a repository.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
