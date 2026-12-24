@@ -1690,6 +1690,147 @@ The option differs from `omit_empty_optional_fields`, which decides what’s sav
 
 If you enable both, empty values are still left out, so an empty string entered in a field isn’t saved.
 
+#### Adding Fields on Demand
+
+A long form gets cluttered if every optional field shows “Not set”. Add `on_demand: true` to an optional field to keep it out of the form until it’s needed.
+
+An unset field with the option is listed in the **Add Field** menu at the end of its field list. It appears in its configured position once an editor adds it. In the example below, the alt text and width are left out of the form at first:
+
+```yaml YAML
+output:
+  unset_optional_fields: true
+collections:
+  - name: posts
+    folder: content/posts
+    fields:
+      - { name: title, label: Title }
+      - name: image
+        label: Image
+        widget: object
+        fields:
+          - { name: src, label: Source, widget: image }
+          - { name: alt, label: Alt Text, required: false, on_demand: true }
+          - { name: width, label: Width, widget: number, required: false, on_demand: true }
+```
+
+```toml TOML
+[output]
+unset_optional_fields = true
+
+[[collections]]
+name = "posts"
+folder = "content/posts"
+
+[[collections.fields]]
+name = "title"
+label = "Title"
+
+[[collections.fields]]
+name = "image"
+label = "Image"
+widget = "object"
+fields = [
+  { name = "src", label = "Source", widget = "image" },
+  { name = "alt", label = "Alt Text", required = false, on_demand = true },
+  { name = "width", label = "Width", widget = "number", required = false, on_demand = true },
+]
+```
+
+```json JSON
+{
+  "output": {
+    "unset_optional_fields": true
+  },
+  "collections": [
+    {
+      "name": "posts",
+      "folder": "content/posts",
+      "fields": [
+        { "name": "title", "label": "Title" },
+        {
+          "name": "image",
+          "label": "Image",
+          "widget": "object",
+          "fields": [
+            { "name": "src", "label": "Source", "widget": "image" },
+            { "name": "alt", "label": "Alt Text", "required": false, "on_demand": true },
+            { "name": "width", "label": "Width", "widget": "number", "required": false, "on_demand": true }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  output: {
+    unset_optional_fields: true,
+  },
+  collections: [
+    {
+      name: 'posts',
+      folder: 'content/posts',
+      fields: [
+        { name: 'title', label: 'Title' },
+        {
+          name: 'image',
+          label: 'Image',
+          widget: 'object',
+          fields: [
+            { name: 'src', label: 'Source', widget: 'image' },
+            { name: 'alt', label: 'Alt Text', required: false, on_demand: true },
+            { name: 'width', label: 'Width', widget: 'number', required: false, on_demand: true },
+          ],
+        },
+      ],
+    },
+  ],
+}
+```
+
+If an editor only adds the alt text, the entry is saved without a `width` property:
+
+```yaml YAML
+title: Hello
+image:
+  src: /images/hello.jpg
+  alt: A handwritten greeting
+```
+
+```toml TOML
+title = "Hello"
+
+[image]
+src = "/images/hello.jpg"
+alt = "A handwritten greeting"
+```
+
+```json JSON
+{
+  "title": "Hello",
+  "image": {
+    "src": "/images/hello.jpg",
+    "alt": "A handwritten greeting"
+  }
+}
+```
+
+- The menu is available for entries, [field groups](https://sveltiacms.app/docs/field-groups), [Object](https://sveltiacms.app/docs/fields/object) fields and [List](https://sveltiacms.app/docs/fields/list) items. Each one lists only its own fields.
+- A field that has a value, including a `default` in a new entry, is shown like any other.
+- To send a field back to the menu, choose **Unset** from the field menu.
+- A field hidden by its [`condition`](https://sveltiacms.app/docs/conditional-fields) isn’t listed until the condition is met.
+- An unset field that is also [read-only](https://sveltiacms.app/docs/field-options#readonly) isn’t shown or listed, since no one could fill it in.
+- An Object field with [variable types](https://sveltiacms.app/docs/fields/object#variable-type) still needs a type after it’s added. It’s saved as `null` if no type is selected.
+
+Using the option is a configuration error if:
+
+- `unset_optional_fields` isn’t enabled
+- the field is required, i.e. `required` is neither `false` nor an array of locale codes
+- the field can’t be left unset, as listed in [Unset Values](#unset-values), or is a property of an Image or SEO field
+- the field is the single subfield of a List field, given with the `field` option
+
 Source: https://sveltiacms.app/docs/data-output/empty-values
 
 ---
@@ -1746,7 +1887,7 @@ All entries, including those in file collections and singletons, are saved in a 
 
 The content itself stays as it is:
 
-- DateTime fields with the `auto_now` option aren’t updated, and `preSave` event hooks aren’t called.
+- DateTime fields with the `auto_now` option and [Compute fields](https://sveltiacms.app/docs/fields/compute#update-timing) aren’t updated, and `preSave` event hooks aren’t called.
 - File paths and slugs don’t change.
 - Text in RichText fields isn’t restyled. The one exception is [custom editor components](https://sveltiacms.app/docs/api/editor-components) in Markdown or MDX, which are written with the current output of their `toBlock` function. If a component’s `pattern` matches text that its `fromBlock` function doesn’t read, that text is dropped, as it is when the entry is saved in the editor. The browser console lists it before you confirm.
 

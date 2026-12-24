@@ -348,6 +348,10 @@ The following URL will open the new entry editor with the `title`, `author.name`
 https://example.com/admin/#/collections/posts/new?title=My%20First%20Post&author.name=John%20Doe&body=Hello%2C%20world!
 ```
 
+### Entry Templates
+
+If a collection has [entry templates](https://sveltiacms.app/docs/collections/entries/templates), you can [link to a new entry with a given template](https://sveltiacms.app/docs/collections/entries/templates#linking-to-a-template) using the `_template` query parameter. It can be combined with dynamic default values.
+
 ### Editor Pane Locale
 
 By default, Sveltia CMS uses the default locale for the Content Editor pane. However, a different locale can be specified for the editor pane using a URL query parameter when [i18n support](https://sveltiacms.app/docs/i18n) is enabled.

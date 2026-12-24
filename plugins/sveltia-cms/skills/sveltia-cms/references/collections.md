@@ -384,6 +384,7 @@ A file collection supports the following options:
 | `publish_mode` | — | The publish mode for the collection, overriding the top-level option. See [Enabling the Workflow per Collection](https://sveltiacms.app/docs/workflows/editorial#enabling-the-workflow-per-collection). |
 | `publish` | `true` | Set to `false` to hide the publishing controls in Editorial Workflow. See [Restricting Publishing and Deletion](https://sveltiacms.app/docs/workflows/editorial/publishing#restricting-publishing-and-deletion). |
 | `readonly` | `false` | Set to `true` to make every file in the collection read-only. See [Making Content Read-Only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only). |
+| `show_preview_links` | — | Whether to show links to the files on the live site and deploy previews, overriding the top-level option. See [Hiding Preview Links](https://sveltiacms.app/docs/collections/entries/previews#hiding-preview-links). |
 
 Unlike entry collections, the collection-level `preview_path` and `preview_path_date_field` options don’t apply to file collections. Set them on each file instead.
 
@@ -407,6 +408,7 @@ A file definition within a file collection supports the following options:
 | `editor` | — | Content Editor options for the file, overriding the collection-level options. See [Disabling Previews](https://sveltiacms.app/docs/ui/content-editor/previews#file-level) and [Disabling the Second Pane](https://sveltiacms.app/docs/ui/content-editor/previews#disabling-the-second-pane). |
 | `readonly` | `false` | Set to `true` to make the file read-only, while the other files in the collection stay editable. See [Making Content Read-Only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only). |
 | `preview_path`, `preview_path_date_field` | — | The file’s URL path on the live site. [See below](#preview-path) for details. |
+| `show_preview_links` | — | Whether to show links to the file on the live site and deploy previews, overriding the top-level and collection-level options. See [Hiding Preview Links](https://sveltiacms.app/docs/collections/entries/previews#hiding-preview-links). |
 | `link_path` | — | The path to suggest for the file when a link is added in a [rich text editor](https://sveltiacms.app/docs/fields/richtext#customizing-the-link-path). Defaults to `preview_path`. |
 
 A listed file doesn’t have to exist in the repository. If it’s missing, the Content Editor opens with empty fields (or their default values), and the file is created when the editor saves it.
@@ -774,6 +776,8 @@ widget = "richtext"
   ],
 }
 ```
+
+To hide a file’s preview links, set the [`show_preview_links`](https://sveltiacms.app/docs/collections/entries/previews#hiding-preview-links) option on the file to `false`. Set it to `true` to show them when they’re hidden for the collection or the whole site.
 
 ### Summaries
 

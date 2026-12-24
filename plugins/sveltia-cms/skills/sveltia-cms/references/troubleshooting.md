@@ -316,15 +316,15 @@ Required if [HEIC photos](https://sveltiacms.app/docs/media/features#heic-photos
   https://pixabay.com
   ```
 
-##### Unsplash
+##### Wikimedia Commons
 
 - `img-src`
   ```
-  https://images.unsplash.com
+  https://thumb.wikimedia.org https://upload.wikimedia.org
   ```
 - `connect-src`
   ```
-  https://images.unsplash.com https://api.unsplash.com
+  https://thumb.wikimedia.org https://upload.wikimedia.org https://commons.wikimedia.org
   ```
 
 #### AI Integrations

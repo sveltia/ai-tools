@@ -1855,7 +1855,9 @@ Must be set to `hidden`.
 - **Type**: `any`
 - **Default**: `""`
 
-The default value for the hidden field. It’s used when creating a new entry, and when opening an existing entry that doesn’t have the field, such as one written before the field was added to the configuration. Any data type is accepted (string, number, boolean, object, array, etc.) as long as it can be serialized to the collection’s data format (YAML, JSON, TOML, etc.).
+The default value for the hidden field. It’s used when creating a new entry, and when opening an existing entry that doesn’t have the field, such as one written before the field was added to the configuration. It isn’t updated when the entry is saved later, so the date and author tags give the creation date and creator. To store the last-modified date or last editor instead, see [Creation or Last Save](https://sveltiacms.app/docs/fields/compute#creation-or-last-save).
+
+Any data type is accepted (string, number, boolean, object, array, etc.) as long as it can be serialized to the collection’s data format (YAML, JSON, TOML, etc.).
 
 TOML does not support `null` values, so avoid using `null` as the default value when the collection’s data format is set to TOML.
 
@@ -1871,7 +1873,7 @@ The default value is also applied again in the following cases:
 - When an entry is duplicated, or a [List](https://sveltiacms.app/docs/fields/list) item holding the field is duplicated or pasted, the field gets its default value again, with any tags filled in anew, so the copy doesn’t share a UUID or a date with its original.
 - When a locale is enabled for an existing entry, a translatable field (`i18n: true`) whose default contains a tag gets the tags filled in for the new locale, e.g. `{{locale}}` becomes the new locale code. If the default has no tag, the value is copied from the default locale like any other field’s.
 
-[String transformations](https://sveltiacms.app/docs/string-transformations) can be applied in this option. Any other tag, such as `{{title}}` or `{{slug}}`, is replaced with an empty string. The slug isn’t known until the entry is saved, so to store a path containing it, use the [`permalink_field` option](https://sveltiacms.app/docs/collections/entries/previews#permalinks). To keep a template tag for your static site generator, [escape it](https://sveltiacms.app/docs/string-transformations#escaping-template-tags) with a backslash. See the [example below](#passing-a-template-to-a-static-site-generator).
+[String transformations](https://sveltiacms.app/docs/string-transformations) can be applied in this option. Any other tag, such as `{{title}}`, `{{slug}}`, `{{year}}` or `{{fields.title}}`, is replaced with an empty string and reported as a configuration warning. For part of the date, such as the year, use `{{datetime | date('YYYY')}}`. To use the value of another field, use a [Compute field](https://sveltiacms.app/docs/fields/compute). The slug isn’t known until the entry is saved, so to store a path containing it, use the [`permalink_field` option](https://sveltiacms.app/docs/collections/entries/previews#permalinks). To keep a template tag for your static site generator, [escape it](https://sveltiacms.app/docs/string-transformations#escaping-template-tags) with a backslash. See the [example below](#passing-a-template-to-a-static-site-generator).
 
 ### Examples
 

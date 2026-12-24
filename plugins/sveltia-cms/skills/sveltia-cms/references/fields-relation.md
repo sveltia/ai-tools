@@ -919,13 +919,13 @@ Source: https://sveltiacms.app/docs/fields/relation
 
 ## Compute Field
 
-The Compute field type stores read-only values computed from other fields in the entry. It automatically updates the value when the dependent fields change.
+The Compute field type stores read-only values computed from a template, using other fields in the entry and details such as the current date or the signed-in user. The value is updated automatically; see [When the Value Is Updated](#update-timing) for details.
 
 ### User Interface
 
 #### Editor
 
-The field isn’t shown in the editor; its value is computed from other fields and updated automatically when they change. It can’t be edited, regardless of the [`readonly`](https://sveltiacms.app/docs/field-options#readonly) option.
+The field isn’t shown in the editor; its value is computed and updated automatically. It can’t be edited, regardless of the [`readonly`](https://sveltiacms.app/docs/field-options#readonly) option.
 
 #### Preview
 
@@ -962,15 +962,22 @@ Must be set to `compute`.
 
 - **Type**: `string`
 
-The value can be computed using a template string that references other fields. If the [`value_type`](#value-type) option is set to a number type, it’s an [arithmetic expression](#arithmetic-expressions) instead. A template supports:
+The value is computed from a template string. If the [`value_type`](#value-type) option is set to a number type, it’s an [arithmetic expression](#arithmetic-expressions) instead. A template supports:
 
 - A value template that defines how to compute the field’s value. It can include references to other fields using the syntax `{{fields.name}}`, where `name` is the name of the field to reference. [String transformations](https://sveltiacms.app/docs/string-transformations) can be applied.
   - A Number field is referenced by its stored value, e.g. `1234.5`, rather than its localized display value, e.g. `1,234.5`. String transformations are also applied to the stored value of the referenced field, so a `ternary` transformation, for example, works on a Boolean field’s `true` or `false`.
   - In a Compute field defined in a [rich text editor component](https://sveltiacms.app/docs/api/editor-components), a reference like `{{fields.title}}` refers to the component’s own field of that name. If the component has no such field, it refers to the entry’s field instead.
   - In a Compute field within a [List field](https://sveltiacms.app/docs/fields/list), a `*` in a reference stands for the current item. For example, `{{fields.lines.*.name}}` in a field of the `lines` list refers to the `name` field of the same item. This also works for nested lists, like `{{fields.orders.*.lines.*.name}}`. A `*` for a list the Compute field isn’t in resolves to nothing, and is reported as a configuration warning.
+- The variables `{{locale}}`, `{{datetime}}`, `{{author-email}}`, `{{author-login}}` and `{{author-name}}`, which have the same output as in the [Hidden field’s `default` option](https://sveltiacms.app/docs/fields/hidden#default):
+  - `{{locale}}` is the current locale code, e.g. `en`. It requires [i18n support](https://sveltiacms.app/docs/i18n) for the collection or file; otherwise, a configuration error is reported.
+  - `{{datetime}}` is the current date/time in ISO 8601 format.
+  - `{{author-email}}`, `{{author-login}}` and `{{author-name}}` are the signed-in user’s email, login name and display name, respectively. They don’t work with the [local development workflow](https://sveltiacms.app/docs/workflows/local).
+  - [String transformations](https://sveltiacms.app/docs/string-transformations) can be applied, e.g. `{{datetime | date('YYYY')}}`. The variables can also be nested in transformation arguments, like `{{fields.byline | default('{{author-name}}')}}`.
 - The special variable `{{index}}` to reference the current index when used within a list. It only works inside a [List field](https://sveltiacms.app/docs/fields/list), including in an [Object field](https://sveltiacms.app/docs/fields/object) of a list item. In a nested list, it’s the index of the innermost item.
 - The special variables `{{uuid}}`, `{{uuid_short}}` and `{{uuid_shorter}}` to generate a random UUID or its shorter version, just like the [slug template tags](https://sveltiacms.app/docs/collections/entries/slugs#slug-template-tags). The UUID is generated once when the entry is created and kept afterwards, even as the other parts of the value change, so it can serve as a stable identifier. A duplicated entry gets a new UUID. See the [example below](#generating-a-unique-identifier).
 - A template tag escaped with a backslash, e.g. `\{{ page.url }}`, which is output as is without the backslash. See [Escaping Template Tags](https://sveltiacms.app/docs/string-transformations#escaping-template-tags) for details.
+
+Any other tag, such as `{{title}}` or `{{year}}`, resolves to an empty string and is reported as a configuration warning. For part of the date, such as the year, use `{{datetime | date('YYYY')}}`.
 
 **Warning**
 
@@ -993,6 +1000,20 @@ The type of value to store. Can be one of the following:
 - `int/string`: Same as `int`, but the result is stored as a string.
 - `float/string`: Same as `float`, but the result is stored as a string.
 
+### When the Value Is Updated
+
+A value is normally updated as the user edits the entry. If the template includes `{{datetime}}` or an `{{author-*}}` variable, the timing depends on whether the entry is new:
+
+- In a new entry, the value is updated as the user edits the entry, and once more when the entry is saved.
+- In an existing entry, the whole value, including any field references, is updated only when the entry is saved. Opening an entry doesn’t modify it.
+
+As a result, `{{datetime}}` gives the last-modified date and the `{{author-*}}` variables give the last editor. See [Creation or Last Save](#creation-or-last-save) if you need the creation date or creator instead.
+
+There are two exceptions:
+
+- In a [rich text editor component](https://sveltiacms.app/docs/api/editor-components), a value with these variables is updated while the user edits the entry the component was just inserted in, and isn’t updated on later saves.
+- Bulk editing and [re-saving all content](https://sveltiacms.app/docs/data-output/re-saving) don’t update Compute fields. Only saving an entry in the Content Editor does.
+
 ### Arithmetic Expressions
 
 If the [`value_type`](#value-type) option is set to anything other than `string`, the `value` option is an arithmetic expression that computes a number from other fields, like `{{fields.price}} * {{fields.quantity}}`. An expression can contain:
@@ -1000,6 +1021,7 @@ If the [`value_type`](#value-type) option is set to anything other than `string`
 - Numbers, like `100` or `0.5`.
 - References to other fields using the syntax `{{fields.name}}`, as well as the `{{index}}` variable in a [List field](https://sveltiacms.app/docs/fields/list). [String transformations](https://sveltiacms.app/docs/string-transformations) can be applied, so `{{fields.discount | default('0')}}` treats an empty field as zero. The UUID variables can’t be used.
   - A [Select](https://sveltiacms.app/docs/fields/select) or [Relation](https://sveltiacms.app/docs/fields/relation) field is referenced by its stored value, e.g. `15`, rather than the label of its option, so an option value can be used in a calculation. With the `multiple` option, `{{fields.extras.*}}` covers each selected value, e.g. `sum({{fields.extras.*}})`.
+- The `{{locale}}`, `{{datetime}}` and `{{author-*}}` variables, as long as they produce a number, e.g. `{{datetime | date('YYYY')}}`.
 - The `+` (addition), `-` (subtraction or negation), `*` (multiplication), `/` (division) and `%` (remainder) operators. Multiplication, division and remainder are evaluated before addition and subtraction.
 - Parentheses to group operations, like `({{fields.a}} + {{fields.b}}) / 2`.
 - The following functions:
@@ -1036,6 +1058,149 @@ Small floating-point errors are removed from the result, so `0.1 * 3` is stored 
 An invalid expression or a UUID variable in it is reported as a configuration error.
 
 A Compute field can’t refer to itself, as in `sum({{fields.lines.*.amount}})` for the `amount` field of the `lines` list, because its value would change every time it’s computed. For the same reason, Compute fields can’t refer to each other in a cycle, like `a` referring to `b` and `b` referring back to `a`, directly or through other Compute fields. Such references are reported as configuration warnings.
+
+### Creation or Last Save
+
+[Hidden](https://sveltiacms.app/docs/fields/hidden) and Compute fields support the same date and author variables, but fill them in at different times:
+
+| Field | Filled in | `{{datetime}}` gives | `{{author-*}}` gives |
+| --- | --- | --- | --- |
+| Hidden (`default`) | Once, when the entry is created | Creation date | Creator |
+| Compute (`value`) | Every time the entry is saved in the Content Editor | Last-modified date | Last editor |
+
+A Hidden value isn’t updated when the entry is saved. The `default` is also applied in [a few other cases](https://sveltiacms.app/docs/fields/hidden#default), such as when an existing entry doesn’t have the field yet.
+
+For dates, you can also use a [DateTime](https://sveltiacms.app/docs/fields/datetime) field with the [`auto_now` option](https://sveltiacms.app/docs/fields/datetime#auto-now).
+
+To record the creation date and creator, use Hidden fields:
+
+```yaml YAML
+fields:
+  - name: created_at
+    label: Created At
+    widget: hidden
+    default: '{{datetime}}'
+  - name: created_by
+    label: Created By
+    widget: hidden
+    default: '{{author-name}}'
+```
+
+```toml TOML
+[[fields]]
+name = "created_at"
+label = "Created At"
+widget = "hidden"
+default = "{{datetime}}"
+[[fields]]
+name = "created_by"
+label = "Created By"
+widget = "hidden"
+default = "{{author-name}}"
+```
+
+```json JSON
+{
+  "fields": [
+    {
+      "name": "created_at",
+      "label": "Created At",
+      "widget": "hidden",
+      "default": "{{datetime}}"
+    },
+    {
+      "name": "created_by",
+      "label": "Created By",
+      "widget": "hidden",
+      "default": "{{author-name}}"
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fields: [
+    {
+      name: 'created_at',
+      label: 'Created At',
+      widget: 'hidden',
+      default: '{{datetime}}',
+    },
+    {
+      name: 'created_by',
+      label: 'Created By',
+      widget: 'hidden',
+      default: '{{author-name}}',
+    },
+  ],
+}
+```
+
+To record the last-modified date and last editor, use Compute fields:
+
+```yaml YAML
+fields:
+  - name: updated_at
+    label: Updated At
+    widget: compute
+    value: '{{datetime}}'
+  - name: updated_by
+    label: Updated By
+    widget: compute
+    value: '{{author-name}}'
+```
+
+```toml TOML
+[[fields]]
+name = "updated_at"
+label = "Updated At"
+widget = "compute"
+value = "{{datetime}}"
+[[fields]]
+name = "updated_by"
+label = "Updated By"
+widget = "compute"
+value = "{{author-name}}"
+```
+
+```json JSON
+{
+  "fields": [
+    {
+      "name": "updated_at",
+      "label": "Updated At",
+      "widget": "compute",
+      "value": "{{datetime}}"
+    },
+    {
+      "name": "updated_by",
+      "label": "Updated By",
+      "widget": "compute",
+      "value": "{{author-name}}"
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fields: [
+    {
+      name: 'updated_at',
+      label: 'Updated At',
+      widget: 'compute',
+      value: '{{datetime}}',
+    },
+    {
+      name: 'updated_by',
+      label: 'Updated By',
+      widget: 'compute',
+      value: '{{author-name}}',
+    },
+  ],
+}
+```
 
 ### Examples
 

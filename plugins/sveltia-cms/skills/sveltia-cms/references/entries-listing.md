@@ -238,7 +238,7 @@ If your thumbnails are stored at predictable locations rather than referenced by
 
 This avoids adding an extra field to every entry just to hold a thumbnail path that can be derived from the entry itself.
 
-The path can contain the same template tags as the [`preview_path` option](https://sveltiacms.app/docs/collections/entries/previews#preview-paths), including `{{slug}}`, `{{dirname}}`, `{{filename}}`, date and time tags, and field values. The date and time tags are based on the field specified with the `preview_path_date_field` option, or the first DateTime field in the collection. [String transformations](https://sveltiacms.app/docs/string-transformations) can be used as well. For example:
+The path can contain the same template tags as the [`preview_path` option](https://sveltiacms.app/docs/collections/entries/previews#template-tags), including `{{slug}}`, `{{dirname}}`, `{{filename}}`, date and time tags, and field values. The date and time tags are based on the field specified with the `preview_path_date_field` option, or the first DateTime field in the collection. [String transformations](https://sveltiacms.app/docs/string-transformations) can be used as well. For example:
 
 ```yaml YAML
 thumbnail: '/images/thumbnails/{{slug}}.webp'
@@ -778,6 +778,8 @@ Source: https://sveltiacms.app/docs/collections/entries/listings
 
 Sveltia CMS provides several options to customize how entries are displayed in the listing view. Users can sort, group and filter entries based on specific fields to improve navigation and organization.
 
+With [i18n](https://sveltiacms.app/docs/i18n) enabled, table columns, sorting, grouping and filtering read field values from the default locale. For an entry that doesn’t exist in the default locale, its first available locale is used instead.
+
 ### Table View
 
 The entry list can be shown in three views: a table, a list and a grid of thumbnails.
@@ -930,7 +932,7 @@ Each cell shows the field’s value the way a [summary template](https://sveltia
 - a list as comma-separated values
 - a rich text field without its formatting
 
-A Boolean field is shown as a check mark when it’s on. With [i18n](https://sveltiacms.app/docs/i18n) enabled, the values are taken from the default locale. If a listed field isn’t defined in the collection, Sveltia CMS raises a configuration error on startup.
+A Boolean field is shown as a check mark when it’s on. If a listed field isn’t defined in the collection, Sveltia CMS raises a configuration error on startup.
 
 A column whose field is also one of the [sortable fields](#sorting) has a clickable header that sorts the entries by it, the same way the **Sort** menu does; click it again to reverse the order.
 
@@ -1225,6 +1227,8 @@ pattern = "\\d{4}"
 ```
 
 Without a `pattern` or a [comparison option](#grouping-by-a-comparison), entries are grouped by the field value itself, as with the `draft` group above. With a `pattern`, they are grouped by the part of the field value that matches it, such as the four-digit year of the `date` field.
+
+To group entries by the languages they’re available in, see [Filtering by Locale](#filtering-by-locale).
 
 **Extended syntax**
 
@@ -1718,5 +1722,152 @@ ne = "canceled"
   ],
 }
 ```
+
+#### Filtering by Locale
+
+With [i18n](https://sveltiacms.app/docs/i18n) enabled for an entry collection, `view_filters` and `view_groups` accept the special key `_locales` as the `field`. Its value is the list of locale codes the entry exists in.
+
+It works like any field with multiple values:
+
+- `eq` and `in` match when any of the entry’s locales matches. So does `pattern` in a view filter.
+- `ne` and `not_in` match when none of them does.
+
+So `eq: en` finds the entries available in English, and `ne: en` finds those without an English version. Use `eq` rather than `pattern` for a locale code, because `pattern: en` is a regular expression that also matches codes like `en-US`.
+
+In a view group, a [comparison](#grouping-by-a-comparison) such as `eq: en` lists the matching entries under the group’s `label` and the rest under “Other”. Without a comparison or `pattern`, entries are grouped by their combination of locales, e.g. `en,fr`.
+
+```yaml YAML
+i18n:
+  structure: multiple_files
+  locales: [en, fr, de]
+collections:
+  - name: posts
+    label: Blog posts
+    folder: /content/posts
+    i18n: true
+    fields:
+      - { name: title, label: Title, i18n: true }
+    view_filters:
+      - label: Available in English
+        field: _locales
+        eq: en
+      - label: Missing English
+        field: _locales
+        ne: en
+    view_groups:
+      - label: Available in French
+        field: _locales
+        eq: fr
+```
+
+```toml TOML
+[i18n]
+structure = "multiple_files"
+locales = ["en", "fr", "de"]
+
+[[collections]]
+name = "posts"
+label = "Blog posts"
+folder = "/content/posts"
+i18n = true
+
+[[collections.fields]]
+name = "title"
+label = "Title"
+i18n = true
+
+[[collections.view_filters]]
+label = "Available in English"
+field = "_locales"
+eq = "en"
+
+[[collections.view_filters]]
+label = "Missing English"
+field = "_locales"
+ne = "en"
+
+[[collections.view_groups]]
+label = "Available in French"
+field = "_locales"
+eq = "fr"
+```
+
+```json JSON
+{
+  "i18n": {
+    "structure": "multiple_files",
+    "locales": ["en", "fr", "de"]
+  },
+  "collections": [
+    {
+      "name": "posts",
+      "label": "Blog posts",
+      "folder": "/content/posts",
+      "i18n": true,
+      "fields": [{ "name": "title", "label": "Title", "i18n": true }],
+      "view_filters": [
+        {
+          "label": "Available in English",
+          "field": "_locales",
+          "eq": "en"
+        },
+        {
+          "label": "Missing English",
+          "field": "_locales",
+          "ne": "en"
+        }
+      ],
+      "view_groups": [
+        {
+          "label": "Available in French",
+          "field": "_locales",
+          "eq": "fr"
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  i18n: {
+    structure: "multiple_files",
+    locales: ["en", "fr", "de"],
+  },
+  collections: [
+    {
+      name: "posts",
+      label: "Blog posts",
+      folder: "/content/posts",
+      i18n: true,
+      fields: [{ name: "title", label: "Title", i18n: true }],
+      view_filters: [
+        {
+          label: "Available in English",
+          field: "_locales",
+          eq: "en",
+        },
+        {
+          label: "Missing English",
+          field: "_locales",
+          ne: "en",
+        },
+      ],
+      view_groups: [
+        {
+          label: "Available in French",
+          field: "_locales",
+          eq: "fr",
+        },
+      ],
+    },
+  ],
+}
+```
+
+The `_locales` key can’t be used in `sortable_fields`, `table_columns` or the collection `filter` option. Using it there, or in a collection without i18n, raises a configuration error on startup.
+
+To show each entry’s locales in the table view, add the [`{{locales}}` template](#choosing-columns) as a column.
 
 Source: https://sveltiacms.app/docs/collections/entries/views

@@ -30,6 +30,8 @@ The Sveltia CMS UI features a global navigation bar at the top of the screen, pr
 
 There is also the Quick Add button (`+` icon) in the navigation bar, which allows users to quickly create a new entry or upload new assets from anywhere in the CMS.
 
+After you save or publish a change, the navigation bar also shows the [build status of the live site](https://sveltiacms.app/docs/deployments/previews#live-site-status), if your CI/CD provider reports it.
+
 #### Main Pages
 
 The Sveltia CMS UI consists of several main pages:
@@ -180,6 +182,7 @@ Developer Mode can be enabled in the Developer tab of the Settings dialog. When 
 - Displays the Help menu in the navigation bar, including a link to the release notes with the current CMS version number.
 - Additional debugging information in the browser console.
 - The browser’s native context menu.
+- **View on GitHub** (or the equivalent for your Git service) in the Content Editor’s options menu for an entry with a pull request.
 - The [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor) on the Administration page.
 - The **Re-save All Content** button in the Developer tab, which [applies configuration changes to all your files](https://sveltiacms.app/docs/data-output/re-saving).
 
@@ -366,6 +369,10 @@ To access the Entry List, navigate to the Content Library and select a collectio
 
 To customize the information displayed for each entry in the Entry List, a [summary field](https://sveltiacms.app/docs/collections/entries/listings#summaries) can be defined in the entry collection configuration. This allows highlighting specific fields that are most relevant to the workflow. For file collections, the filename is used as the summary.
 
+##### Creating Entries
+
+The Create button opens a new entry. If the collection has [entry templates](https://sveltiacms.app/docs/collections/entries/templates), the button’s dropdown menu lets users choose a blank entry or a template, and [rename or delete the templates](https://sveltiacms.app/docs/collections/entries/templates#managing-templates).
+
 ##### View Modes
 
 Users can switch between table, list and grid views for better visualization of entries.
@@ -532,14 +539,14 @@ Thumbnails of entries are also displayed in both grid and list views, making it 
 
 ##### Unused Assets
 
-To find the assets no entry uses, open the **Type** menu in the toolbar and check **Not Used in Entries**. It works together with the file type filter, so you can list the unused images only, for example. The option is only offered for repository folders, not for [external locations](https://sveltiacms.app/docs/ui/asset-library/folders#external-locations).
+To find the assets no entry or [entry template](https://sveltiacms.app/docs/collections/entries/templates) uses, open the **Type** menu in the toolbar and check **Not Used in Entries**. It works together with the file type filter, so you can list the unused images only, for example. The option is only offered for repository folders, not for [external locations](https://sveltiacms.app/docs/ui/asset-library/folders#external-locations).
 
-An asset counts as used when an entry refers to it in one of the places the Info pane’s **Used in** list checks:
+An asset counts as used when an entry or entry template refers to it in one of the places the Info pane’s **Used in** list checks:
 
 - in a File or Image field
 - as an image or other media embedded in a Markdown or RichText field
 
-Every entry is searched, including the ones in hidden collections.
+Every entry is searched, including the ones in hidden collections. The entry templates of all collections are searched as well.
 
 In a folder with [subfolders](https://sveltiacms.app/docs/ui/asset-library/folders#subfolders), the filter applies to the files in the folder you’re viewing, and the subfolders are still listed. Select **All Assets** in the sidebar to check every file at once.
 
@@ -551,7 +558,7 @@ Check the list before you delete anything. A file is listed as unused when the C
 
 - linked from a Markdown body, e.g. `[Download the PDF](/uploads/guide.pdf)`
 - written in a field of another type, such as a String or Hidden field
-- used by the site’s templates, stylesheets or scripts
+- used by the site’s layout templates, stylesheets or scripts
 - used only by an [unpublished entry](https://sveltiacms.app/docs/workflows/editorial) waiting in the Editorial Workflow
 
 If the entries can’t be checked, an error appears above the list, and no asset is shown as unused.
@@ -930,6 +937,7 @@ Each option is labeled with its name in the configuration, marked with a red ast
 
 - A text or number input for text and numbers.
 - A list to choose from for booleans and options with a fixed set of values. **Default** leaves the option out, so its default applies.
+- A list of the collection’s [entry templates](https://sveltiacms.app/docs/collections/entries/templates) for `default_template`. If the collection has none yet, enter a template ID instead.
 - A multi-line input for a list of strings, one value per line, e.g. the `options` of a Select field.
 - A list with more choices for an option that takes more than one kind of value:
   - **Custom** shows a set of options to fill in, e.g. for the `i18n` option of a collection.

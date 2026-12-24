@@ -1254,7 +1254,15 @@ Currently, Sveltia CMS supports the following free stock photo providers:
 - [Lorem Picsum](https://picsum.photos/)
 - [Pexels](https://www.pexels.com/)
 - [Pixabay](https://pixabay.com/)
-- [Unsplash](https://unsplash.com/)
+- [Wikimedia Commons](https://commons.wikimedia.org/)
+
+**Unsplash**
+
+Unsplash is no longer supported, because its [API guidelines](https://help.unsplash.com/en/articles/2511245-unsplash-api-guidelines) don’t allow apps to require users to register for a developer account. Sveltia CMS runs entirely in the browser, so each user or site needed an API key of its own. The alternative Unsplash suggests, a proxy server sharing a single key, doesn’t suit an app without a server.
+
+If the `providers` array in your configuration still lists `unsplash`, it’s ignored and a warning is shown until you remove it. If it’s the only provider listed, no stock photos are available until you add another one.
+
+Photos you’ve already inserted keep working, along with their credits. They’re loaded from Unsplash’s server, so if your site uses a [Content Security Policy](#csp), keep `https://images.unsplash.com` in it.
 
 **Future Plans**
 
@@ -1268,17 +1276,24 @@ More providers, including paid stock photo services, may be added in future rele
 - You can access 300 random pictures quickly, but you cannot search for specific images using keywords. Due to the nature of the service, the images do not have tags or captions.
 - Unfortunately, there is no alternative text for the images because they do not have tags or captions. This makes them inaccessible to some users.
 
+#### Note on Wikimedia Commons
+
+- You don’t need an API key to use Wikimedia Commons. Unlike Lorem Picsum, it can be searched by keyword.
+- Each photo has its own license. Sveltia CMS only offers photos in the public domain or under the [CC0](https://creativecommons.org/publicdomain/zero/1.0/) or [CC BY](https://creativecommons.org/licenses/by/4.0/) license. Photos under other licenses, such as CC BY-SA, are left out because they come with more conditions.
+- CC BY requires you to credit the author and link to the license. The [photo credit](#photo-credits) includes both.
+- Anyone can upload files to Wikimedia Commons, so check the photo’s page to confirm its author and license. Other rights, such as trademarks or the rights of the people shown, may still apply.
+- Featured pictures are shown until you search. Only photos wider than 1920 pixels are offered, and they’re downloaded at that width.
+
 #### Non-hotlinking Providers
 
-Pexels and Pixabay don’t allow hotlinking, so they need the [internal media storage](https://sveltiacms.app/docs/media/internal). They are disabled if the internal media storage is disabled because the configuration lacks the [`media_folder` option](https://sveltiacms.app/docs/media/internal#media-folder). They are also hidden for a field where the internal media storage is [disabled](https://sveltiacms.app/docs/media/internal/folders#disabling-internal-media-storage-for-a-field) with `media_libraries.default: false`.
+Pexels and Pixabay don’t allow hotlinking, and Wikimedia Commons discourages it. All three need the [internal media storage](https://sveltiacms.app/docs/media/internal). They are disabled if the internal media storage is disabled because the configuration lacks the [`media_folder` option](https://sveltiacms.app/docs/media/internal#media-folder). They are also hidden for a field where the internal media storage is [disabled](https://sveltiacms.app/docs/media/internal/folders#disabling-internal-media-storage-for-a-field) with `media_libraries.default: false`.
 
 ### Requirements
 
-Except for Lorem Picsum, which does not require an API key, you must obtain an API key for each stock photo service you wish to use. Register for developer accounts at the following links to get your API keys:
+Except for Lorem Picsum and Wikimedia Commons, which do not require an API key, you must obtain an API key for each stock photo service you wish to use. Register for developer accounts at the following links to get your API keys:
 
 - [Pexels API](https://www.pexels.com/api/)
 - [Pixabay API](https://pixabay.com/service/about/api/)
-- [Unsplash API](https://unsplash.com/developers)
 
 #### CSP
 
@@ -1288,25 +1303,25 @@ If your site uses a Content Security Policy (CSP), you may need to update it to 
 
 No additional configuration is required to enable stock photo providers, as they are included by default. However, developers can customize which providers are available or disable them entirely.
 
-To enable or disable specific stock photo providers, you can modify the `providers` array in the `media_libraries` section of your `config.yml` file. For example, to enable only Unsplash, you would configure it as follows:
+To enable or disable specific stock photo providers, you can modify the `providers` array in the `media_libraries` section of your `config.yml` file. For example, to enable only Pexels, you would configure it as follows:
 
 ```yaml YAML
 media_libraries:
   stock_assets:
     providers:
-      - unsplash
+      - pexels
 ```
 
 ```toml TOML
 [media_libraries.stock_assets]
-providers = ["unsplash"]
+providers = ["pexels"]
 ```
 
 ```json JSON
 {
   "media_libraries": {
     "stock_assets": {
-      "providers": ["unsplash"]
+      "providers": ["pexels"]
     }
   }
 }
@@ -1316,7 +1331,7 @@ providers = ["unsplash"]
 {
   media_libraries: {
     stock_assets: {
-      providers: ["unsplash"],
+      providers: ["pexels"],
     },
   },
 }
@@ -1363,19 +1378,21 @@ The `stock_assets` option can be set for an individual [Image](https://sveltiacm
 
 Stock photos can be accessed directly from the [Image](https://sveltiacms.app/docs/fields/image) field in the Sveltia CMS interface. When opening the Select Images dialog, stock photo options are shown alongside the existing media storage.
 
-Select the desired stock photo provider and provide an API key to enable the service. API keys are stored securely in the browser’s local storage, so users don’t need to enter them every time. Lorem Picsum doesn’t require an API key, so it will be available immediately without any configuration.
+Select the desired stock photo provider and provide an API key to enable the service. API keys are stored securely in the browser’s local storage, so users don’t need to enter them every time. Lorem Picsum and Wikimedia Commons don’t require an API key, so they will be available immediately without any configuration.
 
 By default, curated images from each provider are available for quick access. You can also use the search functionality to find specific images based on keywords. Lorem Picsum doesn’t support searching as mentioned earlier, so it will only show random images.
 
+Except for Lorem Picsum, results are kept in memory for up to 24 hours, or until you reload the page. Repeating a recent search usually doesn’t count toward your API usage limit.
+
 Once the desired image is found, simply select it, and it will be inserted into the content just like any other media asset.
 
-Note that some providers require hotlinking to the image’s original URL, while others disallow hotlinking. Sveltia CMS handles this automatically based on the provider’s policies. If necessary, it downloads the image to the media storage.
-
-When an Unsplash photo is inserted, Sveltia CMS also notifies Unsplash of the download using your API key, as the [Unsplash API guidelines](https://help.unsplash.com/en/articles/2511258-guideline-triggering-a-download) require.
+Lorem Picsum photos are inserted with their original URL. Photos from the other providers are downloaded to the media storage, as those providers disallow or discourage hotlinking. Sveltia CMS handles this automatically.
 
 #### Photo Credits
 
-Unsplash requires you to credit the photographer when you use its API, and Pexels and Pixabay appreciate it. After you select a photo from one of them, the Photo Credit dialog shows the credit as HTML, e.g. `Photo by <a href="…">Jane Doe</a> on <a href="…">Unsplash</a>`. Lorem Picsum photos need no credit, so the dialog doesn’t appear for them.
+Pexels and Pixabay appreciate it when you credit the photographer. After you select a photo from one of them, the Photo Credit dialog shows the credit as HTML, e.g. `<a href="…">Photo by Jane Doe on Pexels</a>`. Lorem Picsum photos need no credit, so the dialog doesn’t appear for them.
+
+The dialog also appears for Wikimedia Commons photos. Their credit includes the license, e.g. `Photo by Jane Doe via <a href="…">Wikimedia Commons</a>, <a href="…">CC BY 4.0</a>`. Keep the credit for a CC BY photo, as the license requires it. The credit is optional for a photo that’s in the public domain or under CC0.
 
 When you select a photo with the Image button of a RichText field, the dialog appears once the image has been inserted.
 
@@ -1401,11 +1418,11 @@ If the caption already holds a stock photo credit, e.g. because the image was sw
 
 ##### Saving Credits
 
-With the [asset metadata](https://sveltiacms.app/docs/media/internal#asset-metadata) option enabled, the credit, the photo’s page on the service and the service’s license are also saved in the metadata of a photo stored in the repository. The credit is then offered again whenever the photo is picked from the Asset Library, and the photo can be found by searching for the photographer’s name.
+With the [asset metadata](https://sveltiacms.app/docs/media/internal#asset-metadata) option enabled, the credit, the photo’s page on the service and the photo’s license are also saved in the metadata of a photo stored in the repository. The credit is then offered again whenever the photo is picked from the Asset Library, and the photo can be found by searching for the photographer’s name.
 
 **Multi-user setups**
 
-If your CMS instance is used by multiple users, each of them needs an API key to use the stock photo feature.
+If your CMS instance is used by multiple users, each of them needs an API key for every stock photo provider that requires one.
 
 With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin can enter the API keys once in the [Credentials](https://sveltiacms.app/docs/additions/administration#credentials) section of the Administration page, and everyone who signs in uses them. Without it, the administrator needs to distribute the API keys to all users.
 

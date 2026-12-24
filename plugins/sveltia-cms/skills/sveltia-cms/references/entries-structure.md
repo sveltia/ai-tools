@@ -561,38 +561,9 @@ The `preview_path` option tells Sveltia CMS where an entry lives on your site. T
 
 ### Preview Paths
 
-The `preview_path` option allows you to define a custom URL path for previewing entries on your live site. This option accepts a string with template tags that will be replaced with entry-specific values when generating the preview URL. The CMS provides links to preview the entries based on this URL structure.
+Set the `preview_path` option on a collection to define the URL path of its entries. It’s a string with [template tags](#template-tags), which are replaced with each entry’s own values.
 
-Without `preview_path`, the CMS can’t tell where an entry lives, so a published entry has no preview link. An unpublished entry in [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) still links to the root of its [deploy preview](https://sveltiacms.app/docs/deployments/previews). The deploy preview’s address changes with each pull request, so the link is the easiest way to find it.
-
-A `preview_path` that can’t be filled in for an entry, such as one with date tags on an entry whose date is empty, gives no link at all.
-
-The path is appended to your site’s own address, or to the address of a build made for the entry when your repository is connected to a CI/CD provider. See [Deploy Previews](https://sveltiacms.app/docs/deployments/previews) for how those are found.
-
-The resulting link appears in the entry editor toolbar as **View on Live Site**, or **View Preview** when it leads to a deploy preview. It’s also offered:
-
-- in each locale pane’s options menu of a multilingual entry, so every translation links to its own page
-- on the cards of the [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard)
-- as an icon button at the end of each row in the entry list, so you can view an entry’s page without opening it in the editor
-
-See [Where Links Appear](https://sveltiacms.app/docs/deployments/previews#where-links-appear) for details. To hide every link, set the top-level [`show_preview_links`](https://sveltiacms.app/docs/deployments/previews#configuration) option to `false`.
-
-The [slug template tags](https://sveltiacms.app/docs/collections/entries/slugs#slug-template-tags) can be used in the `preview_path` option, with the following exceptions:
-
-- `{{slug}}`: the entire slug of the entry, not just the slugified entry identifier.
-- `{{year}}`, `{{month}}`, `{{day}}`, `{{hour}}`, `{{minute}}`, `{{second}}`: these tags are based on the entry’s [DateTime field](https://sveltiacms.app/docs/fields/datetime). The CMS looks for the first DateTime field in the collection to extract the date and time information. Use the `preview_path_date_field` option to specify a different top-level DateTime field.
-  - If no DateTime field is found, the `preview_path` option will be ignored. A configuration warning is shown so the missing link doesn’t go unexplained.
-  - A field that exists but is left empty on an entry has the same effect on that entry.
-- `{{dirname}}`: the directory name of the entry file relative to the collection `folder`, without the locale folder of an [i18n structure](https://sveltiacms.app/docs/i18n/structures) with a folder per locale. This is useful when using the `path` option to create subfolders.
-- `{{filename}}`: the filename of the entry without the extension. This is useful when you want to use the exact filename in the preview URL.
-- `{{extension}}`: the file extension of the entry. This is useful when you want to include the file type in the preview URL.
-- `{{locale}}`: the locale code of the entry when using [i18n support](https://sveltiacms.app/docs/i18n/slugs#preview-paths). This is useful when you want to include the locale in the preview URL.
-
-Just like the `slug` and `path` options, any field name defined in the collection’s `fields` option can also be used as a template tag in `preview_path`. A field’s name may match one of the predefined tags listed above or in the [slug template tags](https://sveltiacms.app/docs/collections/entries/slugs#slug-template-tags), such as `slug`, `year` or `uuid`. If so, prefix it with `fields.`, like `{{fields.slug}}`, to avoid confusion with the tag itself.
-
-You can use [string transformations](https://sveltiacms.app/docs/string-transformations) with these template tags.
-
-The example below shows how to configure a blog posts collection with a custom preview URL structure.
+The example below shows how to configure a blog posts collection with a custom preview URL structure:
 
 ```yaml YAML
 collections:
@@ -667,7 +638,135 @@ widget = "richtext"
 
 With the above configuration, a blog post created on June 15, 2025, with the title “My First Post” will have a preview URL of `/blog/2025/06/my-first-post`.
 
-The `preview_path` and `preview_path_date_field` options can also be set on each file of a [file collection](https://sveltiacms.app/docs/collections/files#preview-path), where the collection-level options have no effect.
+The path is appended to your site’s own address, or to the address of a build made for the entry when your repository is connected to a CI/CD provider. See [Deploy Previews](https://sveltiacms.app/docs/deployments/previews) for how those are found.
+
+In a [file collection](https://sveltiacms.app/docs/collections/files#preview-path), set the `preview_path` and `preview_path_date_field` options on each file instead. The collection-level options have no effect there.
+
+#### Template Tags
+
+The following template tags are supported in the `preview_path` option:
+
+| Tag | Description |
+| --- | --- |
+| `{{slug}}` | The entire slug of the entry, not just the slugified entry identifier. |
+| `{{year}}`, `{{month}}`, `{{day}}`, `{{hour}}`, `{{minute}}`, `{{second}}` | The parts of the entry’s date. See [Date and Time Tags](#date-and-time-tags). |
+| `{{dirname}}` | The directory name of the entry file relative to the collection `folder`, without the locale folder of an [i18n structure](https://sveltiacms.app/docs/i18n/structures) with a folder per locale. Useful when the `path` option creates subfolders. |
+| `{{filename}}` | The filename of the entry without the extension. |
+| `{{extension}}` | The file extension of the entry. |
+| `{{locale}}` | The locale code of the entry when using [i18n support](https://sveltiacms.app/docs/i18n/slugs#preview-paths). |
+| `{{fields.name}}` | The value of a field, where `name` is any field name defined in the collection’s `fields` option. |
+
+The `fields.` prefix can be omitted, like `{{title}}`, unless the field’s name matches a predefined tag listed above or in the [slug template tags](https://sveltiacms.app/docs/collections/entries/slugs#slug-template-tags), such as `slug`, `year` or `uuid`.
+
+You can use [string transformations](https://sveltiacms.app/docs/string-transformations) with these template tags.
+
+**Warning**
+
+Don’t use the unique identifier tags available for slugs, such as `{{uuid}}`. They generate a new random value each time the path is filled in, so the link wouldn’t match the entry’s page. If your slugs contain such an identifier, use `{{slug}}`.
+
+#### Date and Time Tags
+
+The date and time tags are based on the entry’s [DateTime field](https://sveltiacms.app/docs/fields/datetime). By default, the CMS uses the first DateTime field in the collection. To use a different top-level DateTime field, specify its name with the `preview_path_date_field` option.
+
+If the collection has no such field, a `preview_path` with date and time tags is ignored. A configuration warning is shown so the missing link doesn’t go unexplained.
+
+#### Where Links Appear
+
+The link appears in the entry editor toolbar as **View on Live Site**, or **View Preview** when it leads to a deploy preview. It’s also offered:
+
+- in each locale pane’s options menu of a multilingual entry, so every translation links to its own page
+- on the cards of the [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard)
+- as an icon button at the end of each row in the entry list, so you can view an entry’s page without opening it in the editor
+
+See [Where Links Appear](https://sveltiacms.app/docs/deployments/previews#where-links-appear) on the Deploy Previews page for details.
+
+#### Entries without a Link
+
+An entry has no preview link if its `preview_path` can’t be filled in, such as when:
+
+- the path contains date and time tags, but the entry’s date is empty
+- the path refers to a field that has no value stored in the entry
+
+Without the `preview_path` option, the CMS can’t tell where an entry lives, so the link depends on the entry’s status:
+
+- A published entry has no preview link.
+- An unpublished entry in [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) links to the root of its [deploy preview](https://sveltiacms.app/docs/deployments/previews). The deploy preview’s address changes with each pull request, so the link is the easiest way to find it.
+
+#### Hiding Preview Links
+
+Some entries have no page of their own, such as authors who only appear in the bylines of blog posts. To hide the preview links for such a collection, set its `show_preview_links` option to `false`.
+
+This applies to links to both the live site and deploy previews, including the link to the root of a deploy preview that an unpublished entry gets without `preview_path`.
+
+```yaml YAML
+collections:
+  - name: authors
+    label: Authors
+    folder: /content/authors
+    show_preview_links: false
+    fields:
+      - { name: name, label: Name }
+      - { name: bio, label: Bio, widget: text }
+```
+
+```toml TOML
+[[collections]]
+name = "authors"
+label = "Authors"
+folder = "/content/authors"
+show_preview_links = false
+[[collections.fields]]
+name = "name"
+label = "Name"
+[[collections.fields]]
+name = "bio"
+label = "Bio"
+widget = "text"
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "authors",
+      "label": "Authors",
+      "folder": "/content/authors",
+      "show_preview_links": false,
+      "fields": [
+        { "name": "name", "label": "Name" },
+        { "name": "bio", "label": "Bio", "widget": "text" }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: "authors",
+      label: "Authors",
+      folder: "/content/authors",
+      show_preview_links: false,
+      fields: [
+        { name: "name", label: "Name" },
+        { name: "bio", label: "Bio", widget: "text" },
+      ],
+    },
+  ],
+}
+```
+
+The option can be set at several levels, and the most specific value wins:
+
+1. A [singleton](https://sveltiacms.app/docs/collections/singletons) or a file of a [file collection](https://sveltiacms.app/docs/collections/files#preview-path)
+2. The collection
+3. The [top level](https://sveltiacms.app/docs/deployments/previews#configuration), where the default is `true`
+
+To hide every link, set the top-level option to `false`. You can then turn the links back on for certain collections with `true`.
+
+Hiding the links doesn’t disable the `preview_path` option. The [other features](#features-using-preview-paths) that rely on it, such as redirects and link suggestions, still work.
 
 #### Features Using Preview Paths
 

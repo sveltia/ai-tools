@@ -1091,15 +1091,15 @@ A metadata file looks like this:
 
 ```json .sveltia/media/static/images/photo.jpg.json
 {
-  "credit": "Photo by <a href=\"https://unsplash.com/@janedoe\">Jane Doe</a> on <a href=\"https://unsplash.com/\">Unsplash</a>",
+  "credit": "<a href=\"https://www.pexels.com/photo/123456/\">Photo by Jane Doe on Pexels</a>",
   "source": {
-    "service": "unsplash",
-    "id": "abc123",
-    "url": "https://unsplash.com/photos/abc123"
+    "service": "pexels",
+    "id": "123456",
+    "url": "https://www.pexels.com/photo/123456/"
   },
   "license": {
-    "name": "Unsplash License",
-    "url": "https://unsplash.com/license"
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/"
   },
   "alt": {
     "en": "A red barn in a snowy field",

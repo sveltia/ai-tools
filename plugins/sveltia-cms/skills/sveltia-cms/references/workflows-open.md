@@ -257,6 +257,8 @@ Because a draft has no pull request, saving alone leaves a contributor’s work 
 
 The prompt only appears while an entry is still a draft. Saving one that’s already In Review adds a commit to the open pull request and leaves its status alone.
 
+Once the pull request is open, the contributor can open it with **View on GitHub** (or the equivalent for your Git service), on the entry’s card and in the entry editor.
+
 ### Statuses
 
 A contributor moves an entry through two stages rather than three:

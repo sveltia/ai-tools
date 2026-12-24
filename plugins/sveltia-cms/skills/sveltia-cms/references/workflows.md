@@ -326,9 +326,9 @@ The options below shape what the links do:
 | Option | Where | What it does |
 | --- | --- | --- |
 | [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) | Entry collection, or each file of a file collection | Path template appended to the site or preview URL. Without it, only the root of a deploy preview is linked |
-| [`preview_path_date_field`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) | Entry collection, or each file of a file collection | Which top-level DateTime field the `{{year}}`, `{{month}}` and similar tags read. Default: the first DateTime field |
+| [`preview_path_date_field`](https://sveltiacms.app/docs/collections/entries/previews#date-and-time-tags) | Entry collection, or each file of a file collection | Which top-level DateTime field the `{{year}}`, `{{month}}` and similar tags read. Default: the first DateTime field |
 | [`site_url`](https://sveltiacms.app/docs/customization#site-url) | Top level | Base URL of the live site |
-| `show_preview_links` | Top level | Set to `false` to hide every preview link. Default: `true` |
+| [`show_preview_links`](https://sveltiacms.app/docs/collections/entries/previews#hiding-preview-links) | Top level, collection, singleton, or each file of a file collection | Set to `false` to hide preview links. The most specific value wins. Default: `true` |
 | [`preview_context`](#specifying-a-status-context) | `backend` | Names the exact commit status or environment that carries the preview URL |
 
 If `site_url` isn’t set, the CMS falls back to the URL reported by the production deployment, so links can still work without it. When `site_url` _is_ set, it always wins.
@@ -434,7 +434,34 @@ The review screen of a [change set](https://sveltiacms.app/docs/workflows/editor
 | **Open Preview** | The preview is ready. The button opens the root of the deploy preview |
 | **Check for Preview** | The build failed, no preview was found within about a minute, or the build is still running after 10 minutes. A message below the button says which. Click the button to look again |
 
-The button is hidden when the set has no changes, or when `show_preview_links` is `false`.
+The button is hidden when the set has no changes, or when the top-level `show_preview_links` option is `false`.
+
+#### Live Site Status
+
+After you change the live site from the CMS, the global toolbar shows how the build is going. This covers saving or deleting an entry or asset in Simple Workflow, and publishing in Editorial Workflow, as well as deploying with [**Publish Changes**](https://sveltiacms.app/docs/deployments/manual#triggering-a-deployment). A deployment triggered through a [deploy hook](https://sveltiacms.app/docs/deployments/manual#other-ci-cd-providers) is only followed if the provider reports the new build on the commit. The status also appears if a build of the latest commit is already running when you sign in or reload the CMS.
+
+| Status | When it’s shown |
+| --- | --- |
+| **Building…** | The site is being built |
+| **Site Updated** | The build has finished. The status disappears 10 seconds after you see it |
+| **Build Failed** | The build failed. The status stays until a newer build starts, or until you dismiss it |
+
+Click the status to see a short explanation and a **View on Live Site** button. After a failure, there are also **Check Again** and **Dismiss** buttons. On small screens, it’s an icon at the top of the Contents page.
+
+A colleague’s commit doesn’t bring up the status while you’re working. But if someone commits after you, the status follows the newer build, which includes your change.
+
+Nothing is shown when:
+
+- no CI/CD provider reports anything
+- the change was saved without a deployment, using the [`skip_ci`](https://sveltiacms.app/docs/deployments/manual#skipping-automatic-deployments) option or **Save without Publishing**, and hasn’t been deployed with **Publish Changes** since
+- another branch or a change set is open
+- preview links are turned off everywhere with `show_preview_links: false`
+- the build is still running after 10 minutes
+- the production deployment is waiting for someone to start or approve it
+
+Unlike preview links, the status only uses reports that [look like a deployment](#choosing-among-several-reports). Otherwise, a finished linter or test suite could make it seem that the site has been updated. If your site is built by a CI job with a generic name such as `build`, specify that name with the [`preview_context`](#specifying-a-status-context) backend option.
+
+The status goes by the build alone, so a CDN may take a moment longer to serve the new version.
 
 #### Checking Whether the Page Is Live
 
@@ -451,6 +478,7 @@ The entry list leaves the check out for published entries, so opening a collecti
 - In the entry editor toolbar, for the default locale.
 - In each locale pane’s options menu, so a multilingual entry links to the right translation. See [Managing Preview Paths with I18n](https://sveltiacms.app/docs/i18n/slugs#preview-paths).
 - On the cards of the [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard), as an icon button, with a badge when a build is running or has failed.
+- In the global toolbar, as a **View on Live Site** button in the [live site status](#live-site-status).
 - On the review screen of a [change set](#change-set-review-screen), as one button for the whole set.
 - In the entry list, as an icon button at the end of each row, for the default locale. As in the entry editor, it opens an unpublished entry on its deploy preview, and a published entry or file on the live site. A published one is only linked when its collection or file has the [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) option.
 
@@ -617,6 +645,8 @@ If you set `skip_ci` to `false`, the behavior is reversed: CI/CD is triggered by
 ### Triggering a Deployment
 
 If the `skip_ci` option is set to either value, you can trigger a deployment by clicking the **Publish Changes** button in the application header. The setup depends on your CI/CD provider.
+
+The [live site status](https://sveltiacms.app/docs/deployments/previews#live-site-status) in the global toolbar follows deployments triggered this way, too.
 
 #### GitHub Actions
 

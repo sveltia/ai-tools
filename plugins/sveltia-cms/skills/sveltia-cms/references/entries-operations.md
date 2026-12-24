@@ -1,6 +1,6 @@
 # Entry Collections: Operations
 
-What editors can do with entries: disabling creation, deletion and duplication, limiting the entry count, read-only content, hiding the collection, reordering and bulk editing. For summaries, thumbnails, sorting, grouping and filtering, see `entries-listing.md`.
+What editors can do with entries: disabling creation, deletion and duplication, limiting the entry count, read-only content, hiding the collection, reordering and bulk editing, plus entry templates that pre-fill new entries. For summaries, thumbnails, sorting, grouping and filtering, see `entries-listing.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -129,6 +129,8 @@ duplicate = false
   ],
 }
 ```
+
+If users only duplicate entries to reuse the same starting content, offer them [entry templates](https://sveltiacms.app/docs/collections/entries/templates) instead.
 
 ### Limiting Entry Count
 
@@ -825,3 +827,194 @@ The **Edit** button is not available:
 - on small screens, where a table doesn’t fit
 
 Source: https://sveltiacms.app/docs/collections/entries/operations
+
+---
+
+## Entry Templates
+
+An entry template pre-fills a new entry with content, such as the headings of a proposal or the usual sections of a review. Editors don’t have to duplicate an existing entry or keep a dummy one in the collection.
+
+A collection can have several templates. They work in [entry collections](https://sveltiacms.app/docs/collections/entries) only, not in file collections, singletons or [index files](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file).
+
+### Creating a Template
+
+Users can save an entry as a template in the CMS. Developers can also add a template file by hand.
+
+#### Saving an Entry as a Template
+
+1. Open an entry that has the content you want to reuse, or start a new one. It doesn’t have to be saved.
+2. Choose Save as Template from the 3-dot menu in the Content Editor.
+3. Enter a name and save.
+
+The current values in the editor are used, including unsaved changes, in every locale that is enabled for the entry. If a template with the same name already exists, it’s replaced.
+
+Some values belong to one entry only, so they’re left out:
+
+- [UUID](https://sveltiacms.app/docs/fields/uuid), [Compute](https://sveltiacms.app/docs/fields/compute) and [Hidden](https://sveltiacms.app/docs/fields/hidden) fields, and [Number](https://sveltiacms.app/docs/fields/number) fields with the `auto_increment` option
+- the values the CMS manages for the entry, such as its URL aliases and its position in a manually sorted list
+- files that haven’t been uploaded yet, and files stored in the entry’s own folder
+
+The dialog shows a note if any files will be left out. To include a file, upload it to a shared media folder first.
+
+#### Adding a Template File
+
+Templates are JSON files. Put each one at this path, relative to the project root:
+
+```
+.sveltia/templates/COLLECTION_NAME/TEMPLATE_ID.json
+```
+
+The files are outside your content folders, so they don’t appear in the entry list and aren’t published with your content.
+
+For example, this file defines a template with the ID `review` for the `blog` collection:
+
+```json .sveltia/templates/blog/review.json
+{
+  "label": "Product Review",
+  "description": "Pros, cons and verdict",
+  "content": {
+    "_default": {
+      "title": "",
+      "body": "## Pros\n\n## Cons\n\n## Verdict\n"
+    }
+  }
+}
+```
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `label` | The template ID | The name shown in the menu. |
+| `description` | — | A note about the template. It isn’t shown in the CMS. |
+| `content` | Required | The field values, keyed by locale code, such as `en`, if [i18n](https://sveltiacms.app/docs/i18n) is enabled. Otherwise, the only key is `_default`. |
+
+Within a locale, use field names as keys and nest the values as they are in an entry file.
+
+A file that isn’t valid is skipped, with a warning in the browser console.
+
+### Managing Templates
+
+Choose Manage Templates from the dropdown menu on the Create button in the entry list to rename or delete the templates of the collection.
+
+Renaming a template only changes its label. The template ID stays the same, so the [`default_template` option](#setting-a-default-template) and [links](#linking-to-a-template) keep working. If you delete the default template, new entries start blank until you update the option.
+
+To change the content of a template, start a new entry with it, edit the values, then save it as a template again with the same name.
+
+Each change is a commit made directly to the branch the CMS works on, even in a collection with [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial). With a [change set](https://sveltiacms.app/docs/workflows/editorial/change-sets) open, it goes to the change set instead. The options aren’t available to users who can’t write to that branch, nor in a [read-only collection](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only). The [commit messages](https://sveltiacms.app/docs/backends/commit-messages) can be customized with the `saveTemplate` and `deleteTemplate` types.
+
+#### Assets Used in Templates
+
+An asset used in a template isn’t listed as [unused](https://sveltiacms.app/docs/ui/asset-library#unused-assets) in the Asset Library, and the template appears in the **Used in** list of the asset’s Info pane.
+
+Templates aren’t updated when you move, rename or delete an asset, though. If a template appears in that list, save the template again with the new asset afterward.
+
+### Using a Template
+
+When a collection has templates, the Create button in the entry list gets a dropdown menu with Blank Entry and the templates, sorted by label. If the collection has an [index file](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file), its item comes last. Clicking the button itself opens the [default template](#setting-a-default-template), or a blank entry if none is set.
+
+### Setting a Default Template
+
+Set the `default_template` collection option to a template ID, by hand or in the [configuration editor](https://sveltiacms.app/docs/ui/config-editor), to apply that template when the user creates an entry without choosing one:
+
+- with the main Create button
+- from the Create menu in the global toolbar
+- when [adding an entry from a Relation field](https://sveltiacms.app/docs/fields/relation#creating-related-entries)
+
+Users can still choose Blank Entry to start without a template. The field defaults apply either way.
+
+```yaml YAML
+collections:
+  - name: blog
+    label: Blog Posts
+    folder: content/blog
+    default_template: review
+    fields:
+      - { name: title, label: Title }
+      - { name: body, label: Body, widget: richtext }
+```
+
+```toml TOML
+[[collections]]
+name = "blog"
+label = "Blog Posts"
+folder = "content/blog"
+default_template = "review"
+
+[[collections.fields]]
+name = "title"
+label = "Title"
+
+[[collections.fields]]
+name = "body"
+label = "Body"
+widget = "richtext"
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "blog",
+      "label": "Blog Posts",
+      "folder": "content/blog",
+      "default_template": "review",
+      "fields": [
+        { "name": "title", "label": "Title" },
+        { "name": "body", "label": "Body", "widget": "richtext" }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: "blog",
+      label: "Blog Posts",
+      folder: "content/blog",
+      default_template: "review",
+      fields: [
+        { name: "title", label: "Title" },
+        { name: "body", label: "Body", widget: "richtext" },
+      ],
+    },
+  ],
+}
+```
+
+### Linking to a Template
+
+Add the `_template` query parameter to the new entry URL to open a given template:
+
+```
+https://example.com/admin/#/collections/blog/new?_template=review
+```
+
+An empty value (`?_template=`) opens a blank entry, even if the collection has a default template. An unknown ID also opens a blank entry, with a warning in the browser console.
+
+The parameter can be combined with [dynamic default values](https://sveltiacms.app/docs/ui/content-editor/links#dynamic-default-values).
+
+### How Values Are Applied
+
+Values are applied in this order, each overriding the one before:
+
+1. Field `default` values
+2. The template
+3. [Dynamic default values](https://sveltiacms.app/docs/ui/content-editor/links#dynamic-default-values) in the URL
+
+A few details to note:
+
+- Fields the template omits keep their defaults.
+- A list in the template replaces the field’s default list rather than adding to it.
+- Keys that aren’t fields of the collection are ignored.
+- [UUID](https://sveltiacms.app/docs/fields/uuid) and [Compute](https://sveltiacms.app/docs/fields/compute) values in a template are ignored, so each entry gets its own.
+- Template tags such as `{{title}}` in template text aren’t replaced. The text is kept as is.
+
+With [i18n](https://sveltiacms.app/docs/i18n) enabled:
+
+- A locale missing from the template keeps the field defaults.
+- The template only applies to the locales enabled when the entry is created, not to those enabled later in the editor.
+- A field with the [`duplicate` or `sync` strategy](https://sveltiacms.app/docs/i18n/options) takes the default locale’s value in every locale.
+
+Source: https://sveltiacms.app/docs/collections/entries/templates

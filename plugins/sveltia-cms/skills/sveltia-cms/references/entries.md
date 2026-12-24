@@ -91,6 +91,7 @@ The following options are commonly used when defining an entry collection:
 | `folder` | Required unless `file` is used | The folder path where the entries are stored, relative to the repository’s root directory. It can be an empty string (or `.` or `/`) to store entries in the root folder. With i18n enabled, it can contain the `{{locale}}` placeholder as a folder name, e.g. `content/{{locale}}/posts`, to say where the locale folder goes. See [Custom Locale Folder Placement](https://sveltiacms.app/docs/i18n/structures/entry-collections#custom-locale-folder-placement). |
 | `file` | — | The path to a JSON file storing all the entries as an array of objects, used instead of `folder`. See [Single-File Collections](https://sveltiacms.app/docs/collections/entries/single-file). |
 | `fields` | Required | An array defining the [fields](https://sveltiacms.app/docs/fields) for each entry in the collection. Each field has a `name`, `label` and optional `widget` type. |
+| `default_template` | — | The ID of the [entry template](https://sveltiacms.app/docs/collections/entries/templates) applied to a new entry when no template is chosen. |
 
 ### Configuration Guides
 
@@ -103,6 +104,7 @@ The remaining entry collection options are documented on the following pages:
 - [Single-File Collections](https://sveltiacms.app/docs/collections/entries/single-file): Store all the entries in one JSON file, as an array of objects.
 - [Preview Paths, Permalinks and Redirects](https://sveltiacms.app/docs/collections/entries/previews): Point the CMS at an entry’s URL on your site for previews, store each entry’s path in its front matter, and record redirects when slugs change.
 - [Entry Operations](https://sveltiacms.app/docs/collections/entries/operations): Disable creation, deletion or duplication, limit the entry count, hide the collection and enable manual reordering.
+- [Entry Templates](https://sveltiacms.app/docs/collections/entries/templates): Pre-fill new entries with templates stored in your repository.
 - [Entry Listings](https://sveltiacms.app/docs/collections/entries/listings): Customize entry summaries and thumbnails, manage Hugo’s index file, and include or exclude entries.
 - [Entry Views](https://sveltiacms.app/docs/collections/entries/views): Define sorting, grouping and filtering options for the listing view.
 - [Content Search](https://sveltiacms.app/docs/ui/content-library#limiting-the-searched-fields): Choose the fields to search with the `search_fields` option.

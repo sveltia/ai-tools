@@ -1176,6 +1176,13 @@ On a [List](https://sveltiacms.app/docs/fields/list) or [Object](https://sveltia
 
 A condition to show the field, based on the values of other fields. While the field is hidden, it’s not validated and its value isn’t saved. See [Conditional Fields](https://sveltiacms.app/docs/conditional-fields) for details.
 
+#### `on_demand`
+
+- **Type**: `boolean`
+- **Default**: `false`
+
+Whether to keep an optional field out of the form until it’s needed. While the field is unset, it’s listed in the **Add Field** menu at the end of its field list instead. The option requires `required: false` and the `unset_optional_fields` [output option](https://sveltiacms.app/docs/data-output#controlling-data-output). See [Adding Fields on Demand](https://sveltiacms.app/docs/data-output/empty-values#adding-fields-on-demand) for details.
+
 #### `preview`
 
 - **Type**: `boolean`
