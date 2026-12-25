@@ -778,6 +778,8 @@ Source: https://sveltiacms.app/docs/collections/entries/listings
 
 Sveltia CMS provides several options to customize how entries are displayed in the listing view. Users can sort, group and filter entries based on specific fields to improve navigation and organization.
 
+In a collection of nested entries, these options can also be set for [specific folders](https://sveltiacms.app/docs/collections/entries/nested#folder-options).
+
 With [i18n](https://sveltiacms.app/docs/i18n) enabled, table columns, sorting, grouping and filtering read field values from the default locale. For an entry that doesn’t exist in the default locale, its first available locale is used instead.
 
 ### Table View

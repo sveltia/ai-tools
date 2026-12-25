@@ -280,7 +280,7 @@ There are two Sveltia CMS-specific configuration options that can be added along
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `output_filename_only` | `false` | When `true`, only the asset’s public ID, which includes its folder, will be stored in the CMS with the file extension, e.g. `blog/photo.jpg`, instead of the full URL, just like in Netlify/Decap CMS. |
+| `output_filename_only` | `false` | When `true`, only the asset’s public ID, which includes its folder, will be stored in the CMS with the file extension, e.g. `blog/photo.jpg`, instead of the full URL. Netlify/Decap CMS leaves out the folder. |
 | `use_transformations` | `true` | Whether to use derived transformation URLs for uploaded media. No effect if `output_filename_only` is `true`. |
 
 **Breaking change from Netlify/Decap CMS**

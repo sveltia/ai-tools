@@ -17,6 +17,8 @@ Because there is little [Netlify/Decap CMS documentation](https://decapcms.org/d
 
 Netlify/Decap CMS passes `locale` to control components only. Sveltia CMS also passes it to [preview](#preview-component-props) and [summary](#summary-component) components.
 
+Similarly, Sveltia CMS passes `onChange` to [preview](#changing-the-value) components as well as control components.
+
 Two sets of undocumented props are replaced:
 
 - `onPersistMedia` is replaced with the [`addFile` prop](#uploading-files), which is designed for the way Sveltia CMS saves entries.
@@ -81,16 +83,32 @@ The control component receives the following props:
 
 | Prop | Type | Description |
 | --- | --- | --- |
-| `value` | any | The current field value. Your component should display this value and call `onChange` when the user modifies it. |
+| `value` | any | The current field value. Your component should display this value and call `onChange` when the user modifies it. An object or array is always plain JavaScript data. See [Storing Objects and Arrays](#storing-objects-and-arrays) below. |
 | `field` | [Immutable Map](https://immutable-js.com/docs/v5/Map/) | An Immutable Map of the current field configuration from the CMS config. Contains all field properties including `name`, `label`, `widget` and any custom properties you define in your schema. Access properties using methods like `field.get('name')` or `field.getIn(['custom', 'property'])`. |
 | `forID` | string | The HTML `id` attribute that should be used for the main input element. This enables proper label association and accessibility. |
 | `classNameWrapper` | string | A CSS class name that can be applied to your input element for consistent styling with built-in field controls. |
 | `entry` | [Immutable Map](https://immutable-js.com/docs/v5/Map/) | The data of the entry being edited. Read the content with `entry.getIn(['data', 'fieldName'])`. This lets your control display values derived from other fields in the same entry, such as dynamically generated select options. The prop is updated whenever any field in the entry is modified, so your control always sees the latest content. See the [Dependent Select](#dependent-select) example below. |
 | `locale` | string or `undefined` | The locale code of the content being edited, e.g. `en`. It’s `undefined` when the collection or file doesn’t use [i18n](https://sveltiacms.app/docs/i18n). |
 | `getAsset` | function | Returns an asset object for a given file path, or `undefined` if not found, just like the [`getAsset` prop](#preview-component-props) of a preview component. Use its `url` property to display a file stored in the value, such as an image the user picked with the [`pickFile` prop](#picking-files). See the [Image with Derived Files](#image-with-derived-files) example below. |
-| `onChange` | function | A callback function that must be called with the new value whenever the user modifies the field. This updates the entry draft in the CMS. |
+| `onChange` | function | A callback function that must be called with the new value whenever the user modifies the field. This updates the entry draft in the CMS. The value can be an [Immutable](https://immutable-js.com/) collection, which is stored as plain data. |
 | `addFile` | function | A function that adds a file to the entry draft, so that the file is uploaded along with the entry when it’s saved. It returns a Promise that resolves to a temporary URL to be stored in the field value. See [Uploading Files](#uploading-files) below. |
 | `pickFile` | function | A function that opens the same file selection dialog as a built-in File or Image field, so the user can pick an existing file, upload a new one, enter a URL or choose a stock photo. It returns a Promise that resolves to the picked file, with the value to be stored in the field. See [Picking Files](#picking-files) below. |
+
+##### Storing Objects and Arrays
+
+A field value can be an object or array, which is saved to the entry file with the same structure. Pass a new object or array to `onChange` rather than modifying the `value` prop:
+
+```js
+this.props.onChange({ ...this.props.value, lat: 35.68 });
+```
+
+A control written for Netlify/Decap CMS may pass an [Immutable](https://immutable-js.com/) Map or List instead. Sveltia CMS converts it to a plain object or array, including any collection nested in it, so the entry draft, the preview and the saved file are the same as with plain data. This works with any copy of Immutable.js your control bundles.
+
+The control always gets plain data back as the `value` prop, even if it passed an Immutable collection. If your control calls methods like `value.get('lat')`, use `value.lat` instead, or convert the value first with your own copy of Immutable.js:
+
+```js
+const map = Immutable.Map(this.props.value);
+```
 
 ##### Uploading Files
 
@@ -302,6 +320,35 @@ The preview component receives the following props:
 | `locale` | string or `undefined` | The locale code of the content being previewed, e.g. `en`. It’s `undefined` when the collection or file doesn’t use [i18n](https://sveltiacms.app/docs/i18n). See [Using the Locale](#using-the-locale) below. |
 | `getAsset` | function | Returns an asset object for a given file path, or `undefined` if not found. Use its `url` property to display an image. The path can also be a temporary `blob:` URL returned from the [`addFile`](#uploading-files) or [`pickFile`](#picking-files) prop. See the [`getAsset` prop](https://sveltiacms.app/docs/api/preview-templates#component-props) of a custom preview template for the object’s properties. |
 | `fieldsMetaData` | Immutable Map | Metadata for each field in the entry, keyed by the field’s name, with the names of its parent fields first for a nested field. It’s the same as the [`fieldsMetaData` prop](https://sveltiacms.app/docs/api/preview-templates#component-props) of a custom preview template. `metadata` is the item of this map for the current field. |
+| `onChange` | function | Changes the field value: `onChange(value)`. As in a control, the value can be an Immutable collection. See [Changing the Value](#changing-the-value) below. |
+
+##### Changing the Value
+
+A preview can change the value of its own field with the `onChange` prop, just like a control. For example, this preview lets users pick a rating from 1 to 5 in the Preview Pane:
+
+```js
+const RatingPreview = ({ value, onChange }) => html`
+  <div>
+    ${[1, 2, 3, 4, 5].map(
+      (rating) => html`
+        <button
+          key=${rating}
+          type="button"
+          aria-label="Rate ${rating} out of 5"
+          aria-pressed=${rating === value}
+          onClick=${() => onChange(rating)}
+        >
+          ${rating <= (value ?? 0) ? '★' : '☆'}
+        </button>
+      `,
+    )}
+  </div>
+`;
+```
+
+The new value is subject to the same [restrictions](https://sveltiacms.app/docs/api/preview-templates#restrictions) as one set with the `setValue` prop of a custom preview template: it’s ignored, with a warning in the browser console, if the user can’t change the field in the Edit Pane.
+
+Call the function in response to a user action, such as a click, rather than while rendering.
 
 ##### Using the Locale
 
@@ -350,7 +397,7 @@ The cleanup function makes the effect ignore a response that arrives after the v
 
 When a [List](https://sveltiacms.app/docs/fields/list) field has a single subfield, defined with the `field` option, a collapsed item shows text. By default, it’s the item’s value, or the text made from the List field’s `summary` option. That’s fine for a plain string, but a custom field type that stores a file path or an ID can draw something more meaningful, such as a small picture and a title.
 
-To do so, register the field type with a `summaryComponent` in a [definition object](#registering-a-custom-field-type). The component receives the same [props as a preview component](#preview-component-props), with `value` being the value of the item. It’s drawn in place of the summary text whenever the item is collapsed:
+To do so, register the field type with a `summaryComponent` in a [definition object](#registering-a-custom-field-type). The component receives the same [props as a preview component](#preview-component-props) except `onChange`, with `value` being the value of the item. It’s drawn in place of the summary text whenever the item is collapsed:
 
 ```js
 const PhotoSummary = ({ value, getAsset }) => html`

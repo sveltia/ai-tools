@@ -12,7 +12,7 @@ A custom preview template allows you to define how content entries are displayed
 
 Because there is little [Netlify/Decap CMS documentation](https://decapcms.org/docs/customization/#registerpreviewtemplate) on this topic, Sveltia CMS may not be fully compatible with existing preview templates. Our implementation does not include any undocumented component props.
 
-The [`locale` prop](#component-props) is an addition: Netlify/Decap CMS doesn’t pass it to preview templates.
+The [`locale` and `setValue` props](#component-props) are additions: Netlify/Decap CMS doesn’t pass them to preview templates.
 
 ### Overview
 
@@ -38,10 +38,11 @@ The component you register receives the following props during render:
 | `entry` | [Immutable Map](https://immutable-js.com/docs/v5/Map/) | Contains the entry data. See [Entry Structure](#entry-structure) below. |
 | `locale` | string or `undefined` | The locale code of the content being previewed, e.g. `en`. It’s `undefined` when the collection or file doesn’t use [i18n](https://sveltiacms.app/docs/i18n). |
 | `widgetFor` | function | Returns a React element rendering a Svelte field preview for a given field key path. Useful for rendering individual field previews. |
-| `widgetsFor` | function | Returns widget data for a given top-level field name: an array of Immutable Maps for a List field, a single Immutable Map for an Object field or the raw value for any other field. See [`widgetsFor` Return Value](#widgetsfor-return-value) below. |
+| `widgetsFor` | function | Returns widget data for a given field key path, e.g. `authors` or `about.links`: an array of Immutable Maps for a List field, a single Immutable Map for an Object field or the raw value for any other field. See [`widgetsFor` Return Value](#widgetsfor-return-value) below. |
 | `getAsset` | function | Takes a file path and returns an asset object, or `undefined` if no matching asset is found. The path is typically a File or Image field value, including the temporary `blob:` URL the field holds for a file that hasn’t been saved yet. See [Asset Object](#asset-object) below. |
 | `getCollection` | function | Async function that returns entries from a specified collection. Each entry is an Immutable Map with the same structure as `entry`, where `data` holds the default locale’s content. See [`getCollection` Parameters](#getcollection-parameters) below. |
 | `fieldsMetaData` | Immutable Map | Metadata for each field keyed by the field’s name, as in Netlify/Decap CMS. Useful for accessing related entry data from relation fields: `fieldsMetaData.getIn([fieldName, collectionName, value])` returns the referenced entry’s content. See [`fieldsMetaData` Paths](#fieldsmetadata-paths) below. |
+| `setValue` | function | Changes the value of a field of the entry being edited: `setValue(keyPath, value)`. See [Changing Field Values](#changing-field-values) below. |
 | `document` | Document | The preview pane iframe’s Document object. Use this instead of the global `document` to manipulate the preview DOM. |
 | `window` | Window | The preview pane iframe’s Window object. Use this instead of the global `window` to access the preview window context. |
 
@@ -78,6 +79,19 @@ Each Map returned by `widgetsFor` has:
 
 `widgets` is empty for a list item that is a primitive value, such as a string.
 
+The key path can point to a field at any depth. For example, if an Object field named `about` contains a List field named `links`, you can read the list with `about.links`:
+
+```js
+const links = widgetsFor('about.links') ?? [];
+
+// The field previews of the link titles
+const titles = links.map((link) => link.getIn(['widgets', 'title']));
+```
+
+For a field within a list item, include the item’s index, starting from 0, e.g. `sections.0.items`. A key path ending with an index, e.g. `about.links.0`, returns that item alone: a single Map, or the raw value if the item is a primitive value.
+
+The result is `undefined` if there’s no value at the key path, e.g. when a list item doesn’t exist, or `null` if the value is `null`. Handle both cases before calling `map()` or `getIn()`, as the example above does with `?? []`.
+
 #### Asset Object
 
 The asset object returned by `getAsset` has the following properties:
@@ -106,6 +120,8 @@ For a field inside an Object or List field, start the path with the names of the
 - `['details', 'author', 'authors', value]` for a field nested in an Object field named `details`
 - `['books', 'author', 'authors', value]` for one in the items of a List field named `books`
 - `['tags', 'tag', 'authors', value]` for the single `field` named `tag` of a List field named `tags`
+
+A relation field with the [`collections`](https://sveltiacms.app/docs/fields/relation#collections) option can refer to several collections. The metadata of each value is under the collection its entry comes from, e.g. `['credit', 'people', value]` or `['credit', 'organizations', value]`.
 
 The metadata of a nested field is also available under its key path without a trailing index, e.g. `details.author`, `books.0.author` or `tags` for the single `field` of a List field, for compatibility with earlier versions of Sveltia CMS. These keys are deprecated and will be removed in a future release.
 
@@ -140,6 +156,94 @@ If you render a [Svelte](https://svelte.dev/) component inside the template, you
 
 [Vue](https://vuejs.org/) has no equivalent. The `<style>` block of a single-file component always goes through the bundler’s CSS pipeline, so it ends up in the admin page. Keep the styles of a Vue preview component in a separate CSS file and register it as shown above.
 
+#### Using CSS-in-JS Libraries
+
+A CSS-in-JS library adds its styles to the admin page by default, so the preview appears unstyled. Point the library at the preview iframe with the `document` prop:
+
+```jsx styled-components
+import styled, { StyleSheetManager } from 'styled-components';
+
+const Title = styled.h1`
+  color: red;
+`;
+
+const PostPreview = ({ entry, document }) => (
+  <StyleSheetManager target={document.head}>
+    <Title>{entry.getIn(['data', 'title'])}</Title>
+  </StyleSheetManager>
+);
+
+CMS.registerPreviewTemplate('posts', PostPreview);
+```
+
+```jsx Emotion
+import createCache from '@emotion/cache';
+import { CacheProvider } from '@emotion/react';
+import styled from '@emotion/styled';
+import { useMemo } from 'react';
+
+const Title = styled.h1`
+  color: red;
+`;
+
+const PostPreview = ({ entry, document }) => {
+  const cache = useMemo(
+    () => createCache({ key: 'preview', container: document.head }),
+    [document],
+  );
+
+  return (
+    <CacheProvider value={cache}>
+      <Title>{entry.getIn(['data', 'title'])}</Title>
+    </CacheProvider>
+  );
+};
+
+CMS.registerPreviewTemplate('posts', PostPreview);
+```
+
+These libraries use [React hooks](https://sveltiacms.app/docs/api/react-components#using-hooks), so they have to share the copy of React bundled with Sveltia CMS. Otherwise, the preview fails with an error like “Cannot read properties of null (reading 'useContext')”. If you load Sveltia CMS from a CDN and build your template with Vite 8, replace `react` with `CMS.React` in the build:
+
+```js vite.config.js
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  define: { 'process.env.NODE_ENV': '"production"' },
+  build: {
+    lib: { entry: 'src/preview.jsx', name: 'preview', formats: ['iife'] },
+    rolldownOptions: {
+      external: ['react'],
+      output: { globals: { react: 'CMS.React' } },
+    },
+  },
+});
+```
+
+Load the built file after the CMS script.
+
+### Running Scripts in the Preview
+
+Scripts loaded on the admin page don’t reach the preview iframe either. If your markup relies on one, e.g. a UI library that makes accordions work or defines web components, add it to the iframe from the template:
+
+```js
+const { useEffect } = CMS.React;
+
+const PostPreview = ({ entry, document }) => {
+  useEffect(() => {
+    const script = document.createElement('script');
+
+    script.src = '/assets/js/accordion.js';
+    document.head.append(script);
+  }, [document]);
+
+  return h('div', {}, entry.getIn(['data', 'title']));
+};
+
+CMS.registerPreviewTemplate('posts', PostPreview);
+```
+
+The script runs each time the preview is opened. By then, the page has already loaded, so a script that waits for the `DOMContentLoaded` or `load` event needs to be initialized another way, such as by calling its setup function in the script’s `load` event handler. A script that only sets up the elements it finds at first also has to be run again when the template adds more.
+
 ### Linking to the Edit Pane
 
 The default preview supports [Scroll Synchronization and Click-to-Highlight](https://sveltiacms.app/docs/ui/content-editor). Scrolling one pane scrolls the other to the same field, and clicking a field in the preview highlights it in the Edit Pane.
@@ -154,7 +258,12 @@ Clicking a marked element, or anything inside it, highlights the field of the in
 
 To let keyboard users do the same, make the element focusable with `tabindex="0"`. Pressing Enter on it then highlights the field.
 
-An event handler in the template can call `event.preventDefault()` to stop a click or Enter key press from highlighting a field, e.g. for a button that does something else.
+Controls keep the focus, so they can be used to [change field values](#changing-field-values):
+
+- Clicking a text box, checkbox or other input never highlights a field.
+- Clicking a button inside a marked element doesn’t either, unless the button itself is marked.
+
+For any other element, such as a link, an event handler in the template can call `event.preventDefault()` to stop a click or Enter key press from highlighting a field.
 
 ```js HTM
 html`
@@ -233,6 +342,123 @@ The built-in styles for these hints have zero specificity, so any rule in your [
 ```
 
 The `:has()` part limits the color to the innermost element under the pointer, as the built-in tint does.
+
+### Changing Field Values
+
+A template can change the entry with the `setValue` prop, so users can edit content right in the Preview Pane, e.g. by dragging elements of a page layout. The Edit Pane and the preview are updated right away, and the change is saved along with the entry.
+
+The function takes these arguments:
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `keyPath` | string | The key path of the field, in the same format as [`data-key-path`](#linking-to-the-edit-pane), e.g. `title`, `details.author` or `sections.0.heading`. |
+| `value` | any | The new value. It can be an [Immutable](https://immutable-js.com/docs/v5/Map/) collection, but not a `Date` or another class instance. |
+
+The following example lets users check off the items of a List field named `tasks`, which has `label` (String) and `done` (Boolean) subfields:
+
+```js HTM
+const ChecklistPreview = ({ entry, setValue }) => html`
+  <ul>
+    ${entry.getIn(['data', 'tasks'])?.map(
+      (task, index) => html`
+        <li key=${index}>
+          <label>
+            <input
+              type="checkbox"
+              checked=${!!task.get('done')}
+              onChange=${(event) => setValue(`tasks.${index}.done`, event.target.checked)}
+            />
+            ${task.get('label')}
+          </label>
+        </li>
+      `,
+    )}
+  </ul>
+`;
+
+CMS.registerPreviewTemplate('checklists', ChecklistPreview);
+```
+
+```jsx JSX
+const ChecklistPreview = ({ entry, setValue }) => (
+  <ul>
+    {entry.getIn(['data', 'tasks'])?.map((task, index) => (
+      <li key={index}>
+        <label>
+          <input
+            type="checkbox"
+            checked={!!task.get('done')}
+            onChange={(event) => setValue(`tasks.${index}.done`, event.target.checked)}
+          />
+          {task.get('label')}
+        </label>
+      </li>
+    ))}
+  </ul>
+);
+
+CMS.registerPreviewTemplate('checklists', ChecklistPreview);
+```
+
+```js h()
+const ChecklistPreview = ({ entry, setValue }) =>
+  h(
+    'ul',
+    {},
+    entry.getIn(['data', 'tasks'])?.map((task, index) =>
+      h(
+        'li',
+        { key: index },
+        h(
+          'label',
+          {},
+          h('input', {
+            type: 'checkbox',
+            checked: !!task.get('done'),
+            onChange: (event) => setValue(`tasks.${index}.done`, event.target.checked),
+          }),
+          task.get('label'),
+        ),
+      ),
+    ),
+  );
+
+CMS.registerPreviewTemplate('checklists', ChecklistPreview);
+```
+
+Call `setValue` in response to a user action, such as a click, rather than while rendering. Each call renders the template again, so calling it during rendering can cause an endless loop. If you call it after an asynchronous task, such as an API request, keep in mind that the value replaces anything the user has typed in the field since.
+
+#### Restrictions
+
+The function can only change what the user could change in the Edit Pane. Otherwise, nothing is changed and a warning with the reason is logged in the browser console. For example, a value is rejected if:
+
+- the entry is read-only, or the user has opened another entry in the meantime
+- the field doesn’t exist, or it’s in a list item or object that hasn’t been added
+- the field is read-only, computed or hidden, including by a [condition](https://sveltiacms.app/docs/conditional-fields)
+- the field’s value is set automatically on save
+
+#### Changing a List or Object
+
+Pass the whole value to add, remove or reorder list items:
+
+```js
+const items = entry.getIn(['data', 'items']);
+
+// Move the first item to the end
+setValue('items', items.shift().push(items.first()));
+```
+
+The value replaces the current one, so include every subfield you want to keep. The subfields’ own options, such as `readonly`, aren’t checked in this case. Carry over existing values like a UUID, and give a new item its own.
+
+#### Multiple Languages
+
+With [i18n](https://sveltiacms.app/docs/i18n), the value is written in the language being previewed. The other languages follow the field’s [`i18n` option](https://sveltiacms.app/docs/i18n/fields), as they do when the user types in the Edit Pane: a value duplicated from the default language can only be changed there.
+
+A few changes are rejected because they could mix up or overwrite translations:
+
+- adding, removing or reordering the items of a List field that holds both translated values and values shared between languages
+- replacing a whole duplicated List or Object field that has translatable subfields
+- changing the keys of a KeyValue field with the `duplicate_keys` option in a language other than the default
 
 ### Examples
 
@@ -912,7 +1138,7 @@ Source: https://sveltiacms.app/docs/api/preview-templates
 
 ## Custom Preview Styles
 
-Sveltia CMS comes with built-in styles for the entry preview pane. However, you can also register your own custom preview styles to make the preview look like your site.
+Sveltia CMS comes with built-in styles for the Preview Pane. You can also register your own preview styles to make the preview look like your site.
 
 ### Overview
 
@@ -926,14 +1152,14 @@ CMS.registerPreviewStyle(filePath);
 CMS.registerPreviewStyle(cssString, { raw: true });
 ```
 
-There are two ways to register custom preview styles in Sveltia CMS: by providing a file path to a CSS file or by providing a raw CSS string. If you provide a raw CSS string, you need to set the `raw` option to `true`.
+You can provide either the path to a CSS file or a raw CSS string. For a raw CSS string, set the `raw` option to `true`.
 
 #### Parameters
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `filePath` | string | — | The path to the CSS file containing the custom styles. Use this or `cssString`. This file should be accessible from the CMS admin interface. It can be a relative path, which is resolved against the current page URL, or an absolute URL. |
-| `cssString` | string | — | A string containing the raw CSS styles to be applied to the preview pane. Use this or `filePath`. |
+| `cssString` | string | — | A string containing the raw CSS styles to be applied to the Preview Pane. Use this or `filePath`. |
 | `options` | object | — | An options object that can contain the properties below. |
 
 The `options` object can contain the following properties:
@@ -1031,6 +1257,34 @@ The attributes are primarily for internal use. The rest of the markup, such as c
 **Why “key path”?**
 
 The term comes from the [IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Basic_Terminology#key_path), where a key path is a dot-separated path to a value in an object. Sveltia CMS handles entry data as a flattened object keyed by these paths, so the term is used throughout the app and its API, e.g. in the `widgetFor` prop of a [custom preview template](https://sveltiacms.app/docs/api/preview-templates#component-props).
+
+### Overriding the Built-In Styles
+
+Along with your preview styles, the default preview keeps the basic look of the built-in field previews:
+
+- the borders around objects and list items
+- the borders of KeyValue tables and the padding of their body cells
+- the background of Code and Map field values
+- the small, lighter field labels
+- the large, bold text of a top-level field named `title`
+
+The colors are based on your text color, so they work with both light and dark designs, whichever theme the user has selected in the CMS.
+
+These styles are in a [cascade layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer) that comes before your styles, so any rule of yours overrides them, however simple its selector is:
+
+```css
+h4 {
+  color: darkgreen;
+}
+
+td {
+  padding: 4px;
+}
+```
+
+A CSS reset overrides them too. For example, `* { border: 0; }` also removes the borders around list items.
+
+Everything else, such as the font, text color and background of the page, is left to your styles. The built-in look isn’t added to a [custom preview template](https://sveltiacms.app/docs/api/preview-templates), even for the field previews that `widgetFor` and `widgetsFor` return.
 
 ### Showcase
 

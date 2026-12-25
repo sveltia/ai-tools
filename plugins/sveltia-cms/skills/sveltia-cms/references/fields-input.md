@@ -1870,10 +1870,12 @@ A string `default` value supports the following template tags, which are filled 
 
 The default value is also applied again in the following cases:
 
-- When an entry is duplicated, or a [List](https://sveltiacms.app/docs/fields/list) item holding the field is duplicated or pasted, the field gets its default value again, with any tags filled in anew, so the copy doesn’t share a UUID or a date with its original.
+- When an entry is duplicated, or a [List](https://sveltiacms.app/docs/fields/list) item holding the field is duplicated or pasted, the field gets its default value again, with any tags filled in anew, so the copy doesn’t share a UUID or a date with its original. If a [default value provider](https://sveltiacms.app/docs/api/default-values#when-providers-run) gives the field a value, a duplicated entry gets that instead.
 - When a locale is enabled for an existing entry, a translatable field (`i18n: true`) whose default contains a tag gets the tags filled in for the new locale, e.g. `{{locale}}` becomes the new locale code. If the default has no tag, the value is copied from the default locale like any other field’s.
 
 [String transformations](https://sveltiacms.app/docs/string-transformations) can be applied in this option. Any other tag, such as `{{title}}`, `{{slug}}`, `{{year}}` or `{{fields.title}}`, is replaced with an empty string and reported as a configuration warning. For part of the date, such as the year, use `{{datetime | date('YYYY')}}`. To use the value of another field, use a [Compute field](https://sveltiacms.app/docs/fields/compute). The slug isn’t known until the entry is saved, so to store a path containing it, use the [`permalink_field` option](https://sveltiacms.app/docs/collections/entries/permalinks#permalinks). To keep a template tag for your static site generator, [escape it](https://sveltiacms.app/docs/string-transformations#escaping-template-tags) with a backslash. See the [example below](#passing-a-template-to-a-static-site-generator).
+
+If the tags aren’t enough, e.g. to get a value from an API, register a [default value provider](https://sveltiacms.app/docs/api/default-values).
 
 ### Examples
 

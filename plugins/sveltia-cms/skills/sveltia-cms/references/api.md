@@ -1,6 +1,6 @@
 # JavaScript API
 
-Accessing the `CMS` object, writing React components, manual initialization, events, custom validators, custom file formats, custom string transformations and custom pages. For custom field types, see `api-field-types.md`; for editor components, see `api-editor-components.md`; for preview customization, see `api-previews.md`.
+Accessing the `CMS` object, writing React components, manual initialization, events, custom validators, default value providers, custom file formats, custom string transformations and custom pages. For custom field types, see `api-field-types.md`; for editor components, see `api-editor-components.md`; for preview customization, see `api-previews.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -97,6 +97,7 @@ Currently, the following methods are available on the `CMS` object:
 | [Custom String Transformations](https://sveltiacms.app/docs/api/string-transformations) | `registerStringTransformation` |
 | [Custom Pages](https://sveltiacms.app/docs/api/custom-pages) | `registerCustomPage` |
 | [Custom Validators](https://sveltiacms.app/docs/api/validators) | `registerValidator` |
+| [Default Value Providers](https://sveltiacms.app/docs/api/default-values) | `registerDefaultValueProvider` |
 | [Event Hooks](https://sveltiacms.app/docs/api/events) | `registerEventListener` |
 | [Rendering Markdown](https://sveltiacms.app/docs/api/rendering-markdown) | `renderRichText` |
 
@@ -454,6 +455,8 @@ Built-in [validation rules](https://sveltiacms.app/docs/field-validation) check 
 
 If a rule belongs to an input control rather than to a particular collection, use the [`isValid` method](https://sveltiacms.app/docs/api/field-types#custom-validation) of a [custom field type](https://sveltiacms.app/docs/api/field-types) instead. The rule then applies wherever the field type is used.
 
+To set the initial values of a new entry rather than check them, use a [default value provider](https://sveltiacms.app/docs/api/default-values).
+
 ### Overview
 
 To register a validator, use the `registerValidator` method on the [`CMS` object](https://sveltiacms.app/docs/api#accessing-the-cms-object):
@@ -673,6 +676,251 @@ Source: https://sveltiacms.app/docs/api/validators
 
 ---
 
+## Default Value Providers
+
+With a default value provider, you can set the initial values of a new entry in JavaScript. It’s for values that can’t be written in the configuration, because they:
+
+- are calculated, e.g. a date two weeks from now
+- depend on the signed-in user
+- come from an external service
+- depend on existing entries
+
+The [`default` field option](https://sveltiacms.app/docs/field-options#default) only takes a fixed value, not a function.
+
+### When You Don’t Need One
+
+Use a built-in feature if it covers your case:
+
+| Value | Feature |
+| --- | --- |
+| A fixed value | The [`default` field option](https://sveltiacms.app/docs/field-options#default) |
+| The current date and time | The [`{{now}}`](https://sveltiacms.app/docs/fields/datetime#default) tag in the `default` option of a DateTime field |
+| The current date and time, the signed-in user or a random ID, without showing a field | [Template tags](https://sveltiacms.app/docs/fields/hidden#default) in the `default` option of a Hidden field |
+| A unique ID | The [UUID](https://sveltiacms.app/docs/fields/uuid) field |
+| A sequential number | The [`auto_increment`](https://sveltiacms.app/docs/fields/number#auto-increment) option of a Number field |
+| The initial values of a rich text editor component | The component’s [`onInsert`](https://sveltiacms.app/docs/api/editor-components#optional-properties) function |
+
+### Overview
+
+To register a provider, use the `registerDefaultValueProvider` method on the [`CMS` object](https://sveltiacms.app/docs/api#accessing-the-cms-object):
+
+```js
+CMS.registerDefaultValueProvider({ collection, file, getValues });
+```
+
+You can register multiple providers. All those that match the entry run. If two of them give a value for the same field, the one registered later wins.
+
+#### Parameters
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `collection` | string | — | The name of the collection, or `_singletons` for [singletons](https://sveltiacms.app/docs/collections/singletons). If omitted, the provider applies to all collections. |
+| `file` | string | — | The name of a file in a [file collection](https://sveltiacms.app/docs/collections/files), or of a singleton. It requires `collection`. |
+| `getValues` | function | Required | A function that returns the values. See [Get Values Function](#get-values-function) below. |
+
+### Get Values Function
+
+The `getValues` function receives an object and returns the values, or a Promise that resolves to them:
+
+```js
+const getValues = ({ locale, defaultLocale, collection, file, user, getEntries, signal }) => {
+  // Return the values, if any
+};
+```
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `locale` | string | The locale code of the content being filled in, or `_default` if [internationalization](https://sveltiacms.app/docs/i18n) isn’t enabled. |
+| `defaultLocale` | string | The code of the default locale, or `_default` if internationalization isn’t enabled. |
+| `collection` | string | The collection name, or `_singletons` for a singleton. |
+| `file` | string | The file or singleton name. It’s `undefined` for an entry collection. |
+| `user` | object | The signed-in user, as `{ login, name, email }`. A property is an empty string if it’s unavailable, e.g. with the [local development workflow](https://sveltiacms.app/docs/workflows/local). |
+| `getEntries` | function | An async function that returns the entries of a collection. See [Reading Entries](#reading-entries) below. |
+| `signal` | [AbortSignal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) | Aborted when the user leaves before the values are ready. |
+
+#### Return Values
+
+Return an object that maps field names to values. For a nested field, join the names with dots:
+
+```js
+return {
+  category: 'news',
+  'author.team': 'editorial',
+};
+```
+
+- A value can also be an array or object, for a field that takes one.
+- Fields and subfields you leave out keep their configured defaults.
+- An `undefined` value is ignored.
+- A `Date` or any other object that isn’t plain data is ignored, and a warning is logged to the browser console. For a [DateTime](https://sveltiacms.app/docs/fields/datetime) field, return a string in the format it’s saved in, as in the [example below](#relative-date).
+- A field that doesn’t exist is ignored, and a warning is logged to the browser console.
+- Return `undefined` or `null` if there’s nothing to set.
+
+You can give a value to a [UUID](https://sveltiacms.app/docs/fields/uuid) field, but not to a [Compute](https://sveltiacms.app/docs/fields/compute) field. Template tags such as `{{uuid}}` in a returned string are not filled in, so the text is kept as is.
+
+#### Reading Entries
+
+`getEntries(collectionName)` resolves to an array of the entries in a collection. It’s rejected if there is no such collection.
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `slug` | string | The entry slug. |
+| `data` | object | The content of the default locale. |
+| `i18n` | object | The content of the other locales, as `{ [locale]: { data } }`. |
+
+For a [file collection](https://sveltiacms.app/docs/collections/files), there is one item for each file, and the `slug` is the file name. To read [singletons](https://sveltiacms.app/docs/collections/singletons), pass `_singletons` as the collection name.
+
+The items are plain copies, so changing them doesn’t change the entries. With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), entries that haven’t been published yet are not included.
+
+### Precedence
+
+A field can get an initial value from several sources. From the highest priority to the lowest:
+
+1. [Dynamic default values](https://sveltiacms.app/docs/ui/content-editor/links#dynamic-default-values) in the URL
+2. The [entry template](https://sveltiacms.app/docs/collections/entries/templates)
+3. A default value provider
+4. The field’s `default` option
+
+### When Providers Run
+
+Providers run when the editor prepares:
+
+- a new entry
+- a file or singleton that doesn’t exist yet
+- a new entry [created from a Relation field](https://sveltiacms.app/docs/fields/relation#creating-related-entries)
+
+They don’t run for existing entries, new [List](https://sveltiacms.app/docs/fields/list) items or [rich text editor components](https://sveltiacms.app/docs/api/editor-components).
+
+When an entry is duplicated, providers run again, but only [Hidden](https://sveltiacms.app/docs/fields/hidden) fields outside list items take the new values. Other fields keep the copied ones, and Hidden fields in list items get the default value from the configuration.
+
+If a user restores the default values in a new entry, the providers’ values are used again. Providers don’t run again at that point.
+
+The values set by a provider don’t count as unsaved changes.
+
+#### Locales
+
+With [internationalization](https://sveltiacms.app/docs/i18n) enabled, `getValues` is called once for each locale of the collection, including the locales that aren’t enabled for the entry yet. Values are applied in the same way as those of [entry templates](https://sveltiacms.app/docs/collections/entries/templates#how-values-are-applied):
+
+- A field with the [`duplicate` or `sync` strategy](https://sveltiacms.app/docs/i18n/fields) takes the default locale’s value in every locale.
+- A field that isn’t localized only gets a value in the default locale.
+
+### Async Providers
+
+`getValues` can be an async function. The editor shows a loading state until the values are ready.
+
+There’s no time limit, so add one of your own if a service may be slow to respond, for example with [`AbortSignal.any()`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/any_static) and [`AbortSignal.timeout()`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static). Pass the signal to `fetch()` to cancel its requests.
+
+### Errors
+
+If `getValues` throws an error or returns a rejected Promise, the error is logged to the browser console and the provider is skipped. The entry still opens, with the values from the other providers and the configured defaults.
+
+### Examples
+
+#### Relative Date
+
+The following example sets the deadline of a new task to two weeks from today. The `deadline` field is a [DateTime](https://sveltiacms.app/docs/fields/datetime) field with `type: date` and no custom format, so the value has to be in the `YYYY-MM-DD` format:
+
+```js
+CMS.registerDefaultValueProvider({
+  collection: 'tasks',
+  getValues: () => {
+    const date = new Date();
+
+    date.setDate(date.getDate() + 14);
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return { deadline: `${year}-${month}-${day}` };
+  },
+});
+```
+
+If your field has a custom [`format`](https://sveltiacms.app/docs/fields/datetime#format), return a string in that format.
+
+#### Signed-In User
+
+This example selects a team based on who is creating the post:
+
+```js
+const teams = {
+  'jane-doe': 'engineering',
+  'john-doe': 'support',
+};
+
+CMS.registerDefaultValueProvider({
+  collection: 'posts',
+  getValues: ({ user }) => ({
+    // An unknown user gets `undefined`, which is ignored
+    'author.team': teams[user.login],
+  }),
+});
+```
+
+#### API Value
+
+The following example gets an exchange rate from an API. It gives up after 5 seconds, and falls back to a fixed value if the request fails:
+
+```js
+CMS.registerDefaultValueProvider({
+  collection: 'products',
+  getValues: async ({ signal }) => {
+    try {
+      const response = await fetch('https://api.example.com/rates/usd', {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const { rate } = await response.json();
+
+      return { exchange_rate: rate };
+    } catch (error) {
+      console.warn('Could not get the exchange rate', error);
+
+      return { exchange_rate: 1 };
+    }
+  },
+});
+```
+
+#### Value from Existing Entries
+
+This example schedules a new meeting one week after the latest one. The `date` field is stored in the `YYYY-MM-DD` format, so the values can be sorted as strings:
+
+```js
+CMS.registerDefaultValueProvider({
+  collection: 'meetings',
+  getValues: async ({ getEntries }) => {
+    const entries = await getEntries('meetings');
+
+    const latest = entries
+      .map(({ data }) => data.date)
+      .filter(Boolean)
+      .sort()
+      .at(-1);
+
+    if (!latest) {
+      return undefined;
+    }
+
+    // A date without a time is read as UTC, so do the math in UTC
+    const date = new Date(latest);
+
+    date.setUTCDate(date.getUTCDate() + 7);
+
+    return { date: date.toISOString().slice(0, 10) };
+  },
+});
+```
+
+Source: https://sveltiacms.app/docs/api/default-values
+
+---
+
 ## Custom File Formats
 
 Sveltia CMS comes with built-in support for common file formats like JSON, YAML, TOML and Markdown. However, you can also register your own custom parsers and formatters to handle different file types or formats.
@@ -691,7 +939,7 @@ CMS.registerCustomFormat(name, extension, { fromFile, toFile });
 | --- | --- | --- | --- |
 | `name` | string | Required | A unique name for the custom format. This name will be used to reference the format in collection configurations. A custom format with the same name as a built-in one, such as `json`, takes precedence over the built-in format. Registering a format with the same name again replaces the previous one. |
 | `extension` | string | Required | The file extension associated with this format, without a leading dot (e.g. `json5`, `yaml`, `toml`). |
-| `fromFile` | function | — | A parser function that takes a string (the content of the file, trimmed and with line breaks normalized to `\n`) and returns a JavaScript object. |
+| `fromFile` | function | — | A parser function that takes a string (the content of the file, trimmed and with line breaks normalized to `\n`) and returns a JavaScript object. Immutable collections in it are converted to plain data. |
 | `toFile` | function | — | A formatter function that takes a JavaScript object and returns a string (the content to be saved to the file). The output is trimmed and a trailing line break is added. The function also receives a context object as the second argument. See below. |
 
 The context object has the following property:

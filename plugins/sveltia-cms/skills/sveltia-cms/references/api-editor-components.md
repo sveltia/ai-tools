@@ -81,6 +81,7 @@ Notes on `onInsert`:
 - Both are empty strings if nothing is selected.
 - If the selection spans multiple paragraphs, both include line breaks. Remove them for a component with a single-line `pattern`, or the component won’t be recognized once saved.
 - A field left out of the returned object gets its default value, and so does every field if the function returns `null` or `undefined`.
+- The `default` option of a component’s field only takes a fixed value. A component with a function there can’t be registered, so return computed values from `onInsert` instead.
 - Unlike the `onInsert` function of a [pattern-based inline component](#pattern-based-inline-components), it must be synchronous and can’t cancel the insertion. Users edit the values in the component’s own fields, and can cancel the dialog in the `dialog` mode.
 - It’s not called in the plain text mode.
 

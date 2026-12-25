@@ -141,6 +141,56 @@ openAuthoring = "{{message}} (by {{author-login}})"
 
 The default is `{{message}}`, which leaves the message unchanged. Along with `{{message}}`, the `{{author-login}}`, `{{author-name}}` and `{{author-email}}` tags are available. The template only applies to commits made by a contributor; a maintainer’s commits are unaffected.
 
+#### Recording the Author
+
+You can save the contributor’s name with a new entry, so they don’t have to type it. Add a [Hidden](https://sveltiacms.app/docs/fields/hidden) field with an author tag to your collection’s `fields`:
+
+```yaml YAML
+fields:
+  - name: author
+    widget: hidden
+    default: "{{author-name | default('{{author-login}}')}}"
+```
+
+```toml TOML
+[[fields]]
+name = "author"
+widget = "hidden"
+default = "{{author-name | default('{{author-login}}')}}"
+```
+
+```json JSON
+{
+  "fields": [
+    {
+      "name": "author",
+      "widget": "hidden",
+      "default": "{{author-name | default('{{author-login}}')}}"
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fields: [
+    {
+      name: 'author',
+      widget: 'hidden',
+      default: "{{author-name | default('{{author-login}}')}}",
+    },
+  ],
+}
+```
+
+`{{author-name}}` is empty if the user hasn’t set a display name on the Git service. The [`default` transformation](https://sveltiacms.app/docs/string-transformations#default) falls back to their login name in that case.
+
+This applies to entries created by maintainers as well. To record the last editor instead of the creator, use a [Compute field](https://sveltiacms.app/docs/fields/compute#creation-or-last-save).
+
+**Existing entries without an author**
+
+The field is also filled in when someone edits an existing entry that doesn’t have it. For example, a contributor who fixes a typo in an old post would be saved as its author. To avoid this, add the author to your existing entries first.
+
 ### How It Works
 
 #### Maintainers Are Unaffected

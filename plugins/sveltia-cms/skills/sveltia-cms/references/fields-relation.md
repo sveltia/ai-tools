@@ -11,6 +11,8 @@ The Relation field type enables users to create relationships between entries in
 - Entries in an [entry collection](https://sveltiacms.app/docs/collections/entries)
 - List items in a specific file in a [file collection](https://sveltiacms.app/docs/collections/files)
 
+A field usually relates to one collection. With the [`collections`](#collections) option, it can offer entries from several of them, e.g. a credit that names either a person or an organization.
+
 The Content Editor comes with the [Backlinks sidebar panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#backlinks-panel) that shows all entries that reference the current entry via Relation fields. This makes it easy to see how entries are connected and navigate between them, for example, to see all blog posts that are tagged with a specific tag.
 
 ### User Interface
@@ -20,6 +22,8 @@ The Content Editor comes with the [Backlinks sidebar panel](https://sveltiacms.a
 Radio buttons (single select) or checkboxes (multi select) for choosing related entries from another collection. If there are many entries, a dropdown with search functionality will be used instead. Use the `dropdown_threshold` option to customize when to switch to the dropdown UI.
 
 For multi-select options with many entries, a tag input UI will be used instead of checkboxes to save space. Items can be reordered by dragging and dropping or using the right/left arrow keys. Items can also be removed by clicking the ✕ icon on each item.
+
+With the [`collections`](#collections) option, the dropdown groups the options under the label of their collection or file. Radio buttons, checkboxes and tags show it after the option label instead, e.g. “About (Pages)”. The collections follow the order of the `collections` list, and the rules below set the order within each one.
 
 The options are listed in the order defined by the [`sort_by`](#sort-by) option, if any. Otherwise, they are listed in the following order:
 
@@ -50,7 +54,9 @@ With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), 
 
 The new entry doesn’t get a card of its own on the Editorial Workflow page. Instead, the card of the entry it was created from lists it, e.g. “Also adds Section: Guides”. See [Entries Added or Edited from a Relation Field](https://sveltiacms.app/docs/workflows/editorial/branches#entries-added-or-edited-from-a-relation-field) for details.
 
-The button is not offered in the following cases:
+With the [`collections`](#collections) option, you can add an entry to any of the listed collections that allows it. If there is more than one, the button is just labeled **Add** and opens a menu to choose the collection from.
+
+The button is not offered in the following cases, which apply to each related collection separately:
 
 - The related collection is a [file collection](https://sveltiacms.app/docs/collections/files), with the [`file`](#file) option. The button creates a new entry, but such a field selects an item from a list within an existing file. Adding an item would mean editing that file from another entry, which could conflict with changes made to the file elsewhere. Add the item by editing the file itself instead.
 - The related collection has the [`create: false`](https://sveltiacms.app/docs/collections/entries/operations#disabling-creation-and-deletion) option.
@@ -64,6 +70,8 @@ The button is not offered in the following cases:
 When a related entry is selected, the field also offers an **Edit** button, e.g. “Edit Ada Lovelace”, to make changes to that entry without leaving the entry being edited: fix a typo in an author’s bio while writing a post, for example. If the field allows [multiple values](#multiple), the button is labeled with the collection’s singular label, e.g. “Edit Author”, and opens a menu listing the selected entries.
 
 The button opens the same dialog as the [**Add**](#creating-related-entries) button, with the entry’s current values filled in. Clicking **Update** validates the changes. Like a new entry, the edited entry is not saved on its own: the changes are committed **together with the entry being edited** when the user saves, in a single commit. The entry being edited can be saved even if nothing else in it has changed.
+
+With the [`collections`](#collections) option, the dialog opens the entry from the collection that the selected value [belongs to](#duplicate-values). If the entries selected in a multi-select field come from different collections, the button is just labeled **Edit**, and each entry in the menu is followed by the label of its collection.
 
 An entry created with the **Add** button can be edited the same way until it’s saved, e.g. to fix a typo in the name of a new tag. If its slug comes from a field that has changed, such as the title, the slug is updated too, along with the value selected in the field.
 
@@ -96,7 +104,7 @@ A string or a list of strings representing the selected related entries, formatt
 
 ### Data Type
 
-A string or an array of strings, depending on whether the `multiple` option is set to `true` or `false`. Each string represents the value of the related entry as defined by the `value_field` option.
+A string or an array of strings, depending on whether the `multiple` option is set to `true` or `false`. Each string represents the value of the related entry as defined by the `value_field` option. With the [`collections`](#collections) option, the default value also names the collection, e.g. `people/ada-lovelace`.
 
 In some cases, it can also be a number or an array of numbers if the `value_field` of the related collection is of a numeric type, like an ID.
 
@@ -108,7 +116,7 @@ Like a relational database that cascades an update of a referenced key, Sveltia 
 
 This applies whenever the stored value is derived from the related entry’s identity:
 
-- the default `{{slug}}`
+- the default `{{slug}}`, or `{{collection}}/{{slug}}` with the [`collections`](#collections) option
 - any template containing `{{slug}}`, such as `{{locale}}/{{slug}}`
 - the canonical slug key
 
@@ -122,6 +130,8 @@ Deletions are cascaded in the same way. An entry can be deleted from the Content
 - The deleted entry is dropped from a multi-select field’s list.
 
 The confirmation dialog tells the user how many entries will be updated.
+
+With the [`collections`](#collections) option, renaming or deleting an entry only affects the values that [belong to it](#duplicate-values).
 
 Unlike a rename, this applies whatever the `value_field` is, because references are matched on the stored value rather than derived from the slug. With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the updates go into the same pull request as the deletion.
 
@@ -154,12 +164,97 @@ In addition to the [common field options](https://sveltiacms.app/docs/field-opti
 
 Must be set to `relation`.
 
+Either `collection` or `collections` is also required. Set exactly one of them; setting both or neither is a configuration error.
+
 ##### `collection`
 
 - **Type**: `string`
 - **Default**: `undefined`
 
 The name of the collection to relate to. This collection must exist in the CMS configuration, and can be either an entry collection or a file collection. Use `_singletons` to relate to a [singleton](https://sveltiacms.app/docs/collections/singletons). If the target collection is a file collection or the singleton collection, the `file` option must also be specified.
+
+##### `collections`
+
+- **Type**: `array` of `strings` or `objects`
+- **Default**: `undefined`
+
+The collections to relate to, in place of `collection`, so that one field can offer entries from several of them. It must list at least one. Each item is either a collection name or an object with these properties:
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `collection` | Required | The name of the collection, as with the [`collection`](#collection) option. |
+| `file` | — | The file to relate to, as with the [`file`](#file) option. |
+| `value_field` | Field’s option | The value to store, as with the [`value_field`](#value-field) option. |
+| `display_fields` | Field’s option | The label of each entry, as with the [`display_fields`](#display-fields) option. |
+| `search_fields` | Field’s option | The fields to search, as with the [`search_fields`](#search-fields) option. |
+| `filters` | Field’s option | The entries to include, as with the [`filters`](#filters) option. |
+| `sort_by` | Field’s option | The order of the entries, as with the [`sort_by`](#sort-by) option. |
+
+The `value_field`, `display_fields`, `search_fields`, `filters` and `sort_by` options set on the field itself are the defaults for all items. An item’s own option replaces the field’s option entirely; the two are not merged.
+
+The `file` option is different: set it on an item, not on the field. A field with both `file` and `collections` is a configuration error.
+
+```yaml YAML
+collections:
+  - posts # short for { collection: posts }
+  - collection: pages
+    display_fields: ['{{title}} ({{slug}})']
+  - collection: data
+    file: authors
+    value_field: 'authors/{{authors.*.id}}'
+```
+
+```toml TOML
+collections = [
+  "posts", # short for { collection = "posts" }
+  { collection = "pages", display_fields = ["{{title}} ({{slug}})"] },
+  { collection = "data", file = "authors", value_field = "authors/{{authors.*.id}}" },
+]
+```
+
+```json JSON
+{
+  "collections": [
+    "posts",
+    {
+      "collection": "pages",
+      "display_fields": ["{{title}} ({{slug}})"]
+    },
+    {
+      "collection": "data",
+      "file": "authors",
+      "value_field": "authors/{{authors.*.id}}"
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    'posts', // short for { collection: 'posts' }
+    {
+      collection: 'pages',
+      display_fields: ['{{title}} ({{slug}})'],
+    },
+    {
+      collection: 'data',
+      file: 'authors',
+      value_field: 'authors/{{authors.*.id}}',
+    },
+  ],
+}
+```
+
+###### Duplicate Values
+
+The stored value has to tell which entry it refers to. If entries from two collections give the same value, the value belongs to the entry from the collection listed first, and only that entry is offered. Renaming or deleting the other entry leaves the value as it is.
+
+For example, with `value_field: '{{slug}}'` and `collections: [posts, pages]`, where both collections have an `about` entry, the value `about` means the post.
+
+The default `value_field`, `{{collection}}/{{slug}}`, avoids this. If you set your own template, keep the `{{collection}}` tag in it, or give each collection a distinct prefix, e.g. `posts/{{slug}}` and `pages/{{slug}}`. Two files in the same collection share its name, so they need distinct prefixes unless the values already differ.
+
+The CMS shows a configuration warning when different collections or files use the same template and nothing in it tells them apart.
 
 #### Optional Options
 
@@ -176,10 +271,12 @@ The `options_length` option is also not supported in Sveltia CMS because the per
 
 The name of a file within the target [file collection](https://sveltiacms.app/docs/collections/files), or of a singleton, to relate to. Required if the target collection is a file collection or the singleton collection.
 
+This option only goes with [`collection`](#collection). With [`collections`](#collections), set `file` on an item instead.
+
 ##### `value_field`
 
 - **Type**: `string`
-- **Default**: `{{slug}}`
+- **Default**: `{{slug}}`, or `{{collection}}/{{slug}}` with the [`collections`](#collections) option
 
 The field from the related collection to use as the value for the relation. This field’s value will be stored in the entry using the Relation field. It can be one of the following:
 
@@ -188,7 +285,9 @@ The field from the related collection to use as the value for the relation. This
 - A template string that references fields in the related collection using the syntax `{{field_name}}`. For example, `{{fields.id}}` or `{{fields.title}}`.
 - `translationKey`, or any other key configured with the `i18n.canonical_slug.key` option: Use the canonical slug of the related entry, which is shared across locales. See [below](#referencing-entries-across-locales).
 
-The `{{locale}}` template tag can be used to include the current locale in the value field, e.g. `{{locale}}/{{slug}}`, which is useful for [i18n support](https://sveltiacms.app/docs/i18n).
+With the [`collections`](#collections) option, the `{{collection}}` template tag stands for the name of the related entry’s collection. You can use it in `value_field`, `display_fields` and `search_fields`. A field named `collection` is then referenced as `{{fields.collection}}`. With the [`collection`](#collection) option, `{{collection}}` is not a special tag and refers to the field named `collection`.
+
+The `{{locale}}` template tag can be used to include the current locale in the value field, e.g. `{{locale}}/{{slug}}`, which is useful for [i18n support](https://sveltiacms.app/docs/i18n). With the [`collections`](#collections) option, it can also follow the collection name, as in `{{collection}}/{{locale}}/{{slug}}`.
 
 In a collection with [nested entries](https://sveltiacms.app/docs/collections/entries/nested), an entry’s slug is its path below the collection folder, so `{{slug}}` resolves to something like `company/about`. Where every entry is stored as an index file, the shared filename is left out of that path, exactly as it is in a [preview path](https://sveltiacms.app/docs/collections/entries/previews#preview-paths). For example, an entry stored at `content/pages/company/about/_index.md` is referenced as `company/about`, not `company/about/_index`. The collection’s own index file is the exception, keeping its name so that a reference to it isn’t empty.
 
@@ -206,12 +305,12 @@ The stored value comes from the referenced field’s value as saved in the relat
 
 An entry where any field in the value field template is empty is not offered as an option, because the stored value couldn’t identify it.
 
-The value field must be unique across all entries in the related collection to avoid conflicts. For example, using `{{title}}` as the value field is not recommended unless you can guarantee that all titles are unique. That’s why the default is `{{slug}}`, which is unique by design.
+The value field must be unique across all entries in the related collection to avoid conflicts. For example, using `{{title}}` as the value field is not recommended unless you can guarantee that all titles are unique. That’s why the default is `{{slug}}`, which is unique by design. With the [`collections`](#collections) option, the value should also be [unique across the collections](#duplicate-values).
 
 ##### `display_fields`
 
 - **Type**: `array` of `strings`
-- **Default**: if `value_field` is `{{slug}}`, whether set explicitly or left out, the related collection’s [identifier field](https://sveltiacms.app/docs/collections/entries/slugs#specifying-an-identifier-field), usually `["title"]`; otherwise the value of the `value_field` option
+- **Default**: if `value_field` is `{{slug}}` or, with [`collections`](#collections), `{{collection}}/{{slug}}`, whether set explicitly or left out, the related collection’s [identifier field](https://sveltiacms.app/docs/collections/entries/slugs#specifying-an-identifier-field), usually `["title"]`; otherwise the value of the `value_field` option
 
 The fields from the related collection to display in the Relation field UI when selecting related entries. This should be an array of field names. The values of these fields will be concatenated and shown as the label for each related entry.
 
@@ -848,6 +947,94 @@ favorite_cities = ["San Francisco", "Tokyo", "Paris"]
   "favorite_cities": ["San Francisco", "Tokyo", "Paris"]
 }
 ```
+
+#### Selecting Entries from Several Collections
+
+A photo can be credited to a person or an organization. Assuming you have two entry collections named `people` and `organizations`, both with a `title` field, and organizations also with a `country` field, you can offer both in one field:
+
+```yaml YAML
+fields:
+  - name: credits
+    label: Image Credits
+    widget: relation
+    multiple: true
+    collections:
+      - people
+      - collection: organizations
+        display_fields: ['{{title}} ({{country}})']
+```
+
+```toml TOML
+[[fields]]
+name = "credits"
+label = "Image Credits"
+widget = "relation"
+multiple = true
+collections = [
+  "people",
+  { collection = "organizations", display_fields = ["{{title}} ({{country}})"] },
+]
+```
+
+```json JSON
+{
+  "fields": [
+    {
+      "name": "credits",
+      "label": "Image Credits",
+      "widget": "relation",
+      "multiple": true,
+      "collections": [
+        "people",
+        {
+          "collection": "organizations",
+          "display_fields": ["{{title}} ({{country}})"]
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fields: [
+    {
+      name: 'credits',
+      label: 'Image Credits',
+      widget: 'relation',
+      multiple: true,
+      collections: [
+        'people',
+        {
+          collection: 'organizations',
+          display_fields: ['{{title}} ({{country}})'],
+        },
+      ],
+    },
+  ],
+}
+```
+
+Output example when the selected credits are a person with a slug of `ada-lovelace` and an organization with a slug of `nasa`:
+
+```yaml YAML
+credits:
+  - people/ada-lovelace
+  - organizations/nasa
+```
+
+```toml TOML
+credits = ["people/ada-lovelace", "organizations/nasa"]
+```
+
+```json JSON
+{
+  "credits": ["people/ada-lovelace", "organizations/nasa"]
+}
+```
+
+Your site generator can read the part before the slash to tell which collection each credit comes from.
 
 #### Referencing Entries Across Locales
 

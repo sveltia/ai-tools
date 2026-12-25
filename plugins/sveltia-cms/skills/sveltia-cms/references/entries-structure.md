@@ -120,11 +120,156 @@ The `nested` option accepts the following properties:
 | `depth` | Unlimited | The maximum number of path segments below the collection `folder`, counting the filename itself. A file stored deeper than this is not part of the collection. See the notes below. |
 | `summary` | The collection’s `summary` value | A [summary template](https://sveltiacms.app/docs/collections/entries/listings#summaries) used to label the folders in the tree. It overrides the collection’s own `summary` option, which continues to be used in the entry list. |
 | `subfolders` | `true` | Whether each entry is stored as an index file in its own folder. See below for what changes when it’s `false`. |
+| `folders` | — | A list of folders that have their own entry list options. See [Folder Options](#folder-options). |
 
 Notes on `depth`:
 
 - In the default `subfolders` mode, where the last segment is always the index file, `depth: 3` allows up to two folder levels, such as `products/hardware/_index.md`.
 - The segments of a [`path`](https://sveltiacms.app/docs/collections/entries/file-paths#using-subfolders) template are part of the count, too.
+
+### Folder Options
+
+Different sections of a site often need different entry lists. A news section may want to show the date of each entry and list the newest first, while other pages are fine sorted by title. The `folders` option changes how entries are listed in specific folders. Each item accepts the following properties:
+
+| Property | Description |
+| --- | --- |
+| `path` | Required. The folder path relative to the collection `folder`, such as `news` or `products/hardware`. It’s matched as written, without template tags or wildcards, and leading and trailing slashes are ignored. |
+| `summary` | The [summary template](https://sveltiacms.app/docs/collections/entries/listings#summaries) for the entries listed in the folder. It’s also used for these entries in other places that show the collection’s `summary`, such as search results. |
+| `sortable_fields` | The [sortable fields](https://sveltiacms.app/docs/collections/entries/views#sorting). |
+| `view_filters` | The [view filters](https://sveltiacms.app/docs/collections/entries/filtering). |
+| `view_groups` | The [view groups](https://sveltiacms.app/docs/collections/entries/views#grouping). |
+| `table_columns` | The [columns of the table view](https://sveltiacms.app/docs/collections/entries/views#choosing-columns). |
+
+Here, entries in the `news` folder show their date in the list and are sorted with the newest first:
+
+```yaml YAML
+collections:
+  - name: pages
+    label: Pages
+    folder: /content/pages
+    nested:
+      folders:
+        - path: news
+          summary: '{{date}} - {{title}}'
+          sortable_fields:
+            - { field: date, default_sort: desc }
+            - title
+    meta: { path: { index_file: _index } }
+    fields:
+      - { name: title, label: Title }
+      - { name: date, label: Date, widget: datetime, type: date, required: false }
+      - { name: body, label: Body, widget: markdown }
+```
+
+```toml TOML
+[[collections]]
+name = "pages"
+label = "Pages"
+folder = "/content/pages"
+meta = { path = { index_file = "_index" } }
+
+[[collections.nested.folders]]
+path = "news"
+summary = "{{date}} - {{title}}"
+sortable_fields = [
+  { field = "date", default_sort = "desc" },
+  "title",
+]
+
+[[collections.fields]]
+name = "title"
+label = "Title"
+
+[[collections.fields]]
+name = "date"
+label = "Date"
+widget = "datetime"
+type = "date"
+required = false
+
+[[collections.fields]]
+name = "body"
+label = "Body"
+widget = "markdown"
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "pages",
+      "label": "Pages",
+      "folder": "/content/pages",
+      "nested": {
+        "folders": [
+          {
+            "path": "news",
+            "summary": "{{date}} - {{title}}",
+            "sortable_fields": [
+              { "field": "date", "default_sort": "desc" },
+              "title"
+            ]
+          }
+        ]
+      },
+      "meta": {
+        "path": {
+          "index_file": "_index"
+        }
+      },
+      "fields": [
+        { "name": "title", "label": "Title" },
+        { "name": "date", "label": "Date", "widget": "datetime", "type": "date", "required": false },
+        { "name": "body", "label": "Body", "widget": "markdown" }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: "pages",
+      label: "Pages",
+      folder: "/content/pages",
+      nested: {
+        folders: [
+          {
+            path: "news",
+            summary: "{{date}} - {{title}}",
+            sortable_fields: [
+              { field: "date", default_sort: "desc" },
+              "title",
+            ],
+          },
+        ],
+      },
+      meta: {
+        path: {
+          index_file: "_index",
+        },
+      },
+      fields: [
+        { name: "title", label: "Title" },
+        { name: "date", label: "Date", widget: "datetime", type: "date", required: false },
+        { name: "body", label: "Body", widget: "markdown" },
+      ],
+    },
+  ],
+}
+```
+
+The options of a folder work as follows:
+
+- They also apply to its subfolders, such as `news/2026`, unless a subfolder is configured separately. A property that the subfolder leaves out comes from the closest parent folder that has it, then from the collection.
+- An entry follows the folder that lists it. In the default `subfolders` mode, `news/_index` is listed in the collection root, so it keeps the root’s summary, while the entries listed under News use the folder’s.
+- The folder labels in the sidebar tree don’t change. They follow the `summary` property of the `nested` option, or else the collection’s `summary`.
+- Sort and filter choices made in the list are remembered separately for each configured folder.
+- A `default_sort` given to a folder takes precedence over the [manual order](https://sveltiacms.app/docs/collections/entries/reordering#reordering-entries) of a collection with the `reorder` option.
+- Fields are shared by the whole collection. A field used only in one section, like `date` above, should be optional with `required: false`, so that other entries can be saved without it.
+- The settings don’t follow a folder that is renamed or moved. Update the `path` to match.
 
 ### Storing Nested Entries
 

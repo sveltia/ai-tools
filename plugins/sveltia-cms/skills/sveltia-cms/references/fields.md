@@ -1361,6 +1361,12 @@ See [Unique Values](https://sveltiacms.app/docs/field-validation#unique-values) 
 
 These options control how a field works in the Content Editor.
 
+#### `default`
+
+The initial value of the field in a new entry. It’s available on many field types, and the accepted values depend on the type, so see the page of each [field type](https://sveltiacms.app/docs/field-types).
+
+The value must be fixed, as the configuration can’t contain functions. To compute initial values in JavaScript, register a [default value provider](https://sveltiacms.app/docs/api/default-values).
+
 #### `readonly`
 
 - **Type**: `boolean`

@@ -71,6 +71,9 @@ export const collections = { blog };
 The matching Sveltia CMS entry collection uses the `base` folder of the loader. The following example stores each post in a folder of its own as `index.md`, with [entry-relative media folders](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders), so the hero image is saved next to the post and can be [optimized by Astro](https://docs.astro.build/en/guides/images/#images-in-content-collections) with the `image()` schema helper:
 
 ```yaml public/admin/config.yml
+backend:
+  name: github
+  repo: user/repo
 media_folder: public/images
 public_folder: /images
 output:
@@ -91,6 +94,8 @@ collections:
       - { name: tags, label: Tags, widget: list, required: false }
       - { name: body, label: Body, widget: markdown }
 ```
+
+Replace `user/repo` with your repository, or use another [backend](https://sveltiacms.app/docs/backends).
 
 If you store posts as single files instead, remove the `path`, `media_folder` and `public_folder` options from the collection. Images are then saved in the `public/images` folder defined at the top level, which Astro serves as is without optimization, so use `z.string()` instead of `image()` in the schema.
 

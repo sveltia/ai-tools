@@ -938,7 +938,7 @@ Each option is labeled with its name in the configuration, marked with a red ast
 - A text or number input for text and numbers.
 - A list to choose from for booleans and options with a fixed set of values. **Default** leaves the option out, so its default applies.
 - A list of the collection’s [entry templates](https://sveltiacms.app/docs/collections/entries/templates) for `default_template`. If the collection has none yet, enter a template ID instead.
-- A multi-line input for a list of strings, one value per line, e.g. the `options` of a Select field.
+- A multi-line input for a list of strings, one value per line, e.g. the `options` of a Select field or the [`collections`](https://sveltiacms.app/docs/fields/relation#collections) of a Relation field. If the list also holds objects, edit it in the file.
 - A list with more choices for an option that takes more than one kind of value:
   - **Custom** shows a set of options to fill in, e.g. for the `i18n` option of a collection.
   - **Text** shows a text input, e.g. for a template in the `slug` option of a collection.

@@ -26,6 +26,11 @@ For GitLab, you need to remove the COOP header entirely because the `same-origin
 
 See [issue #131](https://github.com/sveltia/sveltia-cms/issues/131) and [issue #815](https://github.com/sveltia/sveltia-cms/issues/815) for details.
 
+If a GitLab or Gitea/Forgejo sign-in with [PKCE authorization](https://sveltiacms.app/docs/backends/gitlab#pkce-authorization) fails on the service’s authorization page, the login screen shows the reason the service gave:
+
+- “The sign-in was cancelled, or the Git host refused it” means that you or the service denied access. If you didn’t mean to cancel, sign in again and authorize the app.
+- “The Git host couldn’t authorize the sign-in” usually points to a problem with the OAuth application. For example, GitLab reports an invalid scope if the `api` scope isn’t selected in the application’s settings. Trying again won’t help until the settings are fixed.
+
 ### Avoiding API Issues with Reverse Proxy Servers
 
 When using a self-hosted Git service like Gitea or Forgejo, it’s common to use a reverse proxy server such as Nginx or Apache to handle incoming requests. However, certain configurations of the reverse proxy can interfere with API requests made by Sveltia CMS, leading to unexpected errors.

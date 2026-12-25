@@ -330,6 +330,7 @@ The options below shape what the links do:
 | [`site_url`](https://sveltiacms.app/docs/customization#site-url) | Top level | Base URL of the live site |
 | [`show_preview_links`](https://sveltiacms.app/docs/collections/entries/previews#hiding-preview-links) | Top level, collection, singleton, or each file of a file collection | Set to `false` to hide preview links. The most specific value wins. Default: `true` |
 | [`preview_context`](#specifying-a-status-context) | `backend` | Names the exact commit status or environment that carries the preview URL |
+| [`preview_url_formatter`](#rewriting-a-reported-url) | `backend` | Turns the URL of a provider’s build page into the URL of the deployed site |
 
 If `site_url` isn’t set, the CMS falls back to the URL reported by the production deployment, so links can still work without it. When `site_url` _is_ set, it always wins.
 
@@ -374,6 +375,8 @@ Ties go to the newest.
 An address is only taken from a finished build, because several providers hand out a placeholder while they work. For example, Cloudflare Pages reports its own dashboard until the build succeeds, then replaces it with the preview address. So nothing is offered until there’s a page behind it.
 
 A URL leading back to the Git host is ignored for the same reason: it’s a job log, which every GitLab CI job and every Gitea/Forgejo Actions job reports.
+
+If your provider reports a build page even for a finished build, you can [turn its URL into the site’s](#rewriting-a-reported-url).
 
 A build that was canceled or skipped is ignored, even when the provider reports it as successful. This happens in a monorepo, where a site that the commit didn’t touch still reports a result, and its URL leads to the build log rather than a page.
 
@@ -551,6 +554,76 @@ preview_context = "Cloudflare Pages"
 The name is matched exactly first, and as a partial match if nothing matches exactly — so `cloudflare` finds `Cloudflare Pages` too. Matching is case-insensitive.
 
 Setting this option narrows the search deliberately. If nothing matches, the CMS reports no preview rather than falling back to a provider that wasn’t requested. If a link stops showing up, check the name against the status or environment as it appears on your repository.
+
+### Rewriting a Reported URL
+
+Some providers report the URL of their build page rather than of the deployed site, so the preview link opens the wrong page. If the site’s address can be worked out from that URL, use the `preview_url_formatter` option in the `backend` section to rewrite it.
+
+For example, this turns `https://build.example.com/my-team/my-site/3f2a9c1b` into `https://my-site-3f2a9c1b.example.app`:
+
+```yaml YAML
+backend:
+  name: github
+  repo: user/repo
+  preview_url_formatter:
+    pattern: '^https://build\.example\.com/[^/]+/([^/]+)/(\w+)$'
+    replacement: 'https://$1-$2.example.app'
+```
+
+```toml TOML
+[backend]
+name = "github"
+repo = "user/repo"
+
+[backend.preview_url_formatter]
+pattern = '^https://build\.example\.com/[^/]+/([^/]+)/(\w+)$'
+replacement = 'https://$1-$2.example.app'
+```
+
+```json JSON
+{
+  "backend": {
+    "name": "github",
+    "repo": "user/repo",
+    "preview_url_formatter": {
+      "pattern": "^https://build\\.example\\.com/[^/]+/([^/]+)/(\\w+)$",
+      "replacement": "https://$1-$2.example.app"
+    }
+  }
+}
+```
+
+```js JavaScript
+{
+  backend: {
+    name: 'github',
+    repo: 'user/repo',
+    preview_url_formatter: {
+      pattern: /^https:\/\/build\.example\.com\/[^/]+\/([^/]+)\/(\w+)$/,
+      replacement: 'https://$1-$2.example.app',
+    },
+  },
+}
+```
+
+Both properties are required:
+
+| Property | Description |
+| --- | --- |
+| `pattern` | Regular expression matching the reported URL. Only the matched part is replaced, so start it with `^` and end it with `$` to cover the whole URL. The CMS doesn’t load if the expression is invalid |
+| `replacement` | New URL. Use `$1`, `$2` and so on for the capturing groups in the pattern, or `$<name>` for a named group |
+
+The [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) is then appended to the new URL as usual.
+
+A URL that matches the pattern is handled differently from others:
+
+- The build counts as a deployment, whatever its name.
+- The new URL is used even if the original one would be [ignored](#ignored-addresses-and-builds), such as a job log on the Git host or the build page a check run links to.
+- No link to the build is offered if the new URL doesn’t start with `https://` or still leads to the Git host.
+
+A URL that doesn’t match is left as it is. The option applies to the production deployment as well as deploy previews, but [`site_url`](https://sveltiacms.app/docs/customization#site-url) still wins for links to the live site.
+
+To find the URL your provider reports, open a recent commit on your Git host and copy the link attached to its status. If a check on GitHub opens a page on GitHub itself, copy the link to the provider from there.
 
 ### Limitations
 

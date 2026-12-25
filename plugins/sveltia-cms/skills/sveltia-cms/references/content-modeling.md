@@ -41,6 +41,7 @@ Sveltia CMS supports [Relation fields](https://sveltiacms.app/docs/fields/relati
 When using relations, consider the following:
 
 - **Cardinality**: Decide whether the relationship is one-to-one, one-to-many or many-to-many, and configure the Relation field accordingly.
+- **Several collections**: If a field can refer to different kinds of content, e.g. a menu item linking to either a post or a page, use the [`collections`](https://sveltiacms.app/docs/fields/relation#collections) option rather than one field per collection.
 - **Performance**: Be mindful of the potential performance implications of complex relationships, especially with large datasets.
 - **User experience**: Ensure that the relationship is intuitive for content editors, providing clear labels and options in the CMS interface.
 

@@ -1013,12 +1013,13 @@ The parameter can be combined with [dynamic default values](https://sveltiacms.a
 Values are applied in this order, each overriding the one before:
 
 1. Field `default` values
-2. The template
-3. [Dynamic default values](https://sveltiacms.app/docs/ui/content-editor/links#dynamic-default-values) in the URL
+2. Values from [default value providers](https://sveltiacms.app/docs/api/default-values)
+3. The template
+4. [Dynamic default values](https://sveltiacms.app/docs/ui/content-editor/links#dynamic-default-values) in the URL
 
 A few details to note:
 
-- Fields the template omits keep their defaults.
+- Fields the template omits keep the values from providers, or their defaults.
 - A list in the template replaces the field’s default list rather than adding to it.
 - Keys that aren’t fields of the collection are ignored.
 - [UUID](https://sveltiacms.app/docs/fields/uuid) and [Compute](https://sveltiacms.app/docs/fields/compute) values in a template are ignored, so each entry gets its own.
@@ -1026,7 +1027,7 @@ A few details to note:
 
 With [i18n](https://sveltiacms.app/docs/i18n) enabled:
 
-- A locale missing from the template keeps the field defaults.
+- A locale missing from the template keeps the values from providers, or the field defaults.
 - The template only applies to the locales enabled when the entry is created, not to those enabled later in the editor.
 - A field with the [`duplicate` or `sync` strategy](https://sveltiacms.app/docs/i18n/fields) takes the default locale’s value in every locale.
 

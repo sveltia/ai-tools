@@ -348,6 +348,8 @@ The following URL will open the new entry editor with the `title`, `author.name`
 https://example.com/admin/#/collections/posts/new?title=My%20First%20Post&author.name=John%20Doe&body=Hello%2C%20world!
 ```
 
+These values take precedence over [entry templates](https://sveltiacms.app/docs/collections/entries/templates), [default value providers](https://sveltiacms.app/docs/api/default-values) and the `default` field option.
+
 ### Entry Templates
 
 If a collection has [entry templates](https://sveltiacms.app/docs/collections/entries/templates), you can [link to a new entry with a given template](https://sveltiacms.app/docs/collections/entries/templates#linking-to-a-template) using the `_template` query parameter. It can be combined with dynamic default values.
