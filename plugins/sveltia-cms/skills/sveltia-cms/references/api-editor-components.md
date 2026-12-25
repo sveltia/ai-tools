@@ -787,7 +787,7 @@ The component can be removed with the Backspace key when the cursor is right aft
 
 You can use React components to create rich, interactive previews for your custom editor components. The `toPreview` function can return a React element instead of a string, allowing you to leverage React’s capabilities for rendering complex previews.
 
-You can write the markup with [HTM](https://sveltiacms.app/docs/api#using-htm), JSX or `h()` calls — see the [Writing React Components](https://sveltiacms.app/docs/api#writing-react-components) section for more details.
+You can write the markup with [HTM](https://sveltiacms.app/docs/api/react-components#using-htm), JSX or `h()` calls — see the [Writing React Components](https://sveltiacms.app/docs/api/react-components) section for more details.
 
 ```js HTM
 CMS.registerEditorComponent({

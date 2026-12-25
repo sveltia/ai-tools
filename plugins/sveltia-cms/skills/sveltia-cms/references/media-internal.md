@@ -669,7 +669,7 @@ content/posts/my-first-post/index.de.md   # cover: image1.jpg
 content/posts/my-first-post/image1.jpg
 ```
 
-The `multiple_folders` and `multiple_root_folders` structures give each locale a folder of its own. Where a file is saved then depends on the field’s [`i18n` option](https://sveltiacms.app/docs/i18n/options#field-level-configuration):
+The `multiple_folders` and `multiple_root_folders` structures give each locale a folder of its own. Where a file is saved then depends on the field’s [`i18n` option](https://sveltiacms.app/docs/i18n/fields):
 
 - A file in a field with `i18n: duplicate` or `i18n: sync`, which holds the same value in every locale, is saved once, in the default locale’s folder. Every locale’s entry refers to it by the same relative path, so the media is never duplicated.
 - A file uploaded to a translatable field, with `i18n: true`, is saved in the folder of the locale it’s uploaded in, as each locale can have a file of its own.

@@ -556,7 +556,7 @@ collections:
       - { name: body, label: Body, widget: markdown, i18n: true }
 ```
 
-Each locale has its own file, so fields that should appear in every file need the field-level [`i18n`](https://sveltiacms.app/docs/i18n/options#field-level-configuration) option. Set it to `true` for translatable fields like `title`, which Starlight requires for every page, and `duplicate` for fields that should have the same value in all locales, such as the sidebar order.
+Each locale has its own file, so fields that should appear in every file need the field-level [`i18n`](https://sveltiacms.app/docs/i18n/fields) option. Set it to `true` for translatable fields like `title`, which Starlight requires for every page, and `duplicate` for fields that should have the same value in all locales, such as the sidebar order.
 
 If your site uses a [root locale](https://starlight.astro.build/guides/i18n/#use-a-root-locale), the pages of the default language are stored directly in `src/content/docs`, while the other languages are in their own subfolders. Add the [`omit_default_locale_from_file_path`](https://sveltiacms.app/docs/i18n/options#top-level-configuration) option to match this structure:
 

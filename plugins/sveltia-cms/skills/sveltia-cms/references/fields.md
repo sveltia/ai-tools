@@ -1251,7 +1251,7 @@ The human-readable label for the field. It’s displayed in the UI as the field�
 
 - **Type**: `object`
 
-Labels for specific locales, keyed by locale code, taking precedence over `label`. See [Localized Field Options](https://sveltiacms.app/docs/i18n/options#localized-field-options) for details.
+Labels for specific locales, keyed by locale code, taking precedence over `label`. See [Localized Field Options](https://sveltiacms.app/docs/i18n/fields#localized-field-options) for details.
 
 #### `hint`
 
@@ -1266,7 +1266,7 @@ To add a line break, use a literal backslash followed by `n`. In a plain or sing
 
 - **Type**: `object`
 
-Hints for specific locales, keyed by locale code, taking precedence over `hint`. See [Localized Field Options](https://sveltiacms.app/docs/i18n/options#localized-field-options) for details.
+Hints for specific locales, keyed by locale code, taking precedence over `hint`. See [Localized Field Options](https://sveltiacms.app/docs/i18n/fields#localized-field-options) for details.
 
 #### `comment`
 
@@ -1403,7 +1403,7 @@ Indicates whether the field supports internationalization (i18n). The values are
 - `sync`: The field can be edited in every locale, and a change made in any locale is copied to the other locales, so every locale keeps the same value.
 - `duplicate_if_empty`: The default locale’s value is copied only to the non-default locales where the field is empty. The field can still be edited there. This value is available for the Code, DateTime, File, Image, Number, Relation, RichText, Select, String and Text field types.
 
-A subfield without its own `i18n` option follows its parent’s `duplicate` or `sync` strategy. Under a parent with `true`, such a subfield is hidden in non-default locales. See the [i18n documentation](https://sveltiacms.app/docs/i18n/options#field-level-configuration) for more details.
+A subfield without its own `i18n` option follows its parent’s `duplicate` or `sync` strategy. Under a parent with `true`, such a subfield is hidden in non-default locales. See the [i18n documentation](https://sveltiacms.app/docs/i18n/fields) for more details.
 
 Source: https://sveltiacms.app/docs/field-options
 
@@ -1466,7 +1466,7 @@ A value made up only of whitespace counts as empty. A Boolean field always has a
 
 #### Requiring Specific Locales
 
-If [i18n](https://sveltiacms.app/docs/i18n/options#field-level-configuration) is enabled for a field, a value is required in every locale by default. To require it in some locales only, pass an array of locale codes. In this example, the title is required in English and French, and optional in any other locale:
+If [i18n](https://sveltiacms.app/docs/i18n/fields#requiring-specific-locales) is enabled for a field, a value is required in every locale by default. To require it in some locales only, pass an array of locale codes. In this example, the title is required in English and French, and optional in any other locale:
 
 ```yaml YAML
 - name: title
@@ -1948,7 +1948,7 @@ The value is kept while the entry is being edited, so switching the layout to �
 
 You can write a condition in the configuration file, or add it with the [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor#conditions).
 
-A rule has a `field` and at least one of the following options, which are the same as those of [view filters](https://sveltiacms.app/docs/collections/entries/views#comparing-values):
+A rule has a `field` and at least one of the following options, which are the same as those of [view filters](https://sveltiacms.app/docs/collections/entries/filtering#comparing-values):
 
 | Option | Description |
 | --- | --- |

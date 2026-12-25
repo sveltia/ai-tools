@@ -108,7 +108,8 @@ The remaining entry collection options are documented on the following pages:
 - [Reordering and Bulk Editing](https://sveltiacms.app/docs/collections/entries/reordering): Let editors arrange entries manually and change many entries at once in a table.
 - [Entry Templates](https://sveltiacms.app/docs/collections/entries/templates): Pre-fill new entries with templates stored in your repository.
 - [Entry Listings](https://sveltiacms.app/docs/collections/entries/listings): Customize entry summaries and thumbnails, manage Hugo’s index file, and include or exclude entries.
-- [Entry Views](https://sveltiacms.app/docs/collections/entries/views): Define sorting, grouping and filtering options for the listing view.
+- [Entry Views](https://sveltiacms.app/docs/collections/entries/views): Configure the table view, sorting and grouping for the listing view.
+- [Entry Filtering](https://sveltiacms.app/docs/collections/entries/filtering): Define view filters that narrow down the listing.
 - [Content Search](https://sveltiacms.app/docs/ui/content-library#limiting-the-searched-fields): Choose the fields to search with the `search_fields` option.
 
 Source: https://sveltiacms.app/docs/collections/entries

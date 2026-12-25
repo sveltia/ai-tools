@@ -1228,7 +1228,7 @@ pattern = "\\d{4}"
 
 Without a `pattern` or a [comparison option](#grouping-by-a-comparison), entries are grouped by the field value itself, as with the `draft` group above. With a `pattern`, they are grouped by the part of the field value that matches it, such as the four-digit year of the `date` field.
 
-To group entries by the languages they’re available in, see [Filtering by Locale](#filtering-by-locale).
+To group entries by the languages they’re available in, see [Filtering by Locale](https://sveltiacms.app/docs/collections/entries/filtering#filtering-by-locale).
 
 **Extended syntax**
 
@@ -1263,7 +1263,7 @@ A named view group can also be used with the [`reorder` option](https://sveltiac
 
 #### Grouping by a Comparison
 
-A view group can also split the entries by a comparison, using the same options as a [view filter](#comparing-values). The entries satisfying the condition are grouped under the group’s `label`, and the other entries under “Other”. For example, the following group lists the upcoming events first, followed by the past and undated ones:
+A view group can also split the entries by a comparison, using the same options as a [view filter](https://sveltiacms.app/docs/collections/entries/filtering#comparing-values). The entries satisfying the condition are grouped under the group’s `label`, and the other entries under “Other”. For example, the following group lists the upcoming events first, followed by the past and undated ones:
 
 ```yaml
 view_groups:
@@ -1291,6 +1291,20 @@ view_groups:
 When the entries are grouped this way, each group stays collapsed until the user expands it. This includes groups that appear later, such as one for a new category. The groups the user has expanded are remembered as usual.
 
 ### Filtering
+
+The `view_filters` option defines preset filters that editors can apply to the entry list. See [Entry Filtering](https://sveltiacms.app/docs/collections/entries/filtering) for how to match, compare and pick field values.
+
+Source: https://sveltiacms.app/docs/collections/entries/views
+
+---
+
+## Entry Filtering
+
+View filters let editors narrow the entry list down to the entries they’re looking for, such as drafts, upcoming events or one author’s posts. To leave entries out of a collection altogether, use the [`filter` collection option](https://sveltiacms.app/docs/collections/entries/listings#filtering-entries) instead.
+
+With [i18n](https://sveltiacms.app/docs/i18n) enabled, filters read field values from the default locale. For an entry that doesn’t exist in the default locale, its first available locale is used instead.
+
+### Defining Filters
 
 The `view_filters` option allows you to define preset filters that editors can quickly apply to the entry listing view. This is useful for quickly accessing specific subsets of entries based on common criteria.
 
@@ -1460,7 +1474,7 @@ view_filters:
 
 In this syntax, each filter needs a `name`, so that the `default` option can refer to it. The `default` option has to be the `name` of one of the `filters`. Any other name is reported as a config validation error on the login screen, because the collection would otherwise open unfiltered.
 
-#### Comparing Values
+### Comparing Values
 
 A view filter can compare the field value with a given value instead of, or in addition to, matching a `pattern`. This makes it possible to filter entries by a date, such as upcoming and past events, or by a number, such as products above a certain price. The following options are available:
 
@@ -1536,7 +1550,7 @@ empty = true
 }
 ```
 
-The comparison options can also be used with the [extended syntax](#filtering) described above, for example to apply the “Upcoming” filter by default:
+The comparison options can also be used with the [extended syntax](#defining-filters) described above, for example to apply the “Upcoming” filter by default:
 
 ```yaml
 view_filters:
@@ -1725,7 +1739,7 @@ ne = "canceled"
 }
 ```
 
-#### Choosing from Existing Values
+### Choosing from Existing Values
 
 A view filter with a `field` but no `pattern` or [comparison option](#comparing-values) lets users pick among the values the entries have for that field. You don’t have to write a filter for each author or category, and new values are offered as soon as an entry uses them.
 
@@ -1835,7 +1849,7 @@ widget = "richtext"
 
 The `label` option is optional for this kind of filter: the field’s label is used by default. Both kinds can be combined in one list, but a filter with a `pattern` or a comparison option needs a `label`.
 
-##### Picking Values
+#### Picking Values
 
 Each field is listed in the **Filter** menu with its values. When there are more than 20, the menu item opens a dialog with a search box instead.
 
@@ -1846,7 +1860,7 @@ Each field is listed in the **Filter** menu with its values. When there are more
 
 Select **Clear Filters** in the menu to list all the entries again.
 
-##### Supported Fields
+#### Supported Fields
 
 This kind of filter works with the following field types:
 
@@ -1862,9 +1876,9 @@ The field can be nested in an Object field, using dot notation like `author.name
 - the field is a subfield of a List field without an item index, e.g. `authors.name`
 - the field is a subfield of a List or Object field with [variable types](https://sveltiacms.app/docs/fields/object#variable-type)
 - the `field` is a special key, such as `slug` or `_locales`
-- the filter is set as the `default` filter in the [extended syntax](#filtering), because it has no value to apply
+- the filter is set as the `default` filter in the [extended syntax](#defining-filters), because it has no value to apply
 
-#### Filtering by Locale
+### Filtering by Locale
 
 With [i18n](https://sveltiacms.app/docs/i18n) enabled for an entry collection, `view_filters` and `view_groups` accept the special key `_locales` as the `field`. Its value is the list of locale codes the entry exists in.
 
@@ -1875,7 +1889,7 @@ It works like any field with multiple values:
 
 So `eq: en` finds the entries available in English, and `ne: en` finds those without an English version. Use `eq` rather than `pattern` for a locale code, because `pattern: en` is a regular expression that also matches codes like `en-US`.
 
-In a view group, a [comparison](#grouping-by-a-comparison) such as `eq: en` lists the matching entries under the group’s `label` and the rest under “Other”. Without a comparison or `pattern`, entries are grouped by their combination of locales, e.g. `en,fr`.
+In a view group, a [comparison](https://sveltiacms.app/docs/collections/entries/views#grouping-by-a-comparison) such as `eq: en` lists the matching entries under the group’s `label` and the rest under “Other”. Without a comparison or `pattern`, entries are grouped by their combination of locales, e.g. `en,fr`.
 
 ```yaml YAML
 i18n:
@@ -2009,6 +2023,6 @@ eq = "fr"
 
 The `_locales` key can’t be used in `sortable_fields`, `table_columns` or the collection `filter` option. Using it there, or in a collection without i18n, raises a configuration error on startup.
 
-To show each entry’s locales in the table view, add the [`{{locales}}` template](#choosing-columns) as a column.
+To show each entry’s locales in the table view, add the [`{{locales}}` template](https://sveltiacms.app/docs/collections/entries/views#choosing-columns) as a column.
 
-Source: https://sveltiacms.app/docs/collections/entries/views
+Source: https://sveltiacms.app/docs/collections/entries/filtering

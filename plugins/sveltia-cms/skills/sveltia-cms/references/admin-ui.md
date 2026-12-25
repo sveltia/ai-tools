@@ -386,10 +386,10 @@ The grid view is especially useful when entries have associated images. If no Im
 Entry collections can be sorted, filtered and grouped based on various criteria to help users find specific entries quickly:
 
 - **Sorting**: by fields such as date created, date modified, title or any custom field defined in the collection.
-- **Filtering**: narrows down entries based on specific field values, with preset filters or by [choosing from the values](https://sveltiacms.app/docs/collections/entries/views#choosing-from-existing-values) the entries have, such as an author or a category.
+- **Filtering**: narrows down entries based on specific field values, with preset filters or by [choosing from the values](https://sveltiacms.app/docs/collections/entries/filtering#choosing-from-existing-values) the entries have, such as an author or a category.
 - **Grouping**: organizes entries into categories for easier navigation.
 
-See [Entry Views](https://sveltiacms.app/docs/collections/entries/views) for how to configure these options.
+See [Entry Views](https://sveltiacms.app/docs/collections/entries/views) and [Entry Filtering](https://sveltiacms.app/docs/collections/entries/filtering) for how to configure these options.
 
 ##### Unsaved Drafts
 

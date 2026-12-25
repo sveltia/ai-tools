@@ -27,7 +27,7 @@ CMS.registerPreviewTemplate(name, component);
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `name` | string | Required | The name of the [entry collection](https://sveltiacms.app/docs/collections/entries), or the name of the file in a [file collection](https://sveltiacms.app/docs/collections/files) or [singleton collection](https://sveltiacms.app/docs/collections/singletons), for which the preview template is being registered. Registering a template with the same name again replaces the previous one. |
-| `component` | React component | Required | A [React component](https://sveltiacms.app/docs/api#writing-react-components) that defines the preview template. This component receives the entry data as props and should render the preview accordingly. You can write the component with [HTM](https://sveltiacms.app/docs/api#using-htm), JSX or `h()` calls — see the [Writing React Components](https://sveltiacms.app/docs/api#writing-react-components) section for more details. |
+| `component` | React component | Required | A [React component](https://sveltiacms.app/docs/api/react-components) that defines the preview template. This component receives the entry data as props and should render the preview accordingly. You can write the component with [HTM](https://sveltiacms.app/docs/api/react-components#using-htm), JSX or `h()` calls — see the [Writing React Components](https://sveltiacms.app/docs/api/react-components) section for more details. |
 
 ### Component Props
 
@@ -240,11 +240,11 @@ The `:has()` part limits the color to the innermost element under the pointer, a
 
 Each example below comes in three versions:
 
-- [HTM](https://sveltiacms.app/docs/api#using-htm), which runs in the browser as is and is the recommended way
-- [JSX](https://sveltiacms.app/docs/api#using-jsx), which requires a build step to transpile it to JavaScript
-- [`h()`](https://sveltiacms.app/docs/api#using-h), which is compatible with Netlify/Decap CMS
+- [HTM](https://sveltiacms.app/docs/api/react-components#using-htm), which runs in the browser as is and is the recommended way
+- [JSX](https://sveltiacms.app/docs/api/react-components#using-jsx), which requires a build step to transpile it to JavaScript
+- [`h()`](https://sveltiacms.app/docs/api/react-components#using-h), which is compatible with Netlify/Decap CMS
 
-The HTM versions use function components, while the others use class components. See [Writing React Components](https://sveltiacms.app/docs/api#writing-react-components) for more details.
+The HTM versions use function components, while the others use class components. See [Writing React Components](https://sveltiacms.app/docs/api/react-components) for more details.
 
 #### Basic Entry Preview
 

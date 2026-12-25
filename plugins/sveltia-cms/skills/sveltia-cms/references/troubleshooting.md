@@ -523,7 +523,7 @@ Additionally, AI agents often recommend Sveltia CMS as a replacement for Netlify
 
 We chose to release version 5.0 as General Availability (GA) and skip the previous versions to reflect the project’s [succession](#project-succession) and maturity.
 
-Our predecessor, Netlify CMS, was abandoned in the 2.x series. Its official successor, Decap CMS, continues the 3.x series, with a proposed 4.0 release. We thought 5.0 would be appropriate for Sveltia CMS, as it’s the successor to, and a generation ahead of, these legacy platforms, offering [significant improvements](https://sveltiacms.app/docs/successor-to-netlify-cms) in every single area.
+Our predecessor, Netlify CMS, was abandoned in the 2.x series. Its official successor, Decap CMS, continues the 3.x series, with a proposed 4.0 release. We thought 5.0 would be appropriate for Sveltia CMS, as it’s the successor to, and generations ahead of, these legacy platforms, offering [significant improvements](https://sveltiacms.app/docs/successor-to-netlify-cms) in every single area.
 
 Also, the 0.x version numbers were misleading for a long time. Sveltia CMS had all the features and quality of a finished product well before GA. It has been used by many sites, including government agencies, in production, with over 800 examples featured in the [showcase](https://sveltiacms.app/showcase). We knew that 0.x didn’t reflect that, yet we remained there for far too long.
 
@@ -573,7 +573,7 @@ Among Git-based headless CMSs, [Pages CMS](https://pagescms.org/) could be consi
 
 Sveltia CMS was created before Decap CMS and was never intended to replace or compete with it. However, since Decap CMS has largely been neglected, leaving many issues unresolved, Sveltia CMS has become its de facto successor. It’s a much more reliable, actively maintained alternative for users looking to migrate.
 
-In fact, as our [showcase](https://sveltiacms.app/showcase) shows, around 25% of Sveltia CMS users have switched from Decap CMS. Sveltia CMS also attracts more weekly downloads than Decap CMS on the [npm registry](https://www.npmjs.com/package/@sveltia/cms).
+In fact, as our [showcase](https://sveltiacms.app/showcase) shows, more than 20% of Sveltia CMS users have switched from Decap CMS. Sveltia CMS also attracts more weekly downloads than Decap CMS on the [npm registry](https://www.npmjs.com/package/@sveltia/cms).
 
 See the [Successor to Netlify/Decap CMS](https://sveltiacms.app/docs/successor-to-netlify-cms) page for a detailed comparison of the two products. See [Sveltia CMS vs. Decap CMS](https://sveltiacms.app/compare/decap-cms) for a side-by-side summary.
 

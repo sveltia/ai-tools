@@ -56,8 +56,8 @@ For backward compatibility with Netlify/Decap CMS, the `registerWidget` method i
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `name` | string | Required | The name of the custom field type. This is the name you will use in your collection configuration to reference this type. It cannot be the name of a [built-in field type](https://sveltiacms.app/docs/field-types#built-in-field-types), or an error is thrown. Registering a field type with the same name again replaces the previous one. |
-| `control` | React component or string | Required | A [React component](https://sveltiacms.app/docs/api#writing-react-components) that defines the control (input) part of the field. Alternatively, the name of another registered custom field type whose control should be reused. Built-in field type names are not supported here: the field shows no control, and a warning is logged to the browser console. To reuse a built-in control, use [`getFieldType`](#getting-a-field-type) instead. |
-| `preview` | React component | — | A [React component](https://sveltiacms.app/docs/api#writing-react-components) that defines how the field’s value is previewed in the CMS preview pane. If not provided, no preview will be shown. |
+| `control` | React component or string | Required | A [React component](https://sveltiacms.app/docs/api/react-components) that defines the control (input) part of the field. Alternatively, the name of another registered custom field type whose control should be reused. Built-in field type names are not supported here: the field shows no control, and a warning is logged to the browser console. To reuse a built-in control, use [`getFieldType`](#getting-a-field-type) instead. |
+| `preview` | React component | — | A [React component](https://sveltiacms.app/docs/api/react-components) that defines how the field’s value is previewed in the CMS preview pane. If not provided, no preview will be shown. |
 | `schema` | object | — | A [JSON schema](https://json-schema.org/) (draft-07) object that defines the configuration options for the field type. See [Field Schema](#field-schema) below. |
 
 The definition object takes the same options, some under different names, plus `summaryComponent` and `default`:
@@ -67,13 +67,13 @@ The definition object takes the same options, some under different names, plus `
 | `name` | string | Required | Same as the `name` parameter. |
 | `controlComponent` | React component or string | Required | Same as the `control` parameter. |
 | `previewComponent` | React component | — | Same as the `preview` parameter. |
-| `summaryComponent` | React component | — | A [React component](https://sveltiacms.app/docs/api#writing-react-components) that draws a collapsed List field item. See [Summary Component](#summary-component) below. |
+| `summaryComponent` | React component | — | A [React component](https://sveltiacms.app/docs/api/react-components) that draws a collapsed List field item. See [Summary Component](#summary-component) below. |
 | `schema` | object | — | Same as the `schema` parameter. |
 | `default` | any value or function | — | The default value for fields that use the field type. See [Default Value](#default-value) below. |
 
 When a definition object is given, any other arguments are ignored. The Netlify/Decap CMS `registerWidget` method accepts the same format, so existing code works as is. The only exception is the undocumented `globalStyles` and `allowMapValue` options, which are ignored.
 
-You can write the components with [HTM](https://sveltiacms.app/docs/api#using-htm), JSX or `h()` calls — see the [Writing React Components](https://sveltiacms.app/docs/api#writing-react-components) section for more details.
+You can write the components with [HTM](https://sveltiacms.app/docs/api/react-components#using-htm), JSX or `h()` calls — see the [Writing React Components](https://sveltiacms.app/docs/api/react-components) section for more details.
 
 #### Control Component Props
 
@@ -196,7 +196,7 @@ Control components may optionally implement an `isValid` method for custom valid
 - On a class component, it’s an instance method.
 - A function component has no instance, so it exposes the method with the [`useImperativeHandle`](https://react.dev/reference/react/useImperativeHandle) hook from `CMS.React` instead. Pass it the `ref` prop the component receives, or the ref passed by `forwardRef`.
 
-See [Using Hooks](https://sveltiacms.app/docs/api#using-hooks). The method should return:
+See [Using Hooks](https://sveltiacms.app/docs/api/react-components#using-hooks). The method should return:
 
 - `true` when the value is valid.
 - `false` or `{ error: { message: "text" } }` when the value is invalid.
@@ -307,7 +307,7 @@ The preview component receives the following props:
 
 A component can use the `locale` prop to show content in the language being edited or previewed.
 
-For example, a field with [`i18n: duplicate`](https://sveltiacms.app/docs/i18n/options#field-level-configuration) stores the same product ID in every locale. The following preview uses the ID to fetch the product name from a remote API in the current language:
+For example, a field with [`i18n: duplicate`](https://sveltiacms.app/docs/i18n/fields) stores the same product ID in every locale. The following preview uses the ID to fetch the product name from a remote API in the current language:
 
 ```js
 const { useEffect, useState } = CMS.React;
@@ -512,11 +512,11 @@ In Netlify/Decap CMS, the undocumented `getWidget` method returns any built-in o
 
 Each example below comes in three versions:
 
-- [HTM](https://sveltiacms.app/docs/api#using-htm), which runs in the browser as is and is the recommended way
-- [JSX](https://sveltiacms.app/docs/api#using-jsx), which requires a build step to transpile it to JavaScript
-- [`h()`](https://sveltiacms.app/docs/api#using-h), which is compatible with Netlify/Decap CMS
+- [HTM](https://sveltiacms.app/docs/api/react-components#using-htm), which runs in the browser as is and is the recommended way
+- [JSX](https://sveltiacms.app/docs/api/react-components#using-jsx), which requires a build step to transpile it to JavaScript
+- [`h()`](https://sveltiacms.app/docs/api/react-components#using-h), which is compatible with Netlify/Decap CMS
 
-The HTM versions use function components, while the others use class components. See [Writing React Components](https://sveltiacms.app/docs/api#writing-react-components) for more details.
+The HTM versions use function components, while the others use class components. See [Writing React Components](https://sveltiacms.app/docs/api/react-components) for more details.
 
 #### Simple Text Array
 

@@ -110,157 +110,7 @@ The methods other than those listed above are not supported in Sveltia CMS. This
 
 ### Writing React Components
 
-For [Custom Preview Templates](https://sveltiacms.app/docs/api/preview-templates), [Custom Editor Components](https://sveltiacms.app/docs/api/editor-components), [Custom Field Types](https://sveltiacms.app/docs/api/field-types) and [Custom Pages](https://sveltiacms.app/docs/api/custom-pages), you can use React components to create rich, interactive previews and editor interfaces. Sveltia CMS supports three ways to write the markup of these components, and the examples throughout the documentation show all of them:
-
-- [HTM](#using-htm) — HTML-like markup in a tagged template literal. It works without a build step, so it’s the recommended way.
-- [JSX](#using-jsx) — The familiar React syntax, which requires a build step.
-- [`h()`](#using-h) — Plain function calls, compatible with Netlify/Decap CMS.
-
-A component can be a class component, a function component or a component wrapped with `memo` or `forwardRef`.
-
-Sveltia CMS bundles its own copy of React 19 to render them, so write your components for React 19. That copy is available as `CMS.React` and as the `React` export of the npm package. It gives you the full React API, including [hooks](#using-hooks).
-
-#### Using HTM
-
-[HTM](https://github.com/developit/htm) lets you write JSX-like markup in a standard JavaScript [tagged template literal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals#tagged_templates), so your components run in the browser as is, with no transpiler involved.
-
-Sveltia CMS bundles HTM and exposes the `html` tag on the `window` object, bound to its copy of React. No imports are necessary to use it, even if you install the npm package:
-
-```js
-const Greeting = ({ name }) => html`<p class="greeting">Hello, ${name}!</p>`;
-```
-
-The syntax is close to JSX, with a few differences:
-
-- Embed a value with `${}` instead of `{}`, both in text and in attributes, e.g. `<input value=${value} />`. An attribute can also mix static text and values, e.g. `style="color: ${color}"`.
-- Embed a component the same way, e.g. `<${Badge} label="New" />`. Close it with `<//>` or `</${Badge}>`.
-- Spread props with `...${props}`, e.g. `<input ...${props} />`.
-- A template can have multiple root elements, in which case it returns an array of them, so you don’t need a fragment.
-
-The template creates React elements, so props are the same as in JSX. Event handlers are named `onClick`, `onChange` and so on, and a component receives whatever you pass.
-
-For convenience, you can also use some HTML attribute names and values that React doesn’t accept in JSX:
-
-- `class` and `for` work in place of `className` and `htmlFor`.
-- The `style` attribute can be a CSS string, e.g. `style="margin: 0; color: red"`, as well as an object.
-
-See the [HTM documentation](https://github.com/developit/htm#syntax-like-jsx-but-also-lit) for the full syntax.
-
-#### Using JSX
-
-Sveltia CMS does not provide a built-in JSX transpiler. To use JSX syntax, you need a build step to transpile it to JavaScript, such as [Vite](https://vitejs.dev/).
-
-#### Using `h()`
-
-Netlify/Decap CMS documents components written with plain `createElement()` calls, without any markup. For compatibility, Sveltia CMS exposes a few shorthands globally: `h` (and its alias `createElement`) and `createClass`, plus `rf` for `React.Fragment`:
-
-- `h` (or `createElement`) — An alias for `CMS.React.createElement()`, used to create React elements in the `h()` examples
-- `rf` — An alias for `CMS.React.Fragment`, used to create React fragments in the `h()` examples
-- `createClass` — Used to define React class components without the `class` syntax. It comes from the [`create-react-class`](https://www.npmjs.com/package/create-react-class) package, as React itself no longer provides it
-
-These are available on the `window` object when Sveltia CMS is loaded, so no imports are necessary to use them. React itself isn’t a global, so it can’t clash with another copy of React your page may load. Use `CMS.React` for anything else.
-
-Define the methods you pass to `createClass`, such as `render`, as function expressions rather than arrow functions. `createClass` binds each method to the component instance, but an arrow function can’t be bound, so `this.props` would be undefined within it. Any other function, including a callback within a method, can be an arrow function.
-
-See [React Without JSX](https://legacy.reactjs.org/docs/react-without-jsx.html) for more information on how to use React without JSX.
-
-#### Using Hooks
-
-Function components can use React hooks such as `useState` and `useEffect`, as long as the hooks come from the copy of React bundled with Sveltia CMS — `CMS.React`, or the `React` export of the npm package:
-
-```js CDN
-const { useState, useEffect } = CMS.React;
-```
-
-```js npm
-import CMS, { React } from '@sveltia/cms';
-
-const { useState, useEffect } = React;
-```
-
-For example, the following control for a [custom field type](https://sveltiacms.app/docs/api/field-types) keeps whether its text area is expanded in state:
-
-```js HTM
-const { useState } = CMS.React;
-
-const NotesControl = ({ forID, classNameWrapper, value, onChange }) => {
-  const [expanded, setExpanded] = useState(false);
-
-  return html`
-    <textarea
-      id=${forID}
-      class=${classNameWrapper}
-      rows=${expanded ? 12 : 3}
-      value=${value ?? ''}
-      onChange=${(event) => onChange(event.target.value)}
-    />
-    <button type="button" onClick=${() => setExpanded(!expanded)}>
-      ${expanded ? 'Collapse' : 'Expand'}
-    </button>
-  `;
-};
-
-CMS.registerFieldType('notes', NotesControl);
-```
-
-```jsx JSX
-const { useState } = CMS.React;
-
-const NotesControl = ({ forID, classNameWrapper, value, onChange }) => {
-  const [expanded, setExpanded] = useState(false);
-
-  return (
-    <>
-      <textarea
-        id={forID}
-        className={classNameWrapper}
-        rows={expanded ? 12 : 3}
-        value={value ?? ''}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      <button type="button" onClick={() => setExpanded(!expanded)}>
-        {expanded ? 'Collapse' : 'Expand'}
-      </button>
-    </>
-  );
-};
-
-CMS.registerFieldType('notes', NotesControl);
-```
-
-```js h()
-const { useState } = CMS.React;
-
-const NotesControl = ({ forID, classNameWrapper, value, onChange }) => {
-  const [expanded, setExpanded] = useState(false);
-
-  return h(
-    rf,
-    null,
-    h('textarea', {
-      id: forID,
-      className: classNameWrapper,
-      rows: expanded ? 12 : 3,
-      value: value ?? '',
-      onChange: (event) => onChange(event.target.value),
-    }),
-    h(
-      'button',
-      { type: 'button', onClick: () => setExpanded(!expanded) },
-      expanded ? 'Collapse' : 'Expand',
-    ),
-  );
-};
-
-CMS.registerFieldType('notes', NotesControl);
-```
-
-A hook imported from another copy of React, such as the `react` package in your project’s dependencies, throws an “Invalid hook call” error. Take your hooks from the right place, and never from the `react` package:
-
-- If you install the npm package, import `React` from `@sveltia/cms` and take the hooks from it.
-- If you load Sveltia CMS from the CDN, take the hooks from `CMS.React` (`window.CMS.React`). This applies even when you bundle your own components with a build tool, because importing `@sveltia/cms` in that case would load a second copy of the CMS.
-
-The JSX itself can still be compiled with your project’s `react` package, as long as it’s React 19 too, so that Sveltia CMS can render the elements it creates.
+Preview templates, editor components, custom field types and custom pages can use React components, written with HTM, JSX or `h()` calls. See [Writing React Components](https://sveltiacms.app/docs/api/react-components).
 
 Source: https://sveltiacms.app/docs/api
 
@@ -1440,7 +1290,7 @@ The `definition` object has the following properties:
 | `id` | string | Required | A unique identifier for the page, consisting of alphanumeric characters, hyphens and underscores. The page is opened at `#/pages/{id}`, so you can link to it directly. Registering a page with the same ID again replaces the previous one in place. |
 | `label` | string | Required | The label of the page, displayed as the page title and as the tooltip of the page’s button. |
 | `icon` | string | `extension` | The name of a [Material Symbols](https://fontsource.org/fonts/material-symbols-outlined/glyphs) icon displayed on the page’s button, e.g. `monitoring`. |
-| `component` | React component | — | A [React component](https://sveltiacms.app/docs/api#writing-react-components) rendering the page content. The component receives no props. You can write it with [HTM](https://sveltiacms.app/docs/api#using-htm), JSX or `h()` calls. |
+| `component` | React component | — | A [React component](https://sveltiacms.app/docs/api/react-components) rendering the page content. The component receives no props. You can write it with [HTM](https://sveltiacms.app/docs/api/react-components#using-htm), JSX or `h()` calls. |
 | `url` | string | — | The URL of a web page to show. A relative URL is resolved against the current page URL. Only `http` and `https` URLs are supported. |
 | `newTab` | boolean | `false` | Whether to open the `url` in a new browser tab instead of embedding it in the CMS. Can only be used with `url`. |
 
@@ -1458,7 +1308,7 @@ Pages can be registered before or after the CMS is initialized. A page registere
 
 #### React Component
 
-The following page greets the user and counts their clicks, using the `useState` hook. A component can use any [hook](https://sveltiacms.app/docs/api#using-hooks) taken from `CMS.React`.
+The following page greets the user and counts their clicks, using the `useState` hook. A component can use any [hook](https://sveltiacms.app/docs/api/react-components#using-hooks) taken from `CMS.React`.
 
 ```js HTM
 const { useState } = CMS.React;
@@ -1588,3 +1438,161 @@ Static CMS provided a similar feature with the `CMS.registerAdditionalLink()` me
 - `options.iconName` corresponds to `icon`, which takes a Material Symbols icon name rather than the name of an icon registered with `CMS.registerIcon()`.
 
 Source: https://sveltiacms.app/docs/api/custom-pages
+
+---
+
+## Writing React Components
+
+For [Custom Preview Templates](https://sveltiacms.app/docs/api/preview-templates), [Custom Editor Components](https://sveltiacms.app/docs/api/editor-components), [Custom Field Types](https://sveltiacms.app/docs/api/field-types) and [Custom Pages](https://sveltiacms.app/docs/api/custom-pages), you can use React components to create rich, interactive previews and editor interfaces. Sveltia CMS supports three ways to write the markup of these components, and the examples throughout the documentation show all of them:
+
+- [HTM](#using-htm) — HTML-like markup in a tagged template literal. It works without a build step, so it’s the recommended way.
+- [JSX](#using-jsx) — The familiar React syntax, which requires a build step.
+- [`h()`](#using-h) — Plain function calls, compatible with Netlify/Decap CMS.
+
+A component can be a class component, a function component or a component wrapped with `memo` or `forwardRef`.
+
+Sveltia CMS bundles its own copy of React 19 to render them, so write your components for React 19. That copy is available as `CMS.React` and as the `React` export of the npm package. It gives you the full React API, including [hooks](#using-hooks).
+
+### Using HTM
+
+[HTM](https://github.com/developit/htm) lets you write JSX-like markup in a standard JavaScript [tagged template literal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals#tagged_templates), so your components run in the browser as is, with no transpiler involved.
+
+Sveltia CMS bundles HTM and exposes the `html` tag on the `window` object, bound to its copy of React. No imports are necessary to use it, even if you install the npm package:
+
+```js
+const Greeting = ({ name }) => html`<p class="greeting">Hello, ${name}!</p>`;
+```
+
+The syntax is close to JSX, with a few differences:
+
+- Embed a value with `${}` instead of `{}`, both in text and in attributes, e.g. `<input value=${value} />`. An attribute can also mix static text and values, e.g. `style="color: ${color}"`.
+- Embed a component the same way, e.g. `<${Badge} label="New" />`. Close it with `<//>` or `</${Badge}>`.
+- Spread props with `...${props}`, e.g. `<input ...${props} />`.
+- A template can have multiple root elements, in which case it returns an array of them, so you don’t need a fragment.
+
+The template creates React elements, so props are the same as in JSX. Event handlers are named `onClick`, `onChange` and so on, and a component receives whatever you pass.
+
+For convenience, you can also use some HTML attribute names and values that React doesn’t accept in JSX:
+
+- `class` and `for` work in place of `className` and `htmlFor`.
+- The `style` attribute can be a CSS string, e.g. `style="margin: 0; color: red"`, as well as an object.
+
+See the [HTM documentation](https://github.com/developit/htm#syntax-like-jsx-but-also-lit) for the full syntax.
+
+### Using JSX
+
+Sveltia CMS does not provide a built-in JSX transpiler. To use JSX syntax, you need a build step to transpile it to JavaScript, such as [Vite](https://vitejs.dev/).
+
+### Using `h()`
+
+Netlify/Decap CMS documents components written with plain `createElement()` calls, without any markup. For compatibility, Sveltia CMS exposes a few shorthands globally: `h` (and its alias `createElement`) and `createClass`, plus `rf` for `React.Fragment`:
+
+- `h` (or `createElement`) — An alias for `CMS.React.createElement()`, used to create React elements in the `h()` examples
+- `rf` — An alias for `CMS.React.Fragment`, used to create React fragments in the `h()` examples
+- `createClass` — Used to define React class components without the `class` syntax. It comes from the [`create-react-class`](https://www.npmjs.com/package/create-react-class) package, as React itself no longer provides it
+
+These are available on the `window` object when Sveltia CMS is loaded, so no imports are necessary to use them. React itself isn’t a global, so it can’t clash with another copy of React your page may load. Use `CMS.React` for anything else.
+
+Define the methods you pass to `createClass`, such as `render`, as function expressions rather than arrow functions. `createClass` binds each method to the component instance, but an arrow function can’t be bound, so `this.props` would be undefined within it. Any other function, including a callback within a method, can be an arrow function.
+
+See [React Without JSX](https://legacy.reactjs.org/docs/react-without-jsx.html) for more information on how to use React without JSX.
+
+### Using Hooks
+
+Function components can use React hooks such as `useState` and `useEffect`, as long as the hooks come from the copy of React bundled with Sveltia CMS — `CMS.React`, or the `React` export of the npm package:
+
+```js CDN
+const { useState, useEffect } = CMS.React;
+```
+
+```js npm
+import CMS, { React } from '@sveltia/cms';
+
+const { useState, useEffect } = React;
+```
+
+For example, the following control for a [custom field type](https://sveltiacms.app/docs/api/field-types) keeps whether its text area is expanded in state:
+
+```js HTM
+const { useState } = CMS.React;
+
+const NotesControl = ({ forID, classNameWrapper, value, onChange }) => {
+  const [expanded, setExpanded] = useState(false);
+
+  return html`
+    <textarea
+      id=${forID}
+      class=${classNameWrapper}
+      rows=${expanded ? 12 : 3}
+      value=${value ?? ''}
+      onChange=${(event) => onChange(event.target.value)}
+    />
+    <button type="button" onClick=${() => setExpanded(!expanded)}>
+      ${expanded ? 'Collapse' : 'Expand'}
+    </button>
+  `;
+};
+
+CMS.registerFieldType('notes', NotesControl);
+```
+
+```jsx JSX
+const { useState } = CMS.React;
+
+const NotesControl = ({ forID, classNameWrapper, value, onChange }) => {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <>
+      <textarea
+        id={forID}
+        className={classNameWrapper}
+        rows={expanded ? 12 : 3}
+        value={value ?? ''}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <button type="button" onClick={() => setExpanded(!expanded)}>
+        {expanded ? 'Collapse' : 'Expand'}
+      </button>
+    </>
+  );
+};
+
+CMS.registerFieldType('notes', NotesControl);
+```
+
+```js h()
+const { useState } = CMS.React;
+
+const NotesControl = ({ forID, classNameWrapper, value, onChange }) => {
+  const [expanded, setExpanded] = useState(false);
+
+  return h(
+    rf,
+    null,
+    h('textarea', {
+      id: forID,
+      className: classNameWrapper,
+      rows: expanded ? 12 : 3,
+      value: value ?? '',
+      onChange: (event) => onChange(event.target.value),
+    }),
+    h(
+      'button',
+      { type: 'button', onClick: () => setExpanded(!expanded) },
+      expanded ? 'Collapse' : 'Expand',
+    ),
+  );
+};
+
+CMS.registerFieldType('notes', NotesControl);
+```
+
+A hook imported from another copy of React, such as the `react` package in your project’s dependencies, throws an “Invalid hook call” error. Take your hooks from the right place, and never from the `react` package:
+
+- If you install the npm package, import `React` from `@sveltia/cms` and take the hooks from it.
+- If you load Sveltia CMS from the CDN, take the hooks from `CMS.React` (`window.CMS.React`). This applies even when you bundle your own components with a build tool, because importing `@sveltia/cms` in that case would load a second copy of the CMS.
+
+The JSX itself can still be compiled with your project’s `react` package, as long as it’s React 19 too, so that Sveltia CMS can render the elements it creates.
+
+Source: https://sveltiacms.app/docs/api/react-components

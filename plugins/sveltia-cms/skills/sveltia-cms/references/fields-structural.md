@@ -740,7 +740,7 @@ See the [Top-Level key-value pairs](#top-level-key-value-pairs) example below fo
 - **Type**: `boolean`, `duplicate` or `duplicate_keys`
 - **Default**: `false`
 
-In addition to the [common `i18n` option values](https://sveltiacms.app/docs/i18n/options#field-level-configuration), the KeyValue field accepts the `duplicate_keys` value, which is useful for dictionaries whose keys are shared across locales while their values are translated:
+In addition to the [common `i18n` option values](https://sveltiacms.app/docs/i18n/fields), the KeyValue field accepts the `duplicate_keys` value, which is useful for dictionaries whose keys are shared across locales while their values are translated:
 
 - The keys are copied from the default locale to the other locales, where they are read-only. Keys can only be added, renamed or removed in the default locale, and any such change is immediately reflected in the other locales.
 - The values can be edited separately for each locale. When a key is renamed in the default locale, the other locales keep the value they had under the old name; a newly added key starts with an empty value in the other locales.
@@ -1259,14 +1259,14 @@ The [properties](#properties) to save. Each item is the name of a property, an [
 | `hint` | — | A help message displayed below the input. |
 | `required` | `false` | Whether the property has to be filled in. Ignored for a read-only property. |
 | `readonly` | `false` | Whether to prevent users from editing the property. |
-| `i18n` | That of the SEO field | The [i18n strategy](https://sveltiacms.app/docs/i18n/options) of the property. |
+| `i18n` | That of the SEO field | The [i18n strategy](https://sveltiacms.app/docs/i18n/fields) of the property. |
 | `pattern` | — | The validation format of a text property, as an array of a regular expression and an error message. |
 | `length` | — | The recommended length of the `title` or `description`. See [below](#length). |
 | `use_ai` | `false` | Whether to show a button that [generates the text with AI](#generating-text-with-ai). It’s for `title` and `description` only. The button isn’t shown for a read-only property. |
 | `fallback` | — | The fields your site uses when the `title` or `description` is empty. See [Fallbacks](#fallbacks). |
 | `fields`, `media_folder`, `public_folder` | — | The same as the options of the [Image field](https://sveltiacms.app/docs/fields/image), for the `image` property only. For example, `fields: [src, alt]` saves the alt text along with the image. |
 
-The `label_localized` and `hint_localized` [options](https://sveltiacms.app/docs/i18n/options#localized-field-options) are also available. A property can’t be listed more than once.
+The `label_localized` and `hint_localized` [options](https://sveltiacms.app/docs/i18n/fields#localized-field-options) are also available. A property can’t be listed more than once.
 
 ###### `length`
 

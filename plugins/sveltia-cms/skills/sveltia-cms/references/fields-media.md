@@ -163,7 +163,7 @@ The [properties](#image-properties) to save along with the image. Each item is e
 | `required` | `false` | Whether the property has to be filled in once an image is selected. |
 | `readonly` | `false` | Whether to prevent users from editing the property. It’s still filled in when an image is selected. |
 | `use_ai` | `false` | Whether to show a button that [generates the property with AI](#generating-properties-with-ai). It’s for `alt`, `description` and `focus` only. The button isn’t shown for a read-only property. |
-| `i18n` | See [Localization](#localization) | The [i18n strategy](https://sveltiacms.app/docs/i18n/options) of the property. |
+| `i18n` | See [Localization](#localization) | The [i18n strategy](https://sveltiacms.app/docs/i18n/fields) of the property. |
 | `pattern` | — | The validation format of a text property, as an array of a regular expression and an error message. |
 | `format` | ISO 8601 | The storage format of `created_date`, written in [Day.js tokens](https://day.js.org/docs/en/display/format). |
 
@@ -172,7 +172,7 @@ Keep the following in mind:
 - The list must include `src`, and can’t have the same property twice.
 - For the image itself, use the `required`, `pattern`, `label` and `hint` options of the field rather than those of the `src` item.
 - The `required` option is ignored for `focus` and for a read-only property.
-- The `label_localized` and `hint_localized` [options](https://sveltiacms.app/docs/i18n/options#localized-field-options) are also available.
+- The `label_localized` and `hint_localized` [options](https://sveltiacms.app/docs/i18n/fields#localized-field-options) are also available.
 
 For how the option works along with `multiple`, see [Multiple Images](#multiple-images).
 
@@ -1099,7 +1099,7 @@ Values are read in the same locale, so an existing value is shown in the date/ti
 
 With `true`, a value copied to another locale is written again in that locale. A value is copied in these cases:
 
-- with the `duplicate` [i18n strategy](https://sveltiacms.app/docs/i18n/options#field-level-configuration)
+- with the `duplicate` [i18n strategy](https://sveltiacms.app/docs/i18n/fields)
 - when a locale is enabled for an entry
 - with bulk editing
 

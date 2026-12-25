@@ -717,7 +717,7 @@ In the example above, the table has Title, Draft and Category columns. The Body 
 
 The toolbar shows how many values have been changed, and the changed cells are highlighted. Click **Save** to write all the changes in a single commit, or **Cancel** to discard them. You’re asked to confirm if there are unsaved changes.
 
-The table lists the entries shown before clicking **Edit**, in the same order and groups. To edit only some of the entries, such as the posts in one category, [filter](https://sveltiacms.app/docs/collections/entries/views#filtering) the list first. The sorting, filtering and grouping menus are hidden while editing, so the rows stay where they are.
+The table lists the entries shown before clicking **Edit**, in the same order and groups. To edit only some of the entries, such as the posts in one category, [filter](https://sveltiacms.app/docs/collections/entries/filtering) the list first. The sorting, filtering and grouping menus are hidden while editing, so the rows stay where they are.
 
 #### Choosing the Fields
 
@@ -1028,6 +1028,6 @@ With [i18n](https://sveltiacms.app/docs/i18n) enabled:
 
 - A locale missing from the template keeps the field defaults.
 - The template only applies to the locales enabled when the entry is created, not to those enabled later in the editor.
-- A field with the [`duplicate` or `sync` strategy](https://sveltiacms.app/docs/i18n/options) takes the default locale’s value in every locale.
+- A field with the [`duplicate` or `sync` strategy](https://sveltiacms.app/docs/i18n/fields) takes the default locale’s value in every locale.
 
 Source: https://sveltiacms.app/docs/collections/entries/templates
