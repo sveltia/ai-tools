@@ -450,13 +450,19 @@ Admins manage [Sveltia CMS Additions](https://sveltiacms.app/docs/additions) fro
 
 ![The User Management page showing a list of users](https://sveltiacms.app/images/landing/administration-light.webp?20261122)
 
-Every setting lives in the service’s database, not in the CMS configuration or in Cloudflare. Secret values, such as the GitHub App’s private key, the GitLab tokens or the bot accounts’ passwords, are write-only: the CMS can replace them, but never reads them back.
+Every setting of Sveltia CMS Additions lives in the service’s database, not in the CMS configuration or in Cloudflare. Secret values, such as the GitHub App’s private key, the GitLab tokens or the bot accounts’ passwords, are write-only: the CMS can replace them, but never reads them back.
 
 When a new version of Sveltia CMS Additions is out, the page shows a notice with a link to the release notes. See [Updating](https://sveltiacms.app/docs/additions/maintenance#updating).
 
 **CMS Configuration**
 
 With [developer mode](https://sveltiacms.app/docs/ui#developer-mode) turned on, or when working with a local repository, the Administration page also has a **CMS Configuration** section, where you can edit the configuration file with the [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor). It’s there with or without Sveltia CMS Additions.
+
+### Site Settings
+
+Lists the [admin-only files](https://sveltiacms.app/docs/collections/singletons#admin-only-files), i.e. the singletons with the `admin: true` option, with their status and any unsaved drafts. Select a file to edit it. Unlike the settings in the other sections, these files are part of your site’s repository.
+
+The section comes first in the sidebar, and only appears if there’s at least one such file. It doesn’t need Sveltia CMS Additions: without it, everyone who signs in can open the section.
 
 ### Users
 
@@ -566,7 +572,8 @@ Holds API keys and the deploy hook for everyone who signs in, so nobody has to e
 
 - [AI services](https://sveltiacms.app/docs/integrations/ai)
 - [cloud storage](https://sveltiacms.app/docs/media/cloud) providers
-- [stock photo](https://sveltiacms.app/docs/integrations/stock-photos) providers
+- [stock photo and video](https://sveltiacms.app/docs/integrations/stock-photos) providers
+- [YouTube search](https://sveltiacms.app/docs/fields/video#searching-youtube)
 
 The groups appear when the CMS configuration turns the services on. The deploy hook works like one entered in the [settings](https://sveltiacms.app/docs/deployments/manual#other-ci-cd-providers).
 

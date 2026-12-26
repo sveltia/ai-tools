@@ -147,7 +147,7 @@ defaultOperations = "/resize/800x600/"
 
 See the individual media storage provider documentation for specific configuration options and details.
 
-The `media_libraries` option can also be defined for a [File](https://sveltiacms.app/docs/fields/file) or [Image](https://sveltiacms.app/docs/fields/image) field. The options of each provider are merged over the same provider’s top-level options. This includes the internal media storage (`default`), the stock photo providers (`stock_assets`), [image creation](https://sveltiacms.app/docs/ui/image-creation) (`image_creation`) and the shared `all` options. A field therefore only needs to set the options it changes, or `false` to make the provider unavailable for the field. Providers not defined at the field level fall back to the top-level configuration.
+The `media_libraries` option can also be defined for a [File](https://sveltiacms.app/docs/fields/file), [Image](https://sveltiacms.app/docs/fields/image) or [Video](https://sveltiacms.app/docs/fields/video) field. The options of each provider are merged over the same provider’s top-level options. This includes the internal media storage (`default`), the stock photo providers (`stock_assets`), [YouTube](https://sveltiacms.app/docs/fields/video#youtube-videos) (`youtube`), [image creation](https://sveltiacms.app/docs/ui/image-creation) (`image_creation`) and the shared `all` options. A field therefore only needs to set the options it changes, or `false` to make the provider unavailable for the field. Providers not defined at the field level fall back to the top-level configuration.
 
 The options are merged as follows:
 
@@ -441,7 +441,7 @@ We may add more transformation options in the future.
 
 ### File Size Limits
 
-To restrict the maximum file size for uploads, set the `max_file_size` option (in bytes) in the `media_libraries` configuration, either at the top level or in a File/Image field. The default value is `Infinity`, meaning there is no limit. The legacy field-level `media_library.config.max_file_size` option from Netlify/Decap CMS is also supported for the internal media storage.
+To restrict the maximum file size for uploads, set the `max_file_size` option (in bytes) in the `media_libraries` configuration, either at the top level or in a File, Image or Video field. The default value is `Infinity`, meaning there is no limit. The legacy field-level `media_library.config.max_file_size` option from Netlify/Decap CMS is also supported for the internal media storage.
 
 For example, to set a maximum file size of 1 MB for all uploads, add the following to your `config.yml`:
 

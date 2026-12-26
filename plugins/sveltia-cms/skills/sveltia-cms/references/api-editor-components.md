@@ -785,6 +785,141 @@ A Select or Relation field always shows a dropdown list in the `inline` mode, as
 
 The component can be removed with the Backspace key when the cursor is right after it, like a character, or when the component itself is focused.
 
+#### Reusable Snippets
+
+Custom components can also insert text that’s used in many entries, such as a disclaimer or a list of links. There are two ways to do this, depending on who maintains the text.
+
+##### Fixed Text
+
+If the text rarely changes, keep it in the component. The `fields` option is an empty array, as there is nothing to fill in:
+
+```js
+const disclaimer = `**Disclaimer:** This article is for general information only.
+
+- It isn’t legal or financial advice.
+- Prices and details may have changed since it was published.`;
+
+CMS.registerEditorComponent({
+  id: 'disclaimer',
+  label: 'Disclaimer',
+  icon: 'gavel',
+  fields: [],
+  pattern: new RegExp(RegExp.escape(disclaimer), 'm'),
+  toBlock: () => disclaimer,
+  toPreview: () => disclaimer,
+});
+```
+
+The text is saved in the entry as regular Markdown, so your site doesn’t need any special handling. In the rich text editor, it appears as a single “Disclaimer” block that can be moved or removed but not edited.
+
+The `pattern` is the text itself, with special characters escaped by [`RegExp.escape()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/escape).
+
+If you change the text later, existing entries keep the old version, which the editor then shows as regular text instead of a block.
+
+##### Snippets Managed in the CMS
+
+If your content team maintains the text, store the snippets in an [entry collection](https://sveltiacms.app/docs/collections/entries):
+
+```yaml YAML
+collections:
+  - name: snippets
+    label: Snippets
+    label_singular: Snippet
+    folder: content/snippets
+    create: true
+    fields:
+      - { name: title, label: Title }
+      - { name: body, label: Body, widget: richtext }
+```
+
+```toml TOML
+[[collections]]
+name = "snippets"
+label = "Snippets"
+label_singular = "Snippet"
+folder = "content/snippets"
+create = true
+
+[[collections.fields]]
+name = "title"
+label = "Title"
+
+[[collections.fields]]
+name = "body"
+label = "Body"
+widget = "richtext"
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "snippets",
+      "label": "Snippets",
+      "label_singular": "Snippet",
+      "folder": "content/snippets",
+      "create": true,
+      "fields": [
+        { "name": "title", "label": "Title" },
+        { "name": "body", "label": "Body", "widget": "richtext" }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: "snippets",
+      label: "Snippets",
+      label_singular: "Snippet",
+      folder: "content/snippets",
+      create: true,
+      fields: [
+        { name: "title", label: "Title" },
+        { name: "body", label: "Body", widget: "richtext" },
+      ],
+    },
+  ],
+}
+```
+
+Then register a component with a [Relation](https://sveltiacms.app/docs/fields/relation) field for choosing a snippet:
+
+```js
+CMS.registerEditorComponent({
+  id: 'snippet',
+  label: 'Snippet',
+  icon: 'content_paste',
+  fields: [
+    {
+      name: 'slug',
+      label: 'Snippet',
+      widget: 'relation',
+      collection: 'snippets',
+      value_field: '{{slug}}',
+      display_fields: ['title'],
+      search_fields: ['title'],
+    },
+  ],
+  pattern: /{{< snippet "(?<slug>.*?)" >}}/m,
+  toBlock: ({ slug = '' }) => `{{< snippet "${slug}" >}}`,
+  toPreview: ({ slug = '' }) => `<p><em>Snippet: ${slug}</em></p>`,
+});
+```
+
+The entry only holds a reference to the snippet, like `{{< snippet "link-table" >}}`. When you edit a snippet, every page that uses it is updated the next time your site is built.
+
+Your site has to replace the reference with the snippet’s content. This example uses the Hugo shortcode syntax, which needs a custom shortcode on your site. For another framework, change `pattern` and `toBlock` to a syntax it supports.
+
+The preview shows the snippet’s slug rather than its content.
+
+**Tip**
+
+To pre-fill a whole new entry, use [entry templates](https://sveltiacms.app/docs/collections/entries/templates) instead.
+
 #### Using React for Preview
 
 You can use React components to create rich, interactive previews for your custom editor components. The `toPreview` function can return a React element instead of a string, allowing you to leverage React’s capabilities for rendering complex previews.

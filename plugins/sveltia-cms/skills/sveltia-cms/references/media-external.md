@@ -1243,18 +1243,26 @@ Source: https://sveltiacms.app/docs/media/azure-blob-storage
 
 ---
 
-## Stock Photos
+## Stock Photos and Videos
 
-Sveltia CMS includes built-in support for integrating free stock photo services directly into the media storage. This allows content creators to easily search for and insert high-quality images into their content without leaving the CMS interface.
+Sveltia CMS includes built-in support for integrating free stock photo and video services directly into the media storage. This allows content creators to easily search for and insert high-quality images and videos into their content without leaving the CMS interface.
 
 ### Supported Services
 
-Currently, Sveltia CMS supports the following free stock photo providers:
+Currently, Sveltia CMS supports the following free stock providers:
 
-- [Lorem Picsum](https://picsum.photos/)
-- [Pexels](https://www.pexels.com/)
-- [Pixabay](https://pixabay.com/)
-- [Wikimedia Commons](https://commons.wikimedia.org/)
+| Provider | Photos | [Videos](#stock-videos) |
+| --- | --- | --- |
+| [Lorem Picsum](https://picsum.photos/) | Yes | No |
+| [Pexels](https://www.pexels.com/) | Yes | Yes |
+| [Pixabay](https://pixabay.com/) | Yes | Yes |
+| [Wikimedia Commons](https://commons.wikimedia.org/) | Yes | Yes |
+
+**Adult Content**
+
+Search results from Pexels can include nudity, in both photos and videos. Its API has no option to filter it out and doesn’t mark such content, so Sveltia CMS can’t hide it. If that’s a concern, leave `pexels` out of the [`providers`](#configuration) option, either for the whole site or for individual fields.
+
+Pixabay’s safe search is always on.
 
 **Unsplash**
 
@@ -1286,24 +1294,30 @@ More providers, including paid stock photo services, may be added in future rele
 
 #### Non-hotlinking Providers
 
-Pexels and Pixabay don’t allow hotlinking, and Wikimedia Commons discourages it. All three need the [internal media storage](https://sveltiacms.app/docs/media/internal). They are disabled if the internal media storage is disabled because the configuration lacks the [`media_folder` option](https://sveltiacms.app/docs/media/internal#media-folder). They are also hidden for a field where the internal media storage is [disabled](https://sveltiacms.app/docs/media/internal/folders#disabling-internal-media-storage-for-a-field) with `media_libraries.default: false`.
+Pexels and Pixabay don’t allow hotlinking photos, and Wikimedia Commons discourages it, so their photos are always downloaded. All three need the [internal media storage](https://sveltiacms.app/docs/media/internal). They are disabled if the internal media storage is disabled because the configuration lacks the [`media_folder` option](https://sveltiacms.app/docs/media/internal#media-folder). They are also hidden for a field where the internal media storage is [disabled](https://sveltiacms.app/docs/media/internal/folders#disabling-internal-media-storage-for-a-field) with `media_libraries.default: false`.
+
+The exception is a Video field with the [`video_output: url`](#video-output) option, which offers videos without the internal media storage.
 
 ### Requirements
 
-Except for Lorem Picsum and Wikimedia Commons, which do not require an API key, you must obtain an API key for each stock photo service you wish to use. Register for developer accounts at the following links to get your API keys:
+Except for Lorem Picsum and Wikimedia Commons, which do not require an API key, you must obtain an API key for each service you wish to use. The same key works for photos and videos. Register for developer accounts at the following links to get your API keys:
 
 - [Pexels API](https://www.pexels.com/api/)
 - [Pixabay API](https://pixabay.com/service/about/api/)
 
+**Info**
+
+Pexels isn’t issuing new API keys at the moment.
+
 #### CSP
 
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to stock photo providers. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
+If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to the providers. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Configuration
 
-No additional configuration is required to enable stock photo providers, as they are included by default. However, developers can customize which providers are available or disable them entirely.
+No additional configuration is required to enable the stock providers, as they are included by default. However, developers can customize which providers are available or disable them entirely.
 
-To enable or disable specific stock photo providers, you can modify the `providers` array in the `media_libraries` section of your `config.yml` file. For example, to enable only Pexels, you would configure it as follows:
+To enable or disable specific providers, you can modify the `providers` array in the `media_libraries` section of your `config.yml` file. For example, to enable only Pexels, you would configure it as follows:
 
 ```yaml YAML
 media_libraries:
@@ -1337,7 +1351,7 @@ providers = ["pexels"]
 }
 ```
 
-To disable stock photo providers, you can set the `providers` array to be empty in the `media_libraries` section of your `config.yml` file, as shown below:
+To disable all the providers, you can set the `providers` array to be empty in the `media_libraries` section of your `config.yml` file, as shown below:
 
 ```yaml YAML
 media_libraries:
@@ -1372,7 +1386,69 @@ providers = []
 
 Setting `stock_assets` to `false` also disables all the providers.
 
-The `stock_assets` option can be set for an individual [Image](https://sveltiacms.app/docs/fields/image) field under its `media_libraries` option as well. The field-level options are merged over the top-level ones, so a field can offer a different set of providers, or none.
+The `stock_assets` option can be set for an individual [Image](https://sveltiacms.app/docs/fields/image) or [Video](https://sveltiacms.app/docs/fields/video) field under its `media_libraries` option as well. The field-level options are merged over the top-level ones, so a field can offer a different set of providers, or none.
+
+### Stock Videos
+
+A [Video](https://sveltiacms.app/docs/fields/video) field offers free videos from Pexels, Pixabay and Wikimedia Commons, under **Stock Videos** in the Select Video dialog. The API keys and the `providers` option are the same as for photos.
+
+Until you search, Pexels shows nature videos, Pixabay shows editors’ choices and Wikimedia Commons shows featured media. Videos are offered in up to 1080p. Those from Wikimedia Commons are WebM files in the public domain or under the CC0 or CC BY license.
+
+Users can click the duration on a video to play it in place of its thumbnail, and click it again to stop. If your site uses a [CSP](https://sveltiacms.app/docs/security/csp), its `media-src` directive has to allow videos from the provider.
+
+The [credit dialog](#photo-credits) appears for videos too, as Video Credit.
+
+#### Video Output
+
+The `video_output` option of `stock_assets` chooses what a Video field saves:
+
+| Value | Description |
+| --- | --- |
+| `file` | The default. The video is downloaded and saved in your repository or media storage. |
+| `url` | The video’s URL on the provider’s server is saved, and nothing is downloaded. |
+
+With `file`, the largest version up to 1080p that fits the [`max_file_size`](https://sveltiacms.app/docs/media/features#file-size-limits) limit is downloaded. If you haven’t set a limit, it’s 100 MB. If no version fits, an error is shown. Videos are large, so see [File Size](https://sveltiacms.app/docs/fields/video#file-size) before committing many of them.
+
+With `url`, your repository stays small, and the videos are offered even if the internal media storage is disabled. In exchange:
+
+- the link can break or change if the provider moves or removes the file
+- your visitors’ browsers load the video from a third party, which sees their IP address
+- your site’s [CSP](https://sveltiacms.app/docs/security/csp) has to allow the provider
+
+Check the provider’s terms before linking to its videos. This option doesn’t affect photos, which are always downloaded.
+
+```yaml YAML
+media_libraries:
+  stock_assets:
+    video_output: url
+```
+
+```toml TOML
+[media_libraries.stock_assets]
+video_output = "url"
+```
+
+```json JSON
+{
+  "media_libraries": {
+    "stock_assets": {
+      "video_output": "url"
+    }
+  }
+}
+```
+
+```js JavaScript
+{
+  media_libraries: {
+    stock_assets: {
+      video_output: 'url',
+    },
+  },
+}
+```
+
+The option can also be set for an individual Video field under its `media_libraries` option.
 
 ### Using Stock Photos
 
@@ -1408,7 +1484,7 @@ Insert to [field] uses the first top-level Markdown or RichText field that takes
 
 An Image or File field within an Object field or a List item can have a field of its own for the credit: a String or Text field named `credit`, or else `caption`, in the same object or item. The Insert button then adds the credit to that field. If the image field takes a single file and is the only Image or File field there, an earlier stock photo credit in that field is replaced. Otherwise, the credit is added after the text already there.
 
-If an Image field has the `credit` property in its [`fields`](https://sveltiacms.app/docs/fields/image#image-properties) option, the credit is filled in automatically and the dialog doesn’t appear. The same goes for an image inserted or replaced in a RichText field with `credit` in its [`image_fields`](https://sveltiacms.app/docs/fields/richtext#image-fields) option. If you’ve already written a credit of your own, it’s kept and the dialog appears as usual.
+If an Image field has the `credit` property in its [`fields`](https://sveltiacms.app/docs/fields/image#image-properties) option, the credit is filled in automatically and the dialog doesn’t appear. The same goes for a Video field with the property in its [`fields`](https://sveltiacms.app/docs/fields/video#video-properties) option, and for an image inserted or replaced in a RichText field with `credit` in its [`image_fields`](https://sveltiacms.app/docs/fields/richtext#image-fields) option. If you’ve already written a credit of your own, it’s kept and the dialog appears as usual.
 
 ##### Image Captions
 

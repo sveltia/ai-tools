@@ -8,7 +8,7 @@ Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 The `collections` option allows you to define groups of related content in your project. It’s an array of objects, each representing a collection with specific properties.
 
-There are two types of collections, as well as dividers to visually separate sections in your navigation. These can be mixed as needed.
+There are two types of collections, as well as dividers to visually separate sections in your navigation. These can be mixed as needed, and [grouped](#groups) under headings.
 
 ### Collection Types
 
@@ -154,7 +154,7 @@ There is no hard limit to the number of collections you can define in your confi
 
 ### Customizing Collection List Appearance
 
-You can customize the appearance of your collection list in Sveltia CMS by adding icons and dividers. This helps improve navigation and organization, especially when you have multiple collections.
+You can customize the appearance of your collection list in Sveltia CMS by adding icons, dividers and groups. This helps improve navigation and organization, especially when you have multiple collections.
 
 #### Icons
 
@@ -272,6 +272,165 @@ name = "pages"
 ```
 
 The [singleton collection](https://sveltiacms.app/docs/collections/files#singletons) also supports dividers.
+
+#### Groups
+
+Use the `collection_groups` option to put related collections and [singletons](https://sveltiacms.app/docs/collections/singletons) under their own headings in the sidebar, such as everything that makes up the About page. It’s an array at the top level of the config file, next to `collections` and `singletons`, and each group has these properties:
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `name` | Required | A unique name for the group. |
+| `label` | `name` | The heading shown in the sidebar. |
+| `collections` | — | The group’s [entry collections](https://sveltiacms.app/docs/collections/entries) and [file collections](https://sveltiacms.app/docs/collections/files), written the same way as in the top-level `collections` option, including [dividers](#dividers). |
+| `singletons` | — | The group’s [singletons](https://sveltiacms.app/docs/collections/singletons), written the same way as in the top-level `singletons` option, including dividers. |
+
+Collections and singletons go in separate lists, even within a group. You don’t have to group everything, but a configuration can also consist of groups only.
+
+```yaml YAML
+collections:
+  - name: posts
+    label: Blog Posts
+    folder: content/posts
+    fields: ...
+collection_groups:
+  - name: about
+    label: About Page
+    collections:
+      - name: team
+        label: Team Members
+        folder: content/team
+        fields: ...
+    singletons:
+      - name: introduction
+        label: Introduction
+        file: data/introduction.yml
+        fields: ...
+singletons:
+  - name: site
+    label: Site Settings
+    file: data/site.yml
+    fields: ...
+```
+
+```toml TOML
+[[collections]]
+name = "posts"
+label = "Blog Posts"
+folder = "content/posts"
+
+[[collection_groups]]
+name = "about"
+label = "About Page"
+
+[[collection_groups.collections]]
+name = "team"
+label = "Team Members"
+folder = "content/team"
+
+[[collection_groups.singletons]]
+name = "introduction"
+label = "Introduction"
+file = "data/introduction.yml"
+
+[[singletons]]
+name = "site"
+label = "Site Settings"
+file = "data/site.yml"
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "posts",
+      "label": "Blog Posts",
+      "folder": "content/posts"
+    }
+  ],
+  "collection_groups": [
+    {
+      "name": "about",
+      "label": "About Page",
+      "collections": [
+        {
+          "name": "team",
+          "label": "Team Members",
+          "folder": "content/team"
+        }
+      ],
+      "singletons": [
+        {
+          "name": "introduction",
+          "label": "Introduction",
+          "file": "data/introduction.yml"
+        }
+      ]
+    }
+  ],
+  "singletons": [
+    {
+      "name": "site",
+      "label": "Site Settings",
+      "file": "data/site.yml"
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: "posts",
+      label: "Blog Posts",
+      folder: "content/posts",
+    },
+  ],
+  collection_groups: [
+    {
+      name: "about",
+      label: "About Page",
+      collections: [
+        {
+          name: "team",
+          label: "Team Members",
+          folder: "content/team",
+        },
+      ],
+      singletons: [
+        {
+          name: "introduction",
+          label: "Introduction",
+          file: "data/introduction.yml",
+        },
+      ],
+    },
+  ],
+  singletons: [
+    {
+      name: "site",
+      label: "Site Settings",
+      file: "data/site.yml",
+    },
+  ],
+}
+```
+
+The sidebar lists them in this order:
+
+1. The collections outside any group, under **Collections**.
+1. Each group, in the order defined, under its label: its collections first, then its singletons.
+1. The singletons outside any group, under **Files**.
+
+A group with nothing to show, e.g. because all of its collections are [hidden](https://sveltiacms.app/docs/collections/entries/operations#hiding-the-collection), isn’t listed.
+
+Keep these points in mind:
+
+- Groups have only one level: a group can’t contain another group.
+- Grouping is only visual. It doesn’t change where files are saved, the CMS URLs or how you refer to a collection, e.g. in a [Relation field](https://sveltiacms.app/docs/fields/relation).
+- Collection names must be unique across the whole configuration, whether or not they’re in a group. The same goes for singleton names.
+
+Groups organize the collections themselves. To arrange the entries _within_ a collection in folders, use [nested entries](https://sveltiacms.app/docs/collections/entries/nested). To split the fields of an entry into tabs in the Content Editor, use [field groups](https://sveltiacms.app/docs/field-groups).
 
 Source: https://sveltiacms.app/docs/collections
 
@@ -907,15 +1066,15 @@ The differences between the Singleton collection and a regular [file collection]
 #### Configuration
 
 - The Singleton collection does not have the `name` or `label` property at the root level of the configuration.
-- Each file in the Singleton collection is defined directly under the `singletons` array at the root level of the configuration, rather than being nested under a `files` property within a named collection.
+- Each file in the Singleton collection is defined directly under the `singletons` array at the root level of the configuration, or in a [collection group](#grouping-singletons), rather than being nested under a `files` property within a named collection.
 - Singleton files cannot be nested within folders; each file must be defined at the top level of the `singletons` array.
 
 #### User Interface
 
-- On desktop, singleton files appear directly in the sidebar under the “Singletons” group, rather than within a collection that shows a list of files.
+- On desktop, singleton files appear directly in the sidebar under **Files**, or in a [group](#grouping-singletons), rather than within a collection that shows a list of files.
   - When clicking on a singleton file in the sidebar, the editor opens directly for that file.
-  - However, if there are no other collections, the Singleton collection appears as a regular file collection.
-- On mobile, singleton files are accessible via a dedicated “Singletons” section in the content library.
+  - However, if there are no other collections and no singletons are in a group, the Singleton collection appears as a regular file collection.
+- On mobile, singleton files are listed in the same way in the Content Library.
 
 ### When to Use Singletons
 
@@ -1028,6 +1187,179 @@ widget = "text"
 ```
 
 File options are the same as those for [file collections](https://sveltiacms.app/docs/collections/files).
+
+### Grouping Singletons
+
+To put singletons under a heading of their own in the sidebar, define them in a group with the [`collection_groups`](https://sveltiacms.app/docs/collections#groups) option. A group can have collections as well as singletons.
+
+```yaml YAML
+collection_groups:
+  - name: pages
+    label: Pages
+    singletons:
+      - name: home
+        label: Home Page
+        file: content/home.yaml
+        fields: ...
+      - name: contact
+        label: Contact Page
+        file: content/contact.yaml
+        fields: ...
+```
+
+```toml TOML
+[[collection_groups]]
+name = "pages"
+label = "Pages"
+
+[[collection_groups.singletons]]
+name = "home"
+label = "Home Page"
+file = "content/home.yaml"
+
+[[collection_groups.singletons]]
+name = "contact"
+label = "Contact Page"
+file = "content/contact.yaml"
+```
+
+```json JSON
+{
+  "collection_groups": [
+    {
+      "name": "pages",
+      "label": "Pages",
+      "singletons": [
+        {
+          "name": "home",
+          "label": "Home Page",
+          "file": "content/home.yaml"
+        },
+        {
+          "name": "contact",
+          "label": "Contact Page",
+          "file": "content/contact.yaml"
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collection_groups: [
+    {
+      name: "pages",
+      label: "Pages",
+      singletons: [
+        {
+          name: "home",
+          label: "Home Page",
+          file: "content/home.yaml",
+        },
+        {
+          name: "contact",
+          label: "Contact Page",
+          file: "content/contact.yaml",
+        },
+      ],
+    },
+  ],
+}
+```
+
+Grouped singletons still belong to the Singleton collection, so you [refer to them](#referencing-singleton-files) in the same way.
+
+### Admin-Only Files
+
+Some files, such as site settings, aren’t part of everyday content editing. Set `admin: true` on a singleton to move it out of the way:
+
+```yaml YAML
+singletons:
+  - name: site
+    label: Site Settings
+    file: data/site.yml
+    admin: true
+    editor:
+      preview: false
+    fields:
+      - { name: title, label: Site Title }
+      - { name: description, label: Description, widget: text }
+```
+
+```toml TOML
+[[singletons]]
+name = "site"
+label = "Site Settings"
+file = "data/site.yml"
+admin = true
+
+[singletons.editor]
+preview = false
+
+[[singletons.fields]]
+name = "title"
+label = "Site Title"
+
+[[singletons.fields]]
+name = "description"
+label = "Description"
+widget = "text"
+```
+
+```json JSON
+{
+  "singletons": [
+    {
+      "name": "site",
+      "label": "Site Settings",
+      "file": "data/site.yml",
+      "admin": true,
+      "editor": { "preview": false },
+      "fields": [
+        { "name": "title", "label": "Site Title" },
+        { "name": "description", "label": "Description", "widget": "text" }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  singletons: [
+    {
+      name: "site",
+      label: "Site Settings",
+      file: "data/site.yml",
+      admin: true,
+      editor: { preview: false },
+      fields: [
+        { name: "title", label: "Site Title" },
+        { name: "description", label: "Description", widget: "text" },
+      ],
+    },
+  ],
+}
+```
+
+The file is no longer listed with the other content. Instead, it appears in the **Site Settings** section of the [Administration page](https://sveltiacms.app/docs/additions/administration#site-settings), at `/admin/site`. A settings file rarely has a page to preview, so the example also [turns off the preview](https://sveltiacms.app/docs/ui/content-editor/previews#file-level) with `editor.preview`.
+
+The option works in [groups](#grouping-singletons) too. It’s only for singletons: on a file in a [file collection](https://sveltiacms.app/docs/collections/files), it has no effect and the CMS reports a warning. At least one collection or file has to be left for the Content Library, so a configuration where every collection is hidden and every singleton is admin-only is an error.
+
+#### Who Can See Them
+
+| Setup | Who sees admin-only files |
+| --- | --- |
+| Without [Sveltia CMS Additions](https://sveltiacms.app/docs/additions) | Everyone who signs in |
+| With Sveltia CMS Additions | Users with the [admin role](https://sveltiacms.app/docs/additions/users#roles) |
+
+For users who can’t see a file, it’s also left out of search results, the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) board and lists of unsaved drafts, and its editor URL shows that the file isn’t found. Relation fields can still use its values.
+
+**Not access control**
+
+The option only hides the file in the CMS. It doesn’t protect the file in the repository: its contents are still loaded by the CMS, and anyone who can write to the repository can change it. Don’t store secrets in it.
 
 ### Converting from File Collections
 
@@ -1169,6 +1501,10 @@ file = "content/settings.yaml"
   ],
 }
 ```
+
+If you’re converting a collection of settings files, you can add [`admin: true`](#admin-only-files) to each one so it’s listed on the Administration page.
+
+The content files stay where they are, but the files now belong to the [`_singletons` collection](#referencing-singleton-files). Update anything that refers to the old collection name. For example, a [Relation field](https://sveltiacms.app/docs/fields/relation) now has to set `collection` to `_singletons` and `file` to the singleton’s name.
 
 ### Adding Icons and Dividers
 

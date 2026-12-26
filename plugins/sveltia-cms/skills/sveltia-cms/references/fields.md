@@ -1492,7 +1492,7 @@ See [Patterns](https://sveltiacms.app/docs/field-validation#patterns) for the fi
 
 Whether the field’s value must be different from the value of the same field in every other entry of the collection, like a `UNIQUE` constraint in a relational database. An entry whose value is already used by another entry can’t be saved until the value is changed. This is useful for a product code, an ISBN or an email address that has to be distinct.
 
-The option is available for the [String](https://sveltiacms.app/docs/fields/string), [Text](https://sveltiacms.app/docs/fields/text), [Number](https://sveltiacms.app/docs/fields/number), [Color](https://sveltiacms.app/docs/fields/color), [DateTime](https://sveltiacms.app/docs/fields/datetime), [Markdown](https://sveltiacms.app/docs/fields/markdown) and [RichText](https://sveltiacms.app/docs/fields/richtext) fields, as well as the [File](https://sveltiacms.app/docs/fields/file), [Image](https://sveltiacms.app/docs/fields/image), [Relation](https://sveltiacms.app/docs/fields/relation) and [Select](https://sveltiacms.app/docs/fields/select) fields taking a single value.
+The option is available for the [String](https://sveltiacms.app/docs/fields/string), [Text](https://sveltiacms.app/docs/fields/text), [Number](https://sveltiacms.app/docs/fields/number), [Color](https://sveltiacms.app/docs/fields/color), [DateTime](https://sveltiacms.app/docs/fields/datetime), [Markdown](https://sveltiacms.app/docs/fields/markdown) and [RichText](https://sveltiacms.app/docs/fields/richtext) fields, as well as the [File](https://sveltiacms.app/docs/fields/file), [Image](https://sveltiacms.app/docs/fields/image), [Relation](https://sveltiacms.app/docs/fields/relation), [Select](https://sveltiacms.app/docs/fields/select) and [Video](https://sveltiacms.app/docs/fields/video) fields taking a single value.
 
 See [Unique Values](https://sveltiacms.app/docs/field-validation#unique-values) for an example, how values are compared and where the option is ignored.
 
@@ -1546,7 +1546,7 @@ Indicates whether the field supports internationalization (i18n). The values are
 - `false` (or `none`): The field is enabled in the default locale only.
 - `duplicate`: The field is read-only in non-default locales, and the default locale’s value is copied to them.
 - `sync`: The field can be edited in every locale, and a change made in any locale is copied to the other locales, so every locale keeps the same value.
-- `duplicate_if_empty`: The default locale’s value is copied only to the non-default locales where the field is empty. The field can still be edited there. This value is available for the Code, DateTime, File, Image, Number, Relation, RichText, Select, String and Text field types.
+- `duplicate_if_empty`: The default locale’s value is copied only to the non-default locales where the field is empty. The field can still be edited there. This value is available for the Code, DateTime, File, Image, Number, Relation, RichText, Select, String, Text and Video field types.
 
 A subfield without its own `i18n` option follows its parent’s `duplicate` or `sync` strategy. Under a parent with `true`, such a subfield is hidden in non-default locales. See the [i18n documentation](https://sveltiacms.app/docs/i18n/fields) for more details.
 
@@ -1691,7 +1691,7 @@ pattern = ['^[A-Z]{3}-\d{4}$', 'Use a format like ABC-1234.']
 
 Tell users about the expected format in the [`hint`](https://sveltiacms.app/docs/field-options#hint) option as well, so they don’t have to run into the error first.
 
-The option is available for the Code, Color, DateTime, File, Image, Map, Markdown, Number, Relation, RichText, Select, String and Text fields, as well as a [simple List field](https://sveltiacms.app/docs/fields/list#simple-list-field). See [`pattern`](https://sveltiacms.app/docs/field-options#pattern) for the formats a regular expression can be written in.
+The option is available for the Code, Color, DateTime, File, Image, Map, Markdown, Number, Relation, RichText, Select, String, Text and Video fields, as well as a [simple List field](https://sveltiacms.app/docs/fields/list#simple-list-field). See [`pattern`](https://sveltiacms.app/docs/field-options#pattern) for the formats a regular expression can be written in.
 
 #### Common Patterns
 
@@ -1712,7 +1712,7 @@ A backslash has to be escaped in JSON and in a double-quoted YAML or TOML string
 - The pattern can match any part of the value. Add `^` and `$` to match the whole value.
 - Leading and trailing whitespace in the value is ignored.
 - A number is tested as a string.
-- A file just uploaded to a File or Image field is tested by its name until the entry is saved. After that, its path or URL is tested.
+- A file just uploaded to a File, Image or Video field is tested by its name until the entry is saved. After that, its path or URL is tested.
 - For a String field with the [`prefix`](https://sveltiacms.app/docs/fields/string#prefix) or [`suffix`](https://sveltiacms.app/docs/fields/string#suffix) option, the pattern is tested against the saved value, which includes them.
 - For a field with multiple values, the pattern is tested against all the values joined with commas, e.g. `foo,bar,baz`, rather than against each one. To accept lowercase words only, use `^[a-z]+(,[a-z]+)*$`.
 
@@ -1935,7 +1935,7 @@ If entries already share a value when the option is added, none of them can be s
 - The value is compared with the value of the same field in the same locale of the other entries in the collection, including the unpublished entries with [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial). The entries the collection’s [`filter`](https://sveltiacms.app/docs/collections/entries/listings#filtering-entries) option leaves out don’t count.
 - Leading and trailing whitespace is ignored, and the comparison is case-sensitive, except for a Color field, where `#FF0000` and `#ff0000` are the same color. A Number field value is compared numerically, so `1` and `01` are the same number.
 - An empty value is never a duplicate. A field with `required: false` can therefore be left empty in any number of entries.
-- A file just uploaded to a File or Image field is a new file, so it’s never a duplicate.
+- A file just uploaded to a File, Image or Video field is a new file, so it’s never a duplicate.
 
 #### Where the Option Is Ignored
 
@@ -2486,6 +2486,9 @@ Sveltia CMS includes the following field types out of the box:
   </Card>
   <Card title="UUID" href="/docs/fields/uuid" icon="fingerprint">
     A field that generates a unique identifier.
+  </Card>
+  <Card title="Video" href="/docs/fields/video" icon="video">
+    A video uploader and selector, with YouTube and free stock videos.
   </Card>
 </CardGroup>
 

@@ -97,6 +97,8 @@ Each file in a [file collection](https://sveltiacms.app/docs/collections/files#s
 
 Git commit information is not available with the GitLab backend due to API limitations.
 
+To draw the summary with your own layout instead, such as a card with an image and several lines of text, register a [custom entry summary](https://sveltiacms.app/docs/api/entry-summaries) component.
+
 #### Referencing Related Values
 
 A template tag showing a [Select](https://sveltiacms.app/docs/fields/select) field displays the label of the selected option, and one showing a [Relation](https://sveltiacms.app/docs/fields/relation) field displays the related entry as defined by its [`display_fields`](https://sveltiacms.app/docs/fields/relation#display-fields) option. To show something else, add `.@` to the field name, followed by what to read:
@@ -787,8 +789,8 @@ With [i18n](https://sveltiacms.app/docs/i18n) enabled, table columns, sorting, g
 The entry list can be shown in three views: a table, a list and a grid of thumbnails.
 
 - The table view shows a column for each piece of information that tells the entries apart, such as the date, the author and the category.
-- The list view only shows the [entry summary](https://sveltiacms.app/docs/collections/entries/listings#summaries).
-- The grid view is only available when the entries have [thumbnails](https://sveltiacms.app/docs/collections/entries/listings#thumbnails).
+- The list view only shows the [entry summary](https://sveltiacms.app/docs/collections/entries/listings#summaries), which you can draw yourself with a [custom entry summary](https://sveltiacms.app/docs/api/entry-summaries) component.
+- The grid view is only available when the entries have [thumbnails](https://sveltiacms.app/docs/collections/entries/listings#thumbnails) or a custom entry summary.
 
 The table view is the default, until a user picks another view with the buttons in the toolbar. A collection opened before the table view was introduced keeps the view it was shown in then, usually the list view, until the user picks the table.
 

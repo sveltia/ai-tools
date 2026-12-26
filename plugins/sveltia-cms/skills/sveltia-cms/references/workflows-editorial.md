@@ -602,6 +602,24 @@ The set’s pull request is opened after the first save. Anyone with write acces
 
 A change set is listed only once something has been saved to it. If you leave a new set before your first save, you can’t open it again from the CMS.
 
+### Starting a Change Set from Git
+
+A developer can also start a change set outside the CMS, e.g. so that editors can write the content for a redesign on the same branch as the code:
+
+1. In the site’s repository, create a branch named `cms/=changes/` followed by an ID, e.g. `cms/=changes/redesign`. The name [has more parts](#branch-names) if you use `root_dir`, or if the set is for a branch opened with `other_branches`.
+2. Push your changes and open a pull request from it to the configured branch, or to the branch opened with `other_branches`.
+3. Add the `sveltia-cms/draft` label to the pull request, creating the label first if the repository doesn’t have it yet. If you’ve set a [custom label prefix](https://sveltiacms.app/docs/workflows/editorial/branches#custom-label-prefix), use that instead of `sveltia-cms/`.
+
+The Editorial Workflow page then lists the set under the title of the pull request, and editors can open it and work on it like any other. A pull request isn’t listed if it lacks the label, comes from a fork or targets a different branch.
+
+The ID can contain letters, digits and hyphens, up to 80 characters. It can’t end with a hyphen and exactly four hexadecimal digits (`0`–`9` and `a`–`f`), so `redesign-2026` doesn’t work. The CMS mistakes such an ID for one from an earlier version and doesn’t recognize the branch.
+
+If the branch changes anything besides entries and asset files, such as the site’s code, editors can still edit its content, but the CMS [refuses to publish the set](#checks-before-publishing). Merge the pull request on the Git service instead.
+
+**Warning**
+
+**Discard** closes the pull request and deletes the whole branch, including any code on it. Warn your editors about this, and keep a copy of the branch.
+
 ### Reviewing a Change Set
 
 The review screen takes the place of the Editorial Workflow page while a set is open. It lists the entries and other files the set adds, changes or deletes. From there, you can:
@@ -1005,6 +1023,12 @@ With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), unpu
 The dashboard is a board with a column for each status. Open it with **Editorial Workflow** in the top navigation. Drag a card from one column to another to change an entry’s status, or use the status button in the entry editor. Each card also offers the actions available at that stage, and clicking the card opens the entry in the editor.
 
 With [Open Authoring](https://sveltiacms.app/docs/workflows/open), the board also lists the pull requests contributors have opened from their forks, marked **From a fork**. They’re reviewed and merged on GitHub, GitLab, Gitea or Forgejo rather than published from the CMS. See [Reviewing in Sveltia CMS](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms).
+
+#### Review Counter
+
+The **Editorial Workflow** button in the top navigation shows how many items are In Review, so you can tell whether anything is waiting without opening the board. The number covers entries, [Asset Library changes](https://sveltiacms.app/docs/workflows/editorial/assets) and [change sets](https://sveltiacms.app/docs/workflows/editorial/change-sets), but not drafts or pending deletions. If the [`stages` option](https://sveltiacms.app/docs/workflows/editorial#review-stages) leaves out In Review, the button shows the number of Ready items instead.
+
+The counter is hidden when nothing is waiting and while you’re working on a change set. [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributors and users with read-only access don’t see it, as they can’t review anything.
 
 #### Keeping Up with Remote Changes
 

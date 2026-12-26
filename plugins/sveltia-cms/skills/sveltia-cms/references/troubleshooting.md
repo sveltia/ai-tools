@@ -292,7 +292,7 @@ Required if [HEIC photos](https://sveltiacms.app/docs/media/features#heic-photos
   blob:
   ```
 
-#### Stock Photo Providers
+#### Stock Photo and Video Providers
 
 ##### Lorem Picsum
 
@@ -311,20 +311,28 @@ Required if [HEIC photos](https://sveltiacms.app/docs/media/features#heic-photos
   ```
   https://images.pexels.com
   ```
+- `media-src`
+  ```
+  https://videos.pexels.com
+  ```
 - `connect-src`
   ```
-  https://images.pexels.com https://api.pexels.com
+  https://images.pexels.com https://videos.pexels.com https://api.pexels.com
   ```
 
 ##### Pixabay
 
 - `img-src`
   ```
-  https://pixabay.com
+  https://pixabay.com https://cdn.pixabay.com
+  ```
+- `media-src`
+  ```
+  https://cdn.pixabay.com
   ```
 - `connect-src`
   ```
-  https://pixabay.com
+  https://pixabay.com https://cdn.pixabay.com
   ```
 
 ##### Wikimedia Commons
@@ -332,6 +340,10 @@ Required if [HEIC photos](https://sveltiacms.app/docs/media/features#heic-photos
 - `img-src`
   ```
   https://thumb.wikimedia.org https://upload.wikimedia.org
+  ```
+- `media-src`
+  ```
+  https://upload.wikimedia.org
   ```
 - `connect-src`
   ```
@@ -395,10 +407,20 @@ Required if [HEIC photos](https://sveltiacms.app/docs/media/features#heic-photos
   https://*.openstreetmap.org
   ```
 
-#### Video Embeds
+#### Videos
 
 ##### YouTube
 
+The `connect-src` and `img-src` sources are for the [Video field](https://sveltiacms.app/docs/fields/video#youtube-videos). `https://www.googleapis.com` is only needed to search YouTube.
+
+- `img-src`
+  ```
+  https://i.ytimg.com
+  ```
+- `connect-src`
+  ```
+  https://www.youtube.com https://www.googleapis.com
+  ```
 - `frame-src`
   ```
   https://www.youtube-nocookie.com
@@ -451,6 +473,8 @@ If you have image field(s) and expect that images will be inserted as URLs, you 
 ```
 img-src 'self' blob: data: https://*;
 ```
+
+The same goes for [Video](https://sveltiacms.app/docs/fields/video) fields with videos inserted as URLs, which need the `media-src` directive, e.g. `media-src blob: https://*;`.
 
 #### Media Libraries
 

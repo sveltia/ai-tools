@@ -57,7 +57,7 @@ For backward compatibility with Netlify/Decap CMS, the `registerWidget` method i
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `name` | string | Required | The name of the custom field type. This is the name you will use in your collection configuration to reference this type. It cannot be the name of a [built-in field type](https://sveltiacms.app/docs/field-types#built-in-field-types), or an error is thrown. Registering a field type with the same name again replaces the previous one. |
+| `name` | string | Required | The name of the custom field type. This is the name you will use in your collection configuration to reference this type. It cannot be the name of a [built-in field type](https://sveltiacms.app/docs/field-types#built-in-field-types), including `video`, or an error is thrown. Registering a field type with the same name again replaces the previous one. |
 | `control` | React component or string | Required | A [React component](https://sveltiacms.app/docs/api/react-components) that defines the control (input) part of the field. Alternatively, the name of another registered custom field type whose control should be reused. Built-in field type names are not supported here: the field shows no control, and a warning is logged to the browser console. To reuse a built-in control, use [`getFieldType`](#getting-a-field-type) instead. |
 | `preview` | React component | — | A [React component](https://sveltiacms.app/docs/api/react-components) that defines how the field’s value is previewed in the CMS preview pane. If not provided, no preview will be shown. |
 | `schema` | object | — | A [JSON schema](https://json-schema.org/) (draft-07) object that defines the configuration options for the field type. See [Field Schema](#field-schema) below. |
@@ -162,7 +162,7 @@ The CMS finds the files to be uploaded by looking for the temporary URLs in the 
 
 A control that stores a file reference in a shape of its own shouldn’t have to reimplement file browsing. Examples include an image with alt text and a focal point, a gallery with per-item captions or a download with a label.
 
-The `pickFile` prop opens the same dialog as a built-in [File](https://sveltiacms.app/docs/fields/file) or [Image](https://sveltiacms.app/docs/fields/image) field, complete with the folder list, search, uploads, URL input and [stock photo](https://sveltiacms.app/docs/integrations/stock-photos) integrations:
+The `pickFile` prop opens the same dialog as a built-in [File](https://sveltiacms.app/docs/fields/file) or [Image](https://sveltiacms.app/docs/fields/image) field, complete with the folder list, search, uploads, URL input and [stock photo](https://sveltiacms.app/docs/integrations/stock-photos) integrations. With `kind: 'video'`, it works like the dialog of a [Video](https://sveltiacms.app/docs/fields/video) field with stock videos, but without YouTube:
 
 ```js
 const picked = await this.props.pickFile(options);
@@ -172,7 +172,7 @@ All the options are optional:
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `options.kind` | `image` or `file` | — | The kind of file to pick. With `image`, the dialog is limited to images, just like an Image field. If omitted, the dialog is limited to images when `accept` only lists image types, and offers any file otherwise. |
+| `options.kind` | `image`, `video` or `file` | — | The kind of file to pick. With `image` or `video`, the dialog is limited to images or videos, just like an Image or Video field. If omitted, the dialog is limited the same way when `accept` only lists image types or only video types, and offers any file otherwise. |
 | `options.accept` | string | — | A comma-separated list of accepted file types, such as `image/*` or `.pdf,.docx`, applied to files uploaded through the dialog. Same as the [`accept` option](https://sveltiacms.app/docs/fields/file#options) of a File field. |
 | `options.multiple` | boolean | `false` | Whether to let the user pick several files at once. |
 | `options.allowURL` | boolean | `true` | Whether to let the user enter a URL instead of picking a file. Same as the [`choose_url` option](https://sveltiacms.app/docs/fields/file#options) of a File field. |

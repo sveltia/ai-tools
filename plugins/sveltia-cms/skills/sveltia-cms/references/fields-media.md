@@ -1,6 +1,6 @@
-# Field Types: Media, Date and Map
+# Field Types: Image, File and Video
 
-The Image, File, DateTime and Map field types. Media storage itself is covered in `media.md` and `media-internal.md`.
+The Image, File and Video field types. Media storage itself is covered in `media.md` and `media-internal.md`. For the DateTime and Map field types, see `fields-datetime-map.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -471,7 +471,7 @@ The File field type allows users to upload and manage files within the CMS.
 
 **Alternative for images**
 
-If you need to limit uploads to images only, consider using the [Image](https://sveltiacms.app/docs/fields/image) field type instead.
+If you need to limit uploads to images only, consider using the [Image](https://sveltiacms.app/docs/fields/image) field type instead. For videos, there’s the [Video](https://sveltiacms.app/docs/fields/video) field type.
 
 ### User Interface
 
@@ -487,7 +487,7 @@ A large upload button is displayed for the File field. When it’s clicked, a fi
 - An Edit button on each unsaved JPEG, PNG or WebP image to [crop, rotate or resize it](https://sveltiacms.app/docs/ui/asset-library/managing#editing-images) before it’s uploaded. If the image is already attached to the entry, the original is left as it is, because another field may be using it, and an edited copy is added and selected.
 - An option to enter a URL to select a file from an external source (if the `choose_url` option is enabled). If the server allows cross-origin requests, the Retrieve if Possible button below the URL field uploads the file to the folder that a dropped file would go to, and selects it.
 - Integration with [external media storage providers](https://sveltiacms.app/docs/media/cloud) if configured. The dialog can [open on one of them](https://sveltiacms.app/docs/media#storage-opened-first) instead of a repository folder.
-- Integration with [stock photo providers](https://sveltiacms.app/docs/integrations/stock-photos) for easy selection of free images (for Image fields only).
+- Integration with [stock photo providers](https://sveltiacms.app/docs/integrations/stock-photos) for easy selection of free images (for Image fields only) and videos (for [Video](https://sveltiacms.app/docs/fields/video) fields).
 - Options to [create a new image](https://sveltiacms.app/docs/ui/image-creation), such as a QR code or a photo, instead of uploading one (for Image fields only).
 - File type filtering based on the `accept` option.
 - A search bar to quickly find existing assets by their filename, [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata) or the [text written next to them in entries](https://sveltiacms.app/docs/ui/asset-library#asset-search).
@@ -875,116 +875,54 @@ Source: https://sveltiacms.app/docs/fields/file
 
 ---
 
-## DateTime Field
+## Video Field
 
-The DateTime field type allows users to select and input dates and times using a date/time picker interface.
+The Video field type lets users upload a video, pick one from the media storage, enter its URL, link a [YouTube video](#youtube-videos) or choose a [stock video](#stock-videos).
+
+The `widget` property for this field type is `video`.
+
+**Netlify/Decap CMS users**
+
+Netlify/Decap CMS doesn’t have a Video field type, while Sveltia CMS reserves the name `video` for this one. If your site registers a [custom field type](https://sveltiacms.app/docs/api/field-types) named `video`, [rename it](https://sveltiacms.app/docs/migration/netlify-decap-cms#other-breaking-changes).
 
 ### User Interface
 
 #### Editor
 
-The browser’s native date/time picker. Depending on the configuration, it can handle date-only, time-only or both date and time inputs.
+The Video field works like the [File](https://sveltiacms.app/docs/fields/file#editor) field, including [multiple files](https://sveltiacms.app/docs/fields/file#multiple-files), drag and drop, renaming unsaved files and reordering. However, it has no Paste button.
 
-**Future Plans**
+Clicking the upload button opens the Select Video dialog, which offers:
 
-We plan to enhance the UI with a custom date/time picker in the future.
+- videos in the [internal media storage](https://sveltiacms.app/docs/media/internal) and [external storage providers](https://sveltiacms.app/docs/media/cloud)
+- [YouTube](#youtube-videos)
+- [free stock videos](#stock-videos)
+- a URL input
 
-A field with the [`auto_now`](#auto-now) option shows its value as text instead, as it can’t be edited. The field is hidden while a new entry is being created.
-
-With the [`fields`](#fields) option, a dropdown next to the picker lets users choose the timezone the date is in.
+Each selected video is shown with a thumbnail. A YouTube video also has its title. Clicking the thumbnail of a video file opens it in a dialog over the editor.
 
 #### Preview
 
-A string representation of the date and/or time, formatted according to the specified `format`, `date_format` or `time_format` options, or in ISO 8601 format by default.
+A video player for each video. YouTube videos use YouTube’s embedded player in privacy-enhanced mode.
+
+**CSP**
+
+If your site uses a Content Security Policy (CSP), you may need to update it to play videos and use YouTube. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Data Type
 
-A string representing the date and/or time in ISO 8601 format by default, or in a custom format if specified. The possible formats are:
+A string holding the path or URL of a video, or a [YouTube value](#youtube-output-formats). If the `multiple` option is enabled, it’s an array of strings.
 
-- Date-only: `YYYY-MM-DD` (e.g. `2025-08-15`)
-- Time-only:
-  - With `picker_utc`: `HH:mm:ssZ` (e.g. `14:30:00Z`).
-  - Without `picker_utc`: `HH:mm:ss` (e.g. `14:30:00`).
-- Date and time:
-  - With `picker_utc`: `YYYY-MM-DDTHH:mm:ssZ` (e.g. `2025-08-15T14:30:00Z`).
-  - Without `picker_utc`: `YYYY-MM-DDTHH:mm:ss` (e.g. `2025-08-15T14:30:00`).
+With the [`fields`](#video-properties) option, each video is an object instead of a string.
 
-If the `format`, `date_format` or `time_format` option is specified, the string will follow the custom Day.js format defined.
-
-If the `required` option is set to `false` and the field is left empty, the value will be an empty string.
-
-#### TOML Output
-
-If the output format is TOML, the date-time string will be represented as a native, unquoted TOML date value, time value or date-time value, depending on the configuration, unless a custom `format` is specified. This also applies to TOML front matter.
-
-- A value set or changed in the editor carries millisecond precision, so the examples above are written as `2025-08-15T14:30:00.000` and `14:30:00.000`.
-- A value read from an existing file that isn’t edited is written back as it appears there, e.g. `2025-08-15T14:30:00Z`, with any finer precision kept.
-- TOML has no offset-time type, so a UTC time-only value loses its `Z` suffix and is written as a local time (e.g. `14:30:00.000`).
-- A value that isn’t a valid date or time, such as `TBD` in an existing file, is kept as a quoted string.
-
-With the [`fields`](#fields) option, the value is an object holding the date and time, and optionally its timezone. See [Timezone per Entry](#timezone-per-entry).
+If the `required` option is set to `false` and the field is left empty, the value is an empty string, or `null` with the `fields` option. If `multiple` is enabled, it’s an empty array.
 
 ### Data Validation
 
-- If the `required` option is set to `true`, the date/time value must not be an empty string.
-- The date/time value must be a valid date/time string according to the specified format or ISO 8601.
-- If the `pattern` option is provided, the date/time value must match the specified regular expression pattern.
-
-A field with the [`auto_now`](#auto-now) option is not validated, as its value is set automatically.
-
-### Timezone per Entry
-
-By default, every value of a DateTime field is in the timezone set with the [`input_timezone`](#input-timezone) option. If your entries take place in different timezones, such as events around the world, use the [`fields`](#fields) option to let users choose the timezone for each date:
-
-```yaml
-- name: start
-  label: Start
-  widget: datetime
-  input_timezone: America/New_York
-  fields: [datetime, timezone]
-```
-
-The field then saves an object instead of a string:
-
-```yaml
-start:
-  datetime: 2027-03-01T14:30:00-05:00
-  timezone: America/New_York
-```
-
-The timezone name is saved because the offset in the date isn’t enough to tell the timezone. For example, many places share the `-05:00` offset, but not the same daylight saving time rules.
-
-#### Choosing a Timezone
-
-- The timezone is filled in when a date is first set. It’s the one from `input_timezone`, or the user’s own timezone if that option isn’t set.
-- When a user chooses another timezone, the time stays as entered. For example, 14:30 in New York becomes 14:30 in Tokyo.
-- When the date is cleared, the timezone is cleared as well. An [optional](https://sveltiacms.app/docs/field-options) field without a date is saved as `null`.
-
-The date is shown in its own timezone in the preview, entry lists, summaries and slugs. Sorting and filtering compare the actual moments, so 14:30 in Tokyo comes before 14:30 in New York.
-
-With a date-only or time-only field, the timezone is saved next to the value, but the value itself doesn’t depend on it.
-
-#### Naming the Field
-
-Other options can refer to the date with the name of the field. For example, `{{start}}` in a summary, or `start` in `sortable_fields`, works the same as with a plain DateTime field. Use the full name for the timezone, e.g. `{{start.timezone}}`.
-
-To fill in a new entry with [URL parameters](https://sveltiacms.app/docs/ui/content-editor/links#dynamic-default-values), use the full name for both: `?start.datetime=2027-03-01T14:30&start.timezone=Asia/Tokyo`.
-
-#### Existing Entries
-
-You can add the `fields` option to a field that already has content. A date saved as a string is still read, and it’s saved as an object the next time the entry is saved. Such a date has no timezone until a user chooses one, because the CMS doesn’t guess it from the offset.
-
-Until then, the old entries keep the old format. Make sure your site can handle both, or save every entry again.
-
-**Limitations**
-
-- Don’t use the option for a field your framework reads as a date, such as `date` in the front matter of Hugo or Jekyll. They expect a string there, not an object.
-- The option can’t be used together with [`auto_now`](#auto-now).
-- The field can’t be changed with bulk editing.
+The Video field is validated like the [File field](https://sveltiacms.app/docs/fields/file#data-validation). With the [`unique`](https://sveltiacms.app/docs/field-validation#unique-values) option, the same YouTube video counts as a duplicate even if it’s stored in a different format.
 
 ### Options
 
-In addition to the [common field options](https://sveltiacms.app/docs/field-options), the DateTime field supports the following options:
+In addition to the [common field options](https://sveltiacms.app/docs/field-options), the Video field supports the [options of the File field](https://sveltiacms.app/docs/fields/file#options), except `select_folder`.
 
 #### Required Options
 
@@ -993,484 +931,308 @@ In addition to the [common field options](https://sveltiacms.app/docs/field-opti
 - **Type**: `string`
 - **Default**: `string`
 
-Must be set to `datetime`.
+Must be set to `video`.
 
 #### Optional Options
 
-**Breaking changes from Netlify/Decap CMS**
-
-Sveltia CMS does not support the deprecated camelCase `dateFormat`, `timeFormat` and `pickerUtc` options. Use `date_format`, `time_format` and `picker_utc` instead.
-
-Also, Sveltia CMS (and Decap CMS 3.1.1) has replaced the Moment.js library with Day.js for date formatting and parsing. Since [Day.js tokens](https://day.js.org/docs/en/display/format) are not 100% compatible with [Moment.js tokens](https://momentjs.com/docs/#/displaying/format/), this could be a breaking change in certain cases. Check your `format`, `date_format` and `time_format` options if you’re migrating from Netlify CMS or earlier versions of Decap CMS.
-
-##### `default`
+##### `accept`
 
 - **Type**: `string`
-- **Default**: `""`
+- **Default**: `video/mp4,video/webm,video/ogg,video/quicktime,video/x-m4v`
 
-A default date and/or time value for the field in ISO 8601 format or the specified custom format. Use `{{now}}` to set the default value to the current date and time.
+A comma-separated list of allowed file types. By default, the field accepts `.mp4`, `.webm`, `.ogv`, `.mov` and `.m4v` files. A browser can’t necessarily play all of them: Firefox, for example, can’t play most `.mov` files. To be safe, you can limit the field to MP4 and WebM with `video/mp4,video/webm`.
 
-##### `auto_now`
-
-- **Type**: `boolean` or `string[]`
-- **Default**: `false`
-
-Whether to set the field to the current date and time automatically when an entry is saved. This is useful for keeping track of when an entry was created and last modified, such as the `date` and `lastmod` front matter fields in Hugo. Accepted values:
-
-- `true`: The value is set whenever the entry is saved. Same as `[create, update]`.
-- `false` (default): The value is not set automatically.
-- An array of the stages at which the value is set:
-  - `create`: When the entry is first saved. It also covers a value that hasn’t been set yet, such as one in a List item added to an existing entry, or one in an entry saved before the option was enabled.
-  - `update`: Whenever an existing entry is saved.
-
-Use `[create]` for a creation date and `true` for a last modified date.
-
-Unlike `default: '{{now}}'`, which fills in the current date and time when a new entry draft is created, this option sets the value at the time of saving. The value is stored in the same format as other values, with options such as `format`, `input_timezone` and `output_utc` applied, but it includes seconds. All the fields and locales saved together get the same value.
-
-The field is read-only: its value is shown as text rather than an input, and it’s not validated. The field is hidden while a new entry is being created, because it has no value until the entry is saved. All locales get the same date and time; with the [`localize_format`](#localize-format) option, it’s written in each locale’s language.
-
-**Limitations**
-
-The option can’t be used together with [`fields`](#fields). It’s ignored in a field within a [rich text editor component](https://sveltiacms.app/docs/fields/richtext#editor-components), where the field can be edited as usual. Setting the value when an entry is published with the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) is not supported yet.
-
-##### `type`
-
-- **Type**: `string`
-- **Default**: `"datetime-local"`
-
-The [`type`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#input_types) HTML attribute value for the date/time input. Accepted values:
-
-- `"datetime-local"` (default): Accepts both date and time values.
-- `"date"`: Accepts date values only; the time part is disabled.
-- `"time"`: Accepts time values only; the date part is disabled.
-
-##### `min`
-
-- **Type**: `string`
-- **Default**: `undefined`
-
-The [`min`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/min) HTML attribute value for the date/time input. The expected format depends on the `type` option:
-
-- `"datetime-local"`: `YYYY-MM-DDTHH:mm`
-- `"date"`: `YYYY-MM-DD`
-- `"time"`: `HH:mm`
-
-##### `max`
-
-- **Type**: `string`
-- **Default**: `9999-12-31T23:59` for `datetime-local`, `9999-12-31` for `date` and `undefined` for `time`
-
-The [`max`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/max) HTML attribute value for the date/time input. The expected format depends on the `type` option:
-
-- `"datetime-local"`: `YYYY-MM-DDTHH:mm`
-- `"date"`: `YYYY-MM-DD`
-- `"time"`: `HH:mm`
-
-##### `step`
-
-- **Type**: `number` or `"any"`
-- **Default**: `60` for `datetime-local` and `time`; `1` for `date`
-
-The [`step`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/step) HTML attribute value for the date/time input. Accepts a positive integer or `"any"`.
-
-- For `"datetime-local"` and `"time"` inputs, the integer represents the step in seconds (e.g. `300` for 5-minute steps).
-- For `"date"` inputs, the integer represents the step in days (e.g. `7` for weekly steps).
-
-##### `picker_utc`
+##### `choose_url`
 
 - **Type**: `boolean`
-- **Default**: `false`
+- **Default**: `true`
 
-**Use other options instead**
-
-This option is available for backward compatibility with Netlify/Decap CMS. The newer `input_timezone` and `output_utc` options provide more flexibility and supersede this option. `picker_utc: true` is equivalent to `input_timezone: utc`.
-
-Determines whether the date/time picker uses UTC time or the user’s local timezone. This is particularly useful when using date-only input (`type: date`); without UTC, the stored date may shift depending on the user’s timezone.
-
-If set to `false` (default), the picker will use the local timezone of the user. If the format is date/time or time-only, the stored value will not include timezone information.
-
-If set to `true`, the date/time picker will use UTC time instead of the local timezone. If the format is date/time or time-only, the stored value will include the `Z` suffix to indicate UTC time.
-
-##### `input_timezone`
-
-- **Type**: `'local' | 'utc' | string`
-- **Default**: `'local'`
-
-Timezone used by the date/time input. This option supersedes `picker_utc`. Accepted values:
-
-- `local` (default): The browser’s local timezone is used.
-- `utc`: UTC is used.
-- Custom timezone name: A timezone from the [IANA timezone database](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) can be provided, e.g. `America/New_York`, `Asia/Tokyo`.
-
-If users can choose the [timezone per entry](#timezone-per-entry), this is the one a new date starts with.
-
-##### `output_utc`
-
-- **Type**: `boolean`
-- **Default**: `false`
-
-Whether to convert stored values to UTC. This option supersedes `picker_utc`.
-
-If `false` (default), output values preserve the timezone semantics of `input_timezone`:
-
-- `local`: Omits timezone information (e.g. `2025-08-15T14:30:00`).
-- `utc`: Appends a `Z` suffix to indicate UTC (e.g. `2025-08-15T14:30:00Z`).
-- Custom timezone: Preserves the timezone offset (e.g. `2025-08-15T14:30:00-04:00` for `America/New_York`, Eastern Daylight Time).
-
-If `true`, the input value is converted to UTC for storage. When no custom `format` is specified, a `Z` suffix is appended to the ISO 8601 output. When a custom `format` is used, the value is stored in UTC but formatted according to that pattern — which won’t include an explicit timezone indicator unless the format itself contains `Z`.
-
-Entry lists, summaries and the preview show such a value in the timezone of `input_timezone`, the same as the date/time input. The stored UTC time is shown as is if the format has an escaped UTC marker, such as `[Z]`. [Compute](https://sveltiacms.app/docs/fields/compute) fields, slugs and preview paths always use the stored UTC time.
-
-**UTC Already Implied**
-
-Note that `input_timezone: utc` already implies UTC semantics, so `output_utc` has no additional effect in that case.
-
-**Limited Timezone Support for Time-only Fields**
-
-For time-only fields (`type: time` or `date_format: false`), the only timezone setting that affects the stored value is `input_timezone: utc`, which appends a `Z` suffix (e.g. `14:30:00Z`).
-
-A custom `input_timezone` and `output_utc` are ignored, and the time is stored as entered (e.g. `14:30:00`). This is because converting a wall-clock time to another timezone requires a reference date. Use a date/time field if you need the value converted.
+Whether to show the options to link a video rather than store it: the URL input and [YouTube](#youtube-videos). Setting it to `false` removes both.
 
 ##### `fields`
 
 - **Type**: `array`
-- **Default**: none
-
-The properties to save along with the date, which make the value an object. See [Timezone per Entry](#timezone-per-entry). The following properties are available:
-
-- `datetime`: The date and time. The list must include it.
-- `timezone`: The [IANA name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) of the timezone the date is in, or `UTC`.
-
-Each item is either the name of a property or an object with the following options:
-
-| Option     | Default                     | Description                                                                                     |
-| ---------- | --------------------------- | ----------------------------------------------------------------------------------------------- |
-| `name`     | Required                    | The key the property is saved under, e.g. `tz`.                                                 |
-| `property` | —                           | The property to save, e.g. `timezone`. It can be omitted if `name` is a property name.          |
-| `options`  | All timezones               | The timezone names users can choose from, for `timezone` only.                                  |
-| `label`    | The localized property name | The label of the timezone dropdown, read by screen readers.                                     |
-| `hint`     | —                           | A help message displayed below the timezone dropdown.                                           |
-| `readonly` | `false`                     | Whether to prevent users from editing the property.                                             |
-
-If the timezone from `input_timezone` isn’t one of the `options`, a new date starts with the first of them.
-
-##### `format`
-
-- **Type**: `string`
 - **Default**: `undefined`
 
-A custom format for displaying and storing the date and/or time using [Day.js format tokens](https://day.js.org/docs/en/display/format). If not specified, the field will use ISO 8601 format.
+[Properties](#video-properties) to save along with the video. Each item is a property name, or an object with these options: `name`, `property`, `label`, `hint`, `required`, `readonly`, `i18n` and `pattern`. They work as described for the [Image field](https://sveltiacms.app/docs/fields/image#fields). `src` is required in the list.
 
-**Format Recommendation**
+##### `media_libraries`
 
-For data portability, we recommend saving date/time values in ISO 8601 format by omitting the `format` option. Formatting is better handled in your application code. Using custom formats is generally discouraged unless you have a specific need for it, e.g. integrating with a framework that doesn’t support date formatting or requires a specific format.
+- **Type**: `object`
+- **Default**: `undefined`
 
-##### `localize_format`
+The same as the [`media_libraries` option of the File field](https://sveltiacms.app/docs/fields/file#media-libraries), plus:
 
-- **Type**: `boolean` or `string`
-- **Default**: `false`
+| Option | Default | Description |
+| --- | --- | --- |
+| `youtube` | `{ format: 'url' }` | [YouTube](#youtube-videos) settings. Set it to `false` to remove YouTube from the field. |
+| `youtube.format` | `url` | What is saved for a YouTube video: `url`, `embed_url`, `id` or `embed_code`. See [Output Formats](#youtube-output-formats). |
+| `stock_assets.video_output` | `file` | Whether a stock video is [downloaded or linked](https://sveltiacms.app/docs/integrations/stock-photos#video-output): `file` or `url`. |
 
-Whether to write the locale-dependent parts of a custom [`format`](#format), such as month names (`MMMM`, `MMM`) and the AM/PM marker (`A`, `a`), in a language other than English. Accepted values:
+These options can also be set in the top-level `media_libraries` option to apply to every Video field.
 
-- `false` (default): English is used, as with Netlify/Decap CMS.
-- `true`: The locale of the content is used. With [i18n support](https://sveltiacms.app/docs/i18n) enabled, each locale gets the value in its own language, e.g. `1 March 2026` in English and `1 März 2026` in German.
-- A locale code, e.g. `de` or `pt-BR`: That locale is used for every value. This also works without i18n support, e.g. on a German-only site.
+### Video Properties
 
-Values are read in the same locale, so an existing value is shown in the date/time picker as usual.
+By default, a Video field saves only the path or URL of the video, or a [YouTube value](#youtube-output-formats). With the [`fields`](#fields) option, it saves an object holding the properties you list, and shows an input for each one once a video is selected.
 
-With `true`, a value copied to another locale is written again in that locale. A value is copied in these cases:
+The following properties are available:
 
-- with the `duplicate` [i18n strategy](https://sveltiacms.app/docs/i18n/fields)
-- when a locale is enabled for an entry
-- with bulk editing
+| Property | Value | Filled in from |
+| --- | --- | --- |
+| `src` | The video, as saved without the `fields` option | The selected video |
+| `title` | Title | The title of a YouTube video |
+| `caption` | Caption | — |
+| `description` | Longer description | [Asset metadata](https://sveltiacms.app/docs/media/internal#asset-metadata) |
+| `credit` | Credit, which can contain links in HTML | Asset metadata or a [stock video](https://sveltiacms.app/docs/integrations/stock-photos#stock-videos) |
+| `width` | Width in pixels | The video file |
+| `height` | Height in pixels | The video file |
+| `duration` | Length in whole seconds | The video file |
 
-The locale also applies to the `date` [string transformation](https://sveltiacms.app/docs/string-transformations), entry summaries, sorting and filtering.
-
-The option has no effect without a custom format, because an ISO 8601 value doesn’t depend on the locale. A locale code Day.js doesn’t [support](https://github.com/iamkun/dayjs/tree/dev/src/locale) falls back to English. Both cases are reported as a warning in the browser console, as is `true` in a collection without i18n support.
-
-The locale data is loaded from the UNPKG CDN when the CMS starts, or bundled with the [npm package](https://sveltiacms.app/docs/installation#npm-package). If it can’t be loaded, values are written in English.
-
-**Limitations**
-
-- Day.js can’t read weekday names (`dddd`, `ddd` and `dd`) in any language, including English. A value written in a format with them can’t be read back, so the date/time picker is left empty.
-- A value with a UTC offset (`Z` or `ZZ`) copied to another locale is written in UTC. It refers to the same moment, written differently.
-
-##### `date_format`
-
-- **Type**: `string` or `boolean`
-- **Default**: `true`
-
-A date storage format written in [Day.js format tokens](https://day.js.org/docs/en/display/format) if the value is a string and the `format` option is not defined. If `true`, ISO 8601 format is used unless the `format` option is defined. If `false`, date input/output is disabled.
-
-**Use other options instead**
-
-This option is available for backward compatibility with Netlify/Decap CMS. Use the `format` or `type` option instead. `date_format: false` is equivalent to `type: time`.
-
-##### `time_format`
-
-- **Type**: `string` or `boolean`
-- **Default**: `true`
-
-A time storage format written in [Day.js format tokens](https://day.js.org/docs/en/display/format) if the value is a string and the `format` option is not defined. If `true`, ISO 8601 format is used unless the `format` option is defined. If `false`, time input/output is disabled.
-
-**Use other options instead**
-
-This option is available for backward compatibility with Netlify/Decap CMS. Use the `format` or `type` option instead. `time_format: false` is equivalent to `type: date`.
-
-### Examples
-
-#### Date and Time
-
-By default, the DateTime field includes both date/time pickers. The output is in ISO 8601 format:
+For example:
 
 ```yaml YAML
-- name: eventDateTime
-  label: Event Date and Time
-  widget: datetime
-```
-
-```toml TOML
-[[fields]]
-name = "eventDateTime"
-label = "Event Date and Time"
-widget = "datetime"
-```
-
-```json JSON
-{
-  "name": "eventDateTime",
-  "label": "Event Date and Time",
-  "widget": "datetime"
-}
-```
-
-```js JavaScript
-{
-  name: "eventDateTime",
-  label: "Event Date and Time",
-  widget: "datetime",
-}
-```
-
-Output example:
-
-```yaml YAML
-eventDateTime: 2025-08-15T14:30:00
-```
-
-```toml TOML
-eventDateTime = 2025-08-15T14:30:00.000
-```
-
-```json JSON
-{
-  "eventDateTime": "2025-08-15T14:30:00"
-}
-```
-
-#### Date-only
-
-Set `type` to `"date"` to make the input [date only](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/date):
-
-```yaml YAML
-- name: startDate
-  label: Start Date
-  widget: datetime
-  type: date
-```
-
-```toml TOML
-[[fields]]
-name = "startDate"
-label = "Start Date"
-widget = "datetime"
-type = "date"
-```
-
-```json JSON
-{
-  "name": "startDate",
-  "label": "Start Date",
-  "widget": "datetime",
-  "type": "date"
-}
-```
-
-```js JavaScript
-{
-  name: "startDate",
-  label: "Start Date",
-  widget: "datetime",
-  type: "date",
-}
-```
-
-Output example:
-
-```yaml YAML
-startDate: 2025-08-15
-```
-
-```toml TOML
-startDate = 2025-08-15
-```
-
-```json JSON
-{
-  "startDate": "2025-08-15"
-}
-```
-
-#### Time-only
-
-Set `type` to `"time"` to make the input [time only](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/time):
-
-```yaml YAML
-- name: startTime
-  label: Start Time
-  widget: datetime
-  type: time
-```
-
-```toml TOML
-[[fields]]
-name = "startTime"
-label = "Start Time"
-widget = "datetime"
-type = "time"
-```
-
-```json JSON
-{
-  "name": "startTime",
-  "label": "Start Time",
-  "widget": "datetime",
-  "type": "time"
-}
-```
-
-```js JavaScript
-{
-  name: "startTime",
-  label: "Start Time",
-  widget: "datetime",
-  type: "time",
-}
-```
-
-Output example:
-
-```yaml YAML
-startTime: 14:30:00
-```
-
-```toml TOML
-startTime = 14:30:00.000
-```
-
-```json JSON
-{
-  "startTime": "14:30:00"
-}
-```
-
-#### UTC Picker and Default Now
-
-Set `picker_utc` to `true` to use UTC time in the date/time picker. The `default` option is set to `{{now}}` to use the current date and time as the default value:
-
-```yaml YAML
-- name: eventDateTimeUtc
-  label: Event Date and Time (UTC)
-  widget: datetime
-  picker_utc: true
-  default: '{{now}}'
-```
-
-```toml TOML
-[[fields]]
-name = "eventDateTimeUtc"
-label = "Event Date and Time (UTC)"
-widget = "datetime"
-picker_utc = true
-default = "{{now}}"
-```
-
-```json JSON
-{
-  "name": "eventDateTimeUtc",
-  "label": "Event Date and Time (UTC)",
-  "widget": "datetime",
-  "picker_utc": true,
-  "default": "{{now}}"
-}
-```
-
-```js JavaScript
-{
-  name: "eventDateTimeUtc",
-  label: "Event Date and Time (UTC)",
-  widget: "datetime",
-  picker_utc: true,
-  default: '{{now}}',
-}
-```
-
-Output example:
-
-```yaml YAML
-eventDateTimeUtc: 2025-08-15T14:30:00Z
-```
-
-```toml TOML
-eventDateTimeUtc = 2025-08-15T14:30:00.000Z
-```
-
-```json JSON
-{
-  "eventDateTimeUtc": "2025-08-15T14:30:00Z"
-}
-```
-
-#### Event in a Chosen Timezone
-
-Use the `fields` option to let users choose the timezone of each event. This example saves the timezone as `tz`, and offers three timezones:
-
-```yaml YAML
-- name: start
-  label: Start
-  widget: datetime
-  input_timezone: America/New_York
+- name: video
+  label: Video
+  widget: video
   fields:
-    - datetime
-    - name: tz
-      property: timezone
-      options: [America/New_York, Europe/London, Asia/Tokyo]
+    - src
+    - { name: title, required: true }
+    - caption
+    - duration
 ```
 
 ```toml TOML
 [[fields]]
-name = "start"
-label = "Start"
-widget = "datetime"
-input_timezone = "America/New_York"
+name = "video"
+label = "Video"
+widget = "video"
 fields = [
-  "datetime",
-  { name = "tz", property = "timezone", options = ["America/New_York", "Europe/London", "Asia/Tokyo"] },
+  "src",
+  { name = "title", required = true },
+  "caption",
+  "duration",
 ]
 ```
 
 ```json JSON
 {
-  "name": "start",
-  "label": "Start",
-  "widget": "datetime",
-  "input_timezone": "America/New_York",
+  "name": "video",
+  "label": "Video",
+  "widget": "video",
   "fields": [
-    "datetime",
+    "src",
+    { "name": "title", "required": true },
+    "caption",
+    "duration"
+  ]
+}
+```
+
+```js JavaScript
+{
+  name: 'video',
+  label: 'Video',
+  widget: 'video',
+  fields: [
+    'src',
+    { name: 'title', required: true },
+    'caption',
+    'duration',
+  ],
+}
+```
+
+An entry then looks like this:
+
+```yaml
+video:
+  src: /uploads/intro.mp4
+  title: Welcome
+  caption: A short tour of our studio
+  duration: 42
+```
+
+This works the same way as the [`fields` option of the Image field](https://sveltiacms.app/docs/fields/image#image-properties):
+
+- The size and duration are updated whenever another video is selected. A value that isn’t known is saved as `null`, as is always the case for a YouTube video.
+- Text is filled in if the input is empty or still has the text that came with the previous video. Text written by the user is never replaced.
+- When a video file is [replaced](https://sveltiacms.app/docs/fields/image#updating-an-image) with another one, the size and duration are updated in the entries using it.
+- With the `multiple` option, the value is an array of objects, and the field works like a [List](https://sveltiacms.app/docs/fields/list) field.
+- You can add the option to a field that [already has content](https://sveltiacms.app/docs/fields/image#existing-entries). A video saved as a string is still read, and it’s saved as an object the next time the entry is saved.
+- If [i18n](https://sveltiacms.app/docs/i18n) is enabled for the field, the text properties [can be translated](https://sveltiacms.app/docs/fields/image#localization) even if the video itself is the same in every locale.
+
+### File Size
+
+Videos are large, and a Git repository keeps every version of every file it has ever held. Committing videos can quickly make your repository slow to clone and build, and a Git host may refuse a large file outright: GitHub, for example, rejects files over 100 MB.
+
+- Set the [`max_file_size`](https://sveltiacms.app/docs/media/features#file-size-limits) option to stop large uploads.
+- For anything but short clips, use a [cloud storage provider](https://sveltiacms.app/docs/media/cloud), or host videos on a service like YouTube.
+- To turn off uploading to the repository for a field, see [Disabling Internal Media Storage for a Field](https://sveltiacms.app/docs/media/internal/folders#disabling-internal-media-storage-for-a-field).
+
+### YouTube Videos
+
+The Select Video dialog has a **YouTube** location, where users can paste a link to a video or [search for one](#searching-youtube). Pasting a link needs no API key or configuration.
+
+The following can be pasted, into either this location or the URL input:
+
+- a video page link, such as `https://www.youtube.com/watch?v=…` or `https://youtu.be/…`
+- a Shorts or live stream link
+- an embed URL or embed code
+- an 11-character video ID (in the YouTube location only)
+
+In the YouTube location, the video is looked up first. It can’t be selected if it doesn’t exist, is private or can’t be embedded.
+
+A link to a playlist itself is not supported, only [a video within one](#playlists-and-start-times). To embed playlists, use a [String](https://sveltiacms.app/docs/fields/string) field, which previews a playlist URL.
+
+#### Output Formats
+
+Use the `format` option to choose what’s saved. Whatever the user pastes is converted to that format.
+
+| `format` | Saved value |
+| --- | --- |
+| `url` | `https://www.youtube.com/watch?v=VIDEO_ID` |
+| `embed_url` | `https://www.youtube-nocookie.com/embed/VIDEO_ID` |
+| `id` | `VIDEO_ID` |
+| `embed_code` | `<iframe …></iframe>` loading the embed URL |
+
+The `embed_code` value looks like this, on one line:
+
+```html
+<iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+```
+
+Changing `format` doesn’t rewrite saved entries. The CMS reads all four formats regardless of the option, so existing values keep working, but your templates may see a mix of them.
+
+**Warning**
+
+An embed code has to be output without HTML escaping, e.g. with the `safe` filter in many template languages. Whoever can edit the content files can then put any HTML on your pages, so only use `embed_code` if you trust your editors. The CMS itself never renders a stored embed code; it only reads the video ID from it.
+
+#### Playlists and Start Times
+
+If a pasted link has a playlist or a start time, it’s kept, except in the `id` format. For example, `https://youtu.be/VIDEO_ID?list=PLAYLIST_ID&t=90` is saved like this:
+
+| `format` | Saved value |
+| --- | --- |
+| `url` | `https://www.youtube.com/watch?v=VIDEO_ID&list=PLAYLIST_ID&t=90s` |
+| `embed_url` | `https://www.youtube-nocookie.com/embed/VIDEO_ID?list=PLAYLIST_ID&start=90` |
+| `id` | `VIDEO_ID` |
+| `embed_code` | `<iframe …></iframe>` loading the embed URL |
+
+With a playlist, the embedded player starts with the linked video and continues with the rest of the playlist.
+
+#### Using Values in Templates
+
+A Video field can hold a file path, a URL or a YouTube value, so your template needs to tell them apart. With the default `url` format, a YouTube video is a value starting with `https://www.youtube.com/watch?v=`, which a file path never does:
+
+```js
+const youTubeId = video.match(/^https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})/)?.[1];
+const src = youTubeId ? `https://www.youtube-nocookie.com/embed/${youTubeId}` : video;
+// Render an <iframe> if `youTubeId` is set, or a <video> otherwise
+```
+
+This drops any [playlist and start time](#playlists-and-start-times). If your site needs them, use the `embed_url` format, which works as the `src` of an `<iframe>` as is.
+
+Use `url` unless you have a reason not to. The `id` format suits a field that only takes [YouTube videos](#youtube-only), because a bare ID is hard to tell from a relative file path.
+
+#### Searching YouTube
+
+Users can search for videos after entering a [YouTube Data API v3](https://developers.google.com/youtube/v3/getting-started) key, which is free to get. A search starts when they press Enter or click the Search button. YouTube’s strict safe search is always on.
+
+To get a key:
+
+1. Create or select a project in the [Google Cloud console](https://console.cloud.google.com/).
+2. Enable the [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) for the project.
+3. On the [Credentials](https://console.cloud.google.com/apis/credentials) page, select **Create credentials** and then **API key**.
+4. [Restrict the key](https://cloud.google.com/docs/authentication/api-keys) to the YouTube Data API v3 and to your CMS’s website.
+
+Enter the key in the YouTube location of the Select Video dialog, or under **YouTube API Key** in the Assets panel of the Settings dialog. It’s stored in the browser’s local storage, so it only has to be entered once per browser. With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin can enter it once in the [Credentials](https://sveltiacms.app/docs/additions/administration#credentials) section of the Administration page instead.
+
+By default, each Google Cloud project can make 100 searches a day. The quota is shared by everyone using keys of the same project, and Load More counts as another search. Once it’s used up, users can still paste links. Results are kept in memory for up to 24 hours, or until you reload the page, so repeating a recent search usually doesn’t count.
+
+#### Disabling YouTube
+
+Set `youtube` to `false`, either for one field or in the top-level `media_libraries` option:
+
+```yaml YAML
+media_libraries:
+  youtube: false
+```
+
+```toml TOML
+[media_libraries]
+youtube = false
+```
+
+```json JSON
+{
+  "media_libraries": {
+    "youtube": false
+  }
+}
+```
+
+```js JavaScript
+{
+  media_libraries: {
+    youtube: false,
+  },
+}
+```
+
+### Stock Videos
+
+The Select Video dialog also lists free videos from Pexels, Pixabay and Wikimedia Commons. By default, the selected video is downloaded and saved in your repository, so mind the [file size](#file-size). See [Stock Videos](https://sveltiacms.app/docs/integrations/stock-photos#stock-videos) for details, including how to link to a video instead.
+
+### Videos in the Body
+
+The toolbar of the [RichText](https://sveltiacms.app/docs/fields/richtext) field has no video button. To let users put videos in the body, create a [custom editor component](https://sveltiacms.app/docs/api/editor-components) with a Video field. The following component stores an HTML `<video>` element, which works in most Markdown:
+
+```js
+CMS.registerEditorComponent({
+  id: 'video-file',
+  label: 'Video',
+  icon: 'movie',
+  fields: [
     {
-      "name": "tz",
-      "property": "timezone",
-      "options": ["America/New_York", "Europe/London", "Asia/Tokyo"]
+      name: 'src',
+      label: 'Video',
+      widget: 'video',
+      // A YouTube link doesn’t play in a `<video>` element
+      media_libraries: { youtube: false },
+    },
+  ],
+  pattern: /^<video src="(?<src>[^"]*)" controls><\/video>$/m,
+  toBlock: ({ src }) => `<video src="${src}" controls></video>`,
+  toPreview: ({ src }) => `<video src="${src}" controls></video>`,
+});
+```
+
+For YouTube videos, give the component’s field the `id` format and output what your site generator expects, such as Hugo’s `youtube` shortcode.
+
+### Examples
+
+#### Basic Video Field
+
+```yaml YAML
+- name: video
+  label: Video
+  widget: video
+```
+
+```toml TOML
+[[fields]]
+name = "video"
+label = "Video"
+widget = "video"
+```
+
+```json JSON
+{
+  "fields": [
+    {
+      "name": "video",
+      "label": "Video",
+      "widget": "video"
     }
   ]
 }
@@ -1478,16 +1240,114 @@ fields = [
 
 ```js JavaScript
 {
-  name: 'start',
-  label: 'Start',
-  widget: 'datetime',
-  input_timezone: 'America/New_York',
   fields: [
-    'datetime',
     {
-      name: 'tz',
-      property: 'timezone',
-      options: ['America/New_York', 'Europe/London', 'Asia/Tokyo'],
+      name: 'video',
+      label: 'Video',
+      widget: 'video',
+    },
+  ],
+}
+```
+
+Output examples for an uploaded file:
+
+```yaml YAML
+video: /uploads/intro.mp4
+```
+
+```toml TOML
+video = "/uploads/intro.mp4"
+```
+
+```json JSON
+{
+  "video": "/uploads/intro.mp4"
+}
+```
+
+And for a YouTube video:
+
+```yaml YAML
+video: https://www.youtube.com/watch?v=dQw4w9WgXcQ
+```
+
+```toml TOML
+video = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+```
+
+```json JSON
+{
+  "video": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+}
+```
+
+#### YouTube Only
+
+To take only YouTube videos and save their IDs, turn off the internal media storage and stock videos, and check the value with the [`pattern`](https://sveltiacms.app/docs/field-options#pattern) option, as the URL input still accepts other URLs. If you use a [cloud storage provider](https://sveltiacms.app/docs/media/cloud), it’s still offered.
+
+```yaml YAML
+- name: youtube_id
+  label: YouTube Video
+  widget: video
+  pattern: ['^[\w-]{11}$', 'Select a YouTube video']
+  media_libraries:
+    default: false
+    stock_assets: false
+    youtube:
+      format: id
+```
+
+```toml TOML
+[[fields]]
+name = "youtube_id"
+label = "YouTube Video"
+widget = "video"
+pattern = ['^[\w-]{11}$', "Select a YouTube video"]
+
+[fields.media_libraries]
+default = false
+stock_assets = false
+
+[fields.media_libraries.youtube]
+format = "id"
+```
+
+```json JSON
+{
+  "fields": [
+    {
+      "name": "youtube_id",
+      "label": "YouTube Video",
+      "widget": "video",
+      "pattern": ["^[\\w-]{11}$", "Select a YouTube video"],
+      "media_libraries": {
+        "default": false,
+        "stock_assets": false,
+        "youtube": {
+          "format": "id"
+        }
+      }
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  fields: [
+    {
+      name: 'youtube_id',
+      label: 'YouTube Video',
+      widget: 'video',
+      pattern: [/^[\w-]{11}$/, 'Select a YouTube video'],
+      media_libraries: {
+        default: false,
+        stock_assets: false,
+        youtube: {
+          format: 'id',
+        },
+      },
     },
   ],
 }
@@ -1496,789 +1356,17 @@ fields = [
 Output example:
 
 ```yaml YAML
-start:
-  datetime: 2027-03-01T14:30:00+09:00
-  tz: Asia/Tokyo
+youtube_id: dQw4w9WgXcQ
 ```
 
 ```toml TOML
-[start]
-datetime = 2027-03-01T14:30:00.000+09:00
-tz = "Asia/Tokyo"
+youtube_id = "dQw4w9WgXcQ"
 ```
 
 ```json JSON
 {
-  "start": {
-    "datetime": "2027-03-01T14:30:00+09:00",
-    "tz": "Asia/Tokyo"
-  }
+  "youtube_id": "dQw4w9WgXcQ"
 }
 ```
 
-#### Creation and Modification Dates
-
-Use the `auto_now` option to record when an entry was created and last modified. The `date` field is set when the entry is first saved, and the `lastmod` field whenever it’s saved:
-
-```yaml YAML
-fields:
-  - name: date
-    label: Created
-    widget: datetime
-    auto_now: [create]
-  - name: lastmod
-    label: Last Modified
-    widget: datetime
-    auto_now: true
-```
-
-```toml TOML
-[[fields]]
-name = "date"
-label = "Created"
-widget = "datetime"
-auto_now = ["create"]
-
-[[fields]]
-name = "lastmod"
-label = "Last Modified"
-widget = "datetime"
-auto_now = true
-```
-
-```json JSON
-{
-  "fields": [
-    {
-      "name": "date",
-      "label": "Created",
-      "widget": "datetime",
-      "auto_now": ["create"]
-    },
-    {
-      "name": "lastmod",
-      "label": "Last Modified",
-      "widget": "datetime",
-      "auto_now": true
-    }
-  ]
-}
-```
-
-```js JavaScript
-fields: [
-  {
-    name: 'date',
-    label: 'Created',
-    widget: 'datetime',
-    auto_now: ['create'],
-  },
-  {
-    name: 'lastmod',
-    label: 'Last Modified',
-    widget: 'datetime',
-    auto_now: true,
-  },
-],
-```
-
-Output example, after the entry is updated:
-
-```yaml YAML
-date: 2025-08-15T14:30:12
-lastmod: 2025-09-02T09:05:47
-```
-
-```toml TOML
-date = 2025-08-15T14:30:12.000
-lastmod = 2025-09-02T09:05:47.000
-```
-
-```json JSON
-{
-  "date": "2025-08-15T14:30:12",
-  "lastmod": "2025-09-02T09:05:47"
-}
-```
-
-#### Custom Format
-
-The `format` option allows specifying a custom format for both displaying and storing the date and/or time using [Day.js format tokens](https://day.js.org/docs/en/display/format). For example, to use the format `MM/DD/YYYY HH:mm`:
-
-```yaml YAML
-- name: eventDateTime
-  label: Event Date and Time
-  widget: datetime
-  format: MM/DD/YYYY HH:mm
-```
-
-```toml TOML
-[[fields]]
-name = "eventDateTime"
-label = "Event Date and Time"
-widget = "datetime"
-format = "MM/DD/YYYY HH:mm"
-```
-
-```json JSON
-{
-  "name": "eventDateTime",
-  "label": "Event Date and Time",
-  "widget": "datetime",
-  "format": "MM/DD/YYYY HH:mm"
-}
-```
-
-```js JavaScript
-{
-  name: "eventDateTime",
-  label: "Event Date and Time",
-  widget: "datetime",
-  format: "MM/DD/YYYY HH:mm",
-}
-```
-
-Output example:
-
-```yaml YAML
-eventDateTime: 08/15/2025 14:30
-```
-
-```toml TOML
-eventDateTime = "08/15/2025 14:30"
-```
-
-```json JSON
-{
-  "eventDateTime": "08/15/2025 14:30"
-}
-```
-
-#### Localized Format
-
-Use the `localize_format` option to write month names in the language of each locale. For example, with English and German enabled in the [i18n options](https://sveltiacms.app/docs/i18n), the `duplicate` strategy copies a date picked in English to the German content, written in German:
-
-```yaml YAML
-- name: eventDate
-  label: Event Date
-  widget: datetime
-  type: date
-  format: D MMMM YYYY
-  localize_format: true
-  i18n: duplicate
-```
-
-```toml TOML
-[[fields]]
-name = "eventDate"
-label = "Event Date"
-widget = "datetime"
-type = "date"
-format = "D MMMM YYYY"
-localize_format = true
-i18n = "duplicate"
-```
-
-```json JSON
-{
-  "name": "eventDate",
-  "label": "Event Date",
-  "widget": "datetime",
-  "type": "date",
-  "format": "D MMMM YYYY",
-  "localize_format": true,
-  "i18n": "duplicate"
-}
-```
-
-```js JavaScript
-{
-  name: "eventDate",
-  label: "Event Date",
-  widget: "datetime",
-  type: "date",
-  format: "D MMMM YYYY",
-  localize_format: true,
-  i18n: "duplicate",
-}
-```
-
-Output example in English and German:
-
-```yaml English
-eventDate: 1 March 2026
-```
-
-```yaml German
-eventDate: 1 März 2026
-```
-
-To write the value in a single language on a site without i18n support, set the option to a locale code instead, e.g. `localize_format: de`.
-
-#### Date with Constraints
-
-Use `min`, `max` and `step` to restrict the allowed date range and increment. For example, to limit a booking date to the first quarter of 2026 with weekly steps:
-
-```yaml YAML
-- name: bookingDate
-  label: Booking Date
-  widget: datetime
-  type: date
-  min: 2026-01-01
-  max: 2026-03-31
-  step: 7
-```
-
-```toml TOML
-[[fields]]
-name = "bookingDate"
-label = "Booking Date"
-widget = "datetime"
-type = "date"
-min = "2026-01-01"
-max = "2026-03-31"
-step = 7
-```
-
-```json JSON
-{
-  "name": "bookingDate",
-  "label": "Booking Date",
-  "widget": "datetime",
-  "type": "date",
-  "min": "2026-01-01",
-  "max": "2026-03-31",
-  "step": 7
-}
-```
-
-```js JavaScript
-{
-  name: "bookingDate",
-  label: "Booking Date",
-  widget: "datetime",
-  type: "date",
-  min: "2026-01-01",
-  max: "2026-03-31",
-  step: 7,
-}
-```
-
-Output example:
-
-```yaml YAML
-bookingDate: 2026-01-08
-```
-
-```toml TOML
-bookingDate = 2026-01-08
-```
-
-```json JSON
-{
-  "bookingDate": "2026-01-08"
-}
-```
-
-#### Time with Step
-
-Use `step` to control the time increment in seconds. For example, to allow 15-minute steps for a time-only input:
-
-```yaml YAML
-- name: appointmentTime
-  label: Appointment Time
-  widget: datetime
-  type: time
-  min: 09:00
-  max: 17:00
-  step: 900
-```
-
-```toml TOML
-[[fields]]
-name = "appointmentTime"
-label = "Appointment Time"
-widget = "datetime"
-type = "time"
-min = "09:00"
-max = "17:00"
-step = 900
-```
-
-```json JSON
-{
-  "name": "appointmentTime",
-  "label": "Appointment Time",
-  "widget": "datetime",
-  "type": "time",
-  "min": "09:00",
-  "max": "17:00",
-  "step": 900
-}
-```
-
-```js JavaScript
-{
-  name: "appointmentTime",
-  label: "Appointment Time",
-  widget: "datetime",
-  type: "time",
-  min: "09:00",
-  max: "17:00",
-  step: 900,
-}
-```
-
-Output example:
-
-```yaml YAML
-appointmentTime: 10:15:00
-```
-
-```toml TOML
-appointmentTime = 10:15:00.000
-```
-
-```json JSON
-{
-  "appointmentTime": "10:15:00"
-}
-```
-
-#### Custom Timezone with `input_timezone`
-
-Use `input_timezone` to make the date/time picker use a specific timezone. For example, to allow users to schedule events in New York time:
-
-```yaml YAML
-- name: eventTime
-  label: Event Time (New York)
-  widget: datetime
-  input_timezone: America/New_York
-```
-
-```toml TOML
-[[fields]]
-name = "eventTime"
-label = "Event Time (New York)"
-widget = "datetime"
-input_timezone = "America/New_York"
-```
-
-```json JSON
-{
-  "name": "eventTime",
-  "label": "Event Time (New York)",
-  "widget": "datetime",
-  "input_timezone": "America/New_York"
-}
-```
-
-```js JavaScript
-{
-  name: "eventTime",
-  label: "Event Time (New York)",
-  widget: "datetime",
-  input_timezone: "America/New_York",
-}
-```
-
-Output example (with timezone offset preserved):
-
-```yaml YAML
-eventTime: 2025-08-15T14:30:00-04:00
-```
-
-```toml TOML
-eventTime = 2025-08-15T14:30:00.000-04:00
-```
-
-```json JSON
-{
-  "eventTime": "2025-08-15T14:30:00-04:00"
-}
-```
-
-#### UTC Conversion with `output_utc`
-
-Use `output_utc: true` to store all date/time values in UTC, regardless of the user’s input timezone. This is useful for ensuring consistent data storage:
-
-```yaml YAML
-- name: eventTime
-  label: Event Time
-  widget: datetime
-  input_timezone: America/New_York
-  output_utc: true
-```
-
-```toml TOML
-[[fields]]
-name = "eventTime"
-label = "Event Time"
-widget = "datetime"
-input_timezone = "America/New_York"
-output_utc = true
-```
-
-```json JSON
-{
-  "name": "eventTime",
-  "label": "Event Time",
-  "widget": "datetime",
-  "input_timezone": "America/New_York",
-  "output_utc": true
-}
-```
-
-```js JavaScript
-{
-  name: "eventTime",
-  label: "Event Time",
-  widget: "datetime",
-  input_timezone: "America/New_York",
-  output_utc: true,
-}
-```
-
-Output example (converted to UTC with `Z` suffix):
-
-```yaml YAML
-eventTime: 2025-08-15T18:30:00Z
-```
-
-```toml TOML
-eventTime = 2025-08-15T18:30:00Z
-```
-
-```json JSON
-{
-  "eventTime": "2025-08-15T18:30:00Z"
-}
-```
-
-#### Local Timezone with Custom Format
-
-Combine `input_timezone`, `output_utc` and `format` to store values in a custom format while maintaining timezone awareness:
-
-```yaml YAML
-- name: publishTime
-  label: Publish Time
-  widget: datetime
-  input_timezone: local
-  output_utc: true
-  format: YYYY-MM-DD HH:mm
-```
-
-```toml TOML
-[[fields]]
-name = "publishTime"
-label = "Publish Time"
-widget = "datetime"
-input_timezone = "local"
-output_utc = true
-format = "YYYY-MM-DD HH:mm"
-```
-
-```json JSON
-{
-  "name": "publishTime",
-  "label": "Publish Time",
-  "widget": "datetime",
-  "input_timezone": "local",
-  "output_utc": true,
-  "format": "YYYY-MM-DD HH:mm"
-}
-```
-
-```js JavaScript
-{
-  name: "publishTime",
-  label: "Publish Time",
-  widget: "datetime",
-  input_timezone: "local",
-  output_utc: true,
-  format: "YYYY-MM-DD HH:mm",
-}
-```
-
-Output example (UTC time in custom format):
-
-```yaml YAML
-publishTime: 2025-08-15 18:30
-```
-
-```toml TOML
-publishTime = "2025-08-15 18:30"
-```
-
-```json JSON
-{
-  "publishTime": "2025-08-15 18:30"
-}
-```
-
-Source: https://sveltiacms.app/docs/fields/datetime
-
----
-
-## Map Field
-
-The Map field type allows users to select geographic locations using an interactive map interface. It supports selecting single points, lines or polygons, and stores the selected geometry as a GeoJSON string.
-
-### User Interface
-
-#### Editor
-
-An interactive map interface that enables users to select geographic locations visually by clicking on the map. The map supports zooming and panning for better precision. It also includes the following features:
-
-- A search box to find locations by name or address.
-- A button to center the map on the user’s current location using the browser’s [Geolocation API](https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API).
-- A Clear button to remove the selected location(s).
-
-The map UI is built with the [Leaflet](https://leafletjs.com/) and [Terra Draw](https://github.com/JamesLMilner/terra-draw) libraries, utilizing [OpenStreetMap](https://www.openstreetmap.org/) tiles and the [Nominatim](https://nominatim.org/) search API. You don’t need to set up any API keys to use those free services.
-
-**CSP**
-
-You may need to update your Content Security Policy (CSP) to allow loading map tiles and making search API requests. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
-
-**Future Plans**
-
-We plan to add support for additional map providers in the future, such as Mapbox and Google Maps, to offer more customization options.
-
-#### Preview
-
-The data output, which is a GeoJSON string, is displayed. See below for details on the data format.
-
-### Data Type
-
-A stringified [GeoJSON](https://geojson.org/) object representing the selected geometry. Depending on the selected `type` option, the GeoJSON will be in one of the following formats:
-
-```
-{"type":"Point","coordinates":[lng,lat]}
-```
-
-```
-{"type":"LineString","coordinates":[[lng1,lat1],[lng2,lat2],...]}
-```
-
-```
-{"type":"Polygon","coordinates":[[[lng1,lat1],[lng2,lat2],[lng3,lat3],...]]}
-```
-
-You need to parse this string to work with the GeoJSON data in your application.
-
-**Coordinate Order**
-
-The coordinates are in the order of longitude first, then latitude, as per the GeoJSON spec. Some libraries use latitude-longitude order, so be cautious when integrating with other mapping tools.
-
-If the `required` option is set to `false` and locations are not selected, the value will be an empty string.
-
-### Data Validation
-
-- If the `required` option is set to `true`, a valid GeoJSON string must be provided.
-- The GeoJSON string must conform to the specified geometry `type` (Point, LineString or Polygon).
-- Coordinates must be valid latitude and longitude values.
-
-### Options
-
-In addition to the [common field options](https://sveltiacms.app/docs/field-options), the Map field supports the following options:
-
-#### Required Options
-
-##### `widget`
-
-- **Type**: `string`
-- **Default**: `string`
-
-Must be set to `map`.
-
-#### Optional Options
-
-##### `default`
-
-- **Type**: `string`
-- **Default**: `""`
-
-A default GeoJSON string to prepopulate the field. The string should be a valid GeoJSON representation of the selected geometry. The `type` option should match the geometry type of the default value.
-
-##### `decimals`
-
-- **Type**: `number`
-- **Default**: `7`
-
-Number of decimal places for coordinates. Higher values provide more precision but may increase the size of the stored data.
-
-##### `type`
-
-- **Type**: `string`
-- **Default**: `Point`
-
-Type of geometry to select. Supported values are:
-
-- `Point`: Allows selecting a single location on the map.
-- `LineString`: Allows drawing a line by selecting multiple points.
-- `Polygon`: Allows drawing a polygon by selecting multiple points that form a closed shape.
-
-##### `center`
-
-- **Type**: `[number, number]`
-- **Default**: `[0, 0]`
-
-Default center coordinates of the map as `[longitude, latitude]`, following the GeoJSON coordinate order. This is used as the initial map view when no value is set. If a value already exists, the map centers on the stored geometry instead.
-
-##### `zoom`
-
-- **Type**: `number`
-- **Default**: `2`
-
-Default zoom level of the map when no value is set.
-
-### Examples
-
-#### Basic Map Field
-
-This example shows a simple Map field configuration, which allows users to select a single location on the map.
-
-```yaml YAML
-- name: location
-  label: Location
-  widget: map
-```
-
-```toml TOML
-[[fields]]
-name = "location"
-label = "Location"
-widget = "map"
-```
-
-```json JSON
-{
-  "name": "location",
-  "label": "Location",
-  "widget": "map"
-}
-```
-
-```js JavaScript
-{
-  name: 'location',
-  label: 'Location',
-  widget: 'map',
-}
-```
-
-Output example:
-
-```yaml YAML
-location: '{"type":"Point","coordinates":[-122.4194015,37.7749144]}'
-```
-
-```toml TOML
-location = '{"type":"Point","coordinates":[-122.4194015,37.7749144]}'
-```
-
-```json JSON
-{
-  "location": "{\"type\":\"Point\",\"coordinates\":[-122.4194015,37.7749144]}"
-}
-```
-
-#### LineString Geometry with Decimals
-
-This example shows a Map field configured to select a LineString geometry with a specified number of decimal places for coordinates.
-
-```yaml YAML
-- name: route
-  label: Route
-  widget: map
-  type: LineString
-  decimals: 5
-```
-
-```toml TOML
-[[fields]]
-name = "route"
-label = "Route"
-widget = "map"
-type = "LineString"
-decimals = 5
-```
-
-```json JSON
-{
-  "name": "route",
-  "label": "Route",
-  "widget": "map",
-  "type": "LineString",
-  "decimals": 5
-}
-```
-
-```js JavaScript
-{
-  name: 'route',
-  label: 'Route',
-  widget: 'map',
-  type: 'LineString',
-  decimals: 5,
-}
-```
-
-Output example:
-
-```yaml YAML
-route: '{"type":"LineString","coordinates":[[-122.41940,37.77490],[-122.41800,37.77550]]}'
-```
-
-```toml TOML
-route = '{"type":"LineString","coordinates":[[-122.41940,37.77490],[-122.41800,37.77550]]}'
-```
-
-```json JSON
-{
-  "route": "{\"type\":\"LineString\",\"coordinates\":[[-122.41940,37.77490],[-122.41800,37.77550]]}"
-}
-```
-
-#### Default Center and Zoom
-
-This example shows a Map field configured with a default center and zoom level, so the map opens in a specific region when no value is set.
-
-```yaml YAML
-- name: location
-  label: Location
-  widget: map
-  center: [-122.4194, 37.7749]
-  zoom: 12
-```
-
-```toml TOML
-[[fields]]
-name = "location"
-label = "Location"
-widget = "map"
-center = [-122.4194, 37.7749]
-zoom = 12
-```
-
-```json JSON
-{
-  "name": "location",
-  "label": "Location",
-  "widget": "map",
-  "center": [-122.4194, 37.7749],
-  "zoom": 12
-}
-```
-
-```js JavaScript
-{
-  name: 'location',
-  label: 'Location',
-  widget: 'map',
-  center: [-122.4194, 37.7749],
-  zoom: 12,
-}
-```
-
-Source: https://sveltiacms.app/docs/fields/map
+Source: https://sveltiacms.app/docs/fields/video

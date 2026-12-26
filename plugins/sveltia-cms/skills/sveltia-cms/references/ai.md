@@ -6,11 +6,11 @@ Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 ## Integrations
 
-Sveltia CMS supports integration with various third-party services to enhance its functionality. These integrations allow users to connect Sveltia CMS with external tools for media management, stock photos, AI models, translations and more.
+Sveltia CMS supports integration with various third-party services to enhance its functionality. These integrations allow users to connect Sveltia CMS with external tools for media management, stock photos and videos, AI models, translations and more.
 
 **Future Plans**
 
-More integration options, including stock video providers and analytics tools, may be added in future releases.
+More integration options, including analytics tools, may be added in future releases.
 
 ### Media Storage Providers
 
@@ -18,11 +18,15 @@ Sveltia CMS can be connected to external media storage providers such as cloud s
 
 See the [Media Storage](https://sveltiacms.app/docs/media/cloud) guide for available media storage options and instructions on how to set up and use external media storage providers with Sveltia CMS.
 
-### Stock Photo Providers
+### Stock Photo and Video Providers
 
-Sveltia CMS supports integration with popular stock photo services to easily add images to your content.
+Sveltia CMS supports integration with popular stock photo and video services to easily add images and videos to your content.
 
-See the [Stock Photos](https://sveltiacms.app/docs/integrations/stock-photos) guide for detailed instructions on how to set up and use stock photo services within Sveltia CMS.
+See the [Stock Photos and Videos](https://sveltiacms.app/docs/integrations/stock-photos) guide for detailed instructions on how to set up and use these services within Sveltia CMS.
+
+### YouTube
+
+The [Video field](https://sveltiacms.app/docs/fields/video#youtube-videos) can link YouTube videos. Paste a link, or search for a video with your own API key.
 
 ### AI Services
 

@@ -103,7 +103,7 @@ Sveltia CMS does not support absolute URLs in the `public_folder` option. Use re
 
 If you only want to use an [external media storage provider](https://sveltiacms.app/docs/media/cloud) and do not need the internal media storage, you can omit the `media_folder` option to disable it. Otherwise, this option is required.
 
-Note that some of the [stock photo providers](https://sveltiacms.app/docs/integrations/stock-photos) may still require a `media_folder` to function properly. They don’t allow direct linking to their CDN URLs, so the images have to be copied to the local repository instead.
+Note that some of the [stock photo providers](https://sveltiacms.app/docs/integrations/stock-photos) may still require a `media_folder` to function properly. They don’t allow direct linking to their CDN URLs, so the images have to be copied to the local repository instead. Stock videos can be linked with the [`video_output: url`](https://sveltiacms.app/docs/integrations/stock-photos#video-output) option.
 
 You can also [disable the internal media storage for specific fields](https://sveltiacms.app/docs/media/internal/folders#disabling-internal-media-storage-for-a-field).
 

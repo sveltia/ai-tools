@@ -123,7 +123,8 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | Installing, static folders, how the CMS loads; CDN and npm builds, updating, pinning, self-hosting; vanilla JavaScript, Vite apps, custom build scripts | `references/setup.md` |
 | Astro, Docusaurus, Eleventy, Next.js, Nuxt, Starlight, SvelteKit, TanStack Start, VitePress | `references/frameworks-js.md` |
 | Hugo, Jekyll, Middleman, MkDocs, Zola | `references/frameworks-other.md` |
-| Config file formats and locations, private configuration file, validation, checking content files in a script or CI, string transformations, output options and conventions | `references/config.md` |
+| Config file formats and locations, private configuration file, validation, string transformations | `references/config.md` |
+| Output options and conventions, empty values, re-saving content, checking content files in a script or CI | `references/data-output.md` |
 | Common `backend` options, branches, monorepos, commit messages, Test backend | `references/backends.md` |
 | GitHub, GitLab, Gitea/Forgejo: setup, access tokens, PKCE, OAuth clients | `references/backends-git-hosts.md` |
 | Collection types, file collections, singletons | `references/collections.md` |
@@ -137,7 +138,8 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | List field | `references/fields-list.md` |
 | Object, KeyValue, SEO fields | `references/fields-structural.md` |
 | RichText/Markdown, Code fields; editing MDX files and their JSX components | `references/fields-richtext.md` |
-| Image, File, DateTime, Map fields | `references/fields-media.md` |
+| Image, File, Video fields | `references/fields-media.md` |
+| DateTime, Map fields | `references/fields-datetime-map.md` |
 | Relation, Compute, UUID fields | `references/fields-relation.md` |
 | `media_libraries`, image optimization, file size limits, filename handling, image creation | `references/media.md` |
 | `media_folder`, `public_folder`, internal Git media storage, asset collections, asset metadata | `references/media-internal.md` |
@@ -155,9 +157,11 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | Hosting on GitHub Pages, Cloudflare Pages/Workers, Netlify or Vercel; CI/CD, deploy previews, manual deployments | `references/deployments.md` |
 | Sveltia CMS Additions: users and roles, password sign-in, entry locks, comments, scheduled publishing and deletion | `references/additions.md` |
 | Deploying and maintaining Sveltia CMS Additions: setup wizard, Git host tokens and bot accounts, email, several sites, Administration page, shared API keys, audit log, updating, recovering access | `references/additions-setup.md` |
-| The admin UI: overview, themes, localization, keyboard shortcuts, offline support, accessibility, content library, asset library, config editor | `references/admin-ui.md` |
+| The admin UI: overview, themes, localization, keyboard shortcuts, offline support, accessibility, content library, config editor | `references/admin-ui.md` |
+| The asset library: browsing, uploading, managing assets and folders | `references/admin-ui-asset-library.md` |
 | The content editor: sidebar panels, drafts, revisions, links with default values, saving, disabling previews | `references/admin-ui-content-editor.md` |
-| `CMS.init()`, events, custom file formats, string transformations, custom pages | `references/api.md` |
+| `CMS.init()`, events, custom pages, React components | `references/api.md` |
+| Custom validators, default value providers, entry summaries, file formats, string transformations | `references/api-content.md` |
 | Custom field types (widgets) | `references/api-field-types.md` |
 | Custom RichText editor components | `references/api-editor-components.md` |
 | Editor syntaxes (shortcodes, template tags), Markdown rendering | `references/api-markdown.md` |
@@ -181,7 +185,7 @@ Most setups need an OAuth application registered with the Git host, plus an OAut
 - A **file collection** (`files`) manages a fixed set of individual files.
 - A **singleton** manages one standalone file.
 
-Field types are declared with `widget`, the name kept for Netlify/Decap compatibility. The documentation calls them field types. Available: `boolean`, `code`, `color`, `compute`, `datetime`, `file`, `hidden`, `image`, `keyvalue`, `list`, `map`, `markdown`, `number`, `object`, `relation`, `richtext`, `select`, `seo`, `string`, `text`, `uuid`.
+Field types are declared with `widget`, the name kept for Netlify/Decap compatibility. The documentation calls them field types. Available: `boolean`, `code`, `color`, `compute`, `datetime`, `file`, `hidden`, `image`, `keyvalue`, `list`, `map`, `markdown`, `number`, `object`, `relation`, `richtext`, `select`, `seo`, `string`, `text`, `uuid`, `video`.
 
 `markdown` is an alias of `richtext`. The Netlify CMS `date` widget does not exist — use `datetime` with `type: date`.
 
