@@ -10,21 +10,7 @@ A backend defines where content is stored and how Sveltia CMS interacts with it.
 
 ### Supported Backends
 
-Sveltia CMS supports the following Git-based backends:
-
-- [GitHub](https://sveltiacms.app/docs/backends/github)
-- [GitLab](https://sveltiacms.app/docs/backends/gitlab)
-- [Gitea/Forgejo](https://sveltiacms.app/docs/backends/gitea-forgejo)
-
-For testing purposes, you can also use the [Test Backend](https://sveltiacms.app/docs/backends/test).
-
-Some features only work with specific backends.
-
-**Breaking changes from Netlify/Decap CMS**
-
-For performance reasons, Sveltia CMS does not support the **Azure DevOps**, **Bitbucket** and **Git Gateway** backends. Please note that [Git Gateway](https://docs.netlify.com/manage/security/secure-access-to-sites/git-gateway/) has officially been deprecated by Netlify. If you’re using one of these backends with Netlify/Decap CMS, consider switching to GitHub, GitLab, Gitea or Forgejo before migrating to Sveltia CMS.
-
-Also, Sveltia CMS does not support the undocumented custom backend API. The `CMS.registerBackend` method is a no-op in Sveltia CMS. We may add support for custom backends in future releases, though compatibility with existing Netlify/Decap CMS custom backends is not guaranteed.
+Sveltia CMS supports [GitHub](https://sveltiacms.app/docs/backends/github), [GitLab](https://sveltiacms.app/docs/backends/gitlab) and [Gitea/Forgejo](https://sveltiacms.app/docs/backends/gitea-forgejo), plus a [Test backend](https://sveltiacms.app/docs/backends/test) for trying the CMS without a repository. See [Supported Backends](https://sveltiacms.app/docs/backends/supported) for their requirements and a feature comparison.
 
 ### Configuration
 
@@ -300,6 +286,47 @@ include_credentials = true
 Your server must also set the [`Access-Control-Allow-Credentials`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Credentials) header in API responses for this to work.
 
 Source: https://sveltiacms.app/docs/backends
+
+---
+
+## Supported Backends
+
+Sveltia CMS works with GitHub, GitLab, Gitea and Forgejo, plus a Test backend that needs no repository. If your site’s repository is already on one of these services, use the matching backend. You can only configure one backend at a time.
+
+### Available Backends
+
+Set the `name` option in the [`backend`](https://sveltiacms.app/docs/backends#configuration) section of the configuration file to one of these values:
+
+| Backend | `name` | Requirements |
+| --- | --- | --- |
+| [GitHub](https://sveltiacms.app/docs/backends/github) | `github` | GitHub.com or [GitHub Enterprise](https://sveltiacms.app/docs/backends/github#github-enterprise) |
+| [GitLab](https://sveltiacms.app/docs/backends/gitlab) | `gitlab` | GitLab.com or a [self-hosted instance](https://sveltiacms.app/docs/backends/gitlab#self-hosted-gitlab-instances) running GitLab 16.3 or later |
+| [Gitea/Forgejo](https://sveltiacms.app/docs/backends/gitea-forgejo) | `gitea` or [`forgejo`](https://sveltiacms.app/docs/backends/gitea-forgejo#forgejo-backend-name) | Gitea 1.24 or later, or Forgejo 12.0 or later |
+| [Test](https://sveltiacms.app/docs/backends/test) | `test-repo` | None. Content is stored in the browser. |
+
+**Breaking changes from Netlify/Decap CMS**
+
+For performance reasons, Sveltia CMS does not support the **Azure DevOps**, **Bitbucket** and **Git Gateway** backends. Please note that [Git Gateway](https://docs.netlify.com/manage/security/secure-access-to-sites/git-gateway/) has officially been deprecated by Netlify. If you’re using one of these backends with Netlify/Decap CMS, consider switching to GitHub, GitLab, Gitea or Forgejo before migrating to Sveltia CMS.
+
+Also, Sveltia CMS does not support the undocumented custom backend API. The `CMS.registerBackend` method is a no-op in Sveltia CMS. We may add support for custom backends in future releases, though compatibility with existing Netlify/Decap CMS custom backends is not guaranteed.
+
+### Feature Comparison
+
+The Git-based backends share most features, including all the [content management workflows](https://sveltiacms.app/docs/workflows). They differ in the following:
+
+| Feature | GitHub | GitLab | Gitea/Forgejo |
+| --- | --- | --- | --- |
+| Access token sign-in | [Yes](https://sveltiacms.app/docs/backends/github#access-token) | [Yes](https://sveltiacms.app/docs/backends/gitlab#access-token) | [Yes](https://sveltiacms.app/docs/backends/gitea-forgejo#access-token) |
+| OAuth sign-in with PKCE, without an OAuth client server | [Not yet](https://sveltiacms.app/docs/backends/github#pkce-authorization) | [Yes](https://sveltiacms.app/docs/backends/gitlab#pkce-authorization) | [Yes](https://sveltiacms.app/docs/backends/gitea-forgejo#pkce-authorization) |
+| OAuth sign-in through an OAuth client server | [Yes](https://sveltiacms.app/docs/backends/github#authorization-code-flow) | [Yes, legacy](https://sveltiacms.app/docs/backends/gitlab#authorization-code-flow) | No |
+| API | GraphQL | GraphQL | REST |
+| Git LFS | [No](https://sveltiacms.app/docs/backends/github#git-lfs) | [Yes](https://sveltiacms.app/docs/backends/gitlab#git-lfs) | [Yes](https://sveltiacms.app/docs/backends/gitea-forgejo#git-lfs) |
+| Commit signing | [Automatic](https://sveltiacms.app/docs/backends/github#commit-signing) | [Self-hosted only](https://sveltiacms.app/docs/backends/gitlab#commit-signing) | [Depends on the server](https://sveltiacms.app/docs/backends/gitea-forgejo#commit-signing) |
+| Service status checking | GitHub.com only | GitLab.com only | No |
+
+The Test backend doesn’t require sign-in credentials and only supports the [Simple Workflow](https://sveltiacms.app/docs/workflows/simple).
+
+Source: https://sveltiacms.app/docs/backends/supported
 
 ---
 
