@@ -160,7 +160,7 @@ By default, the model is given the entry as it is in the editor, including your 
 - the fields, with their labels, hints and options
 - the values in the locale you’re editing
 
-The values of [Hidden fields](https://sveltiacms.app/docs/fields/hidden) are included, but fields in a hidden [field group](https://sveltiacms.app/docs/field-groups) are left out, as are the values in other locales. A very long value is cut short.
+The values of [Hidden fields](https://sveltiacms.app/docs/fields/hidden) are included, but fields in a hidden [field group](https://sveltiacms.app/docs/field-groups) are left out, as are the values in other locales. The exception is a hidden group in an [editor component](https://sveltiacms.app/docs/field-groups#editor-components): its values are part of the rich text, which is included as is. A very long value is cut short.
 
 To ask something without sharing the entry, turn off **This entry** above the message box. The assistant then can’t propose changes.
 

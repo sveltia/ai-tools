@@ -1,6 +1,6 @@
-# Backends and Authentication
+# Backends: Common Options, Commit Messages and Test Backend
 
-Git backend configuration, commit messages and OAuth setup for GitHub, GitLab and Gitea/Forgejo, plus the Test backend that works without a repository.
+The supported backends and the options they share: branches, monorepos, content in a separate repository, authentication methods and the OAuth endpoint, plus commit messages and the Test backend that works without a repository. For the setup and sign-in of each Git host, see `backends-git-hosts.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -64,190 +64,13 @@ See the specific backend guides for detailed configuration instructions.
 
 The following sections describe some common configuration options available for all Git-based backends.
 
-#### Branch Selection
+#### Branches
 
-By default, Sveltia CMS interacts with the repository’s default branch (usually `main` or `master`). You can specify a different branch using the `branch` option in the backend configuration:
+Sveltia CMS uses the repository’s default branch unless you set the `branch` option. To let users switch to other branches, such as one for staging, enable the `other_branches` option. See [Branches](https://sveltiacms.app/docs/backends/branches) for details.
 
-```yaml YAML
-backend:
-  name: github
-  repo: user/repo
-  branch: develop
-```
+#### Repository Structure
 
-```toml TOML
-[backend]
-name = "github"
-repo = "user/repo"
-branch = "develop"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "github",
-    "repo": "user/repo",
-    "branch": "develop"
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: "github",
-    repo: "user/repo",
-    branch: "develop",
-  },
-}
-```
-
-#### Working on Several Branches
-
-By default, everyone edits the one branch above, so a site with a staging and a production environment would commit to the same branch from both. To let each environment, or each editor, work on its own branch, enable the `other_branches` option. Use `true` to allow any branch, or list the allowed branches. A name can contain `*` as a wildcard that matches any characters, including slashes. The branch set with `branch` is always allowed and remains the default.
-
-Setting `branch` explicitly is recommended. Without it, the repository’s default branch is only detected after you sign in, so opening it by name, e.g. `?branch=main`, counts as working on another branch.
-
-```yaml YAML
-backend:
-  name: github
-  repo: user/repo
-  branch: main
-  other_branches: [staging, "release/*"]
-```
-
-```toml TOML
-[backend]
-name = "github"
-repo = "user/repo"
-branch = "main"
-other_branches = ["staging", "release/*"]
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "github",
-    "repo": "user/repo",
-    "branch": "main",
-    "other_branches": ["staging", "release/*"]
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: "github",
-    repo: "user/repo",
-    branch: "main",
-    other_branches: ["staging", "release/*"],
-  },
-}
-```
-
-The CMS then shows a branch menu in the toolbar, or a Branch section on the Menu page on small screens, listing the allowed branches that exist in the repository. You can also open the CMS on a branch with the `branch` URL parameter, e.g. `/admin/?branch=staging`, so each environment can link to the branch it is built from. Choosing another branch loads the page again, and you stay signed in.
-
-A branch that isn’t allowed is ignored and the configured branch is used instead, with a notice. The CMS doesn’t remember the last branch, so opening `/admin/` without the parameter always starts on the configured one.
-
-While another branch is open, the branch button in the toolbar is highlighted, or a banner names the branch on a small screen, and:
-
-- [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) branches are named after the base branch, e.g. `cms/=staging/posts/hello-world`, and their pull requests target it. The same entry can have a draft on each branch.
-- Draft backups are kept for each branch.
-- The [configuration editor](https://sveltiacms.app/docs/ui/config-editor) is unavailable, because the site serves the configuration of its own deployed branch, not the one being edited.
-- The deployment status of the branch’s latest commit is shown as a preview, not as production.
-- With GitHub Actions and GitLab CI/CD, [Publish Changes](https://sveltiacms.app/docs/deployments/manual#deploying-other-branches) runs for the open branch. A [deploy hook](https://sveltiacms.app/docs/deployments/manual#other-ci-cd-providers) isn’t called, as it would build another branch.
-- The link to a published entry points to the branch’s own deploy preview, if the provider reports one, not to the live site.
-
-##### Limitations
-
-- The option isn’t available with [Open Authoring](https://sveltiacms.app/docs/workflows/open) or the local and test backends.
-- The configuration always comes from the site, so only the content depends on the branch. A [private configuration file](https://sveltiacms.app/docs/config-basics/private) doesn’t depend on it either: it’s always read from the configured branch, or from the default branch if none is set.
-- A collection whose name starts with `@` can’t be used with Editorial Workflow while the option is on.
-- `other_branches: true` lets anyone with a link open the CMS on any branch they can already write to, except the Editorial Workflow ones. A link can be followed by mistake, so prefer a list for a production site. The branch name must also be a valid Git branch name, as `git check-ref-format` defines it, and at most 255 characters long.
-- The CMS keeps the files of one branch at a time in the browser, so opening another branch loads its files again.
-
-#### Monorepos
-
-If your repository holds more than one site, or the site lives in a subdirectory along with other code, set the `root_dir` option to the directory of the site.
-
-Sveltia CMS then treats that directory as the root of the repository. Every path in the configuration, such as a collection’s `folder` or the `media_folder`, is relative to it, and nothing outside it shows up in the CMS.
-
-The option is available for all the Git-based backends and the [Test Backend](https://sveltiacms.app/docs/backends/test).
-
-For example, with a site in `apps/blog`, a collection whose files live in `apps/blog/content/posts` is configured with `folder: content/posts`:
-
-```yaml YAML
-backend:
-  name: github
-  repo: user/repo
-  root_dir: apps/blog
-collections:
-  - name: posts
-    folder: content/posts
-```
-
-```toml TOML
-[backend]
-name = "github"
-repo = "user/repo"
-root_dir = "apps/blog"
-
-[[collections]]
-name = "posts"
-folder = "content/posts"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "github",
-    "repo": "user/repo",
-    "root_dir": "apps/blog"
-  },
-  "collections": [{ "name": "posts", "folder": "content/posts" }]
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: "github",
-    repo: "user/repo",
-    root_dir: "apps/blog",
-  },
-  collections: [{ name: "posts", folder: "content/posts" }],
-}
-```
-
-The path is relative to the repository root, and it can’t climb out of the repository with `..`. Likewise, the other paths in the configuration can’t lead outside the directory with `..`, because the CMS doesn’t list the files there. If the directory doesn’t exist on the branch, the CMS says so after you sign in.
-
-With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the path also becomes part of branch names. Git doesn’t allow certain characters in a branch name, so no part of the path can:
-
-- start with a dot
-- end with `.lock`
-- contain a space or any of `~^:?*[\` or `@{`
-
-##### Multiple Sites
-
-Each site in the monorepo can have its own CMS with its own `root_dir`, and they don’t get in each other’s way:
-
-- Only the files in the directory are listed when the CMS loads, which saves listing the whole of a big monorepo.
-- A commit made to another part of the repository doesn’t make the CMS reload its content, because only the directory is checked for changes. The [deployment status](https://sveltiacms.app/docs/deployments) also stays on the last commit that changed the directory, as a build for such a commit is usually skipped.
-- With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the directory is part of the branch name, e.g. `cms/apps/blog/posts/hello-world`. Two sites with a collection of the same name therefore don’t share branches or list each other’s unpublished entries.
-  - An entry saved before you set the option keeps its branch and stays on the board, as long as all its files are in the directory.
-  - An entry whose pull request also changes a file outside the directory can’t be published from the CMS, because the change can’t be shown.
-- Each site gets a local cache of its own in the browser.
-
-Commits are still made to the repository as a whole. The `{{path}}` [template tag](https://sveltiacms.app/docs/backends/commit-messages#available-template-tags) in commit messages is the path from the repository root, e.g. `apps/blog/content/posts/hello-world.md`. To tell the sites apart in the Git history, you can also put the site name in the [commit messages](https://sveltiacms.app/docs/backends/commit-messages).
-
-With the [local workflow](https://sveltiacms.app/docs/workflows/local), select the root directory of the repository, not the directory of the site, when the CMS asks for it. The CMS finds the site’s directory within it.
-
-If the sites are deployed separately, for example as several Netlify sites built from the same repository, set the [`preview_context`](https://sveltiacms.app/docs/deployments/previews#specifying-a-status-context) option so the CMS links to the right [deploy preview](https://sveltiacms.app/docs/deployments/previews). A build that was canceled or skipped because the commit didn’t touch the site is ignored either way.
-
-**Warning**
-
-The `root_dir` option only limits what the CMS shows and edits. Users still need write access to the whole repository, and the Git hosting service doesn’t stop them from changing other parts of it. To restrict access to a site, keep it in a repository of its own.
+If your site lives in a subdirectory of a monorepo, set the `root_dir` option to that directory. If your content lives in a repository of its own, set `repo` to that repository. See [Repository Structure](https://sveltiacms.app/docs/backends/repository-structure) for details.
 
 #### Authentication Methods
 
@@ -480,6 +303,286 @@ Source: https://sveltiacms.app/docs/backends
 
 ---
 
+## Branches
+
+Sveltia CMS works on one branch of your repository at a time. You can choose that branch, and let users switch to others. The options on this page go in the [`backend`](https://sveltiacms.app/docs/backends#configuration) section of the configuration file.
+
+### Branch Selection
+
+By default, Sveltia CMS interacts with the repository’s default branch (usually `main` or `master`). You can specify a different branch using the `branch` option in the backend configuration:
+
+```yaml YAML
+backend:
+  name: github
+  repo: user/repo
+  branch: develop
+```
+
+```toml TOML
+[backend]
+name = "github"
+repo = "user/repo"
+branch = "develop"
+```
+
+```json JSON
+{
+  "backend": {
+    "name": "github",
+    "repo": "user/repo",
+    "branch": "develop"
+  }
+}
+```
+
+```js JavaScript
+{
+  backend: {
+    name: "github",
+    repo: "user/repo",
+    branch: "develop",
+  },
+}
+```
+
+### Working on Several Branches
+
+By default, everyone edits the [configured branch](#branch-selection), so a site with a staging and a production environment would commit to the same branch from both. To let each environment, or each editor, work on its own branch, enable the `other_branches` option. Use `true` to allow any branch, or list the allowed branches. A name can contain `*` as a wildcard that matches any characters, including slashes. The branch set with `branch` is always allowed and remains the default.
+
+Setting `branch` explicitly is recommended. Without it, the repository’s default branch is only detected after you sign in, so opening it by name, e.g. `?branch=main`, counts as working on another branch.
+
+```yaml YAML
+backend:
+  name: github
+  repo: user/repo
+  branch: main
+  other_branches: [staging, "release/*"]
+```
+
+```toml TOML
+[backend]
+name = "github"
+repo = "user/repo"
+branch = "main"
+other_branches = ["staging", "release/*"]
+```
+
+```json JSON
+{
+  "backend": {
+    "name": "github",
+    "repo": "user/repo",
+    "branch": "main",
+    "other_branches": ["staging", "release/*"]
+  }
+}
+```
+
+```js JavaScript
+{
+  backend: {
+    name: "github",
+    repo: "user/repo",
+    branch: "main",
+    other_branches: ["staging", "release/*"],
+  },
+}
+```
+
+The CMS then shows a branch menu in the toolbar, or a Branch section on the Menu page on small screens, listing the allowed branches that exist in the repository. You can also open the CMS on a branch with the `branch` URL parameter, e.g. `/admin/?branch=staging`, so each environment can link to the branch it is built from. Choosing another branch loads the page again, and you stay signed in.
+
+A branch that isn’t allowed is ignored and the configured branch is used instead, with a notice. The CMS doesn’t remember the last branch, so opening `/admin/` without the parameter always starts on the configured one.
+
+While another branch is open, the branch button in the toolbar is highlighted, or a banner names the branch on a small screen, and:
+
+- [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) branches are named after the base branch, e.g. `cms/=staging/posts/hello-world`, and their pull requests target it. The same entry can have a draft on each branch.
+- Draft backups are kept for each branch.
+- The [configuration editor](https://sveltiacms.app/docs/ui/config-editor) is unavailable, because the site serves the configuration of its own deployed branch, not the one being edited.
+- The deployment status of the branch’s latest commit is shown as a preview, not as production.
+- With GitHub Actions and GitLab CI/CD, [Publish Changes](https://sveltiacms.app/docs/deployments/manual#deploying-other-branches) runs for the open branch. A [deploy hook](https://sveltiacms.app/docs/deployments/manual#other-ci-cd-providers) isn’t called, as it would build another branch.
+- The link to a published entry points to the branch’s own deploy preview, if the provider reports one, not to the live site.
+
+#### Limitations
+
+- The option isn’t available with [Open Authoring](https://sveltiacms.app/docs/workflows/open) or the local and test backends.
+- The configuration always comes from the site, so only the content depends on the branch. A [private configuration file](https://sveltiacms.app/docs/config-basics/private) doesn’t depend on it either: it’s always read from the configured branch, or from the default branch if none is set.
+- A collection whose name starts with `@` can’t be used with Editorial Workflow while the option is on.
+- `other_branches: true` lets anyone with a link open the CMS on any branch they can already write to, except the Editorial Workflow ones. A link can be followed by mistake, so prefer a list for a production site. The branch name must also be a valid Git branch name, as `git check-ref-format` defines it, and at most 255 characters long.
+- The CMS keeps the files of one branch at a time in the browser, so opening another branch loads its files again.
+
+Source: https://sveltiacms.app/docs/backends/branches
+
+---
+
+## Repository Structure
+
+Your site doesn’t have to be at the root of its repository, and its content doesn’t have to be in the same repository. The options on this page go in the [`backend`](https://sveltiacms.app/docs/backends#configuration) section of the configuration file.
+
+### Monorepos
+
+If your repository holds more than one site, or the site lives in a subdirectory along with other code, set the `root_dir` option to the directory of the site.
+
+Sveltia CMS then treats that directory as the root of the repository. Every path in the configuration, such as a collection’s `folder` or the `media_folder`, is relative to it, and nothing outside it shows up in the CMS.
+
+The option is available for all the Git-based backends and the [Test Backend](https://sveltiacms.app/docs/backends/test).
+
+For example, with a site in `apps/blog`, a collection whose files live in `apps/blog/content/posts` is configured with `folder: content/posts`:
+
+```yaml YAML
+backend:
+  name: github
+  repo: user/repo
+  root_dir: apps/blog
+collections:
+  - name: posts
+    folder: content/posts
+```
+
+```toml TOML
+[backend]
+name = "github"
+repo = "user/repo"
+root_dir = "apps/blog"
+
+[[collections]]
+name = "posts"
+folder = "content/posts"
+```
+
+```json JSON
+{
+  "backend": {
+    "name": "github",
+    "repo": "user/repo",
+    "root_dir": "apps/blog"
+  },
+  "collections": [{ "name": "posts", "folder": "content/posts" }]
+}
+```
+
+```js JavaScript
+{
+  backend: {
+    name: "github",
+    repo: "user/repo",
+    root_dir: "apps/blog",
+  },
+  collections: [{ name: "posts", folder: "content/posts" }],
+}
+```
+
+The path is relative to the repository root, and it can’t climb out of the repository with `..`. Likewise, the other paths in the configuration can’t lead outside the directory with `..`, because the CMS doesn’t list the files there. If the directory doesn’t exist on the branch, the CMS says so after you sign in.
+
+With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the path also becomes part of branch names. Git doesn’t allow certain characters in a branch name, so no part of the path can:
+
+- start with a dot
+- end with `.lock`
+- contain a space or any of `~^:?*[\` or `@{`
+
+#### Multiple Sites
+
+Each site in the monorepo can have its own CMS with its own `root_dir`, and they don’t get in each other’s way:
+
+- Only the files in the directory are listed when the CMS loads, which saves listing the whole of a big monorepo.
+- A commit made to another part of the repository doesn’t make the CMS reload its content, because only the directory is checked for changes. The [deployment status](https://sveltiacms.app/docs/deployments) also stays on the last commit that changed the directory, as a build for such a commit is usually skipped.
+- With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the directory is part of the branch name, e.g. `cms/apps/blog/posts/hello-world`. Two sites with a collection of the same name therefore don’t share branches or list each other’s unpublished entries.
+  - An entry saved before you set the option keeps its branch and stays on the board, as long as all its files are in the directory.
+  - An entry whose pull request also changes a file outside the directory can’t be published from the CMS, because the change can’t be shown.
+- Each site gets a local cache of its own in the browser.
+
+Commits are still made to the repository as a whole. The `{{path}}` [template tag](https://sveltiacms.app/docs/backends/commit-messages#available-template-tags) in commit messages is the path from the repository root, e.g. `apps/blog/content/posts/hello-world.md`. To tell the sites apart in the Git history, you can also put the site name in the [commit messages](https://sveltiacms.app/docs/backends/commit-messages).
+
+With the [local workflow](https://sveltiacms.app/docs/workflows/local), select the root directory of the repository, not the directory of the site, when the CMS asks for it. The CMS finds the site’s directory within it.
+
+If the sites are deployed separately, for example as several Netlify sites built from the same repository, set the [`preview_context`](https://sveltiacms.app/docs/deployments/previews#specifying-a-status-context) option so the CMS links to the right [deploy preview](https://sveltiacms.app/docs/deployments/previews). A build that was canceled or skipped because the commit didn’t touch the site is ignored either way.
+
+**Warning**
+
+The `root_dir` option only limits what the CMS shows and edits. Users still need write access to the whole repository, and the Git hosting service doesn’t stop them from changing other parts of it. To restrict access to a site, keep it in a repository of its own.
+
+### Content in a Separate Repository
+
+The repository set with `repo` doesn’t have to be the one that holds your site. If the content lives in a repository of its own, for example because several sites share it as a [Git submodule](https://git-scm.com/book/en/v2/Git-Tools-Submodules), point the CMS at that repository.
+
+**Tip**
+
+If you’re starting a new project, a [monorepo](#monorepos) is usually simpler. The sites and their content share one repository, so there are no submodules to keep up to date.
+
+Sveltia CMS doesn’t follow submodules. If `repo` is the site’s repository, the files in a submodule aren’t listed and can’t be edited, because the site’s repository only stores a reference to a commit in the submodule’s repository.
+
+For example, say `user/shared-content` is added to each site as a submodule at `content`. The configuration file stays with each site, but its paths are relative to the content repository. The collection’s `folder` is therefore `posts`, not `content/posts`:
+
+```yaml YAML
+backend:
+  name: github
+  repo: user/shared-content
+media_folder: /images
+collections:
+  - name: posts
+    folder: posts
+```
+
+```toml TOML
+media_folder = "/images"
+
+[backend]
+name = "github"
+repo = "user/shared-content"
+
+[[collections]]
+name = "posts"
+folder = "posts"
+```
+
+```json JSON
+{
+  "backend": {
+    "name": "github",
+    "repo": "user/shared-content"
+  },
+  "media_folder": "/images",
+  "collections": [{ "name": "posts", "folder": "posts" }]
+}
+```
+
+```js JavaScript
+{
+  backend: {
+    name: "github",
+    repo: "user/shared-content",
+  },
+  media_folder: "/images",
+  collections: [{ name: "posts", folder: "posts" }],
+}
+```
+
+If your site serves the images from a path other than `/images`, set it with the [`public_folder`](https://sveltiacms.app/docs/media/internal#public-folder) option.
+
+#### Rebuilding the Sites
+
+Saving an entry commits it to the content repository only. The sites aren’t rebuilt, and their submodules still point to an earlier commit. To publish the change:
+
+1. Trigger a build of each site when the content repository is updated, e.g. with a CI/CD workflow in that repository that calls each site’s deploy hook.
+1. Get the latest content at the start of each build, before the site is generated:
+
+   ```bash
+   git submodule update --init --remote content
+   ```
+
+   This uses the content repository’s default branch, unless `.gitmodules` names another one.
+
+If the content repository is private, the build also needs read access to it.
+
+#### Limitations
+
+- The CMS works with one repository, so it can’t also edit files in the site’s repository.
+- [Deploy previews](https://sveltiacms.app/docs/deployments/previews) and the [deployment status](https://sveltiacms.app/docs/deployments) are looked up in the content repository. Builds of the sites don’t show up in the CMS unless your CI/CD reports their status there.
+- With the [local workflow](https://sveltiacms.app/docs/workflows/local), select the submodule’s directory, not the root directory of the site. Check out a branch in the submodule before you start, because Git doesn’t do that by default. The CMS can’t commit to a submodule, so commit the changes yourself.
+
+Source: https://sveltiacms.app/docs/backends/repository-structure
+
+---
+
 ## Commit Messages
 
 There are a couple of options to customize the Git commit messages generated by Sveltia CMS when saving content.
@@ -578,7 +681,7 @@ You can use the following template tags in commit messages:
 | --- | --- |
 | `{{collection}}` | The `label_singular` or `label` of the collection. |
 | `{{slug}}` | The slug of the entry. In a [single-file collection](https://sveltiacms.app/docs/collections/entries/single-file), it’s the value of the `identifier_field`, `title`, `name` or `label` field, or the entry’s position in the file if none of them has a value. |
-| `{{path}}` | The file path of the entry, media asset or entry template, relative to the repository root, even with the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) option. |
+| `{{path}}` | The file path of the entry, media asset or entry template, relative to the repository root, even with the [`root_dir`](https://sveltiacms.app/docs/backends/repository-structure#monorepos) option. |
 | `{{message}}` | The commit message generated for the change, wrapped by the `openAuthoring` template. |
 | `{{author-email}}` | The email of the signed-in user, if available. |
 | `{{author-login}}` | The login name of the signed-in user, if available. |
@@ -845,886 +948,6 @@ The default is `false`. The option is available with the GitHub, GitLab and Gite
 It’s also possible to add the `[skip ci]` prefix to commit messages to prevent triggering CI/CD pipelines. See [Manual Deployments](https://sveltiacms.app/docs/deployments/manual) for more details.
 
 Source: https://sveltiacms.app/docs/backends/commit-messages
-
----
-
-## Gitea/Forgejo Backend
-
-Gitea and its fork Forgejo are lightweight, self-hosted Git services that are easy to set up and use. Sveltia CMS offers comprehensive support for Gitea/Forgejo repositories, enabling efficient content management.
-
-### Requirements
-
-- Gitea 1.24 or later, or Forgejo 12.0 or later.
-- A Gitea or Forgejo account.
-- A Gitea or Forgejo repository to store the content.
-- Write access to the repository. Users with read-only access can’t sign in, unless [Open Authoring](https://sveltiacms.app/docs/workflows/open) is enabled, which lets them contribute from a fork.
-- Sveltia CMS installed in your project.
-
-If the configured branch is [protected](https://docs.gitea.com/usage/access-control/protected-branches) and doesn’t allow a user to push:
-
-- Collections using the [Simple Workflow](https://sveltiacms.app/docs/workflows/simple) and the [Asset Library](https://sveltiacms.app/docs/ui/asset-library) are read-only for that user, because they commit to the branch directly.
-- Collections using the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) still work, because they commit to branches of their own. However, the Publish button is only shown to users who are allowed to merge into the branch.
-
-**Breaking change from Netlify/Decap CMS**
-
-Sveltia CMS requires newer versions of Gitea/Forgejo than Netlify/Decap CMS did to leverage enhanced, high-performance API capabilities. For security reasons, it’s recommended to use the latest stable versions of Gitea/Forgejo.
-
-#### CSP
-
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to Gitea or Forgejo. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
-
-#### CORS
-
-In your Gitea or Forgejo instance, you may need to enable Cross-Origin Resource Sharing (CORS) to allow the Sveltia CMS admin interface to communicate with the backend API. Refer to the [Gitea](https://docs.gitea.com/administration/config-cheat-sheet#cors-cors) or [Forgejo](https://forgejo.org/docs/latest/admin/config-cheat-sheet/#cors-cors) documentation for instructions on how to configure CORS.
-
-### Configuration
-
-The base configuration for the Gitea/Forgejo backend is straightforward. You need to specify the `name` of the backend as `gitea` (or [`forgejo`](#forgejo-backend-name)) and provide the `repo` option with the format `owner/repo`, where `owner` is your Gitea/Forgejo username or organization name, and `repo` is the repository name.
-
-```yaml YAML
-backend:
-  name: gitea
-  repo: user/repo
-```
-
-```toml TOML
-[backend]
-name = "gitea"
-repo = "user/repo"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "gitea",
-    "repo": "user/repo"
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: "gitea",
-    repo: "user/repo",
-  },
-}
-```
-
-#### Instance URL
-
-By default, Sveltia CMS uses the public Gitea instance at `https://gitea.com`. If you use a self-hosted Gitea or Forgejo instance or a hosting service like [Codeberg](https://codeberg.org/), you need to set the `base_url` and `api_root` options in your backend configuration to point to your server URL.
-
-```yaml YAML
-backend:
-  name: gitea
-  repo: owner/repo
-  base_url: https://gitea.example.com
-  api_root: https://gitea.example.com/api/v1
-```
-
-```toml TOML
-[backend]
-name = "gitea"
-repo = "owner/repo"
-base_url = "https://gitea.example.com"
-api_root = "https://gitea.example.com/api/v1"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "gitea",
-    "repo": "owner/repo",
-    "base_url": "https://gitea.example.com",
-    "api_root": "https://gitea.example.com/api/v1"
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: "gitea",
-    repo: "owner/repo",
-    base_url: "https://gitea.example.com",
-    api_root: "https://gitea.example.com/api/v1",
-  },
-}
-```
-
-For Codeberg, use the following settings:
-
-```yaml YAML
-backend:
-  name: gitea
-  repo: owner/repo
-  base_url: https://codeberg.org
-  api_root: https://codeberg.org/api/v1
-```
-
-```toml TOML
-[backend]
-name = "gitea"
-repo = "owner/repo"
-base_url = "https://codeberg.org"
-api_root = "https://codeberg.org/api/v1"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "gitea",
-    "repo": "owner/repo",
-    "base_url": "https://codeberg.org",
-    "api_root": "https://codeberg.org/api/v1"
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: "gitea",
-    repo: "owner/repo",
-    base_url: "https://codeberg.org",
-    api_root: "https://codeberg.org/api/v1",
-  },
-}
-```
-
-The API version for Gitea/Forgejo is `v1`, so make sure to include `/api/v1` in the `api_root` option.
-
-The `base_url` option is the URL of your Gitea/Forgejo instance, including the subpath if it’s served under one. This is because OAuth sign-in on the Gitea/Forgejo backend always uses [PKCE authorization](#pkce-authorization) without an OAuth client. With the `gitea` backend name, the `base_url` is not inferred from `api_root`, so you have to set both options. The [`forgejo` backend name](#forgejo-backend-name) infers it instead.
-
-The OAuth authorization URL is made of `base_url` and the `auth_endpoint` option, which defaults to `login/oauth/authorize`. You don’t need to set `auth_endpoint` unless your instance uses a different path. Note that it must be a path, not a full URL like the one shown in the Decap CMS documentation. See [OAuth Endpoint](https://sveltiacms.app/docs/backends#oauth-endpoint) for details.
-
-**Breaking change from Netlify/Decap CMS**
-
-In Netlify/Decap CMS, the default origin of the `base_url` and `api_root` backend options is set to `https://try.gitea.io` (test instance). In Sveltia CMS, we changed it to `https://gitea.com` (public free service). In most cases, anyway, you need to set these options explicitly to point to your own Gitea/Forgejo instance.
-
-#### Forgejo Backend Name
-
-Decap CMS 3.15 added a separate `forgejo` backend. Sveltia CMS accepts that name too, so a Decap CMS configuration for Forgejo or Codeberg works unchanged. It uses the same Gitea/Forgejo backend, with every feature on this page, but the instance URL options work differently:
-
-- `api_root` is required, because there’s no default instance.
-- `base_url` is optional. It defaults to `api_root` without the `/api/v1` path, e.g. `https://codeberg.org`, so you only need one URL.
-
-```yaml YAML
-backend:
-  name: forgejo
-  repo: owner/repo
-  api_root: https://codeberg.org/api/v1
-```
-
-```toml TOML
-[backend]
-name = "forgejo"
-repo = "owner/repo"
-api_root = "https://codeberg.org/api/v1"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "forgejo",
-    "repo": "owner/repo",
-    "api_root": "https://codeberg.org/api/v1"
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: "forgejo",
-    repo: "owner/repo",
-    api_root: "https://codeberg.org/api/v1",
-  },
-}
-```
-
-Unlike Decap CMS, which defaults the `branch` option to `main` with this backend name, Sveltia CMS uses the repository’s default branch when `branch` is omitted, the same as with the `gitea` name.
-
-### Authentication
-
-**Tip**
-
-If you plan to only [work with your local repository](https://sveltiacms.app/docs/workflows/local), you don’t need to set up authentication.
-
-#### Access Token (Quick Start)
-
-If you or a small team of developers are the only users of your CMS instance, you can use an access token for authentication. This method is straightforward and doesn’t require setting up an OAuth app or updating the CMS configuration.
-
-Click the “Sign In with Token” button on the login screen. The prompt dialog provides a link to the token generation page on Gitea/Forgejo with the required scopes pre-selected. Generate a new token, copy it to the clipboard and paste it into the prompt dialog to sign in. The token will be stored in the browser’s local storage and used for subsequent API requests.
-
-The scopes depend on your configuration:
-
-- `read:repository`, `write:repository` and `read:user` are always requested.
-- `read:issue` and `write:issue` are added when the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) is enabled. The workflow labels its pull requests, and labels live under the issue scope.
-
-If you turn the workflow on after generating a token, generate a new one. Otherwise, saving an entry fails with a permission error.
-
-You can [disable token authentication](https://sveltiacms.app/docs/backends#authentication-methods) if needed.
-
-#### Sveltia CMS Additions
-
-If your editors don’t have accounts on your instance, use [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), a free service you deploy to Cloudflare Workers. People sign in with a username and password it manages, and get a token of one of two bot accounts you give the service, depending on their role. It also adds entry locks, comments and shared credentials.
-
-It’s set up with `auth_type: additions`, the service’s URL as `base_url`, and `api_root` pointing at your instance. Use the `forgejo` backend name for Forgejo, including Codeberg, so the tokens are limited to the repository, which takes Forgejo 15 or later. See [Setting Up Sveltia CMS Additions](https://sveltiacms.app/docs/additions/setup) and [Preparing Gitea or Forgejo](https://sveltiacms.app/docs/additions/setup/git-hosts#gitea-or-forgejo) for details.
-
-#### PKCE Authorization
-
-To use PKCE authorization with Sveltia CMS, you need to register a new OAuth app on Gitea/Forgejo and update your Sveltia CMS configuration file accordingly. Here’s how:
-
-1. Follow the instructions in the [Gitea](https://docs.gitea.com/development/oauth2-provider) or [Forgejo](https://forgejo.org/docs/latest/user/oauth2-provider/) documentation to create a new OAuth application.
-1. Set the **Redirect URI** to your CMS admin URL, e.g. `https://your-domain.com/admin/`.
-1. Uncheck the **Confidential** option.
-1. Copy the Client ID of your registered OAuth app.
-
-Then, update your Sveltia CMS configuration file to include the `app_id` option with your Client ID:
-
-```yaml YAML
-backend:
-  name: gitea
-  repo: owner/repo
-  app_id: YOUR_CLIENT_ID
-```
-
-```toml TOML
-[backend]
-name = "gitea"
-repo = "owner/repo"
-app_id = "YOUR_CLIENT_ID"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "gitea",
-    "repo": "owner/repo",
-    "app_id": "YOUR_CLIENT_ID"
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: "gitea",
-    repo: "owner/repo",
-    app_id: "YOUR_CLIENT_ID",
-  },
-}
-```
-
-Users’ OAuth tokens will be automatically renewed as needed, so there’s no need to worry about token expiration.
-
-### Features
-
-#### Git LFS
-
-Git Large File Storage (LFS) is supported out of the box in the Gitea/Forgejo backend. Just make sure to enable LFS in your repository settings. For more information, refer to the official documentation for [Gitea](https://docs.gitea.com/administration/git-lfs-setup) or [Forgejo](https://forgejo.org/docs/latest/admin/setup/storage/).
-
-#### GraphQL
-
-GraphQL support is not available for Gitea/Forgejo repositories. Sveltia CMS uses the REST API to interact with Gitea/Forgejo.
-
-#### Commit Signing
-
-Commit signing is supported in Gitea/Forgejo repositories, but you may need to configure it on your server. Please refer to the [Gitea](https://docs.gitea.com/administration/signing) or [Forgejo](https://forgejo.org/docs/latest/admin/advanced/signing/) documentation for more details on setting up commit signing.
-
-#### Service Status Checking
-
-Service status checking is not available for Gitea/Forgejo repositories. If you are experiencing issues connecting to your Gitea/Forgejo instance, please verify the server status manually.
-
-### Workflows
-
-All [content management workflows](https://sveltiacms.app/docs/workflows) are supported with the Gitea/Forgejo backend:
-
-- [Local Development Workflow](https://sveltiacms.app/docs/workflows/local)
-- [Simple Workflow](https://sveltiacms.app/docs/workflows/simple)
-- [Preview Workflow](https://sveltiacms.app/docs/workflows/preview)
-- [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial)
-- [Open Authoring](https://sveltiacms.app/docs/workflows/open)
-
-### Deployment
-
-Both Gitea and Forgejo support CI/CD pipelines that can be used to automate the deployment of your site whenever content is updated through Sveltia CMS. You can set up workflows to build and deploy your static site generator (SSG) whenever changes are pushed to the repository.
-
-- [Gitea Actions](https://docs.gitea.com/usage/actions/overview)
-- [Forgejo Actions](https://forgejo.org/docs/latest/user/actions/reference/)
-
-Entries can link to the [deploy preview](https://sveltiacms.app/docs/deployments/previews) built for their pull request, and report whether the build has finished, when the workflow posts the preview address as a commit status. See [Reporting a Preview from Gitea/Forgejo Actions](https://sveltiacms.app/docs/deployments/previews#gitea-forgejo-actions).
-
-Source: https://sveltiacms.app/docs/backends/gitea-forgejo
-
----
-
-## GitHub Backend
-
-GitHub is one of the most popular Git hosting services, and Sveltia CMS provides first-class support for it. With the GitHub backend, editors can easily manage content stored in GitHub repositories.
-
-### Requirements
-
-- A GitHub account.
-- A GitHub repository to store the content.
-- Write access to the repository: the Write, Maintain or Admin role, whether granted directly or through an organization team. Users with read-only access can’t sign in, unless [Open Authoring](https://sveltiacms.app/docs/workflows/open) is enabled, which lets them work on a fork instead.
-- Sveltia CMS installed in your project.
-
-If the configured branch is [protected](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) and doesn’t allow a user to push, e.g. because it requires a pull request:
-
-- Collections using the [Simple Workflow](https://sveltiacms.app/docs/workflows/simple) and the [Asset Library](https://sveltiacms.app/docs/ui/asset-library) are read-only for that user, because they commit to the branch directly.
-- Collections using the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) still work, because they commit to branches of their own. GitHub doesn’t tell whether a user can merge a pull request, so the Publish button is still shown. GitHub refuses the merge if the user isn’t allowed to make it.
-
-#### CSP
-
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to GitHub. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
-
-### Configuration
-
-The base configuration for the GitHub backend is straightforward. You need to specify the `name` of the backend as `github` and provide the `repo` option with the format `owner/repo`, where `owner` is your GitHub username or organization name, and `repo` is the repository name.
-
-```yaml YAML
-backend:
-  name: github
-  repo: user/repo
-```
-
-```toml TOML
-[backend]
-name = "github"
-repo = "user/repo"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "github",
-    "repo": "user/repo"
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: "github",
-    repo: "user/repo",
-  },
-}
-```
-
-#### GitHub Enterprise
-
-By default, Sveltia CMS uses the public GitHub instance at `https://github.com`. If you use a self-hosted GitHub Enterprise Server instance, you need to set the `api_root` option in your backend configuration to point to your server’s API endpoint.
-
-```yaml YAML
-backend:
-  name: github
-  repo: owner/repo
-  api_root: https://github.example.com/api/v3
-```
-
-```toml TOML
-[backend]
-name = "github"
-repo = "owner/repo"
-api_root = "https://github.example.com/api/v3"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "github",
-    "repo": "owner/repo",
-    "api_root": "https://github.example.com/api/v3"
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: "github",
-    repo: "owner/repo",
-    api_root: "https://github.example.com/api/v3",
-  },
-}
-```
-
-The API version for GitHub Enterprise is `v3`, so the REST API endpoint is `https://HOSTNAME/api/v3`. You can also set `api_root` to just `https://HOSTNAME`, in which case `/api/v3` is appended automatically.
-
-Sveltia CMS uses the GitHub GraphQL API where possible. Its endpoint is inferred from the `api_root` option by replacing the `/api/v3` part with `/api/graphql`, e.g. `https://github.example.com/api/graphql`. If your server’s GraphQL endpoint is at a different URL, set it with the `graphql_api_root` option.
-
-Don’t set the `base_url` option to your GitHub Enterprise Server URL. The `base_url` option specifies the URL of your OAuth client, not the GitHub instance. To sign in with the [authorization code flow](#authorization-code-flow), deploy an OAuth client that supports GitHub Enterprise Server and point `base_url` to it. For example, [Sveltia CMS Authenticator](https://github.com/sveltia/sveltia-cms-auth) supports it with the `GITHUB_HOSTNAME` environment variable. Alternatively, sign in with an [access token](#access-token).
-
-### Authentication
-
-There are multiple ways to authenticate with GitHub when using Sveltia CMS. You can choose the method that best fits your needs. Using an access token is the simplest way to get started. If your CMS instance is used by multiple users or non-technical users, the authorization code flow is recommended, because it’s more user-friendly and secure.
-
-**Tip**
-
-If you plan to only [work with your local repository](https://sveltiacms.app/docs/workflows/local), you don’t need to set up authentication.
-
-#### Access Token (Quick Start)
-
-If you or a small team of developers are the only users of your CMS instance, you can use a [personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) (PAT) for authentication. This method is straightforward and doesn’t require setting up an OAuth app or updating the CMS configuration.
-
-Click the “Sign In with Token” button on the login screen. The prompt dialog provides a link to the token generation page on GitHub with the required permissions pre-selected. Generate a new token, copy it to the clipboard and paste it into the prompt dialog to sign in. The token will be stored in the browser’s local storage and used for subsequent API requests.
-
-If you create a [fine-grained token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token) yourself, give it access to the repository and the following repository permissions:
-
-| Permission | Access | Needed for |
-| --- | --- | --- |
-| Contents | Read and write | Everything: reading and committing entries and assets |
-| Pull requests | Read and write | The [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), which opens, labels, merges and closes a pull request for each entry |
-
-Metadata (read) is added automatically. A classic token needs the `repo` scope, which covers all of the above.
-
-**Warning**
-
-With the Editorial Workflow, a token needs pull request access as well as content access. Without it, saving an entry gets as far as committing the entry to its workflow branch. It then fails with “Resource not accessible by personal access token” when the CMS tries to open the pull request.
-
-To fix this, edit the token to add the Pull requests permission. The branches already created will be reused the next time each entry is saved.
-
-You can [disable token authentication](https://sveltiacms.app/docs/backends#authentication-methods) if needed.
-
-#### PKCE Authorization
-
-**Unimplemented**
-
-We’re waiting for GitHub to support client-side PKCE authentication for single-page apps. It was [planned for Q4 2025](https://github.com/github/roadmap/issues/1153), but GitHub has [put the project on hold](https://github.com/orgs/community/discussions/15752). We can’t release this feature until GitHub provides this support. In the meantime, please use the other authentication methods described in this document.
-
-#### Sveltia CMS Additions
-
-If your editors don’t have GitHub accounts, use [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), a free service you deploy to Cloudflare Workers. People sign in with a username and password it manages, and get a GitHub token limited to your repository and to their role. It also adds entry locks, comments and shared credentials.
-
-It’s set up with `auth_type: additions` and the service’s URL as `base_url`. See [Setting Up Sveltia CMS Additions](https://sveltiacms.app/docs/additions/setup) for details.
-
-#### Authorization Code Flow
-
-The authorization code flow requires you to register a GitHub App or an OAuth app on GitHub and deploy an OAuth client server to handle the authentication process.
-
-There are multiple options for the OAuth client, including our own Sveltia CMS Authenticator, third-party OAuth clients made for Netlify/Decap CMS or using Netlify as an OAuth provider.
-
-##### Using Sveltia CMS Authenticator
-
-We provide our own OAuth client called [Sveltia CMS Authenticator](https://github.com/sveltia/sveltia-cms-auth) that you can deploy on Cloudflare Workers. It works with a [GitHub App](https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps/about-creating-github-apps), which only gets access to the repositories it’s installed on, with the permissions it needs. Users therefore don’t have to grant access to all of their repositories, including private ones, as they do with an OAuth app. Expired access tokens are renewed automatically. Note that [Open Authoring](https://sveltiacms.app/docs/workflows/open) isn’t supported with a GitHub App.
-
-Follow the instructions in the repository to register a GitHub App, deploy the authenticator and update your CMS configuration file to include the `base_url` option pointing to your authenticator URL:
-
-```yaml YAML
-backend:
-  name: github
-  repo: owner/repo
-  base_url: YOUR_CLIENT_URL # URL of your OAuth client
-```
-
-```toml TOML
-[backend]
-name = "github"
-repo = "owner/repo"
-base_url = "YOUR_CLIENT_URL"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "github",
-    "repo": "owner/repo",
-    "base_url": "YOUR_CLIENT_URL"
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: "github",
-    repo: "owner/repo",
-    base_url: "YOUR_CLIENT_URL",
-  },
-}
-```
-
-##### Using Third-Party OAuth Client
-
-You can also use [third-party OAuth clients](https://decapcms.org/docs/external-oauth-clients/) made for Netlify/Decap CMS. These clients support various languages and hosting services, and they should work with Sveltia CMS as well without any modifications.
-
-The setup process is similar to using Sveltia CMS Authenticator. You need to register a new OAuth app on GitHub and configure the third-party client with the app credentials. Then, update your CMS configuration to include the `base_url` option pointing to your OAuth client URL, like in the example above.
-
-If the client serves the authorization page at a path other than `/auth`, also set the [`auth_endpoint`](https://sveltiacms.app/docs/backends#oauth-endpoint) option. If the client checks the site domain, you may need to set the [`site_domain`](https://sveltiacms.app/docs/backends#site-domain) option as well.
-
-**Disclaimer**
-
-Third-party clients are not reviewed or maintained by the Sveltia CMS team. Use them at your own risk. Some clients may not be compatible with Sveltia CMS.
-
-##### Using Netlify
-
-For backward compatibility with Netlify CMS, Sveltia CMS supports the authorization code flow using Netlify as an OAuth client. It’s the default authentication method if you don’t configure authentication explicitly, and you don’t need to set up a backend server yourself.
-
-If your site is hosted on Netlify, you don’t need to install Sveltia CMS Authenticator or any other OAuth client. Instead, register a new OAuth app on GitHub and link it to your Netlify site. Here’s how:
-
-1. Open the [Register a new OAuth app page](https://github.com/settings/applications/new) on GitHub. To create the app under an organization instead of your personal account, go to the organization’s **Settings** > **Developer settings** > **OAuth Apps**.
-1. Fill in the **Application name** and **Homepage URL** with anything you like, such as your site name and URL.
-1. Set the **Authorization callback URL** to `https://api.netlify.com/auth/done`.
-1. Click **Register application**.
-1. Copy the **Client ID**, then click **Generate a new client secret** and copy the **Client Secret**. The secret won’t be shown again.
-1. Open the Netlify dashboard for your site and go to **Project configuration** > **Security** > **OAuth**. Note that this is not the **Identity** section, which is only used for Git Gateway and Netlify Identity.
-1. Under **Authentication Providers**, click **Install Provider**, select **GitHub**, enter the Client ID and Client Secret, and save.
-
-No configuration changes are needed in Sveltia CMS. Just make sure `base_url` is not set in your configuration file, so the CMS uses Netlify as the OAuth client. See Netlify’s [official guide](https://docs.netlify.com/manage/security/secure-access-to-sites/oauth-provider-tokens/) for more details.
-
-Netlify identifies the site by its domain. If the CMS is served from a domain other than the one of your Netlify site, set the [`site_domain`](https://sveltiacms.app/docs/backends#site-domain) option.
-
-**Disclaimer**
-
-We are not affiliated with Netlify and do not endorse or maintain this authentication method. We only provide it to ensure backward compatibility with Netlify CMS.
-
-### Features
-
-#### Git LFS
-
-Git Large File Storage (LFS) is not supported in the GitHub backend at this time due to the API limitations. We plan to explore possible solutions in the future.
-
-#### GraphQL
-
-GraphQL support is enabled for GitHub repositories. Sveltia CMS uses the GitHub GraphQL API to interact with the repository, which provides better performance and flexibility compared to the REST API. No additional configuration is needed to enable GraphQL support.
-
-#### Commit Signing
-
-When you commit changes to your GitHub repository through Sveltia CMS, the commits are automatically GPG-signed and [marked as verified](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification). This ensures the authenticity and integrity of the commits, providing an additional layer of security for your content management workflow. No additional configuration is needed to enable commit signing.
-
-#### Service Status Checking
-
-Service status checking is available for GitHub repositories, unless you’re using a GitHub Enterprise instance. Sveltia CMS periodically checks the [status of the GitHub service](https://www.githubstatus.com/) to ensure that it is operational. If any incidents are detected, a notification banner will be displayed in the CMS UI to inform users of potential issues that may affect their workflow.
-
-### Workflows
-
-All [content management workflows](https://sveltiacms.app/docs/workflows) are supported with the GitHub backend:
-
-- [Local Development Workflow](https://sveltiacms.app/docs/workflows/local)
-- [Simple Workflow](https://sveltiacms.app/docs/workflows/simple)
-- [Preview Workflow](https://sveltiacms.app/docs/workflows/preview)
-- [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial)
-- [Open Authoring](https://sveltiacms.app/docs/workflows/open)
-
-### Deployment
-
-[GitHub Actions](https://github.com/features/actions) is a great choice for deploying Sveltia CMS sites hosted on GitHub. [GitHub Pages](https://docs.github.com/en/pages) is free for public repositories and easy to set up.
-
-There are also other deployment options, including [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/), [Netlify](https://www.netlify.com/integrations/github/) and [Vercel](https://vercel.com/docs/git/vercel-for-github). They provide seamless integration with GitHub repositories and support automatic deployments on push, with additional benefits like serverless functions, storage and AI integrations.
-
-Choose the deployment platform that best fits your needs and follow their documentation to set up continuous deployment for your Sveltia CMS site.
-
-Source: https://sveltiacms.app/docs/backends/github
-
----
-
-## GitLab Backend
-
-GitLab is a popular Git hosting service that offers a wide range of features for developers and teams. Sveltia CMS provides robust support for GitLab repositories, allowing editors to manage content seamlessly.
-
-### Requirements
-
-- GitLab 16.3 or later.
-- A GitLab account.
-- A GitLab repository to store the content.
-- The Developer role or higher on the project, like Netlify/Decap CMS requires. The role can come from project membership, a parent group or a group invited to the project or to a parent group. Users with the Guest or Reporter role can’t sign in.
-- Sveltia CMS installed in your project.
-
-If the configured branch is [protected](https://docs.gitlab.com/user/project/repository/branches/protected/) and doesn’t allow a user to push, e.g. when only Maintainers can push to it:
-
-- Collections using the [Simple Workflow](https://sveltiacms.app/docs/workflows/simple) and the [Asset Library](https://sveltiacms.app/docs/ui/asset-library) are read-only for that user, because they commit to the branch directly.
-- Collections using the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) still work, because they commit to branches of their own. However, the Publish button is only shown to users who can merge the entry’s merge request.
-
-#### CSP
-
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to GitLab. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
-
-### Configuration
-
-The base configuration for the GitLab backend is straightforward. You need to specify the `name` of the backend as `gitlab` and provide the `repo` option with the format `owner/repo`, where `owner` is your GitLab username or organization name, and `repo` is the repository name.
-
-```yaml YAML
-backend:
-  name: gitlab
-  repo: user/repo
-```
-
-```toml TOML
-[backend]
-name = "gitlab"
-repo = "user/repo"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "gitlab",
-    "repo": "user/repo"
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: "gitlab",
-    repo: "user/repo",
-  },
-}
-```
-
-If you use subgroups, include them in the `owner` part, e.g. `group/subgroup/repo`.
-
-#### Self-Hosted GitLab Instances
-
-By default, Sveltia CMS uses the public GitLab instance at `https://gitlab.com`. If you use a self-hosted GitLab instance, you need to set the `base_url` and `api_root` options in your backend configuration to point to your GitLab server URL.
-
-```yaml YAML
-backend:
-  name: gitlab
-  repo: owner/repo
-  base_url: https://gitlab.example.com
-  api_root: https://gitlab.example.com/api/v4
-```
-
-```toml TOML
-[backend]
-name = "gitlab"
-repo = "owner/repo"
-base_url = "https://gitlab.example.com"
-api_root = "https://gitlab.example.com/api/v4"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "gitlab",
-    "repo": "owner/repo",
-    "base_url": "https://gitlab.example.com",
-    "api_root": "https://gitlab.example.com/api/v4"
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: "gitlab",
-    repo: "owner/repo",
-    base_url: "https://gitlab.example.com",
-    api_root: "https://gitlab.example.com/api/v4",
-  },
-}
-```
-
-The API version for GitLab is `v4`, so make sure to include `/api/v4` in the `api_root` option.
-
-Sveltia CMS uses the GitLab GraphQL API where possible. Its endpoint is inferred from the `api_root` option by replacing the `/api/v4` part with `/api/graphql`, e.g. `https://gitlab.example.com/api/graphql`. If your instance’s GraphQL endpoint is at a different URL, set it with the `graphql_api_root` option.
-
-The `base_url` option points to your GitLab server only when you use [PKCE authorization](#pkce-authorization). In that case, the OAuth authorization URL is made of `base_url` and the `auth_endpoint` option, which defaults to `oauth/authorize`.
-
-- The `base_url` is not inferred from `api_root`, so you must set it for a self-hosted instance. Otherwise, it defaults to `https://gitlab.com`.
-- If your instance is served under a subpath, include the subpath in `base_url` rather than `auth_endpoint`.
-
-With the [authorization code flow](#authorization-code-flow), `base_url` is the URL of your OAuth client instead. The client must be configured to use your GitLab server. See [OAuth Endpoint](https://sveltiacms.app/docs/backends#oauth-endpoint) for details.
-
-### Authentication
-
-There are multiple ways to authenticate with GitLab when using Sveltia CMS. You can choose the method that best fits your needs. Using an access token is the simplest way to get started. If your CMS instance is used by multiple users or non-technical users, PKCE authorization is recommended, because it’s more user-friendly and secure.
-
-**Tip**
-
-If you plan to only [work with your local repository](https://sveltiacms.app/docs/workflows/local), you don’t need to set up authentication.
-
-**Breaking change from Netlify/Decap CMS**
-
-The deprecated client-side implicit grant flow for the GitLab backend is not supported in Sveltia CMS. It was [removed from GitLab 15.0](https://gitlab.com/gitlab-org/gitlab/-/issues/344609) in May 2022. Use PKCE authorization instead.
-
-#### Access Token (Quick Start)
-
-If you or a small team of developers are the only users of your CMS instance, you can use a [personal access token](https://docs.gitlab.com/user/profile/personal_access_tokens/) (PAT) for authentication. This method is straightforward and doesn’t require setting up an OAuth app or updating the CMS configuration.
-
-Click the “Sign In with Token” button on the login screen. The prompt dialog provides a link to the token generation page on GitLab with the required scopes pre-selected. Generate a new token, copy it to the clipboard and paste it into the prompt dialog to sign in. The token will be stored in the browser’s local storage and used for subsequent API requests.
-
-**Fine-grained tokens not supported yet**
-
-GitLab’s [fine-grained personal access tokens](https://docs.gitlab.com/auth/tokens/fine_grained_access_tokens/) don’t work with Sveltia CMS yet. They can’t read the project permissions the CMS checks when you sign in, because GitLab hasn’t finished adding fine-grained token support to its GraphQL API. Use a legacy token instead. See [this discussion](https://github.com/sveltia/sveltia-cms/discussions/1121) for details.
-
-You can [disable token authentication](https://sveltiacms.app/docs/backends#authentication-methods) if needed.
-
-#### PKCE Authorization
-
-To use PKCE authorization with Sveltia CMS, you need to register a new OAuth app on GitLab and update your Sveltia CMS configuration file accordingly. Here’s how:
-
-1. Follow the instructions in the [GitLab documentation](https://docs.gitlab.com/integration/oauth_provider/) to create a new OAuth application.
-1. Set the **Redirect URI** to your CMS admin URL, e.g. `https://your-domain.com/admin/`.
-1. Uncheck the **Confidential** option.
-1. Select the `api` scope.
-1. Copy the Client ID of your registered OAuth app.
-
-Then, update your Sveltia CMS configuration file to include the `auth_type` and `app_id` options:
-
-```yaml YAML
-backend:
-  name: gitlab
-  repo: owner/repo
-  auth_type: pkce
-  app_id: YOUR_CLIENT_ID
-```
-
-```toml TOML
-[backend]
-name = "gitlab"
-repo = "owner/repo"
-auth_type = "pkce"
-app_id = "YOUR_CLIENT_ID"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "gitlab",
-    "repo": "owner/repo",
-    "auth_type": "pkce",
-    "app_id": "YOUR_CLIENT_ID"
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: "gitlab",
-    repo: "owner/repo",
-    auth_type: "pkce",
-    app_id: "YOUR_CLIENT_ID",
-  },
-}
-```
-
-Users’ OAuth tokens will be automatically renewed as needed, so there’s no need to worry about token expiration.
-
-#### Sveltia CMS Additions
-
-If your editors don’t have GitLab accounts, use [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), a free service you deploy to Cloudflare Workers. People sign in with a username and password it manages, and get one of two access tokens you give the service, depending on their role. It also adds entry locks, comments and shared credentials.
-
-It’s set up with `auth_type: additions` and the service’s URL as `base_url`, with `api_root` pointing at a self-managed instance. See [Setting Up Sveltia CMS Additions](https://sveltiacms.app/docs/additions/setup) and [Preparing GitLab](https://sveltiacms.app/docs/additions/setup/git-hosts#gitlab) for details.
-
-#### Authorization Code Flow (Legacy)
-
-PKCE authorization is the recommended way to authenticate with GitLab. However, if you need to use the authorization code flow for some reason, you can follow the instructions below. This method requires a backend server to keep the client secret safe.
-
-You can use a third-party OAuth client made for Netlify/Decap CMS or use Netlify as an OAuth provider. [Sveltia CMS Authenticator](https://github.com/sveltia/sveltia-cms-auth) no longer supports GitLab, as PKCE authorization makes it unnecessary.
-
-##### Using Third-Party OAuth Client
-
-You can use [third-party OAuth clients](https://decapcms.org/docs/external-oauth-clients/) made for Netlify/Decap CMS. These clients support various languages and hosting services, and they should work with Sveltia CMS as well without any modifications.
-
-Register a new OAuth app on GitLab and configure the client with the app credentials. Then, update your CMS configuration file to include the `base_url` option pointing to your OAuth client URL:
-
-```yaml YAML
-backend:
-  name: gitlab
-  repo: owner/repo
-  base_url: YOUR_CLIENT_URL
-```
-
-```toml TOML
-[backend]
-name = "gitlab"
-repo = "owner/repo"
-base_url = "YOUR_CLIENT_URL"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "gitlab",
-    "repo": "owner/repo",
-    "base_url": "YOUR_CLIENT_URL"
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: "gitlab",
-    repo: "owner/repo",
-    base_url: "YOUR_CLIENT_URL",
-  },
-}
-```
-
-The authorization URL is `base_url` followed by `/auth` by default, which is what clients made for Netlify/Decap CMS expect. If the client uses a different path, set the [`auth_endpoint`](https://sveltiacms.app/docs/backends#oauth-endpoint) option. If the client checks the site domain, you may need to set the [`site_domain`](https://sveltiacms.app/docs/backends#site-domain) option as well.
-
-**Disclaimer**
-
-Third-party clients are not reviewed or maintained by the Sveltia CMS team. Use them at your own risk. Some clients may not be compatible with Sveltia CMS.
-
-##### Using Netlify
-
-For backward compatibility with Netlify CMS, Sveltia CMS supports the authorization code flow using Netlify as an OAuth client. It’s the default authentication method if you don’t configure authentication explicitly, and you don’t need to set up a backend server yourself.
-
-If your site is hosted on Netlify, you don’t need to install an OAuth client. Instead, register a new OAuth app on GitLab and link it to your Netlify site. Here’s how:
-
-1. Follow the instructions in the [GitLab documentation](https://docs.gitlab.com/integration/oauth_provider/) to create a new OAuth application.
-1. Set the **Redirect URI** to `https://api.netlify.com/auth/done`.
-1. Select the `api` scope.
-1. Open the Netlify dashboard for your site and go to **Project configuration** > **Security** > **OAuth**. Note that this is not the **Identity** section, which is only used for Git Gateway and Netlify Identity.
-1. Under **Authentication Providers**, click **Install Provider**, select **GitLab** and [provide the Client ID and Client Secret](https://docs.netlify.com/manage/security/secure-access-to-sites/oauth-provider-tokens/#netlify-ui-settings) of your registered OAuth app.
-
-No changes are needed in Sveltia CMS, as long as `auth_type` and `base_url` are not set in your configuration file.
-
-Netlify identifies the site by its domain. If the CMS is served from a domain other than the one of your Netlify site, set the [`site_domain`](https://sveltiacms.app/docs/backends#site-domain) option.
-
-**Disclaimer**
-
-We are not affiliated with Netlify and do not endorse or maintain this authentication method. We only provide it to ensure backward compatibility with Netlify CMS.
-
-### Features
-
-#### Git LFS
-
-Git Large File Storage (LFS) is supported out of the box in the GitLab backend. Just make sure to [enable LFS](https://docs.gitlab.com/topics/git/lfs/) in your GitLab repository settings.
-
-#### GraphQL
-
-GraphQL support is enabled for GitLab repositories. Sveltia CMS uses the GitLab GraphQL API to interact with the repository, which provides better performance and flexibility compared to the REST API. No additional configuration is needed to enable GraphQL support.
-
-#### Commit Signing
-
-Signed commits are supported in self-hosted GitLab instances but disabled by default. See the [GitLab documentation](https://docs.gitlab.com/user/project/repository/signed_commits/web_commits/) for more details on setting up commit signing.
-
-Signed commits are not supported in the public GitLab instance at `gitlab.com` at this time.
-
-#### Service Status Checking
-
-Service status checking is available for GitLab repositories, unless you’re using a self-hosted GitLab instance. Sveltia CMS periodically checks the [status of the GitLab service](https://status.gitlab.com/) to ensure that it is operational. If any incidents are detected, a notification banner will be displayed in the CMS UI to inform users of potential issues that may affect their workflow.
-
-### Workflows
-
-All [content management workflows](https://sveltiacms.app/docs/workflows) are supported with the GitLab backend:
-
-- [Local Development Workflow](https://sveltiacms.app/docs/workflows/local)
-- [Simple Workflow](https://sveltiacms.app/docs/workflows/simple)
-- [Preview Workflow](https://sveltiacms.app/docs/workflows/preview)
-- [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial)
-- [Open Authoring](https://sveltiacms.app/docs/workflows/open)
-
-### Deployment
-
-[GitLab CI/CD](https://docs.gitlab.com/ci/) is a great choice for deploying Sveltia CMS sites hosted on GitLab. [GitLab Pages](https://docs.gitlab.com/user/project/pages/) can be used to host static sites for free.
-
-There are also other deployment options, including [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/git-integration/gitlab-integration/), [Netlify](https://www.netlify.com/integrations/gitlab/) and [Vercel](https://vercel.com/docs/git/vercel-for-gitlab). They provide seamless integration with GitLab repositories and support automatic deployments on push, with additional benefits like serverless functions, storage and AI integrations.
-
-Choose the deployment platform that best fits your needs and follow their documentation to set up continuous deployment for your Sveltia CMS site.
-
-Source: https://sveltiacms.app/docs/backends/gitlab
 
 ---
 

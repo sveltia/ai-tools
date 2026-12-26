@@ -8,6 +8,12 @@ Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 This guide provides solutions to common issues you may encounter while using Sveltia CMS.
 
+### Avoiding a Blank Page While the CMS Loads
+
+Without a loading message, the admin page is blank until the CMS script is loaded, which can take a while on a slow connection. It stays blank if the script can’t be loaded, e.g. because a firewall or browser extension blocks `unpkg.com`.
+
+Add a [loading message](https://sveltiacms.app/docs/installation#loading-message) to let users know what’s happening. If the CMS never appears, check the browser console for errors.
+
 ### Fixing a Blank Page Caused by Rocket Loader
 
 Cloudflare’s [Rocket Loader](https://developers.cloudflare.com/speed/optimization/content/rocket-loader/) content optimizer is known to interfere with Sveltia CMS’s JavaScript code, resulting in a blank page. If you are using Cloudflare and have Rocket Loader enabled, you may need to [disable it](https://developers.cloudflare.com/speed/optimization/content/rocket-loader/ignore-javascripts/) by adding the `data-cfasync="false"` attribute to the script tag that loads Sveltia CMS from the CDN:

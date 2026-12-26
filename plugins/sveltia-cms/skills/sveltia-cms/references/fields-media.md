@@ -891,6 +891,8 @@ We plan to enhance the UI with a custom date/time picker in the future.
 
 A field with the [`auto_now`](#auto-now) option shows its value as text instead, as it can’t be edited. The field is hidden while a new entry is being created.
 
+With the [`fields`](#fields) option, a dropdown next to the picker lets users choose the timezone the date is in.
+
 #### Preview
 
 A string representation of the date and/or time, formatted according to the specified `format`, `date_format` or `time_format` options, or in ISO 8601 format by default.
@@ -920,6 +922,8 @@ If the output format is TOML, the date-time string will be represented as a nati
 - TOML has no offset-time type, so a UTC time-only value loses its `Z` suffix and is written as a local time (e.g. `14:30:00.000`).
 - A value that isn’t a valid date or time, such as `TBD` in an existing file, is kept as a quoted string.
 
+With the [`fields`](#fields) option, the value is an object holding the date and time, and optionally its timezone. See [Timezone per Entry](#timezone-per-entry).
+
 ### Data Validation
 
 - If the `required` option is set to `true`, the date/time value must not be an empty string.
@@ -927,6 +931,56 @@ If the output format is TOML, the date-time string will be represented as a nati
 - If the `pattern` option is provided, the date/time value must match the specified regular expression pattern.
 
 A field with the [`auto_now`](#auto-now) option is not validated, as its value is set automatically.
+
+### Timezone per Entry
+
+By default, every value of a DateTime field is in the timezone set with the [`input_timezone`](#input-timezone) option. If your entries take place in different timezones, such as events around the world, use the [`fields`](#fields) option to let users choose the timezone for each date:
+
+```yaml
+- name: start
+  label: Start
+  widget: datetime
+  input_timezone: America/New_York
+  fields: [datetime, timezone]
+```
+
+The field then saves an object instead of a string:
+
+```yaml
+start:
+  datetime: 2027-03-01T14:30:00-05:00
+  timezone: America/New_York
+```
+
+The timezone name is saved because the offset in the date isn’t enough to tell the timezone. For example, many places share the `-05:00` offset, but not the same daylight saving time rules.
+
+#### Choosing a Timezone
+
+- The timezone is filled in when a date is first set. It’s the one from `input_timezone`, or the user’s own timezone if that option isn’t set.
+- When a user chooses another timezone, the time stays as entered. For example, 14:30 in New York becomes 14:30 in Tokyo.
+- When the date is cleared, the timezone is cleared as well. An [optional](https://sveltiacms.app/docs/field-options) field without a date is saved as `null`.
+
+The date is shown in its own timezone in the preview, entry lists, summaries and slugs. Sorting and filtering compare the actual moments, so 14:30 in Tokyo comes before 14:30 in New York.
+
+With a date-only or time-only field, the timezone is saved next to the value, but the value itself doesn’t depend on it.
+
+#### Naming the Field
+
+Other options can refer to the date with the name of the field. For example, `{{start}}` in a summary, or `start` in `sortable_fields`, works the same as with a plain DateTime field. Use the full name for the timezone, e.g. `{{start.timezone}}`.
+
+To fill in a new entry with [URL parameters](https://sveltiacms.app/docs/ui/content-editor/links#dynamic-default-values), use the full name for both: `?start.datetime=2027-03-01T14:30&start.timezone=Asia/Tokyo`.
+
+#### Existing Entries
+
+You can add the `fields` option to a field that already has content. A date saved as a string is still read, and it’s saved as an object the next time the entry is saved. Such a date has no timezone until a user chooses one, because the CMS doesn’t guess it from the offset.
+
+Until then, the old entries keep the old format. Make sure your site can handle both, or save every entry again.
+
+**Limitations**
+
+- Don’t use the option for a field your framework reads as a date, such as `date` in the front matter of Hugo or Jekyll. They expect a string there, not an object.
+- The option can’t be used together with [`auto_now`](#auto-now).
+- The field can’t be changed with bulk editing.
 
 ### Options
 
@@ -977,7 +1031,7 @@ The field is read-only: its value is shown as text rather than an input, and it�
 
 **Limitations**
 
-The option is ignored in a field within a [rich text editor component](https://sveltiacms.app/docs/fields/richtext#editor-components), where the field can be edited as usual. Setting the value when an entry is published with the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) is not supported yet.
+The option can’t be used together with [`fields`](#fields). It’s ignored in a field within a [rich text editor component](https://sveltiacms.app/docs/fields/richtext#editor-components), where the field can be edited as usual. Setting the value when an entry is published with the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) is not supported yet.
 
 ##### `type`
 
@@ -1048,6 +1102,8 @@ Timezone used by the date/time input. This option supersedes `picker_utc`. Accep
 - `utc`: UTC is used.
 - Custom timezone name: A timezone from the [IANA timezone database](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) can be provided, e.g. `America/New_York`, `Asia/Tokyo`.
 
+If users can choose the [timezone per entry](#timezone-per-entry), this is the one a new date starts with.
+
 ##### `output_utc`
 
 - **Type**: `boolean`
@@ -1063,6 +1119,8 @@ If `false` (default), output values preserve the timezone semantics of `input_ti
 
 If `true`, the input value is converted to UTC for storage. When no custom `format` is specified, a `Z` suffix is appended to the ISO 8601 output. When a custom `format` is used, the value is stored in UTC but formatted according to that pattern — which won’t include an explicit timezone indicator unless the format itself contains `Z`.
 
+Entry lists, summaries and the preview show such a value in the timezone of `input_timezone`, the same as the date/time input. The stored UTC time is shown as is if the format has an escaped UTC marker, such as `[Z]`. [Compute](https://sveltiacms.app/docs/fields/compute) fields, slugs and preview paths always use the stored UTC time.
+
 **UTC Already Implied**
 
 Note that `input_timezone: utc` already implies UTC semantics, so `output_utc` has no additional effect in that case.
@@ -1072,6 +1130,29 @@ Note that `input_timezone: utc` already implies UTC semantics, so `output_utc` h
 For time-only fields (`type: time` or `date_format: false`), the only timezone setting that affects the stored value is `input_timezone: utc`, which appends a `Z` suffix (e.g. `14:30:00Z`).
 
 A custom `input_timezone` and `output_utc` are ignored, and the time is stored as entered (e.g. `14:30:00`). This is because converting a wall-clock time to another timezone requires a reference date. Use a date/time field if you need the value converted.
+
+##### `fields`
+
+- **Type**: `array`
+- **Default**: none
+
+The properties to save along with the date, which make the value an object. See [Timezone per Entry](#timezone-per-entry). The following properties are available:
+
+- `datetime`: The date and time. The list must include it.
+- `timezone`: The [IANA name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) of the timezone the date is in, or `UTC`.
+
+Each item is either the name of a property or an object with the following options:
+
+| Option     | Default                     | Description                                                                                     |
+| ---------- | --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `name`     | Required                    | The key the property is saved under, e.g. `tz`.                                                 |
+| `property` | —                           | The property to save, e.g. `timezone`. It can be omitted if `name` is a property name.          |
+| `options`  | All timezones               | The timezone names users can choose from, for `timezone` only.                                  |
+| `label`    | The localized property name | The label of the timezone dropdown, read by screen readers.                                     |
+| `hint`     | —                           | A help message displayed below the timezone dropdown.                                           |
+| `readonly` | `false`                     | Whether to prevent users from editing the property.                                             |
+
+If the timezone from `input_timezone` isn’t one of the `options`, a new date starts with the first of them.
 
 ##### `format`
 
@@ -1347,6 +1428,91 @@ eventDateTimeUtc = 2025-08-15T14:30:00.000Z
 ```json JSON
 {
   "eventDateTimeUtc": "2025-08-15T14:30:00Z"
+}
+```
+
+#### Event in a Chosen Timezone
+
+Use the `fields` option to let users choose the timezone of each event. This example saves the timezone as `tz`, and offers three timezones:
+
+```yaml YAML
+- name: start
+  label: Start
+  widget: datetime
+  input_timezone: America/New_York
+  fields:
+    - datetime
+    - name: tz
+      property: timezone
+      options: [America/New_York, Europe/London, Asia/Tokyo]
+```
+
+```toml TOML
+[[fields]]
+name = "start"
+label = "Start"
+widget = "datetime"
+input_timezone = "America/New_York"
+fields = [
+  "datetime",
+  { name = "tz", property = "timezone", options = ["America/New_York", "Europe/London", "Asia/Tokyo"] },
+]
+```
+
+```json JSON
+{
+  "name": "start",
+  "label": "Start",
+  "widget": "datetime",
+  "input_timezone": "America/New_York",
+  "fields": [
+    "datetime",
+    {
+      "name": "tz",
+      "property": "timezone",
+      "options": ["America/New_York", "Europe/London", "Asia/Tokyo"]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  name: 'start',
+  label: 'Start',
+  widget: 'datetime',
+  input_timezone: 'America/New_York',
+  fields: [
+    'datetime',
+    {
+      name: 'tz',
+      property: 'timezone',
+      options: ['America/New_York', 'Europe/London', 'Asia/Tokyo'],
+    },
+  ],
+}
+```
+
+Output example:
+
+```yaml YAML
+start:
+  datetime: 2027-03-01T14:30:00+09:00
+  tz: Asia/Tokyo
+```
+
+```toml TOML
+[start]
+datetime = 2027-03-01T14:30:00.000+09:00
+tz = "Asia/Tokyo"
+```
+
+```json JSON
+{
+  "start": {
+    "datetime": "2027-03-01T14:30:00+09:00",
+    "tz": "Asia/Tokyo"
+  }
 }
 ```
 

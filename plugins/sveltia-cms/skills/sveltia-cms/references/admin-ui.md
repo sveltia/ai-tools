@@ -147,6 +147,8 @@ The following keyboard shortcuts are available in the Sveltia CMS UI:
 - View the Content Library: `Alt+1`
 - View the Asset Library: `Alt+2`
 - Search for entries and assets: `Ctrl+F` (Windows/Linux) or `Command+F` (macOS)
+- Go to the next page of a [paginated entry list](https://sveltiacms.app/docs/collections/entries/views#pagination): `Alt+N`
+- Go to the previous page of a paginated entry list: `Alt+P`
 - Create a new entry: `Ctrl+E` (Windows/Linux) or `Command+E` (macOS)
 
 Shortcuts are ignored while text is being composed with an input method editor (IME), so pressing Enter or Escape to confirm or cancel a conversion doesn’t trigger them.
@@ -391,6 +393,10 @@ Entry collections can be sorted, filtered and grouped based on various criteria 
 
 See [Entry Views](https://sveltiacms.app/docs/collections/entries/views) and [Entry Filtering](https://sveltiacms.app/docs/collections/entries/filtering) for how to configure these options.
 
+##### Pagination
+
+The list uses infinite scrolling by default. With the [`pagination` option](https://sveltiacms.app/docs/collections/entries/views#pagination), it’s split into pages, with a footer for moving between them.
+
 ##### Unsaved Drafts
 
 Drafts that are only stored in the browser are listed above the saved entries, so users can open them again and save them. See [Unsaved Drafts](https://sveltiacms.app/docs/ui/content-editor/drafts#unsaved-drafts) for details.
@@ -407,13 +413,22 @@ Entries referencing any of them through a [Relation field](https://sveltiacms.ap
 
 With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), each selected entry that has been published gets a deletion pull request of its own, and one that has never been published has its pull request closed. See [Deleting Several Entries at Once](https://sveltiacms.app/docs/workflows/editorial/publishing#deleting-several-entries-at-once).
 
+With [pagination](https://sveltiacms.app/docs/collections/entries/views#pagination), the Select All checkbox selects the current page, and a banner lets users select every matching entry.
+
 #### Content Search
 
-Instant full-text search helps users find content quickly. Search results are ranked by relevance to ensure the most pertinent results come first.
+Instant full-text search helps you find content quickly. A search covers all your content, and the results are listed in two groups:
 
-A search starts in the collection you’re viewing. Use the dropdown next to the **Search Results** heading (above the results on small screens) to search another collection, **All Contents** or, if your site has [singletons](https://sveltiacms.app/docs/collections/singletons), **Files**. If nothing matches, a **Search All Contents** button appears to widen the search.
+- **The collection you started from**, e.g. **Posts Collection**, or **Files** for [singletons](https://sveltiacms.app/docs/collections/singletons)
+- **Other Collections**, with the rest of the matches
 
-Your choice is kept in the URL, so it survives a page reload. It’s reset once you clear the search terms.
+Each group is sorted by relevance, with the best matches first. Click a group’s heading to collapse it. A group without any matches is hidden. An entry that matches in several collections has a row for each of them.
+
+To narrow the search, use the dropdown next to the **Search Results** heading (above the results on small screens) to pick a collection or **Files**. The results are then no longer grouped. If nothing matches, a **Search All Contents** button appears to widen the search.
+
+The collection you pick is kept in the URL, so it survives a page reload and is included in a shared link. It’s reset once you clear the search terms.
+
+The collection you started from isn’t kept in the URL, so the results aren’t grouped after a reload or when opened from a shared link. They aren’t grouped either when you search from the collection list on a small screen.
 
 ##### Limiting the Searched Fields
 
@@ -575,7 +590,18 @@ To add an image without having a file, click **New** next to the **Upload** butt
 
 #### Asset Search
 
-Use the search functionality to quickly find specific assets. A search starts in the folder you’re viewing, including its subfolders. Use the dropdown next to the **Search Results** heading (above the results on small screens) to search another folder or **All Assets**. If nothing matches, a **Search All Assets** button appears to widen the search.
+Use the search to find specific assets quickly. A search covers all your assets, and the results are listed in two groups:
+
+- **The folder you started from**, including its subfolders
+- **Other Folders**, with the rest of the matches
+
+Click a group’s heading to collapse it. A group without any matches is hidden.
+
+To narrow the search, use the dropdown next to the **Search Results** heading (above the results on small screens) to pick a folder. The results are then no longer grouped. If nothing matches, a **Search All Assets** button appears to widen the search.
+
+The folder you pick is kept in the URL, so it survives a page reload and is included in a shared link. It’s reset once you clear the search terms.
+
+The folder you started from isn’t kept in the URL, so the results aren’t grouped after a reload or when opened from a shared link. They aren’t grouped either when you search from **All Assets** or an [external location](https://sveltiacms.app/docs/ui/asset-library/folders#external-locations).
 
 Assets can also be filtered by name or file type to narrow down results. The search also matches an asset’s [metadata](https://sveltiacms.app/docs/media/internal#asset-metadata), such as the credit, alternative text, description, tags and custom properties.
 
@@ -991,16 +1017,18 @@ Select a field to edit its options. Changing its **Field Type** removes the opti
 
 ##### Field Groups
 
-The fields of a collection, collection file or singleton can be split into [field groups](https://sveltiacms.app/docs/field-groups), shown as tabs in the Content Editor. The groups are the top level of the field tree, with their fields under them.
+The fields of a collection, collection file or singleton can be split into [field groups](https://sveltiacms.app/docs/field-groups), shown as tabs in the Content Editor. In the field tree, the fields are shown under their group.
 
 - **Group Fields**, the button with the tab icon above the tree, asks for a name and an optional label, and puts all the fields in a first group. Once the fields are grouped, the same button reads **Add Field Group** and adds an empty group.
 - **Ungroup Fields** takes the fields out of their groups once you confirm, which removes the groups and their options.
 - With a group selected, **Add Field** adds a field to it. With nothing selected, the field goes to the last group. Its name must be unique across the groups.
-- To move a top-level field to another group, select it and choose the group in its **Field Group** dropdown. Dragging only moves a field within its group.
+- To move a field to another group, select it and choose the group in its **Field Group** dropdown. Dragging only moves a field within its group.
 - Select a group to edit its name, label, `hidden` and `readonly` options.
 - The trash button deletes the selected group along with its fields. Once the last group is deleted, the collection goes back to a plain list of fields, which is empty.
 
-The fields of a fieldset can’t be grouped.
+The subfields of an Object field, a List field or a variable type can be grouped as well. Select the field or type, or one of its groups, and use the **Group Fields**, **Add Field Group** and **Ungroup Fields** buttons above its options. The buttons above the tree always apply to the top-level fields. If the selected field has groups, **Add Subfield** adds a subfield to the last one.
+
+The top-level fields of a fieldset can’t be grouped, but the subfields of its List and Object fields can.
 
 ##### Conditions
 

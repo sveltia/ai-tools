@@ -27,7 +27,7 @@ These properties describe a field-based component, which is edited with its fiel
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `id` | string | Required | A unique identifier for the component. This is the name you will use to reference this component in the `editor_components` option for a [RichText](https://sveltiacms.app/docs/fields/richtext) or [Markdown](https://sveltiacms.app/docs/fields/markdown) field. It should be unique and not conflict with built-in component IDs (`code-block`, `image`). |
-| `fields` | array | Required | An array defining the [fields](https://sveltiacms.app/docs/fields) to be displayed in the component. |
+| `fields` | array | Required | An array defining the [fields](https://sveltiacms.app/docs/fields) to be displayed in the component. Leave it out if you use `field_groups`. |
 | `pattern` | RegExp | Required | A regular expression used to identify existing instances of the component in the Markdown content. Leave out `pattern`, `fromBlock` and `toBlock` if you use the [`jsx`](#supporting-mdx) or [`tag`](#supporting-other-syntaxes) property. See the notes below. |
 | `fromBlock` | function | Required | A function that takes a regex match array and returns an object mapping field names to their values. See the notes below. |
 | `toBlock` | function | Required | A function that takes an object mapping field names to their values and returns a string representing the Markdown content to be inserted. It’s also called once with an empty object while the editor is being initialized, so it must handle missing values. |
@@ -47,6 +47,7 @@ Notes on `fromBlock`:
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
+| `field_groups` | array | — | [Field groups](https://sveltiacms.app/docs/field-groups#editor-components) that split the component’s fields into tabs, in place of `fields` (`block` and `dialog` modes only). |
 | `label` | string | The `id` value | The text label displayed on the toolbar button. |
 | `icon` | string | — | A [Material Symbols](https://fontsource.org/fonts/material-symbols-outlined/glyphs) icon name to display on the toolbar button. |
 | `trigger` | string | `menuitem` | The trigger UI of the component, either `menuitem` or `button`. A menu item is placed under the Insert menu, while a button is placed directly on the toolbar. |

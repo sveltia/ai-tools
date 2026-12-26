@@ -924,7 +924,9 @@ table_columns:
   - { field: "{{date | date('YYYY-MM-DD')}}", label: Published }
 ```
 
-A template made of a single tag, such as `{{locales}}` or `{{commit_date}}`, gets a header named after it, and its column can be sorted if the tag is one of the [sortable fields](#sorting). Give a longer template a `label`, or its header shows the template itself.
+A template made of a single tag, such as `{{locales}}` or `{{commit_date}}`, gets a header named after it. For a longer template, set a `label`. Otherwise, the header shows the template itself.
+
+A template column can be sorted if the same template is one of the [sortable fields](#sorting). For a single tag, listing the field or special key it refers to also works, e.g. `commit_date` for `{{commit_date}}`.
 
 Each cell shows the field’s value the way a [summary template](https://sveltiacms.app/docs/collections/entries/listings#summaries) would:
 
@@ -1111,6 +1113,23 @@ For backward compatibility with Static CMS, the `direction` option accepts title
 
 Git commit information is currently loaded only with the GitHub backend. With the GitLab and Gitea/Forgejo backends, it’s only available for entries saved during the current session, due to API limitations. It’s not available in the local workflow or with the Test backend.
 
+#### Sorting by a Template
+
+An item in the `sortable_fields` list can also be a template, written the same way as the [`summary` option](https://sveltiacms.app/docs/collections/entries/listings#summaries), with the same tags and [transformations](https://sveltiacms.app/docs/string-transformations). This lets users sort entries by something that isn’t a field, such as their folder:
+
+```yaml
+sortable_fields:
+  - title
+  - '{{dirname}}'
+  - { field: '{{category}} / {{title}}', label: Category and title }
+```
+
+A template made of a single field or special key, without transformations, works the same as the plain name. For example, `{{date}}` is the same as `date`, so the entries are sorted chronologically. The result of any other template is sorted as text.
+
+Entries with an empty result are always listed last. With `{{dirname}}`, these are the entries stored directly in the collection folder.
+
+If a template combines several tags or uses transformations, set a `label` for it. Otherwise, the Sort menu shows the template itself.
+
 ### Grouping
 
 The `view_groups` option allows you to group entries in the listing view based on specific field values. This is useful for organizing entries into categories or sections for easier navigation.
@@ -1263,6 +1282,20 @@ sortable_fields:
 
 A named view group can also be used with the [`reorder` option](https://sveltiacms.app/docs/collections/entries/reordering#reordering-within-groups) to let editors reorder entries within their own group.
 
+#### Grouping by a Template
+
+The `field` option of a view group can also be a template, which works the same way as when [sorting](#sorting-by-a-template). For example, the following options let users group entries by folder or by month:
+
+```yaml
+view_groups:
+  - label: Folder
+    field: '{{dirname}}'
+  - label: Month
+    field: "{{date | date('YYYY-MM')}}"
+```
+
+Entries with an empty result are listed under “Other”. If the group has a `pattern` or a [comparison option](#grouping-by-a-comparison), it’s applied to the result of the template.
+
 #### Grouping by a Comparison
 
 A view group can also split the entries by a comparison, using the same options as a [view filter](https://sveltiacms.app/docs/collections/entries/filtering#comparing-values). The entries satisfying the condition are grouped under the group’s `label`, and the other entries under “Other”. For example, the following group lists the upcoming events first, followed by the past and undated ones:
@@ -1295,6 +1328,118 @@ When the entries are grouped this way, each group stays collapsed until the user
 ### Filtering
 
 The `view_filters` option defines preset filters that editors can apply to the entry list. See [Entry Filtering](https://sveltiacms.app/docs/collections/entries/filtering) for how to match, compare and pick field values.
+
+### Pagination
+
+By default, the entry list uses infinite scrolling. With the `pagination` option, it’s split into pages instead, which limits the number of rows on screen and helps users jump around a long list.
+
+You can set the option on an entry collection. It accepts `true`, `false` (default) or an object with this property:
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `per_page` | `25` | The number of entries on a page, as a positive integer. |
+
+In the example below, products are listed 50 per page, and articles use the default page size:
+
+```yaml YAML
+collections:
+  - name: products
+    label: Products
+    folder: content/products
+    pagination:
+      per_page: 50
+    fields: [{ name: title, label: Title }]
+  - name: articles
+    label: Articles
+    folder: content/articles
+    pagination: true
+    fields: [{ name: title, label: Title }]
+```
+
+```toml TOML
+[[collections]]
+name = "products"
+label = "Products"
+folder = "content/products"
+pagination = { per_page = 50 }
+fields = [{ name = "title", label = "Title" }]
+
+[[collections]]
+name = "articles"
+label = "Articles"
+folder = "content/articles"
+pagination = true
+fields = [{ name = "title", label = "Title" }]
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "products",
+      "label": "Products",
+      "folder": "content/products",
+      "pagination": { "per_page": 50 },
+      "fields": [{ "name": "title", "label": "Title" }]
+    },
+    {
+      "name": "articles",
+      "label": "Articles",
+      "folder": "content/articles",
+      "pagination": true,
+      "fields": [{ "name": "title", "label": "Title" }]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: "products",
+      label: "Products",
+      folder: "content/products",
+      pagination: { per_page: 50 },
+      fields: [{ name: "title", label: "Title" }],
+    },
+    {
+      name: "articles",
+      label: "Articles",
+      folder: "content/articles",
+      pagination: true,
+      fields: [{ name: "title", label: "Title" }],
+    },
+  ],
+}
+```
+
+The option isn’t available for file collections, and it can’t be set for a [specific folder](https://sveltiacms.app/docs/collections/entries/nested#folder-options) of nested entries.
+
+#### Moving Between Pages
+
+A footer below the list shows the range of entries on screen, such as “26–50 of 340”, along with:
+
+- Previous and Next buttons
+- A page picker
+- A page size picker with 25, 50, 100 and your `per_page` value
+
+Users can also press `Alt+N` for the next page and `Alt+P` for the previous one.
+
+On a small screen, only the range and the Previous and Next buttons are shown. The footer is hidden when all the entries fit on a page of the smallest size.
+
+The page size a user picks is remembered for each collection in the browser. The current page isn’t kept in the URL.
+
+#### Behavior with Other Features
+
+- **Sorting, filtering and grouping**: Pages run across groups, and a group that continues on the next page repeats its header. Entries in collapsed groups don’t count toward a page.
+- **Unsaved and unpublished entries**: [Unsaved drafts](https://sveltiacms.app/docs/ui/content-editor/drafts#unsaved-drafts) and unpublished [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) entries are shown at the top of the first page and aren’t counted.
+- **Selection**: The Select All checkbox selects the entries on the current page. A banner then lets users select every matching entry, as in Gmail. The selection is kept when they move between pages. While all the groups are collapsed, the checkbox selects every matching entry.
+- **Reordering and bulk editing**: [Reorder mode](https://sveltiacms.app/docs/collections/entries/reordering#reordering-entries) and [bulk editing](https://sveltiacms.app/docs/collections/entries/reordering#bulk-editing-entries) still show the whole list.
+
+**Info**
+
+Pagination doesn’t make loading faster, because all entries are loaded up front either way.
 
 Source: https://sveltiacms.app/docs/collections/entries/views
 
@@ -1475,6 +1620,26 @@ view_filters:
 ```
 
 In this syntax, each filter needs a `name`, so that the `default` option can refer to it. The `default` option has to be the `name` of one of the `filters`. Any other name is reported as a config validation error on the login screen, because the collection would otherwise open unfiltered.
+
+### Filtering by a Template
+
+The `field` option can also be a template, written the same way as the [`summary` option](https://sveltiacms.app/docs/collections/entries/listings#summaries), with the same tags and [transformations](https://sveltiacms.app/docs/string-transformations). The `pattern` or [comparison option](#comparing-values) is then applied to the result of the template.
+
+In the example below, the first filter finds the entries in the `news` folder and its subfolders, and the second one finds the entries dated in December of any year:
+
+```yaml
+view_filters:
+  - label: News
+    field: '{{dirname}}'
+    pattern: '^news(/|$)'
+  - label: December
+    field: "{{date | date('MM')}}"
+    pattern: '12'
+```
+
+A template made of a single field, without transformations, works the same as the field name. For example, `{{date}}` is still compared as a date.
+
+A filter that lets users [choose from the existing values](#choosing-from-existing-values) can’t use a template.
 
 ### Comparing Values
 

@@ -16,10 +16,10 @@ The List field type has four different UI modes, depending on the configuration:
 
 - Complex list field:
   - With the `field` option: A single subfield editor is shown for each item in the list.
-  - With the `fields` option: A group of subfield editors is shown for each item in the list.
+  - With the `fields` or `field_groups` option: A group of subfield editors is shown for each item in the list.
   - With the `types` option: A type selector is shown for each item, along with the corresponding subfield editors. This configuration is called a **variable type** list. It’s useful for creating flexible content structures like page builders.
 - Simple list field:
-  - Without the `field`, `fields` or `types` option: Each item is shown as a row with a single-line text input. Spaces and commas are treated as part of the item values instead of delimiters.
+  - Without the `field`, `fields`, `field_groups` or `types` option: Each item is shown as a row with a single-line text input. Spaces and commas are treated as part of the item values instead of delimiters.
 
 ##### Complex list field
 
@@ -170,6 +170,12 @@ These options are mutually exclusive; you can only use one of them at a time:
 
 - **Type**: `array` of [field definitions](https://sveltiacms.app/docs/fields)
 
+##### `field_groups`
+
+- **Type**: `array` of [field groups](https://sveltiacms.app/docs/field-groups#group-options)
+
+Works like `fields`, but splits the subfields of each item into tabs. The saved data doesn’t change. See [List and Object fields](https://sveltiacms.app/docs/field-groups#list-and-object-fields) for an example.
+
 ##### `types`
 
 - **Type**: `array` of variable type definitions
@@ -183,10 +189,11 @@ Each type definition is an object with the following properties:
 - `hint` (string, optional): A help message displayed above the subfields of this type, like a field’s [`hint`](https://sveltiacms.app/docs/field-options#hint). Limited Markdown formatting is supported: bold, italic, strikethrough, inline code and links. A line break can be given as `\n`. The hint is not displayed while the field is read-only.
 - `summary` (string, optional): A template for the summary shown on a collapsed item of this type. Overrides the field-level [`summary`](#summary).
 - `fields` (array of field definitions, optional): The subfields for this type.
+- `field_groups` (array of [field groups](https://sveltiacms.app/docs/field-groups), optional): The subfields for this type, split into tabs. Use it in place of `fields`.
 
 #### Subfield Options
 
-These options are effective only when the `field`, `fields` or `types` option is used:
+These options are effective only when the `field`, `fields`, `field_groups` or `types` option is used:
 
 ##### `summary`
 
@@ -286,7 +293,7 @@ Unlike most other config options, `typeKey` is camelCased.
 
 The name of the subfield whose value becomes the key of each item. With this option, the list is stored as an object mapping the keys to the items, rather than as an array. The subfield itself is left out of each item.
 
-This option requires the `fields` or `types` option. Using it without them, or naming a subfield that doesn’t exist, is reported as a config validation error on the login screen.
+This option requires the `fields`, `field_groups` or `types` option. Using it without them, or naming a subfield that doesn’t exist, is reported as a config validation error on the login screen.
 
 This is useful for editing a file format where each item has a unique key, like a [Hayagriva](https://github.com/typst/hayagriva/blob/main/docs/file-format.md) bibliography or a map of translations.
 

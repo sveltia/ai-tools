@@ -286,7 +286,7 @@ The content contributors see is read from the configured repository, so they’r
 
 | Contributor action | What happens in Git |
 | --- | --- |
-| Save a new entry | A branch named `cms/[FORK_OWNER]/[FORK_NAME]/[COLLECTION_NAME]/[SLUG]` is created in their fork and the entry files are committed to it, with the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) directory after the fork name if it’s set. No pull request is opened yet |
+| Save a new entry | A branch named `cms/[FORK_OWNER]/[FORK_NAME]/[COLLECTION_NAME]/[SLUG]` is created in their fork and the entry files are committed to it, with the [`root_dir`](https://sveltiacms.app/docs/backends/repository-structure#monorepos) directory after the fork name if it’s set. No pull request is opened yet |
 | Save an existing draft | Another commit is added to the same branch |
 | Move an entry to In Review | A pull request is opened from that branch to your configured branch |
 | Move an entry back to Draft | The pull request is marked as a draft, which keeps it — and any discussion on it — out of your review queue. GitHub uses a [draft pull request](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/changing-the-stage-of-a-pull-request); GitLab and Gitea/Forgejo have no separate state, so the CMS adds the title prefix each recognizes — [`Draft:`](https://docs.gitlab.com/user/project/merge_requests/drafts/) and [`WIP:`](https://docs.gitea.com/usage/pull-request#work-in-progress-pull-requests) respectively |

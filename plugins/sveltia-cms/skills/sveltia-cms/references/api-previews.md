@@ -6,13 +6,13 @@ Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 ## Custom Preview Templates
 
-A custom preview template allows you to define how content entries are displayed in the CMS preview pane. By registering a custom preview template, you can create a more tailored and user-friendly editing experience for content editors.
+A custom preview template allows you to define how content entries are displayed in the CMS preview pane. By registering a custom preview template, you can create a more tailored and user-friendly editing experience for content editors. Editors can then also [preview entries at different screen sizes](https://sveltiacms.app/docs/ui/content-editor/previews#previewing-at-different-screen-sizes).
 
 **Compatibility Note**
 
 Because there is little [Netlify/Decap CMS documentation](https://decapcms.org/docs/customization/#registerpreviewtemplate) on this topic, Sveltia CMS may not be fully compatible with existing preview templates. Our implementation does not include any undocumented component props.
 
-The [`locale` and `setValue` props](#component-props) are additions: Netlify/Decap CMS doesn’t pass them to preview templates.
+The [`data`, `renderField`, `getReference`, `locale` and `setValue` props](#component-props) are additions: Netlify/Decap CMS doesn’t pass them to preview templates.
 
 ### Overview
 
@@ -31,20 +31,24 @@ CMS.registerPreviewTemplate(name, component);
 
 ### Component Props
 
-The component you register receives the following props during render:
+The component you register receives the following props during render. The `data`, `renderField` and `getReference` props work with plain JavaScript values, so you don’t need to know [Immutable](https://immutable-js.com/) to use them.
 
 | Prop | Type | Description |
 | --- | --- | --- |
-| `entry` | [Immutable Map](https://immutable-js.com/docs/v5/Map/) | Contains the entry data. See [Entry Structure](#entry-structure) below. |
+| `data` | object | The content of the language being previewed, as a plain nested object. It’s `{}` when there’s no content. It’s the same as `entry.get('data').toJS()`. |
+| `renderField` | function | Takes a field’s key path, e.g. `title` or `authors.0.description`, and returns a React element with the built-in preview of the field, or `null` if the key path isn’t a configured field. It’s the same as `widgetFor`. |
+| `getReference` | function | Takes a [Relation](https://sveltiacms.app/docs/fields/relation) field’s key path and returns the content of the referenced entry. See [Getting Referenced Entries](#getting-referenced-entries) below. |
 | `locale` | string or `undefined` | The locale code of the content being previewed, e.g. `en`. It’s `undefined` when the collection or file doesn’t use [i18n](https://sveltiacms.app/docs/i18n). |
-| `widgetFor` | function | Returns a React element rendering a Svelte field preview for a given field key path. Useful for rendering individual field previews. |
-| `widgetsFor` | function | Returns widget data for a given field key path, e.g. `authors` or `about.links`: an array of Immutable Maps for a List field, a single Immutable Map for an Object field or the raw value for any other field. See [`widgetsFor` Return Value](#widgetsfor-return-value) below. |
 | `getAsset` | function | Takes a file path and returns an asset object, or `undefined` if no matching asset is found. The path is typically a File or Image field value, including the temporary `blob:` URL the field holds for a file that hasn’t been saved yet. See [Asset Object](#asset-object) below. |
 | `getCollection` | function | Async function that returns entries from a specified collection. Each entry is an Immutable Map with the same structure as `entry`, where `data` holds the default locale’s content. See [`getCollection` Parameters](#getcollection-parameters) below. |
-| `fieldsMetaData` | Immutable Map | Metadata for each field keyed by the field’s name, as in Netlify/Decap CMS. Useful for accessing related entry data from relation fields: `fieldsMetaData.getIn([fieldName, collectionName, value])` returns the referenced entry’s content. See [`fieldsMetaData` Paths](#fieldsmetadata-paths) below. |
 | `setValue` | function | Changes the value of a field of the entry being edited: `setValue(keyPath, value)`. See [Changing Field Values](#changing-field-values) below. |
+| `entry` | [Immutable Map](https://immutable-js.com/docs/v5/Map/) | The entry itself. You need it for the `slug`, `path`, other languages (`i18n`) and `mediaFiles`. See [Entry Structure](#entry-structure) below. |
 | `document` | Document | The preview pane iframe’s Document object. Use this instead of the global `document` to manipulate the preview DOM. |
 | `window` | Window | The preview pane iframe’s Window object. Use this instead of the global `window` to access the preview window context. |
+
+The other props are listed under [Netlify/Decap CMS Compatibility](#netlifydecap-cms-compatibility).
+
+Don’t modify `data` or a `getReference` result in place, e.g. with `sort()` or `push()`. Use methods that return a copy, such as `toSorted()`, or [`setValue`](#changing-field-values) to change the entry.
 
 #### Entry Structure
 
@@ -66,7 +70,69 @@ The `entry` prop contains the entry data with the following structure:
 }
 ```
 
-#### `widgetsFor` Return Value
+#### Getting Referenced Entries
+
+`getReference(keyPath)` returns the content of the entry that a [Relation](https://sveltiacms.app/docs/fields/relation) field refers to, as a plain nested object. The content is in the language being previewed, or in the default language of the referenced collection if there’s no translation. Fields that aren’t translated are included in every language. An entry created or edited from the Relation field is available even before it’s saved.
+
+The result depends on the field’s `multiple` option:
+
+| `multiple` | Result | With no value |
+| --- | --- | --- |
+| `false` | The entry content, or `undefined` if no entry matches. | `undefined` |
+| `true` | An array in the order of the values, leaving out the values with no matching entry. | `[]` |
+
+To get a single item of a field with `multiple`, add its index to the key path, e.g. `authors.0`. The key path can be nested, e.g. `details.author` or `books.0.author`. For a List field named `tags` with a single Relation `field`, use `tags.0`.
+
+The function also works with the [`collections`](https://sveltiacms.app/docs/fields/relation#collections) option. It returns `undefined` for anything that isn’t a Relation field.
+
+For example, with a Relation field named `author` and another with `multiple` named `editors`:
+
+```js
+const PostPreview = ({ data, getReference }) => {
+  const author = getReference('author');
+  const editors = getReference('editors');
+
+  return html`
+    <article>
+      <h1>${data.title}</h1>
+      <p>By ${author?.name}</p>
+      <p>Edited by ${editors.map((editor) => editor.name).join(', ')}</p>
+    </article>
+  `;
+};
+```
+
+#### Asset Object
+
+The asset object returned by `getAsset` has the following properties:
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `url` | string | A URL to display the file in the preview, typically a `blob:` URL. The public path is used until the blob URL is available. |
+| `path` | string | The public path of the file, or the temporary `blob:` URL of a file that hasn’t been saved yet. |
+| `fileObj` | `File` or `undefined` | The file selected by the user, if the file hasn’t been saved yet. |
+| `field` | `undefined` | Always `undefined`. It’s included only for compatibility with Netlify/Decap CMS. |
+| `toString()` | function | Returns `url`, so Netlify/Decap CMS code like `getAsset(path).toString()` keeps working. Use optional chaining (`getAsset(path)?.toString()`) to handle a missing asset. |
+| `toBase64()` | function | Async function that resolves to the file content as a Base64-encoded string, without the `data:` URL prefix. It rejects with an error if the file can’t be retrieved. |
+
+#### `getCollection` Parameters
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `collectionName` | string | Required | Name of the collection to query. Use `_singletons` for [singletons](https://sveltiacms.app/docs/collections/singletons#referencing-singleton-files). The Promise is rejected if the collection is not found. |
+| `slug` | string | — | Entry slug to fetch a specific entry, or the filename in a file collection or the singleton collection. If omitted, returns all entries. If no entry matches, an entry with empty `data` and `slug` is returned. |
+
+#### Netlify/Decap CMS Compatibility
+
+The following props work as they do in Netlify/Decap CMS, so your existing templates keep working. They’re not deprecated, but in new templates, the `data`, `renderField` and `getReference` props above are simpler to use.
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `widgetFor` | function | Returns a React element rendering a Svelte field preview for a given field key path. Useful for rendering individual field previews. |
+| `widgetsFor` | function | Returns widget data for a given field key path, e.g. `authors` or `about.links`: an array of Immutable Maps for a List field, a single Immutable Map for an Object field or the raw value for any other field. See [`widgetsFor` Return Value](#widgetsfor-return-value) below. |
+| `fieldsMetaData` | Immutable Map | Metadata for each field keyed by the field’s name, as in Netlify/Decap CMS. Useful for accessing related entry data from relation fields: `fieldsMetaData.getIn([fieldName, collectionName, value])` returns the referenced entry’s content. See [`fieldsMetaData` Paths](#fieldsmetadata-paths) below. |
+
+##### `widgetsFor` Return Value
 
 Each Map returned by `widgetsFor` has:
 
@@ -92,27 +158,7 @@ For a field within a list item, include the item’s index, starting from 0, e.g
 
 The result is `undefined` if there’s no value at the key path, e.g. when a list item doesn’t exist, or `null` if the value is `null`. Handle both cases before calling `map()` or `getIn()`, as the example above does with `?? []`.
 
-#### Asset Object
-
-The asset object returned by `getAsset` has the following properties:
-
-| Property | Type | Description |
-| --- | --- | --- |
-| `url` | string | A URL to display the file in the preview, typically a `blob:` URL. The public path is used until the blob URL is available. |
-| `path` | string | The public path of the file, or the temporary `blob:` URL of a file that hasn’t been saved yet. |
-| `fileObj` | `File` or `undefined` | The file selected by the user, if the file hasn’t been saved yet. |
-| `field` | `undefined` | Always `undefined`. It’s included only for compatibility with Netlify/Decap CMS. |
-| `toString()` | function | Returns `url`, so Netlify/Decap CMS code like `getAsset(path).toString()` keeps working. Use optional chaining (`getAsset(path)?.toString()`) to handle a missing asset. |
-| `toBase64()` | function | Async function that resolves to the file content as a Base64-encoded string, without the `data:` URL prefix. It rejects with an error if the file can’t be retrieved. |
-
-#### `getCollection` Parameters
-
-| Parameter | Type | Default | Description |
-| --- | --- | --- | --- |
-| `collectionName` | string | Required | Name of the collection to query. Use `_singletons` for [singletons](https://sveltiacms.app/docs/collections/singletons#referencing-singleton-files). The Promise is rejected if the collection is not found. |
-| `slug` | string | — | Entry slug to fetch a specific entry, or the filename in a file collection or the singleton collection. If omitted, returns all entries. If no entry matches, an entry with empty `data` and `slug` is returned. |
-
-#### `fieldsMetaData` Paths
+##### `fieldsMetaData` Paths
 
 For a field inside an Object or List field, start the path with the names of the parent fields. List item indexes are not part of the path, so the metadata of all the items is merged. Examples of paths for a relation field referencing the `authors` collection:
 
@@ -125,7 +171,7 @@ A relation field with the [`collections`](https://sveltiacms.app/docs/fields/rel
 
 The metadata of a nested field is also available under its key path without a trailing index, e.g. `details.author`, `books.0.author` or `tags` for the single `field` of a List field, for compatibility with earlier versions of Sveltia CMS. These keys are deprecated and will be removed in a future release.
 
-### Working with Immutable Data
+##### Working with Immutable Data
 
 The `entry` and `fieldsMetaData` props are [Immutable Map](https://immutable-js.com/docs/v5/Map/) objects. Use their methods to safely access nested data:
 
@@ -167,9 +213,9 @@ const Title = styled.h1`
   color: red;
 `;
 
-const PostPreview = ({ entry, document }) => (
+const PostPreview = ({ data, document }) => (
   <StyleSheetManager target={document.head}>
-    <Title>{entry.getIn(['data', 'title'])}</Title>
+    <Title>{data.title}</Title>
   </StyleSheetManager>
 );
 
@@ -186,7 +232,7 @@ const Title = styled.h1`
   color: red;
 `;
 
-const PostPreview = ({ entry, document }) => {
+const PostPreview = ({ data, document }) => {
   const cache = useMemo(
     () => createCache({ key: 'preview', container: document.head }),
     [document],
@@ -194,7 +240,7 @@ const PostPreview = ({ entry, document }) => {
 
   return (
     <CacheProvider value={cache}>
-      <Title>{entry.getIn(['data', 'title'])}</Title>
+      <Title>{data.title}</Title>
     </CacheProvider>
   );
 };
@@ -268,12 +314,12 @@ For any other element, such as a link, an event handler in the template can call
 ```js HTM
 html`
   <article>
-    <h1 data-key-path="title" tabindex="0">${entry.getIn(['data', 'title'])}</h1>
+    <h1 data-key-path="title" tabindex="0">${data.title}</h1>
     <div data-key-path="sections">
-      ${entry.getIn(['data', 'sections'])?.map(
+      ${data.sections?.map(
         (section, index) => html`
           <section key=${index}>
-            <h2 data-key-path="sections.${index}.heading">${section.get('heading')}</h2>
+            <h2 data-key-path="sections.${index}.heading">${section.heading}</h2>
           </section>
         `,
       )}
@@ -285,12 +331,12 @@ html`
 ```jsx JSX
 <article>
   <h1 data-key-path="title" tabIndex={0}>
-    {entry.getIn(['data', 'title'])}
+    {data.title}
   </h1>
   <div data-key-path="sections">
-    {entry.getIn(['data', 'sections'])?.map((section, index) => (
+    {data.sections?.map((section, index) => (
       <section key={index}>
-        <h2 data-key-path={`sections.${index}.heading`}>{section.get('heading')}</h2>
+        <h2 data-key-path={`sections.${index}.heading`}>{section.heading}</h2>
       </section>
     ))}
   </div>
@@ -318,7 +364,7 @@ h(
 );
 ```
 
-The field previews that `widgetFor` and `widgetsFor` return are already marked.
+The field previews that `renderField`, `widgetFor` and `widgetsFor` return are already marked.
 
 #### Showing Linked Elements
 
@@ -357,18 +403,18 @@ The function takes these arguments:
 The following example lets users check off the items of a List field named `tasks`, which has `label` (String) and `done` (Boolean) subfields:
 
 ```js HTM
-const ChecklistPreview = ({ entry, setValue }) => html`
+const ChecklistPreview = ({ data, setValue }) => html`
   <ul>
-    ${entry.getIn(['data', 'tasks'])?.map(
+    ${data.tasks?.map(
       (task, index) => html`
         <li key=${index}>
           <label>
             <input
               type="checkbox"
-              checked=${!!task.get('done')}
+              checked=${!!task.done}
               onChange=${(event) => setValue(`tasks.${index}.done`, event.target.checked)}
             />
-            ${task.get('label')}
+            ${task.label}
           </label>
         </li>
       `,
@@ -380,17 +426,17 @@ CMS.registerPreviewTemplate('checklists', ChecklistPreview);
 ```
 
 ```jsx JSX
-const ChecklistPreview = ({ entry, setValue }) => (
+const ChecklistPreview = ({ data, setValue }) => (
   <ul>
-    {entry.getIn(['data', 'tasks'])?.map((task, index) => (
+    {data.tasks?.map((task, index) => (
       <li key={index}>
         <label>
           <input
             type="checkbox"
-            checked={!!task.get('done')}
+            checked={!!task.done}
             onChange={(event) => setValue(`tasks.${index}.done`, event.target.checked)}
           />
-          {task.get('label')}
+          {task.label}
         </label>
       </li>
     ))}
@@ -442,10 +488,10 @@ The function can only change what the user could change in the Edit Pane. Otherw
 Pass the whole value to add, remove or reorder list items:
 
 ```js
-const items = entry.getIn(['data', 'items']);
+const [first, ...rest] = data.items;
 
 // Move the first item to the end
-setValue('items', items.shift().push(items.first()));
+setValue('items', [...rest, first]);
 ```
 
 The value replaces the current one, so include every subfield you want to keep. The subfields’ own options, such as `readonly`, aren’t checked in this case. Carry over existing values like a UUID, and give a new item its own.
@@ -470,6 +516,8 @@ Each example below comes in three versions:
 - [JSX](https://sveltiacms.app/docs/api/react-components#using-jsx), which requires a build step to transpile it to JavaScript
 - [`h()`](https://sveltiacms.app/docs/api/react-components#using-h), which is compatible with Netlify/Decap CMS
 
+The HTM and JSX versions use the `data`, `renderField` and `getReference` props. The `h()` versions use the `entry`, `widgetFor`, `widgetsFor` and `fieldsMetaData` props, as Netlify/Decap CMS templates do.
+
 The HTM versions use function components, while the others use class components. See [Writing React Components](https://sveltiacms.app/docs/api/react-components) for more details.
 
 #### Basic Entry Preview
@@ -477,18 +525,18 @@ The HTM versions use function components, while the others use class components.
 Display a simple blog post preview with a title and featured image:
 
 ```js HTM
-const PostPreview = ({ entry, widgetFor, getAsset }) => {
-  const image = entry.getIn(['data', 'image']);
+const PostPreview = ({ data, renderField, getAsset }) => {
+  const { image } = data;
   const imageAsset = image ? getAsset(image) : null;
 
   return html`
     <div style="padding: 20px; font-family: sans-serif">
-      <h1>${entry.getIn(['data', 'title'])}</h1>
+      <h1>${data.title}</h1>
       ${
         imageAsset &&
         html`<img src=${imageAsset.url} alt="Featured" style="max-width: 100%; height: auto" />`
       }
-      <div style="margin-top: 20px">${widgetFor('body')}</div>
+      <div style="margin-top: 20px">${renderField('body')}</div>
     </div>
   `;
 };
@@ -499,17 +547,17 @@ CMS.registerPreviewTemplate('posts', PostPreview);
 ```jsx JSX
 export default class PostPreview extends React.Component {
   render() {
-    const { entry, widgetFor, getAsset } = this.props;
-    const image = entry.getIn(['data', 'image']);
+    const { data, renderField, getAsset } = this.props;
+    const { image } = data;
     const imageAsset = image ? getAsset(image) : null;
 
     return (
       <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
-        <h1>{entry.getIn(['data', 'title'])}</h1>
+        <h1>{data.title}</h1>
         {imageAsset && (
           <img src={imageAsset.url} alt="Featured" style={{ maxWidth: '100%', height: 'auto' }} />
         )}
-        <div style={{ marginTop: '20px' }}>{widgetFor('body')}</div>
+        <div style={{ marginTop: '20px' }}>{renderField('body')}</div>
       </div>
     );
   }
@@ -548,20 +596,17 @@ CMS.registerPreviewTemplate('posts', PostPreview);
 Preview a collection entry with a list of authors:
 
 ```js HTM
-const AuthorsPreview = ({ widgetsFor }) => {
-  const authors = widgetsFor('authors');
-
+const AuthorsPreview = ({ data, renderField }) => {
   return html`
     <div style="padding: 20px">
       <h2>Authors</h2>
       ${
-        Array.isArray(authors) &&
-        authors.map(
+        data.authors?.map(
           (author, index) => html`
             <div key=${index} style="margin-bottom: 20px; border-bottom: 1px solid #eee">
-              <strong>${author.getIn(['data', 'name'])}</strong>
-              <p>${author.getIn(['data', 'description'])}</p>
-              ${author.getIn(['widgets', 'description'])}
+              <strong>${author.name}</strong>
+              <p>${author.description}</p>
+              ${renderField(`authors.${index}.description`)}
             </div>
           `,
         )
@@ -576,20 +621,18 @@ CMS.registerPreviewTemplate('team', AuthorsPreview);
 ```jsx JSX
 export default class AuthorsPreview extends React.Component {
   render() {
-    const { widgetsFor } = this.props;
-    const authors = widgetsFor('authors');
+    const { data, renderField } = this.props;
 
     return (
       <div style={{ padding: '20px' }}>
         <h2>Authors</h2>
-        {Array.isArray(authors) &&
-          authors.map((author, index) => (
-            <div key={index} style={{ marginBottom: '20px', borderBottom: '1px solid #eee' }}>
-              <strong>{author.getIn(['data', 'name'])}</strong>
-              <p>{author.getIn(['data', 'description'])}</p>
-              {author.getIn(['widgets', 'description'])}
-            </div>
-          ))}
+        {data.authors?.map((author, index) => (
+          <div key={index} style={{ marginBottom: '20px', borderBottom: '1px solid #eee' }}>
+            <strong>{author.name}</strong>
+            <p>{author.description}</p>
+            {renderField(`authors.${index}.description`)}
+          </div>
+        ))}
       </div>
     );
   }
@@ -630,21 +673,21 @@ CMS.registerPreviewTemplate('team', AuthorsPreview);
 Preview settings stored as an object structure:
 
 ```js HTM
-const SiteSettingsPreview = ({ entry, widgetsFor }) => {
-  const settings = widgetsFor('site_config');
+const SiteSettingsPreview = ({ data }) => {
+  const settings = data.site_config ?? {};
 
   return html`
     <div style="padding: 20px; background-color: #f5f5f5; border-radius: 4px">
-      <h2>${entry.getIn(['data', 'title'])}</h2>
+      <h2>${data.title}</h2>
       <dl>
         <dt>Posts per page:</dt>
-        <dd>${settings.getIn(['data', 'posts_per_page'])}</dd>
+        <dd>${settings.posts_per_page}</dd>
 
         <dt>Site tagline:</dt>
-        <dd>${settings.getIn(['data', 'tagline'])}</dd>
+        <dd>${settings.tagline}</dd>
 
         <dt>Enable comments:</dt>
-        <dd>${settings.getIn(['data', 'enable_comments']) ? 'Yes' : 'No'}</dd>
+        <dd>${settings.enable_comments ? 'Yes' : 'No'}</dd>
       </dl>
     </div>
   `;
@@ -656,21 +699,21 @@ CMS.registerPreviewTemplate('settings', SiteSettingsPreview);
 ```jsx JSX
 export default class SiteSettingsPreview extends React.Component {
   render() {
-    const { entry, widgetsFor } = this.props;
-    const settings = widgetsFor('site_config');
+    const { data } = this.props;
+    const settings = data.site_config ?? {};
 
     return (
       <div style={{ padding: '20px', backgroundColor: '#f5f5f5', borderRadius: '4px' }}>
-        <h2>{entry.getIn(['data', 'title'])}</h2>
+        <h2>{data.title}</h2>
         <dl>
           <dt>Posts per page:</dt>
-          <dd>{settings.getIn(['data', 'posts_per_page'])}</dd>
+          <dd>{settings.posts_per_page}</dd>
 
           <dt>Site tagline:</dt>
-          <dd>{settings.getIn(['data', 'tagline'])}</dd>
+          <dd>{settings.tagline}</dd>
 
           <dt>Enable comments:</dt>
-          <dd>{settings.getIn(['data', 'enable_comments']) ? 'Yes' : 'No'}</dd>
+          <dd>{settings.enable_comments ? 'Yes' : 'No'}</dd>
         </dl>
       </div>
     );
@@ -711,30 +754,29 @@ CMS.registerPreviewTemplate('settings', SiteSettingsPreview);
 
 #### Accessing Metadata & Relations
 
-Display entry data with related entries fetched via `fieldsMetaData`:
+Display entry data with a related entry, using [`getReference`](#getting-referenced-entries), or `fieldsMetaData` in the `h()` version:
 
 ```js HTM
-const ArticlePreview = ({ entry, fieldsMetaData, widgetFor }) => {
-  const authorSlug = entry.getIn(['data', 'author']);
-  const authorData = fieldsMetaData.getIn(['author', 'authors', authorSlug])?.toJS();
+const ArticlePreview = ({ data, getReference, renderField }) => {
+  const author = getReference('author');
 
   return html`
     <article style="padding: 20px; max-width: 600px">
-      <h1>${entry.getIn(['data', 'title'])}</h1>
+      <h1>${data.title}</h1>
 
       ${
-        authorData &&
+        author &&
         html`
           <div style="margin-bottom: 20px; font-style: italic; color: #666">
-            By <strong>${authorData.name}</strong>
+            By <strong>${author.name}</strong>
           </div>
         `
       }
 
-      <div style="margin-top: 20px">${widgetFor('content')}</div>
+      <div style="margin-top: 20px">${renderField('content')}</div>
 
       <footer style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee">
-        <small>Published: ${entry.getIn(['data', 'date'])}</small>
+        <small>Published: ${data.date}</small>
       </footer>
     </article>
   `;
@@ -746,24 +788,23 @@ CMS.registerPreviewTemplate('posts', ArticlePreview);
 ```jsx JSX
 export default class ArticlePreview extends React.Component {
   render() {
-    const { entry, fieldsMetaData, widgetFor } = this.props;
-    const authorSlug = entry.getIn(['data', 'author']);
-    const authorData = fieldsMetaData.getIn(['author', 'authors', authorSlug])?.toJS();
+    const { data, getReference, renderField } = this.props;
+    const author = getReference('author');
 
     return (
       <article style={{ padding: '20px', maxWidth: '600px' }}>
-        <h1>{entry.getIn(['data', 'title'])}</h1>
+        <h1>{data.title}</h1>
 
-        {authorData && (
+        {author && (
           <div style={{ marginBottom: '20px', fontStyle: 'italic', color: '#666' }}>
-            By <strong>{authorData.name}</strong>
+            By <strong>{author.name}</strong>
           </div>
         )}
 
-        <div style={{ marginTop: '20px' }}>{widgetFor('content')}</div>
+        <div style={{ marginTop: '20px' }}>{renderField('content')}</div>
 
         <footer style={{ marginTop: '40px', paddingTop: '20px', borderTop: '1px solid #eee' }}>
-          <small>Published: {entry.getIn(['data', 'date'])}</small>
+          <small>Published: {data.date}</small>
         </footer>
       </article>
     );
@@ -812,8 +853,8 @@ CMS.registerPreviewTemplate('posts', ArticlePreview);
 Display multiple images from a gallery field with proper asset resolution:
 
 ```js HTM
-const GalleryPreview = ({ entry, getAsset }) => {
-  const images = entry.getIn(['data', 'gallery']) ?? [];
+const GalleryPreview = ({ data, getAsset }) => {
+  const images = data.gallery ?? [];
 
   return html`
     <div style="padding: 20px">
@@ -844,8 +885,8 @@ CMS.registerPreviewTemplate('portfolio', GalleryPreview);
 ```jsx JSX
 export default class GalleryPreview extends React.Component {
   render() {
-    const { entry, getAsset } = this.props;
-    const images = entry.getIn(['data', 'gallery']) ?? [];
+    const { data, getAsset } = this.props;
+    const images = data.gallery ?? [];
 
     return (
       <div style={{ padding: '20px' }}>
@@ -910,11 +951,11 @@ Display related entries from another collection:
 ```js HTM
 const { useEffect, useState } = CMS.React;
 
-const ProductPreview = ({ entry, getCollection }) => {
+const ProductPreview = ({ data, getCollection }) => {
   const [relatedProducts, setRelatedProducts] = useState([]);
 
   useEffect(() => {
-    const relatedSlugs = entry.getIn(['data', 'related_products']) ?? [];
+    const relatedSlugs = data.related_products ?? [];
 
     // Fetch all products and filter for related ones
     getCollection('products').then((products) => {
@@ -928,8 +969,8 @@ const ProductPreview = ({ entry, getCollection }) => {
 
   return html`
     <div style="padding: 20px">
-      <h1>${entry.getIn(['data', 'title'])}</h1>
-      <p>${entry.getIn(['data', 'description'])}</p>
+      <h1>${data.title}</h1>
+      <p>${data.description}</p>
 
       ${
         relatedProducts.length > 0 &&
@@ -959,8 +1000,8 @@ export default class ProductPreview extends React.Component {
   }
 
   componentDidMount() {
-    const { getCollection } = this.props;
-    const relatedSlugs = this.props.entry.getIn(['data', 'related_products']) ?? [];
+    const { data, getCollection } = this.props;
+    const relatedSlugs = data.related_products ?? [];
 
     // Fetch all products and filter for related ones
     getCollection('products').then((products) => {
@@ -973,13 +1014,13 @@ export default class ProductPreview extends React.Component {
   }
 
   render() {
-    const { entry } = this.props;
+    const { data } = this.props;
     const { relatedProducts } = this.state;
 
     return (
       <div style={{ padding: '20px' }}>
-        <h1>{entry.getIn(['data', 'title'])}</h1>
-        <p>{entry.getIn(['data', 'description'])}</p>
+        <h1>{data.title}</h1>
+        <p>{data.description}</p>
 
         {relatedProducts.length > 0 && (
           <div style={{ marginTop: '30px', borderTop: '1px solid #ddd', paddingTop: '20px' }}>
@@ -1047,6 +1088,45 @@ const ProductPreview = createClass({
 
 CMS.registerPreviewTemplate('products', ProductPreview);
 ```
+
+#### Using a Template Engine
+
+If you’d rather write the markup in a template language such as [LiquidJS](https://liquidjs.com/), register a small component that passes `data` to the engine and displays the resulting HTML:
+
+```js
+import { Liquid } from 'liquidjs';
+
+// Escape all output
+const engine = new Liquid({ outputEscape: 'escape' });
+
+const template = `
+  <article>
+    <h1>{{ title }}</h1>
+    <ul>
+      {% for author in authors %}
+        <li>{{ author.name }}</li>
+      {% endfor %}
+    </ul>
+  </article>
+`;
+
+const PostPreview = ({ data }) => {
+  const __html = engine.parseAndRenderSync(template, data);
+
+  return html`<div dangerouslySetInnerHTML=${{ __html }} />`;
+};
+
+CMS.registerPreviewTemplate('posts', PostPreview);
+```
+
+**Escape the Output**
+
+Entry content inserted with `dangerouslySetInnerHTML` can run scripts, which is a cross-site scripting (XSS) risk. LiquidJS doesn’t escape output by default, so set the [`outputEscape`](https://liquidjs.com/tutorials/escaping.html) option as shown, and only use the `raw` filter on content you trust. Escaping doesn’t check URLs, so take care with values used in attributes such as `href`, which could hold a `javascript:` link.
+
+This approach has some limits:
+
+- You can’t use `renderField` inside the template string, as it returns a React element rather than HTML.
+- Templates from your site generator that rely on its own data, tags or filters won’t work as is.
 
 #### Using Other Frameworks
 
@@ -1138,7 +1218,7 @@ Source: https://sveltiacms.app/docs/api/preview-templates
 
 ## Custom Preview Styles
 
-Sveltia CMS comes with built-in styles for the Preview Pane. You can also register your own preview styles to make the preview look like your site.
+Sveltia CMS comes with built-in styles for the Preview Pane. You can also register your own preview styles to make the preview look like your site. Users can then [preview entries at different screen sizes](https://sveltiacms.app/docs/ui/content-editor/previews#previewing-at-different-screen-sizes) to check your responsive styles.
 
 ### Overview
 

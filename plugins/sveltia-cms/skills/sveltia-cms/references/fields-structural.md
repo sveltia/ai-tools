@@ -14,7 +14,7 @@ The Object field type allows users to create and manage nested objects within th
 
 The Object field type has two different UI modes, depending on the configuration. You can have conditional subfields using either the `fields` option or the `types` option.
 
-- With the `fields` option: A group of subfield editors is shown within a collapsible section. If `required` is set to `false`, a checkbox to add or remove the object is displayed.
+- With the `fields` or `field_groups` option: A group of subfield editors is shown within a collapsible section. If `required` is set to `false`, a checkbox to add or remove the object is displayed.
 - With the `types` option: A type selector is shown, along with the corresponding subfield editors for the selected type. This configuration is called a **variable type** object. It’s useful for creating flexible content structures like page builders.
 
 When an optional object is removed with its checkbox, or a variable type object with its Remove button, a notice with a Restore button is shown in its place. Restore brings back the subfield values as they were, in every locale they were removed from. Adding the object again discards the removed values.
@@ -50,13 +50,19 @@ Must be set to `object` to use the Object field type.
 
 - **Type**: `array` of [field definitions](https://sveltiacms.app/docs/fields)
 
-Either `fields` or `types` must be provided. You cannot use both options simultaneously.
+Exactly one of `fields`, `field_groups` or `types` must be provided.
+
+##### `field_groups`
+
+- **Type**: `array` of [field groups](https://sveltiacms.app/docs/field-groups#group-options)
+
+Use this in place of `fields` to split the subfields into tabs. The saved data doesn’t change. See [List and Object fields](https://sveltiacms.app/docs/field-groups#list-and-object-fields) for an example.
 
 ##### `types`
 
 - **Type**: `array` of variable type definitions
 
-Either `fields` or `types` must be provided. You cannot use both options simultaneously.
+Exactly one of `fields`, `field_groups` or `types` must be provided.
 
 Each type definition is an object with the following properties:
 
@@ -67,6 +73,7 @@ Each type definition is an object with the following properties:
 - `hint` (string, optional): A help message displayed above the subfields of this type, like a field’s [`hint`](https://sveltiacms.app/docs/field-options#hint). Limited Markdown formatting is supported: bold, italic, strikethrough, inline code and links. A line break can be given as `\n`. The hint is not displayed while the field is read-only.
 - `summary` (string, optional): A template for the summary shown when the object of this type is collapsed. Overrides the field-level [`summary`](#summary).
 - `fields` (array of field definitions, optional): The subfields for this type.
+- `field_groups` (array of [field groups](https://sveltiacms.app/docs/field-groups), optional): The subfields for this type, split into tabs. Use it in place of `fields`.
 
 #### Optional Options
 

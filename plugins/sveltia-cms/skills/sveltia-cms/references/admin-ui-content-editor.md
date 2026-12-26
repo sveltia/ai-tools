@@ -16,7 +16,7 @@ The following pages cover the rest of the Content Editor:
 - [Drafts and Revisions](https://sveltiacms.app/docs/ui/content-editor/drafts): auto-saved drafts, reverting, restoring and clearing fields, and comparing and restoring earlier revisions
 - [Saving and Deleting](https://sveltiacms.app/docs/ui/content-editor/saving): save options, conflict resolution and deleting entries
 - [Linking to the Editor](https://sveltiacms.app/docs/ui/content-editor/links): opening entries and pre-filling new ones with URL query parameters
-- [Preview Pane](https://sveltiacms.app/docs/ui/content-editor/previews): customizing or disabling previews and the second pane
+- [Preview Pane](https://sveltiacms.app/docs/ui/content-editor/previews): customizing or disabling previews and the second pane, and previewing at different screen sizes
 
 ### Features
 
@@ -34,6 +34,7 @@ The two-pane interface includes the following features:
 - **Swappable Panes**: The small swap button in the middle of the divider switches the two panes around, so the Preview Pane can be on the left and the Edit Pane on the right. The arrangement is remembered per collection, along with the pane widths, and stays in effect until the panes are swapped back. So if the panes appear on the “wrong” side, this is why. Click the button again to restore the default order.
 - **Scroll Synchronization**: When editing long entries, Sveltia CMS synchronizes the scroll position between the Edit Pane and the Preview Pane. This helps users see how the content will look as they write, without having to manually scroll both sections.
 - **Click-to-Highlight**: Clicking on a field in the Preview Pane highlights the corresponding field in the Edit Pane. If the field is collapsed in the Edit Pane, it will automatically expand when clicked in the Preview Pane. This feature makes it easy to locate and edit specific fields based on their appearance in the preview. Moving the pointer over the preview shades the field that a click would highlight, so users can tell which parts of the preview are linked to a field.
+- **Screen Size Preview**: When a custom preview style or template applies to the entry, users can [preview it at different screen sizes](https://sveltiacms.app/docs/ui/content-editor/previews#previewing-at-different-screen-sizes), such as mobile, tablet and desktop.
 - **Optional Second Pane**: Users who prefer to edit at full width can hide the second pane with the Show Second Pane option in the editor menu. The preview is still available then, as a Preview tab in the pane header. The pane layout is remembered and restored when the pane is shown again. See [User Settings](#user-settings) for details. Developers can also turn the second pane off for everyone; see [Disabling the Second Pane](https://sveltiacms.app/docs/ui/content-editor/previews#disabling-the-second-pane).
 
 #### User Settings
@@ -404,6 +405,108 @@ However, developers can customize it to better match the live site’s appearanc
 - [Custom Preview Templates](https://sveltiacms.app/docs/api/preview-templates): Create custom preview templates for specific collections or files, allowing for tailored preview experiences.
 
 Currently, there is no simple way to embed the development server’s rendered pages in the Preview Pane. We are exploring the possibility of adding live preview functionality in [issue #169](https://github.com/sveltia/sveltia-cms/issues/169).
+
+### Previewing at Different Screen Sizes
+
+You can check how an entry looks on a phone, tablet or desktop screen without leaving the Content Editor, much like the responsive design mode in your browser’s developer tools.
+
+To turn it on, click the Responsive Design Mode button in the Preview Pane header. A bar then appears above the preview, where you can:
+
+- choose a size from the size menu
+- enter a width and height, or clear the height to fill the pane
+- rotate the preview
+- set the zoom to Fit, 50%, 75% or 100%
+
+You can also drag the side or bottom edge of the preview, or focus an edge and move it with the arrow keys. Hold the Shift key to move it in larger steps.
+
+Fit scales the preview down to fit the pane but never enlarges it, so you can check a desktop layout even in a narrow pane. At the other zoom levels, a preview larger than the pane can be scrolled.
+
+The built-in sizes are:
+
+| Size | Width × Height (pixels) |
+| --- | --- |
+| Mobile | 390 × 844 |
+| Tablet | 820 × 1180 |
+| Desktop | 1440 × 900 |
+
+The mode is off by default. The CMS remembers whether you turned it on, along with the size and zoom.
+
+#### Requirements and Limitations
+
+The button is only available when a [custom preview style](https://sveltiacms.app/docs/api/preview-styles) or [custom preview template](https://sveltiacms.app/docs/api/preview-templates) applies to the entry. Only those previews are rendered in a frame with its own viewport, where CSS media queries and viewport units respond to the size.
+
+The button is also hidden on small screens, such as phones.
+
+Only the size of the viewport changes. Touch input, pixel density and the user agent aren’t emulated.
+
+#### Customizing the Sizes
+
+Developers can replace the built-in sizes with their own using the `editor.preview_sizes` option, which takes a list of objects with these properties:
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `label` | Required | Name of the size, shown in the size menu. |
+| `width` | Required | Width in pixels, a whole number from 50 to 5000. |
+| `height` | — | Height in pixels, a whole number from 50 to 5000. Without it, the preview fills the height of the pane. |
+
+A size outside these limits is ignored, with a warning. If none of the sizes is valid, the built-in ones are used.
+
+For example:
+
+```yaml YAML
+editor:
+  preview_sizes:
+    - label: Mobile
+      width: 320
+    - label: Tablet
+      width: 768
+      height: 1024
+    - label: Email
+      width: 600
+      height: 800
+```
+
+```toml TOML
+[[editor.preview_sizes]]
+label = "Mobile"
+width = 320
+
+[[editor.preview_sizes]]
+label = "Tablet"
+width = 768
+height = 1024
+
+[[editor.preview_sizes]]
+label = "Email"
+width = 600
+height = 800
+```
+
+```json JSON
+{
+  "editor": {
+    "preview_sizes": [
+      { "label": "Mobile", "width": 320 },
+      { "label": "Tablet", "width": 768, "height": 1024 },
+      { "label": "Email", "width": 600, "height": 800 }
+    ]
+  }
+}
+```
+
+```js JavaScript
+{
+  editor: {
+    preview_sizes: [
+      { label: "Mobile", width: 320 },
+      { label: "Tablet", width: 768, height: 1024 },
+      { label: "Email", width: 600, height: 800 },
+    ],
+  },
+}
+```
+
+Like the [`preview` option](#disabling-previews), `preview_sizes` can be set globally or on a specific collection, a file in a file collection or a [Hugo index file](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file). The most specific one wins.
 
 ### Disabling Previews
 

@@ -123,8 +123,9 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | Installing, static folders, how the CMS loads; CDN and npm builds, updating, pinning, self-hosting; vanilla JavaScript, Vite apps, custom build scripts | `references/setup.md` |
 | Astro, Docusaurus, Eleventy, Next.js, Nuxt, Starlight, SvelteKit, TanStack Start, VitePress | `references/frameworks-js.md` |
 | Hugo, Jekyll, Middleman, MkDocs, Zola | `references/frameworks-other.md` |
-| Config file formats and locations, private configuration file, validation, string transformations, output options and conventions | `references/config.md` |
-| `backend`, OAuth clients, authentication, commit messages, Test backend | `references/backends.md` |
+| Config file formats and locations, private configuration file, validation, checking content files in a script or CI, string transformations, output options and conventions | `references/config.md` |
+| Common `backend` options, branches, monorepos, commit messages, Test backend | `references/backends.md` |
+| GitHub, GitLab, Gitea/Forgejo: setup, access tokens, PKCE, OAuth clients | `references/backends-git-hosts.md` |
 | Collection types, file collections, singletons | `references/collections.md` |
 | Planning collections; complete example configs for common site types | `references/content-modeling.md` |
 | Entry collection options, file formats, slugs, file paths, page bundles | `references/entries.md` |
@@ -148,9 +149,10 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | Moving from Netlify CMS, Decap CMS, Static CMS or Pages CMS; version upgrades | `references/migration.md` |
 | Recipes: entry tags, raw text files, deployment config files, conditional fields, soft line breaks | `references/how-tos.md` |
 | Blank page, auth failures, build errors, security, CSP, FAQs | `references/troubleshooting.md` |
-| Local development, simple workflow, CI/CD, deploy previews, manual deployments | `references/workflows.md` |
+| Local development, simple workflow | `references/workflows.md` |
 | Editorial workflow, preview workflow, direct publishing, change sets, asset reviews | `references/workflows-editorial.md` |
 | Open authoring for contributors without write access: repository setup, reviewing, syncing forks | `references/workflows-open.md` |
+| Hosting on GitHub Pages, Cloudflare Pages/Workers, Netlify or Vercel; CI/CD, deploy previews, manual deployments | `references/deployments.md` |
 | Sveltia CMS Additions: users and roles, password sign-in, entry locks, comments, scheduled publishing and deletion | `references/additions.md` |
 | Deploying and maintaining Sveltia CMS Additions: setup wizard, Git host tokens and bot accounts, email, several sites, Administration page, shared API keys, audit log, updating, recovering access | `references/additions-setup.md` |
 | The admin UI: overview, themes, localization, keyboard shortcuts, offline support, accessibility, content library, asset library, config editor | `references/admin-ui.md` |
@@ -171,7 +173,7 @@ Supported: `github`, `gitlab`, `gitea` (`forgejo` also works, but requires `api_
 
 Not supported, unlike Netlify/Decap CMS: **Azure DevOps**, **Bitbucket** and **Git Gateway**. A site using one of those must switch hosting before migrating. `CMS.registerBackend()` is a no-op.
 
-Most setups need an OAuth application registered with the Git host, plus an OAuth client to handle the token exchange. Read `references/backends.md` before configuring one; the required options differ per backend (Gitea, for example, requires `app_id`).
+Most setups need an OAuth application registered with the Git host, plus an OAuth client to handle the token exchange. Read `references/backends-git-hosts.md` before configuring one; the required options differ per backend (Gitea, for example, requires `app_id`).
 
 ### Collections and fields
 

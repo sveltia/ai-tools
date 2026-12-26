@@ -1,12 +1,12 @@
 # Publishing Workflows: Editorial Workflow and Preview Workflow
 
-The editorial workflow that saves drafts as pull requests and moves them through review, and the preview workflow that does the same without review stages. Also covers the dashboard, branches and pull requests, checks and approvals before publishing, direct publishing that skips the review, asset changes, and change sets that group changes to several entries and files. For open authoring, which extends both workflows to contributors without write access, see `workflows-open.md`. For local development, the simple workflow and deploy previews, see `workflows.md`.
+The editorial workflow that saves drafts as pull requests and moves them through review, and the preview workflow that does the same without review stages. Also covers the dashboard, branches and pull requests, checks and approvals before publishing, direct publishing that skips the review, asset changes, and change sets that group changes to several entries and files. For open authoring, which extends both workflows to contributors without write access, see `workflows-open.md`. For local development and the simple workflow, see `workflows.md`. For deploy previews, see `deployments.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 ## Editorial Workflow
 
-This is an advanced remote workflow designed for teams that require a review process before changes are merged into the [configured branch](https://sveltiacms.app/docs/backends#branch-selection). Editors can submit changes for review, and designated reviewers can approve or request modifications.
+This is an advanced remote workflow designed for teams that require a review process before changes are merged into the [configured branch](https://sveltiacms.app/docs/backends/branches#branch-selection). Editors can submit changes for review, and designated reviewers can approve or request modifications.
 
 ### Use Cases
 
@@ -221,10 +221,12 @@ Editorial Workflow adds four [event types](https://sveltiacms.app/docs/api/event
 
 | Event           | When it fires                                                       |
 | --------------- | ------------------------------------------------------------------- |
-| `prePublish`    | Before a pull request is merged                                     |
-| `postPublish`   | After a pull request has been merged                                |
+| `prePublish`    | Before an entry is published                                        |
+| `postPublish`   | After an entry has been published                                   |
 | `preUnpublish`  | Before a published entry is removed from the configured branch      |
 | `postUnpublish` | After a published entry has been removed from the configured branch |
+
+A `prePublish` handler can [change the entry](https://sveltiacms.app/docs/api/events#changing-an-entry-before-publishing) before it goes live, such as to set a publish date.
 
 The `preUnpublish` and `postUnpublish` hooks fire when a deletion is **published**, not when it’s requested — that’s the point at which the entry actually leaves the configured branch. Publishing a deletion fires these instead of `prePublish` and `postPublish`, because nothing is being published.
 
@@ -337,8 +339,8 @@ The editorial workflow keeps each entry’s unpublished work on its own branch w
 
 An entry’s branch is named `cms/[COLLECTION_NAME]/[SLUG]`, e.g. `cms/posts/hello-world`. Two options add to the name:
 
-- With the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) option, the directory comes after `cms/` in the branch name, e.g. `cms/apps/blog/posts/hello-world`, so the sites of a monorepo keep their branches apart.
-- While a branch other than the configured one is open with the [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) option, the base branch is added before the collection name, e.g. `cms/=staging/posts/hello-world` or `cms/apps/blog/=staging/posts/hello-world`.
+- With the [`root_dir`](https://sveltiacms.app/docs/backends/repository-structure#monorepos) option, the directory comes after `cms/` in the branch name, e.g. `cms/apps/blog/posts/hello-world`, so the sites of a monorepo keep their branches apart.
+- While a branch other than the configured one is open with the [`other_branches`](https://sveltiacms.app/docs/backends/branches#multiple-branches) option, the base branch is added before the collection name, e.g. `cms/=staging/posts/hello-world` or `cms/apps/blog/=staging/posts/hello-world`.
 
 Branches for [asset changes](https://sveltiacms.app/docs/workflows/editorial/assets) and [change sets](https://sveltiacms.app/docs/workflows/editorial/change-sets#branch-names) have names of their own.
 
@@ -613,7 +615,7 @@ A set can be published once it reaches the last stage, or at any stage with [dir
 
 If the site or any collection the set changes has [`external_review`](https://sveltiacms.app/docs/workflows/editorial/publishing#reviewing-on-the-git-service) on, the set has to be merged on the Git service.
 
-The [`prePublish` and `postPublish`](https://sveltiacms.app/docs/api/events) hooks run for each entry the set adds or changes. Deleting entries through a set doesn’t run the `preUnpublish` and `postUnpublish` hooks.
+The [`prePublish` and `postPublish`](https://sveltiacms.app/docs/api/events) hooks run for each entry the set adds or changes. A `prePublish` handler can [change those entries](https://sveltiacms.app/docs/api/events#changing-an-entry-before-publishing). Deleting entries through a set doesn’t run the `preUnpublish` and `postUnpublish` hooks.
 
 ### Change Sets from Contributors
 
@@ -641,7 +643,7 @@ The CMS only publishes what it has shown you:
 
 The branch is named `cms/=changes/` followed by an ID made from the set’s name, e.g. `cms/=changes/spring-launch-3f2a9c`. In a contributor’s fork, the fork’s path comes after `cms/`, e.g. `cms/[FORK_OWNER]/[FORK_NAME]/=changes/spring-launch-3f2a9c`.
 
-The [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) and [`other_branches`](https://sveltiacms.app/docs/backends#multiple-branches) options add to it the same way as to [other workflow branches](https://sveltiacms.app/docs/workflows/editorial/branches#branch-names).
+The [`root_dir`](https://sveltiacms.app/docs/backends/repository-structure#monorepos) and [`other_branches`](https://sveltiacms.app/docs/backends/branches#multiple-branches) options add to it the same way as to [other workflow branches](https://sveltiacms.app/docs/workflows/editorial/branches#branch-names).
 
 ### Limitations
 
@@ -708,6 +710,8 @@ What happens in Git depends on whether the entry already has a pull request:
 The Publish Entry button is also available at every stage, in the entry editor and on the Editorial Workflow page, so a draft saved earlier can be published without changing anything or moving it through the stages first.
 
 [Required fields](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) have to be filled in either way, as the entry goes live.
+
+The `prePublish` and `postPublish` [event hooks](https://sveltiacms.app/docs/api/events#changing-an-entry-before-publishing) run whether or not the entry has a pull request.
 
 ### Related Entries
 
@@ -795,7 +799,7 @@ The configured branch can require a pull request to be approved before it’s me
 
 Marking an entry as Ready is how you approve it in the CMS. Moving it there from Draft or In Review also approves its pull request on your behalf, without a trip to the Git service. Publishing an entry straight from Draft, with [Preview Workflow](https://sveltiacms.app/docs/workflows/preview) or [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), marks it as Ready first, so it’s approved as well.
 
-The approval is given for the commit the entry was reviewed at. GitLab refuses it if the branch has moved on since, while GitHub, Gitea and Forgejo record it against that commit.
+The approval is given for the commit the entry was reviewed at. GitLab refuses it if the branch has moved on since, while GitHub, Gitea and Forgejo record it against that commit. If a [`prePublish` hook](https://sveltiacms.app/docs/api/events#changing-an-entry-before-publishing) changes the entry, that adds a commit, which can dismiss earlier approvals. The CMS then approves the new commit on your behalf.
 
 Moving the entry back to Draft or In Review withdraws your approval, so the pull request can’t be merged on the strength of it:
 

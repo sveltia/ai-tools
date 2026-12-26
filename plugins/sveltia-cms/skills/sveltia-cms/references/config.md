@@ -1,6 +1,6 @@
 # Configuration Reference
 
-Configuration file formats, locations and splitting, the private configuration file, validation and autocomplete, string transformations, data output options and conventions, and re-saving all content after a configuration change. For fieldsets (reusable field sets), see `fields.md`.
+Configuration file formats, locations and splitting, the private configuration file, validation and autocomplete, string transformations, data output options and conventions, and re-saving all content or checking it in a script or CI job after a configuration change. For fieldsets (reusable field sets), see `fields.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -274,8 +274,8 @@ The private configuration file is only private if both of the following are true
 ### How It Works
 
 - The file can be written in YAML, TOML or JSON. The extension tells the format: `.yml`, `.yaml`, `.toml` or `.json`. It doesn’t have to match the format of the public configuration file.
-- The path is relative to the repository root, or to the [`root_dir`](https://sveltiacms.app/docs/backends#monorepos) directory if you set that option. It can’t start with a slash or contain `..`.
-- The file is read from the [configured branch](https://sveltiacms.app/docs/backends#branch-selection), or from the default branch if none is set.
+- The path is relative to the repository root, or to the [`root_dir`](https://sveltiacms.app/docs/backends/repository-structure#monorepos) directory if you set that option. It can’t start with a slash or contain `..`.
+- The file is read from the [configured branch](https://sveltiacms.app/docs/backends/branches#branch-selection), or from the default branch if none is set.
 - The options are merged in this order: the public configuration file(s), the object given to [`CMS.init()`](https://sveltiacms.app/docs/api/initialization), then the private configuration file. Objects are merged deeply and lists are combined, so a collection defined in the public configuration is kept along with those in the private file. Any other value in the private file replaces the one in the public configuration.
 - The `backend` and `load_config_file` options are ignored in the private file, as they’re needed before the file can be read. A warning is shown in the browser console if you put them there.
 - The public configuration doesn’t need any collections or singletons. Until a user signs in, only the options the sign-in page uses, such as `backend`, are checked. The full configuration is validated once the files have been merged, and any errors are shown just like those in a public configuration file.
@@ -1907,3 +1907,184 @@ Some things to keep in mind:
 The command isn’t available to users who can’t push to the branch, including [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributors.
 
 Source: https://sveltiacms.app/docs/data-output/re-saving
+
+---
+
+## Validating Content
+
+When you change your configuration, existing files can stop matching it. For example, a field may become required, or an option may be removed from a Select field. Nobody notices until someone edits one of the entries, or the site build fails.
+
+With the `validateContent` method, a script can check your files against the configuration beforehand, e.g. in a CI job that runs on every pull request. The method only reports errors and never changes a file.
+
+### Overview
+
+To check the content of an entry, use the `validateContent` method on the [`CMS` object](https://sveltiacms.app/docs/api#accessing-the-cms-object):
+
+```js
+const { valid, errors } = await CMS.validateContent({ config, collection, file, locale, data });
+```
+
+#### Parameters
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `config` | object | — | The CMS [configuration](https://sveltiacms.app/docs/config-basics). It’s required unless the CMS is running. See [In a Running CMS](#in-a-running-cms). |
+| `collection` | string | Required | The name of the collection, or `_singletons` for [singletons](https://sveltiacms.app/docs/collections/singletons). |
+| `file` | string | — | The name of a file in a [file collection](https://sveltiacms.app/docs/collections/files), or of a singleton. It’s required for both. |
+| `locale` | string | Default locale | The locale code of the content, if [internationalization](https://sveltiacms.app/docs/i18n) is enabled. |
+| `data` | object | Required | The parsed content of the entry in one locale. The Markdown body of a file with front matter goes in `body`. |
+
+`data` can hold `Date` objects, which some YAML and TOML parsers return. It can only be an array if the only field of the file is a List field with the [`root`](https://sveltiacms.app/docs/fields/list#root) option.
+
+If your files keep all the locales [in one file](https://sveltiacms.app/docs/i18n), call the method for each locale with its part of the content.
+
+#### Return Value
+
+The method returns a Promise that resolves to an object with these properties:
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `valid` | boolean | `true` if there are no errors. |
+| `errors` | array | The errors, each with a `keyPath`, a `type` and a `message`. |
+
+`keyPath` is the [key path](https://sveltiacms.app/docs/api/validators#key-paths) of the field, such as `title` or `speakers.0.name`. It’s an empty string for an error about the whole entry. `message` is in English, or in the user’s language in a running CMS. `type` is one of the following:
+
+| Type | Description |
+| --- | --- |
+| `valueMissing` | A required value is missing or empty. |
+| `typeMismatch` | The value has the wrong type or format, e.g. text in a Number field, an invalid date or an invalid URL. |
+| `optionMismatch` | The value isn’t one of the options of a Select field, or the item has an unknown [variable type](https://sveltiacms.app/docs/fields/list#variable-type). |
+| `tooShort`, `tooLong` | The text is shorter than `minlength` or longer than `maxlength`. |
+| `rangeUnderflow`, `rangeOverflow` | The number, date or number of items is below `min` or above `max`. |
+| `patternMismatch` | The value doesn’t match the `pattern`. |
+| `mapKeyDuplicate`, `mapKeyNumeric` | The key of a list item saved as a map is used twice, or is a whole number. |
+| `customError` | A [custom validator](https://sveltiacms.app/docs/api/validators) reported the error. |
+
+The Promise is rejected if the configuration is invalid, or if the collection, file or locale doesn’t exist.
+
+### What Is Checked
+
+The same [rules](https://sveltiacms.app/docs/field-validation) apply as in the Content Editor, including the [custom validators](https://sveltiacms.app/docs/api/validators) you’ve registered. Fields hidden by a [condition](https://sveltiacms.app/docs/conditional-fields) are skipped.
+
+The method also reports problems in a file that the editor fixes or accepts without an error:
+
+- missing values that the editor fills in, such as a required Boolean field with a `default` value
+- values of the wrong type that the editor converts, such as a number in a String field
+- values that aren’t among the options of a Select field
+- dates that can’t be read
+
+These are not checked:
+
+- [unique values](https://sveltiacms.app/docs/field-validation#unique-values), because that requires the other entries
+- the [`isValid` method](https://sveltiacms.app/docs/api/field-types#custom-validation) of custom field types
+- the values inside [rich text editor components](https://sveltiacms.app/docs/api/editor-components)
+- the slug and path of the entry
+- properties that don’t belong to any field
+
+### In a Node.js Script
+
+Install the CMS and [happy-dom](https://github.com/capricorn86/happy-dom), which provides the browser features the CMS needs:
+
+```bash npm
+npm install --save-dev @sveltia/cms happy-dom yaml
+```
+
+```bash yarn
+yarn add --dev @sveltia/cms happy-dom yaml
+```
+
+```bash pnpm
+pnpm add --save-dev @sveltia/cms happy-dom yaml
+```
+
+```bash bun
+bun add --dev @sveltia/cms happy-dom yaml
+```
+
+The following script checks every Markdown file in the `posts` collection with the [`yaml`](https://eemeli.org/yaml/) package, and fails if there are any errors. It requires Node.js 22 or later for the `glob` function.
+
+The browser features have to be set up before the CMS is imported, so use `await import()` rather than an `import` statement:
+
+```js scripts/check-content.js
+import { glob, readFile } from 'node:fs/promises';
+
+import { Window } from 'happy-dom';
+import { parse } from 'yaml';
+
+// Add what a browser has but Node.js doesn’t
+const window = new Window({ url: 'http://localhost/' });
+
+Object.entries(Object.getOwnPropertyDescriptors(window)).forEach(([key, descriptor]) => {
+  if (!(key in globalThis)) {
+    Object.defineProperty(globalThis, key, { ...descriptor, configurable: true });
+  }
+});
+
+globalThis.window = globalThis;
+// Hide the configuration the CMS logs for debugging
+console.debug = () => {};
+
+const { default: CMS } = await import('@sveltia/cms');
+const config = parse(await readFile('static/admin/config.yml', 'utf8'));
+
+for await (const path of glob('content/posts/**/*.md')) {
+  const text = await readFile(path, 'utf8');
+  const [, frontMatter, body] = text.match(/^---\r?\n(.*?)\r?\n---(?:\r?\n(.*))?$/s) ?? [];
+
+  if (frontMatter === undefined) {
+    console.error(`${path}: no front matter found`);
+    process.exitCode = 1;
+    continue;
+  }
+
+  const data = { ...parse(frontMatter), body: body ?? '' };
+  const { errors } = await CMS.validateContent({ config, collection: 'posts', data });
+
+  errors.forEach(({ keyPath, message }) => {
+    console.error(`${path}: ${keyPath || 'entry'}: ${message}`);
+    process.exitCode = 1;
+  });
+}
+```
+
+The output looks like this:
+
+```text
+content/posts/hello.md: title: This field is required.
+content/posts/hello.md: status: The value is not one of the options.
+```
+
+Don’t call `CMS.init()` in a script. Pass the same `config` object each time, so that it’s only parsed once.
+
+To apply your [custom validators](https://sveltiacms.app/docs/api/validators) as well, register them before the first check. They always receive `false` for `isNew`, and an empty string for `slug` in an entry collection, because the method only knows the content.
+
+#### GitHub Actions
+
+This workflow runs the script on every pull request, so you know if a change to the configuration or content leaves invalid files:
+
+```yaml .github/workflows/check-content.yml
+name: Check content
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: node scripts/check-content.js
+```
+
+### In a Running CMS
+
+Once `CMS.init()` has been called, the method uses the configuration of the CMS, and the `config` parameter can’t be used. The Promise is rejected if the configuration hasn’t been loaded yet.
+
+```js
+const { valid } = await CMS.validateContent({ collection: 'posts', data: { title: 'Hello' } });
+```
+
+Source: https://sveltiacms.app/docs/api/content-validation

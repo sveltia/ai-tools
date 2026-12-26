@@ -98,6 +98,7 @@ Currently, the following methods are available on the `CMS` object:
 | [Custom Pages](https://sveltiacms.app/docs/api/custom-pages) | `registerCustomPage` |
 | [Custom Validators](https://sveltiacms.app/docs/api/validators) | `registerValidator` |
 | [Default Value Providers](https://sveltiacms.app/docs/api/default-values) | `registerDefaultValueProvider` |
+| [Validating Content](https://sveltiacms.app/docs/api/content-validation) | `validateContent` |
 | [Event Hooks](https://sveltiacms.app/docs/api/events) | `registerEventListener` |
 | [Rendering Markdown](https://sveltiacms.app/docs/api/rendering-markdown) | `renderRichText` |
 
@@ -232,7 +233,7 @@ CMS.init({
 
 If the `load_config_file` option is set to `true` or omitted, the configuration provided here will be merged with the one loaded from `config.yml`. The merge uses the [`@fastify/deepmerge`](https://www.npmjs.com/package/@fastify/deepmerge) library, so you can override or add specific settings. Use cases for this are more limited, but it can be useful in some scenarios.
 
-For example, you could override the [backend branch](https://sveltiacms.app/docs/backends#branch-selection) like this:
+For example, you could override the [backend branch](https://sveltiacms.app/docs/backends/branches#branch-selection) like this:
 
 ```js
 CMS.init({
@@ -307,7 +308,7 @@ The following events are supported for event hooks:
 
 Additionally, the following events are available when using [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial):
 
-- `prePublish`: Triggered before an entry is published. Unlike `preSave`, the handler can’t modify the entry, and a returned value is ignored. This is because the content is already committed to the pull/merge request by this point.
+- `prePublish`: Triggered before an entry is published. You can [modify the entry data](#changing-an-entry-before-publishing) before it goes live.
 - `postPublish`: Triggered after an entry has been published.
 - `preUnpublish`: Triggered before a published entry is removed from the configured branch. This happens when a deletion is published, not when it’s requested.
 - `postUnpublish`: Triggered after a published entry has been removed from the configured branch.
@@ -341,13 +342,28 @@ The `entry` object contains the following properties:
 
 <!-- any other properties? -->
 
-For the `preSave` event, the handler can change the data before it is saved. To do so, return a modified entry object in Immutable Map format, or just the modified `data` Map like `entry.get('data').set('title', 'New Title')`.
+For the `preSave` and `prePublish` events, the handler can change the data before it is saved or published. To do so, return a modified entry object in Immutable Map format, or just the modified `data` Map like `entry.get('data').set('title', 'New Title')`.
 
 Only the changes to `data` and `i18n.*.data` are applied. Changes to other properties, such as `slug`, are ignored.
 
 The handler can be asynchronous and return a Promise that resolves to the modified `entry` or entry `data`. If multiple handlers are registered, each one receives the changes made by the previous ones.
 
-For other events, the return value is ignored.
+For other events, including `preUnpublish`, the return value is ignored.
+
+#### Changing an Entry Before Publishing
+
+A `prePublish` handler can change the entry, following the same rules as `preSave`. If it throws an error, the entry isn’t published.
+
+The CMS commits the change to the pull/merge request branch and then merges it. No extra commit is made if nothing has changed. For a [change set](https://sveltiacms.app/docs/workflows/editorial/change-sets), the changes to all its entries go into one commit.
+
+With [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), `prePublish` and `postPublish` also run for an entry published without a pull request. The change then goes into the same commit as the save, and an error thrown by `prePublish` stops the save as well. `prePublish` runs after `preSave`, and `postPublish` runs after `postSave`.
+
+Keep these limits in mind:
+
+- The extra commit can dismiss existing [approvals](https://sveltiacms.app/docs/workflows/editorial/publishing#approvals). The CMS approves again on your behalf when it can. If the repository requires someone else’s approval, the merge is refused and the change stays on the branch.
+- Required checks run again on the new commit, so publishing can take longer.
+- The handler runs again if publishing fails and you retry, so make sure running it twice does no harm. For example, only set a date if it’s still empty.
+- The hook doesn’t run for [scheduled publishing](https://sveltiacms.app/docs/additions/scheduling) or for a pull request [merged on the Git service](https://sveltiacms.app/docs/workflows/editorial/publishing#reviewing-on-the-git-service).
 
 ### Examples
 
@@ -360,6 +376,21 @@ CMS.registerEventListener({
   name: 'preSave',
   handler: ({ entry }) => {
     return entry.get('data').set('last_modified', new Date().toISOString());
+  },
+});
+```
+
+#### Setting the Publish Date
+
+The following example sets the `published` field when an entry is first published. The handler returns nothing if the date is already set, so the entry stays as it is.
+
+```js
+CMS.registerEventListener({
+  name: 'prePublish',
+  handler: ({ entry }) => {
+    if (!entry.getIn(['data', 'published'])) {
+      return entry.get('data').set('published', new Date().toISOString());
+    }
   },
 });
 ```

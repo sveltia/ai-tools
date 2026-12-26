@@ -1,6 +1,6 @@
 # Sveltia CMS Additions
 
-Sveltia CMS Additions, the free, self-hosted Cloudflare Worker that adds team features: how it works, users and roles with sign-in without a Git host account, entry locks, comments, and scheduled publishing and deletion. For deploying, administering and maintaining it, see `additions-setup.md`. For regular Git backend authentication, see `backends.md`.
+Sveltia CMS Additions, the free, self-hosted Cloudflare Worker that adds team features: how it works, users and roles with sign-in without a Git host account, entry locks, comments, and scheduled publishing and deletion. For deploying, administering and maintaining it, see `additions-setup.md`. For regular Git backend authentication, see `backends-git-hosts.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 

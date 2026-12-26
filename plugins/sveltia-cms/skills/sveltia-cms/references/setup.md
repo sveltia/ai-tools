@@ -106,8 +106,44 @@ Create a folder named `admin` (or any name you prefer) inside your site’s stat
     <meta charset="utf-8" />
     <meta name="robots" content="noindex" />
     <title>Sveltia CMS</title>
+    <style>
+      #cms-loading {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        color-scheme: light dark;
+        background: Canvas;
+        color: CanvasText;
+        font: 16px system-ui;
+      }
+
+      /* Show the help text after 10 seconds */
+      #cms-loading .slow {
+        visibility: hidden;
+        animation: show 0s 10s forwards;
+      }
+
+      @keyframes show {
+        to {
+          visibility: visible;
+        }
+      }
+
+      /* Hide the message once the CMS appears */
+      body:has(.app-shell) #cms-loading {
+        display: none;
+      }
+    </style>
   </head>
   <body>
+    <div id="cms-loading">
+      <p>Loading the editor…</p>
+      <p class="slow">
+        This is taking longer than usual. Check your connection and reload the page.
+      </p>
+    </div>
     <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
   </body>
 </html>
@@ -133,6 +169,8 @@ collections:
       - { label: Date, name: date, widget: datetime, type: date }
       - { label: Body, name: body, widget: richtext }
 ```
+
+The `<script>` tag is all the CMS needs. The styles and the `<div>` show a [loading message](https://sveltiacms.app/docs/installation#loading-message) until the CMS appears, so users don’t see a blank page on a slow connection.
 
 The structure should look like this, if the static files folder is named `public`:
 
@@ -244,6 +282,8 @@ Once you’re satisfied with your local setup, you can deploy your site along wi
 
 Follow the deployment instructions for your chosen framework or static site generator to deploy your site to production. Ensure that the static files folder containing Sveltia CMS is included in the deployment process.
 
+We also have [hosting guides](https://sveltiacms.app/docs/deployments#hosting-guides) for GitHub Pages, Cloudflare Pages, Cloudflare Workers, Netlify and Vercel, which cover sign-in and deploy previews as well.
+
 #### Access the Admin Interface
 
 Access the Sveltia CMS [admin user interface](https://sveltiacms.app/docs/ui) and log in using the authentication method provided by your chosen backend (e.g. GitHub, GitLab). You should now be able to manage your content through Sveltia CMS.
@@ -307,6 +347,70 @@ The script doesn’t need `type="module"`. If you’d rather use a JavaScript mo
 ```
 
 You can also import the `CMS` object from this file. See the [API documentation](https://sveltiacms.app/docs/api#using-the-cdn) for an example.
+
+#### Loading Message
+
+The script is nearly 1 MB even when compressed, so the first visit can take a while on a slow connection. The page stays blank until the script is loaded, unless you add a message to your admin page:
+
+```html index.html
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Sveltia CMS</title>
+    <style>
+      #cms-loading {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        color-scheme: light dark;
+        background: Canvas;
+        color: CanvasText;
+        font: 16px system-ui;
+      }
+
+      /* Show the help text after 10 seconds */
+      #cms-loading .slow {
+        visibility: hidden;
+        animation: show 0s 10s forwards;
+      }
+
+      @keyframes show {
+        to {
+          visibility: visible;
+        }
+      }
+
+      /* Hide the message once the CMS appears */
+      body:has(.app-shell) #cms-loading {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="cms-loading">
+      <p>Loading the editor…</p>
+      <p class="slow">
+        This is taking longer than usual. Check your connection and reload the page.
+      </p>
+    </div>
+    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+  </body>
+</html>
+```
+
+The message disappears once the CMS is displayed. If that takes more than 10 seconds, e.g. because the download has failed, a second line suggests reloading the page.
+
+You can translate the text, add your logo or change the styles. Keep these points in mind:
+
+- **Place the script after the message**, not in the `<head>`. Otherwise, the browser doesn’t show the message until the script is loaded.
+- **Don’t hide the message with a timer.** The loading time depends on the connection, so the message could disappear too early or cover the CMS.
+- **Don’t rely on an `nc-root` element** to detect that the CMS has loaded. It only exists if you’ve added a [custom mount element](https://sveltiacms.app/docs/customization#custom-mount-element) yourself.
+
+The message uses only HTML and CSS, so it works with a strict [Content Security Policy](https://sveltiacms.app/docs/security/csp) that doesn’t allow inline scripts.
 
 #### Automatic Updates
 

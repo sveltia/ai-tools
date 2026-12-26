@@ -18,7 +18,7 @@ A [fieldset](https://sveltiacms.app/docs/fieldsets) is a set of fields you defin
 
 ### Field Groups
 
-[Field groups](https://sveltiacms.app/docs/field-groups) split the fields of a collection, file or singleton into tabs in the Content Editor, so editors see one group at a time instead of scrolling through a long form. Groups can also be read-only or hidden. They only change how the fields are shown, not where the values are saved.
+[Field groups](https://sveltiacms.app/docs/field-groups) split a long form into tabs in the Content Editor, so editors see one group of fields at a time instead of scrolling through all of them. You can use them in collections, files and singletons, as well as in List and Object fields and editor components. Groups can also be read-only or hidden. They only change how the fields are shown, not where the values are saved.
 
 ### Conditional Fields
 
@@ -1033,20 +1033,23 @@ The fields of all the groups are saved together, in the order the groups list th
 
 - Field names must be unique across the groups, not just within one.
 - Options that refer to fields, such as `summary`, `sortable_fields` and `identifier_field`, use the field names as usual, whichever group a field is in.
-- A collection or file can’t have both `fields` and `field_groups`. If it does, that’s reported as an error, and the groups are ignored.
+- `fields` and `field_groups` can’t be used together. If both are given, that’s reported as an error, and the groups are ignored.
 
 You can use `field_groups` in:
 
 - an [entry collection](https://sveltiacms.app/docs/collections/entries) and its `index_file`
 - a file of a [file collection](https://sveltiacms.app/docs/collections/files), and a [singleton](https://sveltiacms.app/docs/collections/singletons)
+- an [Object field](https://sveltiacms.app/docs/fields/object) and a [List field](https://sveltiacms.app/docs/fields/list) (see [List and Object Fields](#list-and-object-fields))
+- a [variable type](https://sveltiacms.app/docs/fields/list#variable-type) of an Object or List field
+- a custom [editor component](#editor-components) in the `block` or `dialog` mode
 
-Groups can’t be nested, and List and Object fields can’t have them.
+A group can’t directly hold another group, but an Object or List field in a group can have groups of its own. Image and SEO fields can’t have groups.
 
 ### Group Options
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `name` | Required | Unique identifier for the group among the groups of the collection or file. |
+| `name` | Required | Unique identifier for the group among its sibling groups. |
 | `label` | The `name` option value | Label shown on the tab. |
 | `fields` | Required | Fields of the group. |
 | `readonly` | `false` | Whether to make every field in the group read-only. |
@@ -1181,6 +1184,132 @@ default = "2"
 }
 ```
 
+### List and Object Fields
+
+Use `field_groups` in place of `fields` in an Object or List field, or in a variable type listed in the `types` option. In a List field, each item has its own tabs:
+
+```yaml YAML
+- name: members
+  label: Members
+  widget: list
+  field_groups:
+    - name: profile
+      label: Profile
+      fields:
+        - { name: name, label: Name }
+        - { name: bio, label: Biography, widget: text }
+    - name: links
+      label: Links
+      fields:
+        - { name: website, label: Website, required: false }
+```
+
+```toml TOML
+[[fields]]
+name = "members"
+label = "Members"
+widget = "list"
+
+[[fields.field_groups]]
+name = "profile"
+label = "Profile"
+
+[[fields.field_groups.fields]]
+name = "name"
+label = "Name"
+
+[[fields.field_groups.fields]]
+name = "bio"
+label = "Biography"
+widget = "text"
+
+[[fields.field_groups]]
+name = "links"
+label = "Links"
+
+[[fields.field_groups.fields]]
+name = "website"
+label = "Website"
+required = false
+```
+
+```json JSON
+{
+  "name": "members",
+  "label": "Members",
+  "widget": "list",
+  "field_groups": [
+    {
+      "name": "profile",
+      "label": "Profile",
+      "fields": [
+        { "name": "name", "label": "Name" },
+        { "name": "bio", "label": "Biography", "widget": "text" }
+      ]
+    },
+    {
+      "name": "links",
+      "label": "Links",
+      "fields": [{ "name": "website", "label": "Website", "required": false }]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  name: 'members',
+  label: 'Members',
+  widget: 'list',
+  field_groups: [
+    {
+      name: 'profile',
+      label: 'Profile',
+      fields: [
+        { name: 'name', label: 'Name' },
+        { name: 'bio', label: 'Biography', widget: 'text' },
+      ],
+    },
+    {
+      name: 'links',
+      label: 'Links',
+      fields: [{ name: 'website', label: 'Website', required: false }],
+    },
+  ],
+}
+```
+
+The same rules apply as at the top level, with these additions:
+
+- Field names only have to be unique across the groups of the same field or variable type, not the whole entry.
+- `field_groups` can’t be used together with `field` or `types` either. With `types`, add the groups to each variable type. With `field`, add them to the Object field used as the subfield.
+
+### Editor Components
+
+A [custom editor component](https://sveltiacms.app/docs/api/editor-components) can take `field_groups` in place of `fields`, in the `block` and `dialog` modes. The `inline` mode only takes a single field, so it has no tabs. If both options are given, the component isn’t registered. The field values are passed to `toBlock` and `toPreview` as usual:
+
+```js
+CMS.registerEditorComponent({
+  id: 'youtube',
+  label: 'YouTube',
+  mode: 'dialog',
+  field_groups: [
+    {
+      name: 'video',
+      label: 'Video',
+      fields: [{ name: 'id', label: 'Video ID' }],
+    },
+    {
+      name: 'playback',
+      label: 'Playback',
+      fields: [{ name: 'start', label: 'Start Time', required: false }],
+    },
+  ],
+  pattern: /^{{< youtube id="(?<id>.*?)" start="(?<start>.*?)" >}}$/m,
+  toBlock: ({ id = '', start = '' }) => `{{< youtube id="${id}" start="${start}" >}}`,
+});
+```
+
 ### Field Groups in the Content Editor
 
 Each group that isn’t hidden and has at least one field gets a tab at the top of the edit pane, which shows the fields of the selected group. With a single group to show, there are no tabs.
@@ -1194,13 +1323,23 @@ Each group that isn’t hidden and has at least one field gets a tab at the top 
 
 A tab is shown in red with a dot when one of its fields is invalid in the pane’s locale. If a save fails, the editor switches to the first group with an error, unless the current group has one. Selecting an error in the [Validation panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#validation-panel) also switches to the group of the field.
 
+#### Nested Tabs
+
+Groups in a List or Object field, a variable type or an editor component work like the top-level ones, with these differences:
+
+- Each List item has its own selected tab, which moves with the item when you reorder the list. A new item starts on the first tab.
+- The tabs scroll along with the fields, and the selected tab isn’t remembered for the next entry.
+- The built-in preview doesn’t follow nested tabs. It shows all nested fields, except those in hidden groups.
+
+Errors are marked in the same way, and a failed save or selecting an error in the Validation panel switches the tabs at every level.
+
 ### Using Fieldsets in a Group
 
 A [fieldset](https://sveltiacms.app/docs/fieldsets) can be included in the fields of a group like in any other list of fields. Its fields belong to the group it’s included in, and a read-only or hidden group applies to them as well.
 
 ### Editing Field Groups
 
-The [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor#field-groups) can group the fields of a collection, file or singleton, add and delete groups, and move fields between them.
+The [Configuration Editor](https://sveltiacms.app/docs/ui/config-editor#field-groups) can group top-level and nested fields, add and delete groups, and move fields between them.
 
 ### Compatibility
 
@@ -1827,6 +1966,10 @@ CMS.registerValidator({
 ```
 
 If a rule belongs to an input control, create a [custom field type](https://sveltiacms.app/docs/api/field-types) instead. Its `isValid` method validates the value wherever the field type is used. See [Custom Validation](https://sveltiacms.app/docs/api/field-types#custom-validation) for details.
+
+### Checking Files in a Script
+
+These rules apply when an entry is saved. To check files that already exist, such as after a configuration change, use the [`validateContent`](https://sveltiacms.app/docs/api/content-validation) method in a script or CI job.
 
 Source: https://sveltiacms.app/docs/field-validation
 

@@ -92,6 +92,7 @@ The following options are commonly used when defining an entry collection:
 | `file` | — | The path to a JSON file storing all the entries as an array of objects, used instead of `folder`. See [Single-File Collections](https://sveltiacms.app/docs/collections/entries/single-file). |
 | `fields` | Required | An array defining the [fields](https://sveltiacms.app/docs/fields) for each entry in the collection. Each field has a `name`, `label` and optional `widget` type. |
 | `default_template` | — | The ID of the [entry template](https://sveltiacms.app/docs/collections/entries/templates) applied to a new entry when no template is chosen. |
+| `pagination` | `false` | Whether to split the entry list into pages. See [Pagination](https://sveltiacms.app/docs/collections/entries/views#pagination). |
 
 ### Configuration Guides
 
@@ -108,7 +109,7 @@ The remaining entry collection options are documented on the following pages:
 - [Reordering and Bulk Editing](https://sveltiacms.app/docs/collections/entries/reordering): Let editors arrange entries manually and change many entries at once in a table.
 - [Entry Templates](https://sveltiacms.app/docs/collections/entries/templates): Pre-fill new entries with templates stored in your repository.
 - [Entry Listings](https://sveltiacms.app/docs/collections/entries/listings): Customize entry summaries and thumbnails, manage Hugo’s index file, and include or exclude entries.
-- [Entry Views](https://sveltiacms.app/docs/collections/entries/views): Configure the table view, sorting and grouping for the listing view.
+- [Entry Views](https://sveltiacms.app/docs/collections/entries/views): Configure the table view, sorting, grouping and pagination for the listing view.
 - [Entry Filtering](https://sveltiacms.app/docs/collections/entries/filtering): Define view filters that narrow down the listing.
 - [Content Search](https://sveltiacms.app/docs/ui/content-library#limiting-the-searched-fields): Choose the fields to search with the `search_fields` option.
 
