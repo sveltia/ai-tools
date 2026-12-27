@@ -1100,6 +1100,8 @@ search_fields = ["title"]
 
 The `translationKey` property is not defined as a field, but it’s still a valid value field. If you have renamed the property with the [`i18n.canonical_slug.key`](https://sveltiacms.app/docs/i18n/slugs#localizing-entry-slugs) option, such as `ref` for Jekyll, use that key instead.
 
+If the slugs aren’t localized, every locale shares the same slug, so the default `{{slug}}` already works across locales. That includes a [multilingual Hugo site](https://sveltiacms.app/docs/frameworks/hugo#multilingual-sites) that translates its URLs with a `slug` field.
+
 Source: https://sveltiacms.app/docs/fields/relation
 
 ---

@@ -61,6 +61,70 @@ Some notes on this configuration:
 - Hugo’s `_index.md` files, which hold the content of section list pages, can be managed along with the regular entries using the [`index_file`](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file) collection option.
 - To let editors mark where a post’s summary ends, enable the [More Tag](https://sveltiacms.app/docs/fields/richtext#more-tag) component on the `body` field, for example with `editor_components: [code-block, image, more]`, adding any custom components you use. It inserts `<!--more-->`, Hugo’s [manual summary divider](https://gohugo.io/content-management/summaries/), so no site configuration is needed.
 
+### Multilingual Sites
+
+Hugo links translations by their [logical path](https://gohugo.io/content-management/page-bundles/#logical-paths), i.e. the file path without the language. Give every translation of a page the same filename, and translate its URL with the [`slug` front matter property](https://gohugo.io/content-management/urls/#slug):
+
+```yaml static/admin/config.yml
+i18n:
+  structure: multiple_folders
+  locales: [en, fr]
+collections:
+  - name: posts
+    label: Posts
+    folder: content/{{locale}}/posts
+    slug: '{{title}}'
+    preview_path: "/{{locale}}/posts/{{fields.slug | default('{{slug}}')}}/"
+    create: true
+    i18n: true
+    fields:
+      - { name: title, label: Title, i18n: true }
+      - name: slug
+        label: URL Slug
+        required: false
+        i18n: true
+        unique: true
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Use lowercase letters, numbers and hyphens.']
+      - { name: body, label: Body, widget: markdown, i18n: true }
+```
+
+A post titled “My trip” in English and “Mon voyage” in French, with the French URL slug set to `mon-voyage`, is saved as follows:
+
+| File | `slug` | URL |
+| --- | --- | --- |
+| `content/en/posts/my-trip.md` | (empty) | `/en/posts/my-trip/` |
+| `content/fr/posts/my-trip.md` | `mon-voyage` | `/fr/posts/mon-voyage/` |
+
+Some notes on this configuration:
+
+- The `folder` option matches a Hugo site with a [`contentDir` per language](https://gohugo.io/content-management/multilingual/#translation-by-directory). For [translation by filename](https://gohugo.io/content-management/multilingual/#translation-by-file-name), use the [`multiple_files` structure](https://sveltiacms.app/docs/i18n/structures/entry-collections) with `folder: content/posts` instead.
+- The `slug` collection option names the files, while the `slug` field sets the last part of the URL. If the field is left empty, both Hugo and the preview link use the filename.
+- If your default language has no prefix in its URLs, which is Hugo’s default, set the [`omit_default_locale_from_preview_path`](https://sveltiacms.app/docs/i18n/slugs#preview-paths) option to `true`.
+- To refer to a post from a [Relation field](https://sveltiacms.app/docs/fields/relation), use the default `value_field`, `{{slug}}`. It stands for the filename rather than the `slug` field, so it’s the same in every locale.
+
+**Warning**
+
+[Redirects](https://sveltiacms.app/docs/collections/entries/permalinks#redirects) are only recorded when the filename changes, not when the `slug` field does. To keep an old URL working after editing the field, add a List field named `aliases` with `i18n: true` to the collection, and enter the old path there.
+
+Once the field is defined, your editors manage the list: the CMS no longer adds the old path when a file is renamed.
+
+#### Migrating from `translationKey`
+
+[Localized entry slugs](https://sveltiacms.app/docs/i18n/slugs#localizing-entry-slugs) give each translation a filename of its own and link the files with the `translationKey` property. Hugo [deprecated that property in version 0.173.0](https://github.com/gohugoio/hugo/releases/tag/v0.173.0). It still works, but will be removed in a future release.
+
+To switch to the configuration above without changing your URLs:
+
+1. Publish or discard any unpublished entries, so no pull request brings the old filenames back.
+1. Rename each translated file to match the default locale’s file, and add a `slug` property with the old filename, without the extension. For example, rename `content/fr/posts/mon-voyage.md` to `content/fr/posts/my-trip.md` and add `slug: mon-voyage`. For a page bundle, rename the folder instead of the file.
+1. Remove the `translationKey` property from all the files.
+1. In the CMS configuration, remove the `localize` filter or the `i18n` option from the collection’s `slug` option, add the `slug` field and update `preview_path`. If a Relation field uses `translationKey` as its `value_field`, change it to `{{slug}}`. The stored values stay the same, unless you’ve customized the `canonical_slug` value.
+
+Commit all these changes together. See also [Hugo’s migration steps](https://discourse.gohugo.io/t/58364), which cover sections and taxonomy terms.
+
+**Warning**
+
+Don’t change the CMS configuration before the files. Otherwise, saving an entry renames its translated files after the default locale’s slug without filling in the `slug` property, which changes their URLs.
+
 ### Support for Hugo
 
 We have implemented specific features to enhance the integration of Sveltia CMS with Hugo:
@@ -71,8 +135,8 @@ We have implemented specific features to enhance the integration of Sveltia CMS 
 - [Permalinks](https://sveltiacms.app/docs/collections/entries/permalinks#permalinks): Set the `permalink_field` option to `url` to fill Hugo’s [`url` front matter property](https://gohugo.io/content-management/urls/#url) from the `preview_path` option each time an entry is saved.
 - [Manual entry reordering](https://sveltiacms.app/docs/collections/entries/reordering#reordering-entries): Use the `reorder` option to add the [`weight` property](https://gohugo.io/methods/page/weight/) to entries for controlling their order in Hugo.
 - [Index file inclusion](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file): Manage Hugo’s [special `_index.md` files](https://gohugo.io/content-management/organization/#index-pages-_indexmd) for section entries.
-- [Translation by content directory](https://sveltiacms.app/docs/i18n/structures/entry-collections#custom-locale-folder-placement): Put the `{{locale}}` placeholder in a collection’s `folder` option, e.g. `content/{{locale}}/posts`, to match a [multilingual Hugo site](https://gohugo.io/content-management/multilingual/#translation-by-content-directory) with a `contentDir` per language, section index files included.
-- [Localizing entry slugs](https://sveltiacms.app/docs/i18n/slugs#localizing-entry-slugs): Generate localized slugs for [multilingual Hugo sites](https://gohugo.io/content-management/multilingual/) using the `translationKey` property of entries.
+- [Translation by content directory](https://sveltiacms.app/docs/i18n/structures/entry-collections#custom-locale-folder-placement): Put the `{{locale}}` placeholder in a collection’s `folder` option, e.g. `content/{{locale}}/posts`, to match a [multilingual Hugo site](https://gohugo.io/content-management/multilingual/#translation-by-directory) with a `contentDir` per language, section index files included.
+- [Localizing entry slugs](https://sveltiacms.app/docs/i18n/slugs#localizing-entry-slugs): Generate localized filenames linked with the `translationKey` property. Hugo has deprecated the property, so use a [localized `slug` field](#multilingual-sites) for a new site.
 - [Editor syntaxes](https://sveltiacms.app/docs/api/editor-syntaxes): Register Hugo shortcodes so the rich text editor keeps them as written, and edit them with forms.
 - [Editor components](https://sveltiacms.app/docs/api/editor-components#examples): Examples of custom components that insert Hugo [shortcodes](https://gohugo.io/content-management/shortcodes/) into Markdown content, such as an image with a caption and a YouTube embed.
 - [Time formatting](https://sveltiacms.app/docs/data-output/conventions#general-conventions): A standard time is saved as `HH:mm:ss` instead of `HH:mm` for compatibility with Hugo.

@@ -373,7 +373,7 @@ For example, with `en` as the default locale, the English file would be located 
 
 ### Custom Locale Folder Placement
 
-The `multiple_folders` structure puts the locale folder right below the collection folder, and `multiple_root_folders` puts it in front of everything. Some sites keep the locale folders somewhere in between. For example, Hugo’s [translation by content directory](https://gohugo.io/content-management/multilingual/#translation-by-content-directory) gives each language a `contentDir` like `content/en` and `content/de`. The locale then sits below the `content` folder but above the sections in it.
+The `multiple_folders` structure puts the locale folder right below the collection folder, and `multiple_root_folders` puts it in front of everything. Some sites keep the locale folders somewhere in between. For example, Hugo’s [translation by content directory](https://gohugo.io/content-management/multilingual/#translation-by-directory) gives each language a `contentDir` like `content/en` and `content/de`. The locale then sits below the `content` folder but above the sections in it.
 
 To support such a layout, put the `{{locale}}` placeholder in the collection’s `folder` option where the locale folder goes:
 
@@ -582,6 +582,12 @@ A folder with neither keeps the same name in every locale.
 
 A nested entry is identified by its path within the collection folder rather than by a bare slug. The `translationKey` property therefore holds that path, e.g. `products/hardware/_index`, so two entries with the same slug in different folders stay apart. When an entry is moved, the property is updated in every file it takes along.
 
+**Localized Folder Names in Hugo**
+
+Hugo [has deprecated `translationKey`](https://sveltiacms.app/docs/frameworks/hugo#migrating-from-translationkey), which it needs to link files in folders with different names. Keep the same folder names in every locale instead, and add a localized `slug` field to the collection. Hugo 0.167.0 and later apply the `slug` of a section to the URLs of the pages below it.
+
+The [`preview_path` option](https://sveltiacms.app/docs/collections/entries/previews) can’t include the translated `slug` of a parent section, so preview links to the pages below it don’t match their URLs.
+
 ### Page Bundles
 
 A [page bundle](https://gohugo.io/content-management/page-bundles/) keeps an entry’s content file and its media together in one folder. There are two ways to store entries as bundles:
@@ -625,7 +631,7 @@ content/de/posts/my-first-post/index.md   # cover: image1.jpg
 content/en/posts/my-first-post/image1.jpg
 ```
 
-Sveltia CMS resolves that path across locales, so the image appears in the content editor whichever locale the user is editing. Hugo resolves it as well, because [a page bundle inherits the resources of its translated pages](https://gohugo.io/content-management/multilingual/). However, this only works where the two are linked as translations, which Hugo determines from each language’s `contentDir`. The last layout above is Hugo’s own [translation by content directory](https://gohugo.io/content-management/multilingual/#translation-by-content-directory), with `contentDir` set to `content/en` and `content/de`. If your framework has no equivalent mechanism, prefer `single_file` or `multiple_files`, which keep the media in the same bundle as every locale’s content file.
+Sveltia CMS resolves that path across locales, so the image appears in the content editor whichever locale the user is editing. Hugo resolves it as well, because [a page bundle inherits the resources of its translated pages](https://gohugo.io/content-management/multilingual/). However, this only works where the two are linked as translations, which Hugo determines from each language’s `contentDir`. The last layout above is Hugo’s own [translation by content directory](https://gohugo.io/content-management/multilingual/#translation-by-directory), with `contentDir` set to `content/en` and `content/de`. If your framework has no equivalent mechanism, prefer `single_file` or `multiple_files`, which keep the media in the same bundle as every locale’s content file.
 
 Source: https://sveltiacms.app/docs/i18n/structures/entry-collections
 
@@ -1084,7 +1090,7 @@ i18n = true
 }
 ```
 
-With this configuration, an entry is saved with localized filenames. The default locale’s slug is stored in each file as an extra `translationKey` property, which [Hugo’s multilingual support](https://gohugo.io/content-management/multilingual/#bypassing-default-linking) uses. Sveltia CMS and Hugo read this property to link localized files.
+With this configuration, an entry is saved with localized filenames. The default locale’s slug is stored in each file as an extra `translationKey` property, which Sveltia CMS reads to link the localized files. The name comes from Hugo, which reads the property as well.
 
 For example, if a blog post is created with the title “My trip to New York” in English and “Mon voyage à New York” in French, the following files will be created:
 
@@ -1098,6 +1104,10 @@ For example, if a blog post is created with the title “My trip to New York” 
   translationKey: my-trip-to-new-york
   title: Mon voyage à New York
   ```
+
+**Using Hugo?**
+
+Hugo deprecated `translationKey` in version 0.173.0 and will remove it in a future release. It now recommends the same filename for every translation, with a `slug` property to translate the URL. See [Multilingual Sites](https://sveltiacms.app/docs/frameworks/hugo#multilingual-sites) in the Hugo guide for the configuration and migration steps.
 
 With the [`clean_accents` option](https://sveltiacms.app/docs/collections/entries/slugs#global-slug-options) enabled, as in the example above, each localized slug is transliterated with the rules for its own locale, if the [`transliterate` library](https://github.com/sindresorhus/transliterate#supported-locales) has rules for it. For example, `ö` becomes `oe` in a German slug but `o` in a Swedish one. A slug shared by every locale and a slug in a collection without i18n support use the locale set with the [`transliterate_locale` option](https://sveltiacms.app/docs/collections/entries/slugs#global-slug-options) instead, or the library’s generic rules if the option isn’t set.
 
