@@ -531,7 +531,7 @@ Source: https://sveltiacms.app/docs/ui/content-library
 
 ## Configuration Editor
 
-The Configuration Editor lets you change the CMS configuration file without leaving the CMS. You can edit the global options, add and arrange collections and singletons, build their fields, and save the result back to your repository.
+The Configuration Editor lets you change the CMS configuration file without leaving the CMS, from the global options to collections and their fields, and save it back to your repository.
 
 It’s meant for developers setting up a site. With a Git backend, it only appears in [Developer Mode](https://sveltiacms.app/docs/ui#developer-mode), so content editors don’t come across it.
 
@@ -539,225 +539,189 @@ It’s meant for developers setting up a site. With a Git backend, it only appea
 
 ### Opening the Editor
 
-Select **Administration** in the toolbar, then **CMS Configuration** in the sidebar. The section is available:
+Select **Administration** in the toolbar, then **CMS Configuration** in the sidebar. The section is available, with or without [Sveltia CMS Additions](https://sveltiacms.app/docs/additions):
 
 - when you [work with a local repository](https://sveltiacms.app/docs/workflows/local), if the [configuration file is found](#finding-the-file) in it
 - with any backend, once you turn on [Developer Mode](https://sveltiacms.app/docs/ui#developer-mode)
 
-In both cases, the Administration page appears in the toolbar, with or without [Sveltia CMS Additions](https://sveltiacms.app/docs/additions).
-
-Some sites have no configuration file to edit, because the configuration is generated at build time or passed entirely to the [`CMS.init()` method](https://sveltiacms.app/docs/api/initialization). With a local repository, the section is hidden for these sites. You can still view the loaded configuration by turning on Developer Mode.
-
 ### Requirements
 
-The configuration can be edited when it comes from a single YAML, TOML or JSON file in the repository. Otherwise, if the section is available, it shows the loaded configuration without letting you edit it, and says why. This is the case if:
+The configuration can be edited when it comes from a single YAML, TOML or JSON file in the repository. It’s read-only, with the reason shown, if:
 
-- the configuration is passed to the [`CMS.init()` method](https://sveltiacms.app/docs/api/initialization), as a whole or in part
+- it’s passed to the [`CMS.init()` method](https://sveltiacms.app/docs/api/initialization), as a whole or in part
 - it’s loaded from [more than one file](https://sveltiacms.app/docs/config-basics#multiple-configuration-files)
 - it uses a [private configuration file](https://sveltiacms.app/docs/config-basics/private)
+- it’s a YAML file with [aliases](https://sveltiacms.app/docs/config-basics#anchors-and-aliases), including merge keys, which would be lost when the file is written back
 - you can’t make changes to the repository, e.g. you’re on a locked branch, you’re an [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributor, or you don’t have the admin role in [Sveltia CMS Additions](https://sveltiacms.app/docs/additions/users)
 
-A YAML file that uses [aliases](https://sveltiacms.app/docs/config-basics#anchors-and-aliases), including merge keys, can’t be edited either, because the aliases couldn’t be kept when the file is written back. Edit such a file in a text editor, or replace the aliases with [fieldsets](https://sveltiacms.app/docs/fieldsets) if they’re only used to share fields.
+If the aliases are only used to share fields, you can replace them with [fieldsets](https://sveltiacms.app/docs/fieldsets).
+
+With a local repository, the section is hidden if the configuration doesn’t come from a file at all. Turn on Developer Mode to view it.
 
 ### Finding the File
 
-The CMS knows the URL its configuration is served from, e.g. `/admin/config.yml`, but not where that file lives in your repository. The editor looks for it in the [common static folders](https://sveltiacms.app/docs/start#manual-installation), such as `public`, `static` and `docs/public`, and picks the one whose content matches what the site serves.
+The CMS knows the URL its configuration is served from, but not where the file lives in your repository. The editor looks in the [common static folders](https://sveltiacms.app/docs/start#manual-installation), such as `public` and `static`, and picks the file whose content matches what the site serves.
 
-If the file isn’t found, turn on Developer Mode to open the section if it’s hidden, then enter the file’s path relative to the project’s root folder, e.g. `site/static/admin/config.yml`, and select **Open**. Once you save the file, the path is remembered, and a local repository no longer needs Developer Mode.
+If the file isn’t found, enter its path relative to the project’s root folder, e.g. `site/static/admin/config.yml`, and select **Open**. With a local repository, turn on Developer Mode first to show the section. The path is remembered once you save the file.
 
-If the file in the repository differs from the configuration the site serves, the editor tells you so and asks you to confirm before editing. With a Git backend, this usually means a change hasn’t been deployed yet. Locally, make sure you’ve opened the right file, not a copy in your build output.
+If the file differs from the configuration the site serves, the editor asks you to confirm before editing. With a Git backend, a change may not have been deployed yet. Locally, make sure you’ve opened the right file, not a copy in your build output.
 
 ### Editing the Configuration
 
 The editor has five tabs:
 
-- **Global Settings:** the top-level options, such as `site_url` and `app_title`. Options that contain other options, like `i18n`, `slug` and `editor`, can be expanded.
-- **Assets:** the asset-related options, such as `media_folder` and `asset_library`, and the media library options, including image transformations. See [Asset Options](#asset-options).
+- **Global Settings:** the top-level options, such as `site_url`, `i18n` and `editor`.
+- **Assets:** the folders, the Asset Library and the media libraries. See [Asset Options](#asset-options).
 - **Collections:** the collections and singletons. See [Collections and Singletons](#collections-and-singletons).
 - **Fieldsets:** the reusable sets of fields. See [Fieldsets](#fieldsets).
 - **Backend:** the `backend` options. See [Backend Options](#backend-options).
 
-Each option is labeled with its name in the configuration, marked with a red asterisk if it’s required, and has an input that matches its type:
+Each option is labeled with its name in the configuration, with a red asterisk if it’s required. In a multi-line input, enter one value per line. Some options have a dropdown to choose the kind of value:
 
-- A text or number input for text and numbers.
-- A list to choose from for booleans and options with a fixed set of values. **Default** leaves the option out, so its default applies.
-- A list of the collection’s [entry templates](https://sveltiacms.app/docs/collections/entries/templates) for `default_template`. If the collection has none yet, enter a template ID instead.
-- A multi-line input for a list of strings, one value per line, e.g. the `options` of a Select field or the `search_fields` of a collection. If the options of a Select field have labels, edit them in the file.
-- A list with more choices for an option that takes more than one kind of value:
-  - **Custom** shows a set of options to fill in, e.g. for the `i18n` option of a collection.
-  - **Text** shows a text input, e.g. for a template in the `slug` option of a collection.
-  - **List** shows a multi-line input, e.g. for the locales in which a field is `required`.
-  - **Number** shows a number input, e.g. for a value in a view filter.
-- Two number inputs for a pair of numbers, e.g. the `center` of a Map field.
-- A list of values, each with its type, e.g. the `values` of a [Relation field filter](https://sveltiacms.app/docs/fields/relation#filters). The type tells the text `2024` apart from the number `2024`.
-- A list of items to add, reorder and delete, e.g. the `preview_sizes` in the `editor` options or the `collections` of a Relation field. See [Lists of Items](#lists-of-items).
-- A list to add, reorder and delete properties:
-  - [Image properties](#image-properties), for the [`fields`](https://sveltiacms.app/docs/fields/image#image-properties) option of an Image field, the [`fields`](https://sveltiacms.app/docs/fields/video#video-properties) option of a Video field and the [`image_fields`](https://sveltiacms.app/docs/fields/richtext#image-fields) option of a RichText or Markdown field.
-  - [SEO properties](#seo-properties), for the [`fields`](https://sveltiacms.app/docs/fields/seo#properties) option of an SEO field.
-- A list of rules for the [`condition`](https://sveltiacms.app/docs/conditional-fields) option of a field. See [Conditions](#conditions).
+- **Default** leaves the option out, so its default applies.
+- **Custom** shows a set of options to fill in, e.g. for the `i18n` option of a collection.
+- **Text**, **Number** and **List** show an input for that kind of value.
 
-Changing an option from **Custom** to another choice removes its set of options. If any of them has a value, the editor asks first.
+The editor keeps options it can’t show as they are, so edit them in the file. These are options whose value doesn’t fit their input, as well as:
 
-The editor can’t show some options, such as the `pattern` of a field, the `default` of a Select or List field, localized labels like `label_localized`, and the free-form `config` of Cloudinary, ImageKit and Uploadcare. It also hides an option whose value doesn’t fit its input. All of these are kept as they are. Edit them in the file.
+- the `pattern` of a field
+- the `default` of a Select or List field, and Select options with labels
+- localized labels like `label_localized`
+- the free-form `config` of Cloudinary, ImageKit and Uploadcare
 
 #### Lists of Items
 
-An option holding a list of items, such as `table_columns`, `toolbar_menus` or `asset_collections`, has a toolbar and a list. Select an item to edit its options below the list.
+Collections, fields and options like `table_columns` are edited as lists that work the same way. Select an item to edit it, drag it or use the arrow buttons to move it within its list, and use the trash button to delete it.
 
-- **Add** adds an item with its required options, which you then fill in.
-- Drag an item to move it, or use the arrow buttons. The trash button deletes the selected one.
-- If an item can be just a name, like a collection in the [`collections`](https://sveltiacms.app/docs/fields/relation#collections) option of a Relation field, a new one starts that way. To give it options, choose **Custom** in the dropdown next to its name. **Default** turns it back into a name. The dropdown isn’t shown once the item has other options, because they would be lost.
-
-The `sortable_fields`, `view_filters` and `view_groups` options of a collection take either a list or a set of options that includes the list. Choose **List** for the list alone, or **Custom** to set the other options as well, such as `default`. The items are kept when you switch between the two. If switching would lose any other options, the editor asks first.
+If an item can be just a name, like a collection in the [`collections`](https://sveltiacms.app/docs/fields/relation#collections) option of a Relation field, choose **Custom** in the dropdown next to the name to give it options.
 
 #### Asset Options
 
-The **Assets** tab starts with the `media_folder`, `public_folder`, `asset_collections` and `asset_library` options. The [media library options](https://sveltiacms.app/docs/media#configuration) follow, in groups named after their place in the file:
+The **Assets** tab starts with the folder and Asset Library options. The [media library options](https://sveltiacms.app/docs/media#configuration) follow, in groups named after their place in the file:
 
-- **`media_libraries.default.config`:** the options of the [internal media storage](https://sveltiacms.app/docs/media/internal), such as `max_file_size` and `transformations`. For example, expand `transformations`, then `raster_image`, to set the [size and fit](https://sveltiacms.app/docs/media/features#image-fit) of uploaded images.
+- **`media_libraries.default.config`:** the [internal media storage](https://sveltiacms.app/docs/media/internal), e.g. `max_file_size` and `transformations`. The group is called **`media_library.config`** if your site uses that legacy option for the internal storage, and is hidden if the [internal storage is disabled](https://sveltiacms.app/docs/media/internal#disabling-internal-media-storage).
 - **`media_libraries.all`:** the [options shared](https://sveltiacms.app/docs/media/features) by the internal media storage and most cloud storage services.
-- **`media_libraries`:** the options of each [cloud storage service](https://sveltiacms.app/docs/media/cloud), such as `cloudinary` or `aws_s3`, along with `stock_assets` for stock photos and videos and `image_creation` for [creating images](https://sveltiacms.app/docs/ui/image-creation).
+- **`media_libraries`:** each [cloud storage service](https://sveltiacms.app/docs/media/cloud), along with `stock_assets` and [`image_creation`](https://sveltiacms.app/docs/ui/image-creation).
 
-What’s in the first group depends on your configuration, so that editing an option doesn’t undo another setting:
-
-- An option set only in `media_libraries.all` isn’t offered in the first group, because a value there would replace the whole shared value, e.g. all the `transformations`. Edit it in the second group.
-- If your site uses the legacy `media_library` option for the internal media storage, the first group is **`media_library.config`** instead.
-- If the [internal media storage is disabled](https://sveltiacms.app/docs/media/internal#disabling-internal-media-storage), the first group isn’t shown.
-
-To override the media library options for a single field, use the `media_libraries` option of the field in the [field tree](#fields).
+An option set only in `media_libraries.all` isn’t offered in the first group, because a value there would replace the whole shared value. Edit it in the second group.
 
 #### Collections and Singletons
 
-Select **Add** to add an entry collection, a file collection, a singleton, a divider or a [collection group](#collection-groups). For a collection or singleton, you’re asked for a name, a label and the folder or file the content is stored in. A new collection or singleton starts with a Title field.
+Select **Add** to add an entry collection, a file collection, a singleton, a divider or a [collection group](#collection-groups). A new collection or singleton starts with a Title field.
 
-Drag an item to move it within its list, or use the arrow buttons to move the selected item up or down. The trash button deletes the selected item. Deleting a collection only removes it from the configuration: its content files stay in the repository.
+Deleting a collection doesn’t delete its content files.
 
 The selected item’s options are in these tabs:
 
 - **Settings:** the collection or singleton options.
-- **Fields:** the fields, as a tree. For a file collection, the tab is called **Files** and lists the files, each with its own settings and fields.
-- **Index File:** the fields of an entry collection’s [index file](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file). The tab only appears when the `index_file` option in the **Settings** tab is set to **Custom**. Until you add a field, the index file uses the fields of the collection.
+- **Fields:** the [fields](#fields), as a tree. For a file collection, the tab is called **Files** and lists the files, each with its own settings and fields.
+- **Index File:** the fields of an entry collection’s [index file](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file), if the `index_file` option is set to **Custom**. Until you add a field, the index file uses the fields of the collection.
 
 ##### Collection Groups
 
-The [groups](https://sveltiacms.app/docs/collections#groups) of collections and singletons are listed between the other collections and the other singletons, as in the Content Library.
+To add a [group](https://sveltiacms.app/docs/collections#groups), select **Add** > **Collection Group**. New items go to the group that’s selected or contains the selected item.
 
-- **Add** > **Collection Group** asks for a name and an optional label, and adds an empty group.
-- With a group, or something in it, selected, a new collection, singleton or divider is added to that group.
-- To move a collection, singleton or divider to another group, select it and choose the group in the **Collection Group** dropdown, or **None** to take it out of its group. Dragging only moves an item within its own list.
-- Select **Group Settings** under a group’s heading to edit its name and label, or to move the whole group up or down.
-- **Ungroup**, below the group’s options, takes everything out of the group and removes the group once you confirm.
-- The trash button deletes the selected group along with everything in it. The content files stay in the repository.
+- To move an item to another group, choose it in the item’s **Collection Group** dropdown. Dragging only works within a list.
+- To rename, move or delete a group, select **Group Settings** under its heading. Deleting a group also deletes everything in it, but not the content files.
+- To remove a group but keep its items, select **Ungroup** below the group’s options.
 
 #### Fields
 
-The field tree shows each field with its type. List and Object fields have their subfields or [variable types](https://sveltiacms.app/docs/fields/list#variable-type) under them, and SEO fields have any [ordinary fields](https://sveltiacms.app/docs/fields/seo#other-fields).
+Fields are shown as a tree, with subfields and [variable types](https://sveltiacms.app/docs/fields/list#variable-type) under their parent field. A field can’t be dragged into another field.
 
-- **Add Field** adds a field next to the selected one, or at the top level if none is selected.
+- **Add Field** adds a field next to the selected one.
 - **Add Subfield** adds a subfield to the selected List, Object or SEO field. For a field with variable types, it reads **Add Variable Type**.
-- **Extract to Fieldset** moves fields to a new fieldset. See [Extracting Fields to a Fieldset](#extracting-fields-to-a-fieldset).
-- Drag a field to move it within its list, or use the arrow buttons to move the selected field up or down. A field can’t be dragged into another field.
-- The trash button deletes the selected field. Values already entered in it stay in the content files, unless you choose to delete them [when you save](#updating-your-content).
+- **Extract to Fieldset** [moves fields to a new fieldset](#extracting-fields-to-a-fieldset).
 
-Select a field to edit its options. If you change its `name`, the content files can be [updated to match](#updating-your-content) when you save. Changing its **Field Type** removes the options the new type doesn’t take and adds those it requires, which you then fill in. Subfields are kept when the new type can have them. The help button next to a built-in type opens its documentation.
+Changing the **Field Type** removes the options the new type doesn’t take and adds those it requires, which you then fill in. Subfields are kept when the new type can have them. If you rename or delete a field, you can [update the content files](#updating-your-content) when you save.
 
 ##### Field Groups
 
-The fields of a collection, collection file or singleton can be split into [field groups](https://sveltiacms.app/docs/field-groups), shown as tabs in the Content Editor. In the field tree, the fields are shown under their group.
+You can split fields into [field groups](https://sveltiacms.app/docs/field-groups), shown as tabs in the Content Editor:
 
-- **Group Fields**, the button with the tab icon above the tree, asks for a name and an optional label, and puts all the fields in a first group. Once the fields are grouped, the same button reads **Add Field Group** and adds an empty group.
-- **Ungroup Fields** takes the fields out of their groups once you confirm, which removes the groups and their options.
-- With a group selected, **Add Field** adds a field to it. With nothing selected, the field goes to the last group. Its name must be unique across the groups.
-- To move a field to another group, select it and choose the group in its **Field Group** dropdown. Dragging only moves a field within its group.
-- Select a group to edit its name, label, `hidden` and `readonly` options.
-- The trash button deletes the selected group along with its fields. Once the last group is deleted, the collection goes back to a plain list of fields, which is empty.
+- **Group Fields**, the button with the tab icon above the tree, puts all the fields in a first group. It then reads **Add Field Group** and adds an empty group.
+- **Ungroup Fields** removes the groups and their options, but keeps the fields.
+- To move a field to another group, choose it in the field’s **Field Group** dropdown.
+- Deleting a group also deletes its fields.
 
-The subfields of an Object field, a List field or a variable type can be grouped as well. Select the field or type, or one of its groups, and use the **Group Fields**, **Add Field Group** and **Ungroup Fields** buttons above its options. The buttons above the tree always apply to the top-level fields. If the selected field has groups, **Add Subfield** adds a subfield to the last one.
-
-The top-level fields of a fieldset can’t be grouped, but the subfields of its List and Object fields can.
+To group the subfields of an Object field, a List field or a variable type, select it and use the same buttons above its options. The top-level fields of a fieldset can’t be grouped.
 
 ##### Conditions
 
-The [`condition`](https://sveltiacms.app/docs/conditional-fields) option comes last among a field’s options. It shows the field only when other fields have certain values:
+The [`condition`](https://sveltiacms.app/docs/conditional-fields) option, shown after a field’s other options, displays the field only when other fields have certain values. Select **Add Rule**, then choose a field to check, an operator and a value. With two or more rules, choose whether `all` of them have to match or `any` is enough.
 
-- **Add Rule** adds a rule, which has a field to check, an operator and a value. The value input matches the field and operator, e.g. `true` and `false` for a Boolean field, or one value per line for `in`.
-- With two or more rules, choose whether `all` of them have to match or `any` is enough.
-- The field list offers the names a rule can refer to. To enter another one, choose **Text**. You’ll need this in a [fieldset](#fieldsets) to refer to a field outside it.
-- The trash button deletes the rule next to it.
+To enter a field name that isn’t listed, choose **Text**. You’ll need this in a [fieldset](#fieldsets) to refer to a field outside it.
 
-A condition the editor can’t show, such as one with a rule that has several operators, is kept as it is. Edit it in the file. For a range of values, you can also use two rules under `all`, e.g. one with `gte` and one with `lt`.
+A condition the editor can’t show, such as one with a rule that has several operators, is kept as it is. Edit it in the file, or use a rule for each operator under `all`, e.g. one with `gte` and one with `lt`.
 
-##### Image Properties
+##### Image and SEO Properties
 
-The [`fields`](https://sveltiacms.app/docs/fields/image#image-properties) option of an Image field, the [`fields`](https://sveltiacms.app/docs/fields/video#video-properties) option of a Video field and the [`image_fields`](https://sveltiacms.app/docs/fields/richtext#image-fields) option of a RichText or Markdown field list the properties saved along with an image or a video, such as `alt`. You edit the list among the field’s other options, not in the field tree:
+These options hold a list of properties to save, such as `alt` or `title`:
 
-- **Add** offers the properties not in the list yet. The first one you add comes with `src`, which is required.
-- Drag a property to move it, or use the arrow buttons. The trash button deletes the selected one.
-- To give the selected property options, such as `required` or `use_ai`, choose **Custom** in the dropdown next to its name. **Default** removes them, including a custom `name`.
+- the `fields` option of an [Image](https://sveltiacms.app/docs/fields/image#image-properties), [Video](https://sveltiacms.app/docs/fields/video#video-properties) or [SEO](https://sveltiacms.app/docs/fields/seo#properties) field
+- the [`image_fields`](https://sveltiacms.app/docs/fields/richtext#image-fields) option of a RichText or Markdown field
 
-##### SEO Properties
+You edit the list among the field’s other options, not in the field tree. To give a property options, such as `required` or `use_ai`, choose **Custom** in the dropdown next to its name.
 
-The [`fields`](https://sveltiacms.app/docs/fields/seo#properties) option of an SEO field is edited like the [image properties](#image-properties), with a few differences:
+The first property you add comes with the required `src`, or with the default `title` and `description` for an SEO field.
 
-- The list is empty at first, which means the default properties, `title` and `description`. The first property you add comes with both. Delete any you don’t need.
-- The list also shows any [ordinary fields](https://sveltiacms.app/docs/fields/seo#other-fields) and fieldsets, so you can arrange them among the properties. To add or edit them, use the field tree.
-- If you change an Object or List field to an SEO field, its subfields are kept as ordinary fields, even those named like a property. To use the property instead, delete the subfield and add the property.
+The list of an SEO field also shows its [ordinary fields](https://sveltiacms.app/docs/fields/seo#other-fields), so you can arrange them among the properties. Add and edit the ordinary fields in the field tree.
 
 #### Fieldsets
 
-The **Fieldsets** tab lists your [fieldsets](https://sveltiacms.app/docs/fieldsets). Select one to edit its fields the same way as those of a collection.
+The **Fieldsets** tab lists your [fieldsets](https://sveltiacms.app/docs/fieldsets). You edit their fields the same way as those of a collection.
 
-- **Add Fieldset** asks for a name and creates an empty fieldset.
-- **Rename** changes the name of the selected fieldset and updates every include of it.
-- The trash button deletes the selected fieldset. If it’s included anywhere, its fields are copied there first, so no collection loses a field. A fieldset that includes itself can’t be deleted while it’s included elsewhere, so remove those includes first.
+- **Rename** also updates every include of the fieldset.
+- Deleting a fieldset first copies its fields to the places that include it, so no collection loses a field. If a fieldset includes itself, remove its includes elsewhere first.
 
 ##### Including a Fieldset
 
-Select **Add Field**, **Add Subfield** or **Add Variable Type**, then **Fieldset**, and choose one from the list. The **Fieldset** choice only appears if there’s a fieldset you can include there. A fieldset is left out if it:
+Select **Add Field**, **Add Subfield** or **Add Variable Type**, then **Fieldset**, and choose one from the list. A fieldset isn’t offered if it:
 
 - is already included in the same list
 - has a field with the same name as another one in the list
 - would end up directly in its own list of fields
 - has anything but Object fields with subfields, when you’re adding a variable type
 
-An include appears in the field tree under the name of the fieldset. To go to its fields, select the include, then **Edit Fieldset**.
+To go to the fields of an included fieldset, select the include in the field tree, then **Edit Fieldset**.
 
-You can also include a fieldset [in itself](https://sveltiacms.app/docs/fieldsets#nesting-a-fieldset-in-itself), directly or through another one, within a List or Object field. The include is added with the `max_depth` option set to 3. Select it to change the depth.
+A fieldset can also be included [in itself](https://sveltiacms.app/docs/fieldsets#nesting-a-fieldset-in-itself) within a List or Object field. The `max_depth` option is set to 3 at first.
 
 ##### Extracting Fields to a Fieldset
 
-You can turn existing fields into a fieldset:
+To turn existing fields into a fieldset:
 
 1. Select one of the fields in the field tree.
 2. Select **Extract to Fieldset**, the button with the stack icon above the tree.
-3. Enter a name for the fieldset, and check any other fields in the same list you want to move.
+3. Enter a name, and check any other fields in the same list you want to move.
 4. Select **Extract**.
 
 An include takes the place of the first field you moved. The same fields in other collections stay as they are, so include the new fieldset there yourself.
 
-Variable types can be extracted as well, as long as they have subfields and no `description`, which a field can’t have.
+Variable types can be extracted as well, as long as they have subfields and no `description`.
 
 ### Backend Options
 
-The `backend` options tell the CMS which repository to use and how to sign in. A mistake there can keep everyone from signing in, or send their sign-in to another site. That’s why the options only appear once you select **Edit Backend Options** and confirm. The `name` and `private_config` options can’t be changed here.
+The `backend` options tell the CMS which repository to use and how to sign in. A mistake there can keep everyone from signing in, or send their sign-in to another site. That’s why the options only appear once you select **Edit Backend Options** and confirm.
 
-With a Git backend, a saved configuration with changed backend options isn’t used until the site serves it, and neither are the other changes saved with it. See [Applying the Changes](#applying-the-changes).
+The `name` and `private_config` options can’t be changed here. With a Git backend, changed backend options [wait for the deployment](#applying-the-changes).
 
 ### Saving
 
-Select **Save** to write the file. The configuration is checked the same way the CMS checks it when loading, and isn’t saved while it has errors, which are listed above the tabs.
+Select **Save** to write the file, or **Discard** to throw away your changes. The configuration is validated first, and isn’t saved while it has errors, which are listed above the tabs.
 
-The file is written in its original format, keeping its style where the editor can tell: the indentation of a JSON file, how the lists of a YAML file are indented, and the line breaks. The top-level options stay in their order, new ones are added after them, and `singletons`, `collections` and `collection_groups`, usually the longest, always come last.
+- **Git backends:** the change is committed and always triggers a deployment, even when [`skip_ci`](https://sveltiacms.app/docs/deployments/manual#skipping-automatic-deployments) is enabled.
+- **Local repository:** the file is saved to your project folder, and committed if you’ve turned on [Git commits](https://sveltiacms.app/docs/workflows/local#git-commits).
 
-YAML and TOML files are written out anew, so their comments are lost. The editor asks before saving a file that has any. A `$schema` comment on the first line is kept.
+The file keeps its format, indentation and order of top-level options, except that `singletons`, `collections` and `collection_groups` always come last.
 
-With a Git backend, the change is committed with the message “Update CMS configuration”. The commit always triggers a deployment, even when [`skip_ci`](https://sveltiacms.app/docs/deployments/manual#skipping-automatic-deployments) is enabled. With a local repository, the file is saved to your project folder, and committed if you’ve turned on [Git commits](https://sveltiacms.app/docs/workflows/local#git-commits).
+**Warning**
 
-Select **Discard** to throw away your changes.
+Comments in YAML and TOML files are lost, except a `$schema` comment on the first line. The editor asks before saving a file that has any.
 
 #### Updating Your Content
 
-When you rename, delete or add a field, your existing content files no longer match the configuration. If they can be updated, the **Update Content** dialog opens when you save. The files are updated in the same commit as the configuration, and you choose which changes to make:
+When you rename, delete or add a field, your existing content files no longer match the configuration. If they can be updated, the **Update Content** dialog opens when you save, and you choose which changes to make:
 
 | Group | What it does | Selected at first |
 | --- | --- | --- |
@@ -766,12 +730,9 @@ When you rename, delete or add a field, your existing content files no longer ma
 | **Delete Values of Removed Fields** | Deletes the values of the fields you’ve deleted. | No |
 | **Add Default Values of New Fields** | Adds the `default` value of each new field to the files that don’t have the field yet. | No |
 
-The changes also apply to subfields, to the fields of a [fieldset](https://sveltiacms.app/docs/fieldsets) wherever it’s included, and to every locale. [Entry templates](https://sveltiacms.app/docs/collections/entries/templates) are updated too, except that default values aren’t added to them.
+The changes also apply to subfields, included [fieldsets](https://sveltiacms.app/docs/fieldsets) and every locale. [Entry templates](https://sveltiacms.app/docs/collections/entries/templates) are updated too, but don’t get default values.
 
-The dialog shows how many files would change in each collection. Then select one of these buttons:
-
-- **Save and Update Content** saves the configuration and the content files together.
-- **Save Configuration Only** leaves the content files as they are.
+The dialog shows how many files would change in each collection. Select **Save and Update Content** to save everything together, or **Save Configuration Only** to leave the content files as they are.
 
 **Warning**
 
@@ -785,13 +746,13 @@ A new field is only listed if it has a `default` value that’s the same for eve
 
 ##### References in the Configuration
 
-Options that refer to a renamed field, such as `summary`, `sortable_fields` or the `value_field` of a Relation field, are updated with the new name, whether or not you update the content. The dialog lists them. It also opens when there’s nothing else to update, so you can review them before saving.
+Options that refer to a renamed field, such as `summary`, `sortable_fields` or the `value_field` of a Relation field, are always updated with the new name. The dialog lists them for review.
 
 ##### Files Left as They Are
 
-Existing values are never overwritten. If a file can’t be updated safely, it’s left as it is, and the dialog says why:
+If a file can’t be updated safely, it’s left as it is, and the dialog says why:
 
-- A value already exists under the new name.
+- A value already exists under the new name. Existing values are never overwritten.
 - Another collection using the same file still has the field.
 - The change involves the body of the file, e.g. the Markdown below the front matter.
 - The file is [read-only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only).
@@ -800,30 +761,24 @@ Existing values are never overwritten. If a file can’t be updated safely, it�
 
 ##### What to Check Yourself
 
-- Your site’s templates, custom preview templates and event hooks may still use the old names. Update them along with the configuration.
+- Your site’s templates, custom preview templates and event hooks may still use the old names.
 - Unsaved drafts aren’t updated.
-- With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the changes are written to the configured branch directly, and unpublished entries aren’t updated. The pull requests holding them may have merge conflicts afterwards.
-- The updated files are written out anew, so most comments in them are removed, as they are [whenever an entry is saved](https://sveltiacms.app/docs/data-output/conventions#existing-data).
+- With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the changes are written to the configured branch directly. Unpublished entries aren’t updated, and their pull requests may have merge conflicts afterward.
+- Most comments in the updated files are removed, as they are [whenever an entry is saved](https://sveltiacms.app/docs/data-output/conventions#existing-data).
 - Changing a field’s type or a collection’s name doesn’t change the content.
-- Only changes made in the editor are followed. If you rename a field in the file itself, update the content yourself.
+- If you rename a field in the file itself, not in the editor, update the content yourself.
 
 #### Unsaved Changes
 
-Your changes are kept while you visit other parts of the CMS, and restored when you come back to the section, unless the file has changed in the meantime. They’re only kept until the page is reloaded or closed, and the browser asks before you reload or close a page with unsaved changes.
+Your changes are kept while you visit other parts of the CMS, unless the file changes in the meantime. They’re lost when the page is reloaded or closed, so the browser asks first.
 
 ### Applying the Changes
 
 Once the file is saved, the CMS reloads and uses the new configuration:
 
-- **Local repository:** your development server usually serves the file you’ve just saved, so the CMS uses it right away. If the browser asks, select the project folder again.
-- **Git backends:** the site keeps serving the old file until your change is deployed. In the meantime, the CMS uses the saved configuration in your browser only, and a notice says so.
+- **Local repository:** your development server usually serves the saved file right away. If the browser asks, select the project folder again.
+- **Git backends:** the site keeps serving the old file until your change is deployed. In the meantime, the CMS uses the saved configuration in your browser only, and a notice says so. The browser stops using it once the site serves the new file, if the file is changed some other way, or after 24 hours.
 
-With a Git backend, the browser stops using the saved configuration:
-
-- once the site serves the new file
-- if the file is changed some other way in the meantime
-- after 24 hours
-
-A saved configuration that changes the backend options isn’t used until it’s deployed, so nothing kept in the browser can point the CMS at another repository or sign-in server. A notice tells you that the changes are waiting.
+If you’ve changed the backend options, none of the saved changes are used until they’re deployed, and a notice tells you so.
 
 Source: https://sveltiacms.app/docs/ui/config-editor
