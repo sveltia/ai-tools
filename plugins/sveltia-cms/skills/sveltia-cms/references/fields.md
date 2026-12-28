@@ -913,6 +913,8 @@ Field groups split a long form into tabs. Instead of scrolling past metadata, SE
 
 Groups only change how the fields are shown. Every field is saved exactly where it would be if it were listed in the `fields` option, so you can group the fields of an existing collection without touching its content files.
 
+If some fields of an entry need to be saved in a separate file, use [companion files](https://sveltiacms.app/docs/collections/entries/companion-files) instead. Each file can have field groups of its own.
+
 ### Defining Field Groups
 
 Use the `field_groups` option in place of `fields`. Each group has a name, a label and its own list of [fields](https://sveltiacms.app/docs/fields):

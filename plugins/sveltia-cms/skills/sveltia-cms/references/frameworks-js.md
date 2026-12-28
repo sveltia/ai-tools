@@ -1,6 +1,6 @@
 # Framework Guides: JavaScript Frameworks
 
-Setting up Sveltia CMS with Astro, Docusaurus, Eleventy, Next.js, Nuxt, Starlight, SvelteKit, TanStack Start and VitePress: where the admin page goes, how to serve and link to it, and example collections. For Hugo, Jekyll, Middleman, MkDocs and Zola, see `frameworks-other.md`.
+Setting up Sveltia CMS with Astro, Docusaurus, Eleventy, Next.js, Nuxt, Starlight, SvelteKit, TanStack Start and VitePress: where the admin page goes, how to serve and link to it, and example collections. For the official Astro and Eleventy plugins, see `live-preview.md`. For Hugo, Jekyll, Middleman, MkDocs and Zola, see `frameworks-other.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -27,6 +27,12 @@ These third-party resources are not necessarily reviewed by the Sveltia CMS team
 See real-world examples of Astro integrations in our [showcase](https://sveltiacms.app/showcase?framework=astro). Most of the listed sites include links to their source code, so you can explore how they implemented Sveltia CMS with Astro.
 
 ### Setup
+
+#### Using the Plugin
+
+Our [Astro plugin](https://sveltiacms.app/docs/frameworks/astro/plugin) is the easiest way to add Sveltia CMS to an Astro site. It makes the admin page, shows your real pages in the Preview Pane as you edit, and can [load your content collections](https://sveltiacms.app/docs/frameworks/astro/content-loader) with schemas generated from the CMS configuration. It requires Astro 7.
+
+You still write the CMS configuration yourself, in `public/admin/config.yml` or [in your Astro configuration](https://sveltiacms.app/docs/frameworks/astro/plugin#writing-the-cms-configuration-in-javascript). The rest of this section explains the setup without the plugin.
 
 #### Adding the Admin Page
 
@@ -107,6 +113,8 @@ Sveltia CMS saves an empty value, such as an empty string, an empty array or `nu
 
 We have implemented specific features to enhance the integration of Sveltia CMS with Astro:
 
+- [Astro plugin](https://sveltiacms.app/docs/frameworks/astro/plugin): Preview your real pages while editing, on the development server and optionally on the live site. ([Discussion](https://github.com/sveltia/sveltia-cms/issues/169))
+- [Astro content loader](https://sveltiacms.app/docs/frameworks/astro/content-loader): Load CMS collections into Astro with a generated schema and TypeScript types.
 - [Starlight](https://sveltiacms.app/docs/frameworks/starlight): Manage a Starlight documentation site, including its folder tree, front matter and multilingual content.
 - The [`value_field`](https://sveltiacms.app/docs/fields/relation#value-field) Relation field option can contain a locale prefix like `{{locale}}/{{slug}}`, which will be replaced with the current locale. It’s intended to support i18n in Astro. ([Discussion](https://github.com/sveltia/sveltia-cms/discussions/302))
 - [Localizing entry slugs](https://sveltiacms.app/docs/i18n/slugs#localizing-entry-slugs): Generate localized slugs for multilingual Astro sites, notably with the [@astrolicious/i18n](https://github.com/astrolicious/i18n) library. ([Discussion](https://github.com/sveltia/sveltia-cms/issues/137))
@@ -255,6 +263,12 @@ See real-world examples of Eleventy integrations in our [showcase](https://svelt
 
 ### Setup
 
+#### Using the Plugin
+
+Our [Eleventy plugin](https://sveltiacms.app/docs/frameworks/eleventy/plugin) shows your real pages in the Preview Pane as you edit on the development server. It requires Eleventy 3.2 or later.
+
+You still need an admin page. Add one as described below, or let the plugin [make it for you](https://sveltiacms.app/docs/frameworks/eleventy/plugin#generating-the-admin-page). You also write the CMS configuration yourself, in `admin/config.yml` or [in your Eleventy configuration](https://sveltiacms.app/docs/frameworks/eleventy/plugin#writing-the-cms-configuration-in-javascript).
+
 #### Adding the Admin Page
 
 Eleventy doesn’t have a static files folder. It processes template files, including HTML, in the input folder, which is the project root by default. Other files are ignored.
@@ -309,6 +323,7 @@ export default function (eleventyConfig) {
 
 We have implemented specific features to enhance the integration of Sveltia CMS with Eleventy:
 
+- [Eleventy plugin](https://sveltiacms.app/docs/frameworks/eleventy/plugin): Preview your real pages while editing on the development server.
 - [Nested entries](https://sveltiacms.app/docs/collections/entries/nested): Manage a folder tree of pages in the sidebar with the `subfolders: false` mode, where every file is a page at its own [path-based permalink](https://www.11ty.dev/docs/permalinks/) and editors can create new folders as needed.
 - [Permalinks](https://sveltiacms.app/docs/collections/entries/permalinks#permalinks): Set the `permalink_field` option to `true` to fill Eleventy’s [`permalink` front matter property](https://www.11ty.dev/docs/permalinks/) from the `preview_path` option each time an entry is saved.
 - [Directory data files](https://sveltiacms.app/docs/collections/entries/listings#managing-eleventy-s-directory-data-file): Manage a folder’s [directory data file](https://www.11ty.dev/docs/data-template-dir/), like `posts/posts.json`, beside the Markdown entries it applies to, using the `index_file` option with an `extension` or `format` of its own.
@@ -489,6 +504,8 @@ See real-world examples of Starlight integrations in our [showcase](https://svel
 Like any Astro site, Starlight serves static files from the [`public` folder](https://starlight.astro.build/guides/project-structure/). Create `public/admin/index.html` and `public/admin/config.yml` as described in the [Getting Started](https://sveltiacms.app/docs/start#manual-installation) guide.
 
 The Astro development server doesn’t serve `index.html` for a folder path in `public`, so open `/admin/index.html` instead of `/admin/` during development. On the built site, most hosting services serve the admin page at `/admin/` as usual.
+
+The [Astro plugin](https://sveltiacms.app/docs/frameworks/astro/plugin) works with Starlight too. It makes the admin page and shows your real pages in the Preview Pane as you edit.
 
 ### Configuration
 

@@ -63,7 +63,7 @@ Some notes on this configuration:
 
 ### Multilingual Sites
 
-Hugo links translations by their [logical path](https://gohugo.io/content-management/page-bundles/#logical-paths), i.e. the file path without the language. Give every translation of a page the same filename, and translate its URL with the [`slug` front matter property](https://gohugo.io/content-management/urls/#slug):
+Hugo links translations by their [logical path](https://gohugo.io/content-management/page-bundles/#logical-paths), i.e. the file path without the language. Every translation of a page needs the same filename, and its URL is translated with the [`slug` front matter property](https://gohugo.io/content-management/urls/#slug). The [`slug_field` option](https://sveltiacms.app/docs/i18n/slugs#keeping-the-same-filename) saves entries that way:
 
 ```yaml static/admin/config.yml
 i18n:
@@ -73,57 +73,49 @@ collections:
   - name: posts
     label: Posts
     folder: content/{{locale}}/posts
-    slug: '{{title}}'
-    preview_path: "/{{locale}}/posts/{{fields.slug | default('{{slug}}')}}/"
+    slug:
+      template: '{{title}}'
+      i18n: true
+    slug_field: true
+    preview_path: '/{{locale}}/posts/{{slug}}/'
     create: true
     i18n: true
     fields:
       - { name: title, label: Title, i18n: true }
-      - name: slug
-        label: URL Slug
-        required: false
-        i18n: true
-        unique: true
-        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Use lowercase letters, numbers and hyphens.']
       - { name: body, label: Body, widget: markdown, i18n: true }
 ```
 
-A post titled “My trip” in English and “Mon voyage” in French, with the French URL slug set to `mon-voyage`, is saved as follows:
+A post titled “My trip” in English and “Mon voyage” in French is saved as follows:
 
 | File | `slug` | URL |
 | --- | --- | --- |
-| `content/en/posts/my-trip.md` | (empty) | `/en/posts/my-trip/` |
+| `content/en/posts/my-trip.md` | (none) | `/en/posts/my-trip/` |
 | `content/fr/posts/my-trip.md` | `mon-voyage` | `/fr/posts/mon-voyage/` |
 
 Some notes on this configuration:
 
 - The `folder` option matches a Hugo site with a [`contentDir` per language](https://gohugo.io/content-management/multilingual/#translation-by-directory). For [translation by filename](https://gohugo.io/content-management/multilingual/#translation-by-file-name), use the [`multiple_files` structure](https://sveltiacms.app/docs/i18n/structures/entry-collections) with `folder: content/posts` instead.
-- The `slug` collection option names the files, while the `slug` field sets the last part of the URL. If the field is left empty, both Hugo and the preview link use the filename.
+- Editors can change each language’s slug in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel). The old URL is added to that language’s [`aliases`](https://sveltiacms.app/docs/collections/entries/permalinks#redirects).
 - If your default language has no prefix in its URLs, which is Hugo’s default, set the [`omit_default_locale_from_preview_path`](https://sveltiacms.app/docs/i18n/slugs#preview-paths) option to `true`.
-- To refer to a post from a [Relation field](https://sveltiacms.app/docs/fields/relation), use the default `value_field`, `{{slug}}`. It stands for the filename rather than the `slug` field, so it’s the same in every locale.
-
-**Warning**
-
-[Redirects](https://sveltiacms.app/docs/collections/entries/permalinks#redirects) are only recorded when the filename changes, not when the `slug` field does. To keep an old URL working after editing the field, add a List field named `aliases` with `i18n: true` to the collection, and enter the old path there.
-
-Once the field is defined, your editors manage the list: the CMS no longer adds the old path when a file is renamed.
+- To refer to a post from a [Relation field](https://sveltiacms.app/docs/fields/relation), use the default `value_field`, `{{slug}}`. It stands for the filename, so it’s the same in every locale.
+- If the collection has a field named `slug`, remove it from the `fields` option, or `slug_field` has no effect. The stored values are kept.
 
 #### Migrating from `translationKey`
 
-[Localized entry slugs](https://sveltiacms.app/docs/i18n/slugs#localizing-entry-slugs) give each translation a filename of its own and link the files with the `translationKey` property. Hugo [deprecated that property in version 0.173.0](https://github.com/gohugoio/hugo/releases/tag/v0.173.0). It still works, but will be removed in a future release.
+Without `slug_field`, [localized entry slugs](https://sveltiacms.app/docs/i18n/slugs#localizing-entry-slugs) give each translation a filename of its own and link the files with the `translationKey` property. Hugo [deprecated that property in version 0.173.0](https://github.com/gohugoio/hugo/releases/tag/v0.173.0). It still works, but will be removed in a future release.
 
-To switch to the configuration above without changing your URLs:
+To migrate a collection, change its configuration:
+
+1. Add `slug_field: true` to the collection.
+1. If a Relation field uses `translationKey` as its `value_field`, change it to `{{slug}}`. The stored values stay the same, unless you’ve customized the `canonical_slug` value.
+
+Each entry is then [converted the next time it’s saved](https://sveltiacms.app/docs/i18n/slugs#switching-an-existing-collection), without changing its URLs. Before Hugo removes `translationKey`, convert the remaining entries, either by saving them in the CMS or by editing the files:
 
 1. Publish or discard any unpublished entries, so no pull request brings the old filenames back.
 1. Rename each translated file to match the default locale’s file, and add a `slug` property with the old filename, without the extension. For example, rename `content/fr/posts/mon-voyage.md` to `content/fr/posts/my-trip.md` and add `slug: mon-voyage`. For a page bundle, rename the folder instead of the file.
 1. Remove the `translationKey` property from all the files.
-1. In the CMS configuration, remove the `localize` filter or the `i18n` option from the collection’s `slug` option, add the `slug` field and update `preview_path`. If a Relation field uses `translationKey` as its `value_field`, change it to `{{slug}}`. The stored values stay the same, unless you’ve customized the `canonical_slug` value.
 
-Commit all these changes together. See also [Hugo’s migration steps](https://discourse.gohugo.io/t/58364), which cover sections and taxonomy terms.
-
-**Warning**
-
-Don’t change the CMS configuration before the files. Otherwise, saving an entry renames its translated files after the default locale’s slug without filling in the `slug` property, which changes their URLs.
+See also [Hugo’s migration steps](https://discourse.gohugo.io/t/58364), which cover sections and taxonomy terms.
 
 ### Support for Hugo
 
@@ -131,12 +123,12 @@ We have implemented specific features to enhance the integration of Sveltia CMS 
 
 - [Entry-relative media folders](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders): Store media files in folders relative to their associated entries, which is a common practice in Hugo projects called [page bundles](https://gohugo.io/content-management/page-bundles/).
 - [Nested entries](https://sveltiacms.app/docs/collections/entries/nested): Manage a tree of [sections](https://gohugo.io/content-management/sections/) as a folder tree in the sidebar, where each entry is stored as an `_index.md` file in its own folder and can be moved along with its children.
-- [Entry redirects](https://sveltiacms.app/docs/collections/entries/permalinks#redirects): Out-of-the-box support for Hugo’s [`aliases` front matter property](https://gohugo.io/content-management/urls/#aliases), which is updated when the entry slug is changed in Sveltia CMS.
+- [Entry redirects](https://sveltiacms.app/docs/collections/entries/permalinks#redirects): Out-of-the-box support for Hugo’s [`aliases` front matter property](https://gohugo.io/content-management/urls/#aliases), which is updated when an entry’s path is changed in Sveltia CMS.
 - [Permalinks](https://sveltiacms.app/docs/collections/entries/permalinks#permalinks): Set the `permalink_field` option to `url` to fill Hugo’s [`url` front matter property](https://gohugo.io/content-management/urls/#url) from the `preview_path` option each time an entry is saved.
 - [Manual entry reordering](https://sveltiacms.app/docs/collections/entries/reordering#reordering-entries): Use the `reorder` option to add the [`weight` property](https://gohugo.io/methods/page/weight/) to entries for controlling their order in Hugo.
 - [Index file inclusion](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file): Manage Hugo’s [special `_index.md` files](https://gohugo.io/content-management/organization/#index-pages-_indexmd) for section entries.
 - [Translation by content directory](https://sveltiacms.app/docs/i18n/structures/entry-collections#custom-locale-folder-placement): Put the `{{locale}}` placeholder in a collection’s `folder` option, e.g. `content/{{locale}}/posts`, to match a [multilingual Hugo site](https://gohugo.io/content-management/multilingual/#translation-by-directory) with a `contentDir` per language, section index files included.
-- [Localizing entry slugs](https://sveltiacms.app/docs/i18n/slugs#localizing-entry-slugs): Generate localized filenames linked with the `translationKey` property. Hugo has deprecated the property, so use a [localized `slug` field](#multilingual-sites) for a new site.
+- [Localizing entry slugs](https://sveltiacms.app/docs/i18n/slugs#localizing-entry-slugs): Translate an entry’s URL with Hugo’s `slug` property while keeping the same filename in every language, using the [`slug_field` option](#multilingual-sites).
 - [Editor syntaxes](https://sveltiacms.app/docs/api/editor-syntaxes): Register Hugo shortcodes so the rich text editor keeps them as written, and edit them with forms.
 - [Editor components](https://sveltiacms.app/docs/api/editor-components#examples): Examples of custom components that insert Hugo [shortcodes](https://gohugo.io/content-management/shortcodes/) into Markdown content, such as an image with a caption and a YouTube embed.
 - [Time formatting](https://sveltiacms.app/docs/data-output/conventions#general-conventions): A standard time is saved as `HH:mm:ss` instead of `HH:mm` for compatibility with Hugo.
@@ -226,7 +218,7 @@ We have implemented specific features to enhance the integration of Sveltia CMS 
 
 - [ASCII slugs](https://sveltiacms.app/docs/collections/entries/slugs#global-slug-options): Set the `encoding` slug option to `ascii` to transliterate non-ASCII characters, which can otherwise break Jekyll builds. ([Discussion](https://github.com/sveltia/sveltia-cms/discussions/544))
 - [Nested entries](https://sveltiacms.app/docs/collections/entries/nested): Manage a folder tree of [pages](https://jekyllrb.com/docs/pages/) in the sidebar with the `subfolders: false` mode, where every file is a page at its own path and editors can create new folders as needed.
-- [Entry redirects](https://sveltiacms.app/docs/collections/entries/permalinks#customizing-the-redirect-property): Use the `aliases_field` option to store previous paths in the `redirect_from` property expected by the [`jekyll-redirect-from`](https://github.com/jekyll/jekyll-redirect-from) plugin, which is updated when the entry slug is changed in Sveltia CMS.
+- [Entry redirects](https://sveltiacms.app/docs/collections/entries/permalinks#customizing-the-redirect-property): Use the `aliases_field` option to store previous paths in the `redirect_from` property expected by the [`jekyll-redirect-from`](https://github.com/jekyll/jekyll-redirect-from) plugin, which is updated when an entry’s path is changed in Sveltia CMS.
 - [Permalinks](https://sveltiacms.app/docs/collections/entries/permalinks#permalinks): Set the `permalink_field` option to `true` to fill Jekyll’s [`permalink` front matter property](https://jekyllrb.com/docs/permalinks/) from the `preview_path` option each time an entry is saved.
 - [Jekyll Markdown syntax](https://sveltiacms.app/docs/data-output/markdown#syntax-kept-as-text): Abbreviation definitions, such as `*[HTML]: HyperText Markup Language`, and links and images with Liquid code in the URL, such as `[Post]({% link _posts/2026-10-01-hello.md %})`, are kept as written in the rich text editor.
 - [Top-level List field](https://sveltiacms.app/docs/fields/list#top-level-list): Use the `root` option to edit a [data file](https://jekyllrb.com/docs/datafiles/) whose top level is a list, such as a list of members.

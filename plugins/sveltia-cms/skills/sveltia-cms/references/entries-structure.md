@@ -793,7 +793,7 @@ The following template tags are supported in the `preview_path` option:
 
 | Tag | Description |
 | --- | --- |
-| `{{slug}}` | The entire slug of the entry, not just the slugified entry identifier. |
+| `{{slug}}` | The entire slug of the entry, not just the slugified entry identifier. With the [`slug_field` option](https://sveltiacms.app/docs/i18n/slugs#keeping-the-same-filename), it’s the localized slug rather than the filename. |
 | `{{year}}`, `{{month}}`, `{{day}}`, `{{hour}}`, `{{minute}}`, `{{second}}` | The parts of the entry’s date. See [Date and Time Tags](#date-and-time-tags). |
 | `{{dirname}}` | The directory name of the entry file relative to the collection `folder`, without the locale folder of an [i18n structure](https://sveltiacms.app/docs/i18n/structures) with a folder per locale. Useful when the `path` option creates subfolders. |
 | `{{filename}}` | The filename of the entry without the extension. |
@@ -917,6 +917,7 @@ Hiding the links doesn’t disable the `preview_path` option. The [other feature
 
 The `preview_path` option does more than link to the live site. Once it’s set, the following features use it too:
 
+- [Live preview](https://sveltiacms.app/docs/ui/content-editor/live-preview): The Preview Pane shows the entry’s real page as it’s edited, once you turn on the `editor.live_preview` option.
 - [Deploy previews](https://sveltiacms.app/docs/deployments/previews): An unpublished entry links to its own page on the build made for it, rather than to the root of the build.
 - [Link suggestions](https://sveltiacms.app/docs/fields/richtext#link-suggestions): The rich text editor suggests the pages of your site when you add or edit a link. The [`link_path`](https://sveltiacms.app/docs/fields/richtext#customizing-the-link-path) option can replace the path suggested.
 - [Redirects](https://sveltiacms.app/docs/collections/entries/permalinks#redirects): When you change an entry’s slug, its previous path is recorded, so your framework can keep old links working.
@@ -936,7 +937,7 @@ Source: https://sveltiacms.app/docs/collections/entries/previews
 Sveltia CMS can write an entry’s URL path to its front matter for your framework to use:
 
 - [Permalinks](#permalinks) store the current path, so your site is built at the path the CMS links to.
-- [Redirects](#redirects) store the previous paths, so old links keep working after an entry’s slug changes.
+- [Redirects](#redirects) store the previous paths, so old links keep working after an entry’s URL changes.
 
 Both need the [`preview_path` option](https://sveltiacms.app/docs/collections/entries/previews), which tells the CMS where an entry lives on your site. They’re only available for entry collections.
 
@@ -1062,14 +1063,20 @@ The path is stored exactly as filled in. Eleventy renders a `permalink` value as
 
 ### Redirects
 
-Changing an entry’s slug usually changes its URL, which breaks existing links to it, including internal links, external links and search engine results. To prevent this, Sveltia CMS can record the entry’s previous path in its data, so your framework can redirect visitors from the old URL to the new one.
+When an entry’s URL changes, typically because its slug is edited, existing links to it break, including internal links, external links and search engine results. To prevent this, Sveltia CMS can record the entry’s previous path in its data, so your framework can redirect visitors from the old URL to the new one.
 
-This requires the [`preview_path` option](https://sveltiacms.app/docs/collections/entries/previews), because that option is what tells the CMS where an entry lives on your live site. Once it’s set, saving an entry with a modified slug adds the previous path to the entry’s `aliases` property:
+This requires the [`preview_path` option](https://sveltiacms.app/docs/collections/entries/previews), because that option is what tells the CMS where an entry lives on your live site. Once it’s set, saving an entry whose path has changed adds the previous path to its `aliases` property:
 
 - If the property doesn’t exist yet, it’s created as a list with a single item.
-- If the property already exists as a list, the previous path is appended to it, so redirects accumulate as an entry is renamed over time.
+- If the property already exists as a list, the previous path is appended to it, so redirects accumulate as the path changes over time.
 
-Entry slugs can be changed in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel) of the Content Editor’s sidebar.
+A redirect is recorded in these cases:
+
+- The slug is edited in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel) of the Content Editor’s sidebar.
+- A field that `preview_path` refers to is edited, such as `{{fields.category}}` or the entry’s date. This includes [bulk editing](https://sveltiacms.app/docs/collections/entries/reordering#bulk-editing-entries) and [relation updates](https://sveltiacms.app/docs/fields/relation#cascading-updates).
+- A [nested entry](https://sveltiacms.app/docs/collections/entries/nested) is moved to another folder. The entries below it get a redirect too.
+
+On a multilingual site, each locale has its own list and only gets a redirect if its own path changes.
 
 For example, if the `preview_path` is `/blog/{{year}}/{{month}}/{{slug}}`, as in the [Preview Paths example](https://sveltiacms.app/docs/collections/entries/previews#preview-paths), renaming a June 2025 blog post from `my-first-post` to `hello-world` results in the following front matter:
 
@@ -1083,6 +1090,15 @@ created_at: 2025-06-15T09:00:00.000Z
 ```
 
 The `aliases` property is supported out of the box by [Hugo](https://gohugo.io/content-management/urls/#aliases) and [Zola](https://www.getzola.org/documentation/content/page/#front-matter), which generate the redirects for you. Other frameworks may expect a different property name or require a plugin.
+
+#### When No Redirect Is Recorded
+
+The property isn’t updated in these cases:
+
+- The entry has never been published. With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the published path is recorded, not the paths a draft has had in the meantime.
+- The previous path can’t be filled in, such as when a field that `preview_path` refers to was empty.
+- The `preview_path` option has a random tag, such as `{{uuid}}`, which gives a different path each time.
+- The entry is the collection’s [index file](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file).
 
 #### Customizing the Redirect Property
 
@@ -1136,7 +1152,7 @@ aliases_field = "redirect_from"
 
 #### Disabling Redirects
 
-If your framework doesn’t support redirects defined in entry data, set the `aliases_field` option to `false`. The CMS will then leave the property untouched when an entry is renamed, and no redirects will be generated.
+If your framework doesn’t support redirects defined in entry data, set the `aliases_field` option to `false`. The CMS will then leave the property untouched, and no redirects will be generated.
 
 ```yaml YAML
 collections:

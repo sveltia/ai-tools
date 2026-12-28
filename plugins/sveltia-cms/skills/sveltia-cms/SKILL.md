@@ -80,6 +80,8 @@ Always include the schema reference line. It gives the user autocomplete and inl
 | TOML | `#:schema https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json` |
 | JSON | `"$schema": "https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json",` |
 
+On an Astro 7 or Eleventy 3.2+ site, the official plugin can generate the admin page and show the site's real pages in the Preview Pane. The CMS configuration still has to be written. See `references/live-preview.md`.
+
 ### Where the static folder is
 
 Put the `admin` folder inside the framework's static folder, so the page is served at `/admin/`.
@@ -123,13 +125,14 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | Installing, static folders, how the CMS loads; CDN and npm builds, updating, pinning, self-hosting; vanilla JavaScript, Vite apps, custom build scripts | `references/setup.md` |
 | Astro, Docusaurus, Eleventy, Next.js, Nuxt, Starlight, SvelteKit, TanStack Start, VitePress | `references/frameworks-js.md` |
 | Hugo, Jekyll, Middleman, MkDocs, Zola | `references/frameworks-other.md` |
+| Live preview of real pages (`editor.live_preview`); the official Astro plugin and content loader (`@sveltia/cms-astro`), Eleventy plugin (`@sveltia/cms-eleventy`); live preview protocol for other frameworks | `references/live-preview.md` |
 | Config file formats and locations, private configuration file, validation, string transformations | `references/config.md` |
 | Output options and conventions, empty values, re-saving content, checking content files in a script or CI | `references/data-output.md` |
 | Common `backend` options, branches, monorepos, commit messages, Test backend | `references/backends.md` |
 | GitHub, GitLab, Gitea/Forgejo: setup, access tokens, PKCE, OAuth clients | `references/backends-git-hosts.md` |
 | Collection types, file collections, singletons | `references/collections.md` |
 | Planning collections; complete example configs for common site types | `references/content-modeling.md` |
-| Entry collection options, file formats, slugs, file paths, page bundles | `references/entries.md` |
+| Entry collection options, file formats, slugs, file paths, page bundles, companion files (one entry stored in several files) | `references/entries.md` |
 | Nested entries, single-file collections, preview paths, permalinks, redirects | `references/entries-structure.md` |
 | Summaries, thumbnails, index files, table view, sorting, grouping, filtering | `references/entries-listing.md` |
 | Create/delete/duplicate controls, entry limits, read-only content, reordering, bulk editing, entry templates | `references/entries-operations.md` |
@@ -146,13 +149,14 @@ Read the file that covers the area before writing options. Each is plain Markdow
 | Cloudinary, ImageKit, Uploadcare, Azure Blob Storage, stock photos | `references/media-external.md` |
 | Amazon S3 and S3-compatible storage (R2, B2, Spaces, Bunny, Neon, Scaleway, Supabase) | `references/media-s3.md` |
 | Multilingual content, `i18n` options | `references/i18n.md` |
-| I18n file structures (single file, multiple files/folders), localized slugs | `references/i18n-structures.md` |
+| I18n file structures (single file, multiple files/folders), localized slugs, same filename in every locale (`slug_field`) | `references/i18n-structures.md` |
 | AI models, custom models (`ai_providers`), AI Assistant, AI image description and generation, translation services | `references/ai.md` |
 | Moving from Netlify CMS, Decap CMS, Static CMS or Pages CMS; version upgrades | `references/migration.md` |
 | Recipes: entry tags, raw text files, deployment config files, conditional fields, soft line breaks | `references/how-tos.md` |
 | Blank page, auth failures, build errors, security, CSP, FAQs | `references/troubleshooting.md` |
 | Local development, simple workflow | `references/workflows.md` |
-| Editorial workflow, preview workflow, direct publishing, change sets, asset reviews | `references/workflows-editorial.md` |
+| Editorial workflow, preview workflow, reviews and comments, approvals, direct publishing | `references/workflows-editorial.md` |
+| Editorial workflow branches and pull requests, asset changes, change sets | `references/workflows-editorial-changes.md` |
 | Open authoring for contributors without write access: repository setup, reviewing, syncing forks | `references/workflows-open.md` |
 | Hosting on GitHub Pages, Cloudflare Pages/Workers, Netlify or Vercel; CI/CD, deploy previews, manual deployments | `references/deployments.md` |
 | Sveltia CMS Additions: users and roles, password sign-in, entry locks, comments, scheduled publishing and deletion | `references/additions.md` |

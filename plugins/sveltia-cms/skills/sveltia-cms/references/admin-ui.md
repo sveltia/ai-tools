@@ -513,7 +513,7 @@ widget = "richtext"
 }
 ```
 
-Only what you list is searched. The collection name no longer matches, and the entry summary only does if you list `_summary`. The list can contain:
+Only what you list is searched. The collection name and [companion files](https://sveltiacms.app/docs/collections/entries/companion-files) no longer match, and the entry summary only does if you list `_summary`. The list can contain:
 
 - field names, including nested ones like `author.name`
 - subfields of List items with a `*` wildcard, like `authors.*.name`
@@ -548,7 +548,7 @@ Select **Administration** in the toolbar, then **CMS Configuration** in the side
 
 The configuration can be edited when it comes from a single YAML, TOML or JSON file in the repository. It’s read-only, with the reason shown, if:
 
-- it’s passed to the [`CMS.init()` method](https://sveltiacms.app/docs/api/initialization), as a whole or in part
+- it’s passed to the [`CMS.init()` method](https://sveltiacms.app/docs/api/initialization), as a whole or in part, or to the [Astro plugin](https://sveltiacms.app/docs/frameworks/astro/plugin#writing-the-cms-configuration-in-javascript)
 - it’s loaded from [more than one file](https://sveltiacms.app/docs/config-basics#multiple-configuration-files)
 - it uses a [private configuration file](https://sveltiacms.app/docs/config-basics/private)
 - it’s a YAML file with [aliases](https://sveltiacms.app/docs/config-basics#anchors-and-aliases), including merge keys, which would be lost when the file is written back
@@ -616,6 +616,7 @@ The selected item’s options are in these tabs:
 - **Settings:** the collection or singleton options.
 - **Fields:** the [fields](#fields), as a tree. For a file collection, the tab is called **Files** and lists the files, each with its own settings and fields.
 - **Index File:** the fields of an entry collection’s [index file](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file), if the `index_file` option is set to **Custom**. Until you add a field, the index file uses the fields of the collection.
+- **Companion Files:** the [companion files](https://sveltiacms.app/docs/collections/entries/companion-files) of an entry collection, each with its own settings and fields. The tab isn’t shown for a collection that can’t have any, such as one with nested entries. Deleting a companion file doesn’t delete its content files.
 
 ##### Collection Groups
 

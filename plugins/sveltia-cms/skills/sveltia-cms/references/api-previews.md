@@ -1,12 +1,12 @@
 # JavaScript API: Preview Templates and Styles, and UI Customization
 
-Custom preview templates and preview styles, plus admin UI customization: site URLs, branding (title, logo, colors and fonts), field styles and a custom mount element.
+Custom preview templates and preview styles, plus admin UI customization: site URLs, branding (title, logo, colors and fonts), field styles and a custom mount element. For showing the real pages of a site in the Preview Pane, see `live-preview.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 ## Custom Preview Templates
 
-A custom preview template allows you to define how content entries are displayed in the CMS preview pane. By registering a custom preview template, you can create a more tailored and user-friendly editing experience for content editors. Editors can then also [preview entries at different screen sizes](https://sveltiacms.app/docs/ui/content-editor/previews#previewing-at-different-screen-sizes).
+A custom preview template allows you to define how content entries are displayed in the CMS preview pane. By registering a custom preview template, you can create a more tailored and user-friendly editing experience for content editors. If you’d rather show your site’s real page, use [live preview](https://sveltiacms.app/docs/ui/content-editor/live-preview). Editors can then also [preview entries at different screen sizes](https://sveltiacms.app/docs/ui/content-editor/previews#previewing-at-different-screen-sizes).
 
 **Compatibility Note**
 

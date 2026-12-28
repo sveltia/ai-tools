@@ -314,6 +314,8 @@ Additionally, the following events are available when using [Editorial Workflow]
 - `preUnpublish`: Triggered before a published entry is removed from the configured branch. This happens when a deletion is published, not when it’s requested.
 - `postUnpublish`: Triggered after a published entry has been removed from the configured branch.
 
+For an entry with [companion files](https://sveltiacms.app/docs/collections/entries/companion-files), event hooks only receive the main file. A handler can’t read or change the data of the other files.
+
 ### Event Handler
 
 The handler function receives an object with the following properties:

@@ -1,6 +1,6 @@
 # Entry Collections: Formats, Slugs and File Paths
 
-Entry collections in depth: collection options, file formats, slugs, and file paths with subfolders and page bundles. For nested entries, single-file collections, preview paths, permalinks and redirects, see `entries-structure.md`. For listing and view options, see `entries-listing.md`. For operation options, see `entries-operations.md`.
+Entry collections in depth: collection options, file formats, slugs, file paths with subfolders and page bundles, and companion files. For nested entries, single-file collections, preview paths, permalinks and redirects, see `entries-structure.md`. For listing and view options, see `entries-listing.md`. For operation options, see `entries-operations.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -91,6 +91,7 @@ The following options are commonly used when defining an entry collection:
 | `folder` | Required unless `file` is used | The folder path where the entries are stored, relative to the repository’s root directory. It can be an empty string (or `.` or `/`) to store entries in the root folder. With i18n enabled, it can contain the `{{locale}}` placeholder as a folder name, e.g. `content/{{locale}}/posts`, to say where the locale folder goes. See [Custom Locale Folder Placement](https://sveltiacms.app/docs/i18n/structures/entry-collections#custom-locale-folder-placement). |
 | `file` | — | The path to a JSON file storing all the entries as an array of objects, used instead of `folder`. See [Single-File Collections](https://sveltiacms.app/docs/collections/entries/single-file). |
 | `fields` | Required | An array defining the [fields](https://sveltiacms.app/docs/fields) for each entry in the collection. Each field has a `name`, `label` and optional `widget` type. |
+| `companion_files` | — | Other files of each entry, each with its own fields, edited in tabs. See [Companion Files](https://sveltiacms.app/docs/collections/entries/companion-files). |
 | `default_template` | — | The ID of the [entry template](https://sveltiacms.app/docs/collections/entries/templates) applied to a new entry when no template is chosen. |
 | `pagination` | `false` | Whether to split the entry list into pages. See [Pagination](https://sveltiacms.app/docs/collections/entries/views#pagination). |
 
@@ -101,6 +102,7 @@ The remaining entry collection options are documented on the following pages:
 - [File Formats](https://sveltiacms.app/docs/collections/entries/formats): Choose between Markdown with front matter, YAML, JSON and TOML, and customize the file extension, front matter delimiter and body field.
 - [Entry Slugs](https://sveltiacms.app/docs/collections/entries/slugs): Generate entry slugs from fields and template tags, and make them editable.
 - [File Paths](https://sveltiacms.app/docs/collections/entries/file-paths): Organize entries into subfolders and page bundles, and see how file paths are constructed.
+- [Companion Files](https://sveltiacms.app/docs/collections/entries/companion-files): Store one entry in several files, each with its own fields, format and i18n settings.
 - [Nested Entries](https://sveltiacms.app/docs/collections/entries/nested): Manage hierarchical content in a folder tree that editors can browse and organize.
 - [Single-File Collections](https://sveltiacms.app/docs/collections/entries/single-file): Store all the entries in one JSON file, as an array of objects.
 - [Preview Paths](https://sveltiacms.app/docs/collections/entries/previews): Point the CMS at an entry’s URL on your site, so it can link to the live site and deploy previews.
@@ -1237,6 +1239,8 @@ Since the collection has the `path` option, the `media_folder: ''` and `public_f
 
 The same options can be combined with the `nested` option to build a tree of page bundles, where each entry has both its own media folder and its own child entries. See [Nesting Page Bundles](https://sveltiacms.app/docs/collections/entries/nested#nesting-page-bundles).
 
+With [companion files](https://sveltiacms.app/docs/collections/entries/companion-files#file-paths), `{{slug}}` is required in the `path` option and is the only template tag allowed.
+
 ### Constructing File Paths
 
 A folder collection’s file path is determined by multiple factors: the `i18n`, `folder`, `path`, `slug` and `extension` options. The configuration can be complex, especially with i18n support, so let’s break it down.
@@ -1306,3 +1310,259 @@ Looking at the above options, the entry file path can be constructed as follows:
   ```
 
 Source: https://sveltiacms.app/docs/collections/entries/file-paths
+
+---
+
+## Companion Files
+
+Companion files let one entry of an [entry collection](https://sveltiacms.app/docs/collections/entries) be stored in several files. Each file has its own fields, format and [i18n settings](#internationalization), and is edited in its own tab, but editors still work with a single entry.
+
+Use them when your site expects some of an entry’s data in a separate file, such as a Markdown page with front matter and a YAML data file next to it. To split a long form into tabs while keeping everything in one file, use [field groups](https://sveltiacms.app/docs/field-groups) instead.
+
+### Defining Companion Files
+
+Add the `companion_files` option to an entry collection. The collection’s own `fields` option still defines the **main file**, and each item of `companion_files` defines another file of the entry.
+
+In the following example, each application has an `index.md` file with front matter and a `validity.yaml` data file:
+
+```yaml YAML
+collections:
+  - name: applications
+    label: Applications
+    label_singular: Application
+    folder: content/applications
+    # The main file
+    path: '{{slug}}/index'
+    fields:
+      - { name: title, label: Title }
+      - { name: body, label: Body, widget: richtext }
+    companion_files:
+      - name: validity
+        label: Validity
+        path: '{{slug}}/validity'
+        extension: yaml
+        format: yaml
+        fields:
+          - { name: office, label: Office }
+          - { name: expiry, label: Expiry Date, widget: datetime, type: date }
+```
+
+```toml TOML
+[[collections]]
+name = "applications"
+label = "Applications"
+label_singular = "Application"
+folder = "content/applications"
+# The main file
+path = "{{slug}}/index"
+
+[[collections.fields]]
+name = "title"
+label = "Title"
+
+[[collections.fields]]
+name = "body"
+label = "Body"
+widget = "richtext"
+
+[[collections.companion_files]]
+name = "validity"
+label = "Validity"
+path = "{{slug}}/validity"
+extension = "yaml"
+format = "yaml"
+
+[[collections.companion_files.fields]]
+name = "office"
+label = "Office"
+
+[[collections.companion_files.fields]]
+name = "expiry"
+label = "Expiry Date"
+widget = "datetime"
+type = "date"
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "applications",
+      "label": "Applications",
+      "label_singular": "Application",
+      "folder": "content/applications",
+      "path": "{{slug}}/index",
+      "fields": [
+        { "name": "title", "label": "Title" },
+        { "name": "body", "label": "Body", "widget": "richtext" }
+      ],
+      "companion_files": [
+        {
+          "name": "validity",
+          "label": "Validity",
+          "path": "{{slug}}/validity",
+          "extension": "yaml",
+          "format": "yaml",
+          "fields": [
+            { "name": "office", "label": "Office" },
+            { "name": "expiry", "label": "Expiry Date", "widget": "datetime", "type": "date" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: "applications",
+      label: "Applications",
+      label_singular: "Application",
+      folder: "content/applications",
+      // The main file
+      path: "{{slug}}/index",
+      fields: [
+        { name: "title", label: "Title" },
+        { name: "body", label: "Body", widget: "richtext" },
+      ],
+      companion_files: [
+        {
+          name: "validity",
+          label: "Validity",
+          path: "{{slug}}/validity",
+          extension: "yaml",
+          format: "yaml",
+          fields: [
+            { name: "office", label: "Office" },
+            { name: "expiry", label: "Expiry Date", widget: "datetime", type: "date" },
+          ],
+        },
+      ],
+    },
+  ],
+}
+```
+
+With this configuration, two entries titled “Jane Doe” and “John Smith” are stored like this:
+
+```
+content/applications/
+├── jane-doe/
+│   ├── index.md
+│   └── validity.yaml
+└── john-smith/
+    ├── index.md
+    └── validity.yaml
+```
+
+#### Options
+
+Each item of the `companion_files` list takes the following properties:
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `name` | Required | Unique identifier for the file within the collection, without special characters. |
+| `label` | The `name` value | Label of the file’s tab. |
+| `path` | Required | File path relative to the collection’s `folder`, without a file extension. See [File Paths](#file-paths). |
+| `extension` | Based on `format`, or `md` | [File extension](https://sveltiacms.app/docs/collections/entries/formats#extension). It isn’t inherited from the collection. |
+| `format` | Based on `extension` | [File format](https://sveltiacms.app/docs/collections/entries/formats). It isn’t inherited from the collection. |
+| `frontmatter_delimiter` | — | Delimiters of the front matter, as for a collection. |
+| `body_field` | — | Options for the field that holds the Markdown body, as for a collection. |
+| `i18n` | `false` | Whether the file is localized. See [Internationalization](#internationalization). |
+| `fields` | Required | [Fields](https://sveltiacms.app/docs/fields) of the file. Field names only need to be unique within the file. |
+| `field_groups` | — | [Field groups](https://sveltiacms.app/docs/field-groups) of the file, used instead of `fields`. |
+
+Other options, such as `create`, `delete`, `publish`, `readonly`, `hide`, `publish_mode`, `commit_messages` and `editor`, are set on the collection and apply to the whole entry.
+
+#### File Paths
+
+The `{{slug}}` template tag stands for the slug of the entry, so the files of an entry share it. With `companion_files`, both the collection’s [`path`](https://sveltiacms.app/docs/collections/entries/file-paths) option and each companion file’s `path` option follow these rules:
+
+- `{{slug}}` is required. The collection’s `path` can still be left out, as it defaults to `{{slug}}`.
+- No other template tags are allowed. The `slug` option itself can still use any [slug template tags](https://sveltiacms.app/docs/collections/entries/slugs#slug-template-tags).
+
+The `path` of a companion file must also:
+
+- be relative to the collection’s `folder`, without `.` or `..` segments
+- have no file extension, as the `extension` or `format` option sets it
+- not lead to the same file as the main file or another companion file
+
+If a file in the repository matches the path pattern of both the main file and a companion file, it’s read as the companion file.
+
+### Editing Entries
+
+An entry with companion files has a tab for each file at the top of the Content Editor. The main file comes first, labeled with the collection’s `label_singular` value, or its `label` or `name` if that’s not set. In the example above, the tabs are “Application” and “Validity”.
+
+- **Saving** covers all the files. The changed files are committed together in one commit.
+- **Validation** covers all the files. If a save fails, the tabs with errors are marked, and one of them is shown.
+- **Unsaved changes** in any file count as changes to the entry.
+- **Renaming** an entry by editing its slug moves all its files.
+- **Deleting** an entry deletes all its files.
+- **Duplicating** an entry copies all its files.
+
+A new entry is created with all its files, so check every tab for required fields.
+
+The [content search](https://sveltiacms.app/docs/ui/content-library) also looks in companion files, and a match leads to the entry. If the collection has the [`search_fields`](https://sveltiacms.app/docs/ui/content-library#limiting-the-searched-fields) option, companion files aren’t searched.
+
+#### Existing Entries
+
+You can add `companion_files` to a collection that already has entries. When an entry doesn’t have a companion file yet, its tab shows the fields with their default values. The file is only created once you edit something in that tab, and it isn’t validated until then.
+
+A companion file whose main file doesn’t exist isn’t listed anywhere in the CMS. A new entry can’t use the same slug, so it doesn’t take over that file.
+
+### Internationalization
+
+Each companion file has its own `i18n` option, which works like the [file-level option](https://sveltiacms.app/docs/i18n/options#file-level-configuration) of a file collection. It’s `false` by default, so a companion file isn’t localized even if the main file is.
+
+- Set it to `true` to localize the file with the collection’s i18n settings, or to an object to override some of them.
+- It has no effect unless i18n is also enabled at the top level and on the collection.
+- As usual, set `i18n` on each field to be translated or duplicated. See [Field Localization](https://sveltiacms.app/docs/i18n/fields).
+- If the collection’s `folder` contains the `{{locale}}` placeholder, every companion file needs the `i18n` option.
+
+For example, with the `multiple_files` [structure](https://sveltiacms.app/docs/i18n/structures/entry-collections), a localized main file and a companion file that isn’t localized are stored like this:
+
+```
+content/applications/
+└── jane-doe/
+    ├── index.en.md
+    ├── index.fr.md
+    └── validity.yaml
+```
+
+The locale switcher follows the selected tab, so the “Validity” tab in this example has none.
+
+### Editorial Workflow
+
+With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), there’s one pull request for each entry, holding the changes to all its files. A pull request that only changes a companion file is listed as the entry the file belongs to.
+
+Publishing an entry, or moving it to any stage other than Draft, validates every file that exists. If a companion file in the pull request can’t be read, the entry can’t be published until the file is fixed.
+
+The [Review dialog](https://sveltiacms.app/docs/workflows/editorial/reviews#reviewing-an-entry) shows the changes in each file under the file’s name, so reviewers can comment on the fields of any file.
+
+### Limitations
+
+The following features only work with the main file:
+
+- the [Preview Pane](https://sveltiacms.app/docs/ui/content-editor/previews), [live preview](https://sveltiacms.app/docs/ui/content-editor/live-preview) and preview links
+- [entry summaries and thumbnails](https://sveltiacms.app/docs/collections/entries/listings), [sorting, grouping](https://sveltiacms.app/docs/collections/entries/views) and [filtering](https://sveltiacms.app/docs/collections/entries/filtering)
+- [bulk editing and reordering](https://sveltiacms.app/docs/collections/entries/reordering)
+- [entry templates](https://sveltiacms.app/docs/collections/entries/templates)
+- change history, and comparing with or restoring [earlier revisions](https://sveltiacms.app/docs/ui/content-editor/drafts)
+- the [AI Assistant](https://sveltiacms.app/docs/ui/content-editor/sidebar#ai-assistant-panel)
+- [event hooks](https://sveltiacms.app/docs/api/events), [custom validators](https://sveltiacms.app/docs/api/validators), [default value providers](https://sveltiacms.app/docs/api/default-values) and the [`CMS.validateContent()`](https://sveltiacms.app/docs/api/content-validation) method
+- [Relation fields](https://sveltiacms.app/docs/fields/relation), which can’t refer to values in a companion file
+
+An entry that’s added from a Relation field only gets its main file. Edit a companion tab of the entry later to create the other file.
+
+Using the `companion_files` option with any of the following is reported as a configuration error:
+
+- [nested entries](https://sveltiacms.app/docs/collections/entries/nested) or the `meta.path` option
+- [single-file collections](https://sveltiacms.app/docs/collections/entries/single-file), which use the `file` option
+- [file collections](https://sveltiacms.app/docs/collections/files) and [singletons](https://sveltiacms.app/docs/collections/singletons)
+
+The [index file](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file) of a collection has no companion files.
+
+Source: https://sveltiacms.app/docs/collections/entries/companion-files

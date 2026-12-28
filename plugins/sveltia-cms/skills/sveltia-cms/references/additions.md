@@ -275,7 +275,7 @@ The Conversation panel in the [Content Editor sidebar](https://sveltiacms.app/do
 - **Who can comment:** everyone who can sign in, viewers included.
 - **Formatting:** comments are written in Markdown, up to 10,000 characters each. Links open in a new tab. Images from other sites are shown as links instead, so they don’t load for everyone who reads the comment.
 - **Editing and deleting:** you can edit and delete your own comments. Admins can delete anyone’s.
-- **Privacy:** comments are stored by the service, not in the repository, so they never appear on your site. Only people who can sign in to the CMS see them.
+- **Privacy:** comments are stored by the service, not in the repository, so they never appear on your site. Only people who can sign in to the CMS see them. [Reviews](https://sveltiacms.app/docs/workflows/editorial/reviews#who-can-see-comments), on the other hand, are posted on the Git service.
 
 Comments belong to the entry, whichever branch it’s edited on. They follow the entry when its slug or path changes in the CMS, and are deleted along with it. A new entry can have comments once it has been saved for the first time.
 

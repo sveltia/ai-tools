@@ -1107,7 +1107,7 @@ For example, if a blog post is created with the title “My trip to New York” 
 
 **Using Hugo?**
 
-Hugo deprecated `translationKey` in version 0.173.0 and will remove it in a future release. It now recommends the same filename for every translation, with a `slug` property to translate the URL. See [Multilingual Sites](https://sveltiacms.app/docs/frameworks/hugo#multilingual-sites) in the Hugo guide for the configuration and migration steps.
+Hugo deprecated `translationKey` in version 0.173.0 and will remove it in a future release. It now recommends the same filename for every translation, with a `slug` property to translate the URL. Use the [`slug_field` option](#keeping-the-same-filename) to save entries that way, and see [Multilingual Sites](https://sveltiacms.app/docs/frameworks/hugo#multilingual-sites) in the Hugo guide.
 
 With the [`clean_accents` option](https://sveltiacms.app/docs/collections/entries/slugs#global-slug-options) enabled, as in the example above, each localized slug is transliterated with the rules for its own locale, if the [`transliterate` library](https://github.com/sindresorhus/transliterate#supported-locales) has rules for it. For example, `ö` becomes `oe` in a German slug but `o` in a Swedish one. A slug shared by every locale and a slug in a collection without i18n support use the locale set with the [`transliterate_locale` option](https://sveltiacms.app/docs/collections/entries/slugs#global-slug-options) instead, or the library’s generic rules if the option isn’t set.
 
@@ -1181,6 +1181,145 @@ canonical_slug = { key = "ref" }
 ```
 
 In a collection with [nested entries](https://sveltiacms.app/docs/i18n/structures/entry-collections#nested-entries), the slug names the entry’s folder, so localizing the slugs also gives every locale its own [folder names](https://sveltiacms.app/docs/i18n/structures/entry-collections#localized-folder-names).
+
+### Keeping the Same Filename
+
+Some frameworks link translations by their filename and take the URL from a front matter property. With the `slug_field` option, every locale’s file is named after the default locale’s slug, and the other locales’ slugs are stored in a property. The `translationKey` property is then no longer needed.
+
+Set the option on an entry collection with localized slugs:
+
+- `true`: use the `slug` property, which [Hugo](https://gohugo.io/content-management/urls/#slug) reads.
+- a string: use a property of that name, such as `url_slug`.
+- `false` (default): name each file after its own slug.
+
+```yaml YAML
+collections:
+  - name: posts
+    label: Blog Posts
+    folder: /content/posts
+    slug:
+      template: '{{title}}'
+      i18n: true
+    slug_field: true
+    preview_path: '/{{locale}}/posts/{{slug}}/'
+    i18n: true
+    fields:
+      - name: title
+        label: Title
+        i18n: true
+```
+
+```toml TOML
+[[collections]]
+name = "posts"
+label = "Blog Posts"
+folder = "/content/posts"
+slug_field = true
+preview_path = "/{{locale}}/posts/{{slug}}/"
+i18n = true
+
+[collections.slug]
+template = "{{title}}"
+i18n = true
+
+[[collections.fields]]
+name = "title"
+label = "Title"
+i18n = true
+```
+
+```json JSON
+{
+  "collections": [
+    {
+      "name": "posts",
+      "label": "Blog Posts",
+      "folder": "/content/posts",
+      "slug": {
+        "template": "{{title}}",
+        "i18n": true
+      },
+      "slug_field": true,
+      "preview_path": "/{{locale}}/posts/{{slug}}/",
+      "i18n": true,
+      "fields": [
+        {
+          "name": "title",
+          "label": "Title",
+          "i18n": true
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  collections: [
+    {
+      name: "posts",
+      label: "Blog Posts",
+      folder: "/content/posts",
+      slug: {
+        template: "{{title}}",
+        i18n: true,
+      },
+      slug_field: true,
+      preview_path: "/{{locale}}/posts/{{slug}}/",
+      i18n: true,
+      fields: [
+        {
+          name: "title",
+          label: "Title",
+          i18n: true,
+        },
+      ],
+    },
+  ],
+}
+```
+
+With the `multiple_folders` structure, the example above creates the following files:
+
+- `content/posts/en/my-trip-to-new-york.md`
+  ```yaml
+  title: My trip to New York
+  ```
+- `content/posts/fr/my-trip-to-new-york.md`
+  ```yaml
+  slug: mon-voyage-a-new-york
+  title: Mon voyage à New York
+  ```
+
+Slugs are still edited for each locale in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel):
+
+- Editing the default locale’s slug renames every file. The other locales keep their URLs.
+- Editing another locale’s slug only updates the property. If it’s the same as the default locale’s, the property is left out.
+
+In `preview_path` and `link_path`, `{{slug}}` stands for the localized slug. Use `{{filename}}` where you need the filename, such as in a `link_path` that refers to a file. In a [Relation field](https://sveltiacms.app/docs/fields/relation), `{{slug}}` is the filename, which is the same in every locale.
+
+#### Requirements
+
+The option has no effect, and a configuration warning is shown, in these cases:
+
+- The slugs aren’t localized, or the i18n structure doesn’t have a file for each locale.
+- The collection has [nested entries](https://sveltiacms.app/docs/collections/entries/nested).
+- A field with the same name is defined in the `fields` option. The property is then left to the editor to manage.
+
+The property can’t be the one used by the `canonical_slug`, [`aliases_field` or `permalink_field`](https://sveltiacms.app/docs/collections/entries/permalinks) option. That’s reported as a configuration error.
+
+**Using Astro?**
+
+Astro’s built-in `glob()` loader uses a `slug` property as the entry’s ID. Choose another property name, such as `slug_field: url_slug`, and read it in your route code.
+
+#### Switching an Existing Collection
+
+You can turn on the option for a collection that already has localized filenames. Entries are converted one at a time: when an entry is next saved, its translated files are renamed after the default locale’s, the old filenames are stored in the property and `translationKey` is removed. The URLs don’t change as long as your framework reads the property. Until then, the files stay as they are and remain linked by `translationKey`.
+
+If each entry has a folder of its own, as with Hugo’s page bundles, the translated folder is renamed as well. With the `multiple_files` structure, it’s merged into the default locale’s folder. If both folders have an image with the same name but different content, the translation’s image is renamed, and the references to it are updated.
+
+If another entry already has a file with the new name, the CMS shows an error instead of overwriting it. Change the default locale’s slug of one of the entries to continue.
 
 ### Making Slugs Editable
 

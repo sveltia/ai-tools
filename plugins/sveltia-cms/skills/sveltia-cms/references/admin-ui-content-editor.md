@@ -1,6 +1,6 @@
 # Admin User Interface: Content Editor
 
-The content editor: its panes, sidebar panels and keyboard shortcuts, auto-saved drafts, comparing and restoring revisions, linking to the editor with dynamic default values, saving, conflict resolution and deletion, and disabling the second pane or previews. For the rest of the admin UI, see `admin-ui.md`; for custom preview templates, see `api-previews.md`.
+The content editor: its panes, sidebar panels and keyboard shortcuts, auto-saved drafts, comparing and restoring revisions, linking to the editor with dynamic default values, saving, conflict resolution and deletion, and disabling the second pane or previews. For the rest of the admin UI, see `admin-ui.md`; for live preview, see `live-preview.md`; for custom preview templates, see `api-previews.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
@@ -17,6 +17,7 @@ The following pages cover the rest of the Content Editor:
 - [Saving and Deleting](https://sveltiacms.app/docs/ui/content-editor/saving): save options, conflict resolution and deleting entries
 - [Linking to the Editor](https://sveltiacms.app/docs/ui/content-editor/links): opening entries and pre-filling new ones with URL query parameters
 - [Preview Pane](https://sveltiacms.app/docs/ui/content-editor/previews): customizing or disabling previews and the second pane, and previewing at different screen sizes
+- [Live Preview](https://sveltiacms.app/docs/ui/content-editor/live-preview): showing the real page of an entry as you edit it
 
 ### Features
 
@@ -34,7 +35,8 @@ The two-pane interface includes the following features:
 - **Swappable Panes**: The small swap button in the middle of the divider switches the two panes around, so the Preview Pane can be on the left and the Edit Pane on the right. The arrangement is remembered per collection, along with the pane widths, and stays in effect until the panes are swapped back. So if the panes appear on the “wrong” side, this is why. Click the button again to restore the default order.
 - **Scroll Synchronization**: When editing long entries, Sveltia CMS synchronizes the scroll position between the Edit Pane and the Preview Pane. This helps users see how the content will look as they write, without having to manually scroll both sections.
 - **Click-to-Highlight**: Clicking on a field in the Preview Pane highlights the corresponding field in the Edit Pane. If the field is collapsed in the Edit Pane, it will automatically expand when clicked in the Preview Pane. This feature makes it easy to locate and edit specific fields based on their appearance in the preview. Moving the pointer over the preview shades the field that a click would highlight, so users can tell which parts of the preview are linked to a field.
-- **Screen Size Preview**: When a custom preview style or template applies to the entry, users can [preview it at different screen sizes](https://sveltiacms.app/docs/ui/content-editor/previews#previewing-at-different-screen-sizes), such as mobile, tablet and desktop.
+- **Live Preview**: On sites that support it, the Preview Pane shows the [real page of the entry](https://sveltiacms.app/docs/ui/content-editor/live-preview), updated as users type.
+- **Screen Size Preview**: When live preview, a custom preview style or a custom preview template applies to the entry, users can [preview it at different screen sizes](https://sveltiacms.app/docs/ui/content-editor/previews#previewing-at-different-screen-sizes), such as mobile, tablet and desktop.
 - **Optional Second Pane**: Users who prefer to edit at full width can hide the second pane with the Show Second Pane option in the editor menu. The preview is still available then, as a Preview tab in the pane header. The pane layout is remembered and restored when the pane is shown again. See [User Settings](#user-settings) for details. Developers can also turn the second pane off for everyone; see [Disabling the Second Pane](https://sveltiacms.app/docs/ui/content-editor/previews#disabling-the-second-pane).
 
 #### User Settings
@@ -391,7 +393,7 @@ Source: https://sveltiacms.app/docs/ui/content-editor/links
 
 ## Preview Pane
 
-Sveltia CMS offers several options for customizing and controlling the real-time preview feature in the Content Editor.
+Sveltia CMS offers several options for customizing and controlling the real-time preview feature in the Content Editor. To show your site’s real pages instead, see [Live Preview](https://sveltiacms.app/docs/ui/content-editor/live-preview).
 
 The options on this page apply to everyone. Users can also hide the preview or the second pane for themselves; see [User Settings](https://sveltiacms.app/docs/ui/content-editor#user-settings).
 
@@ -399,12 +401,11 @@ The options on this page apply to everyone. Users can also hide the preview or t
 
 Without customization, the Preview Pane uses the default styles and templates provided by Sveltia CMS. This is because the CMS cannot determine how the site is built due to its framework-agnostic, headless nature. The default preview is a basic rendering of the content and may differ from the live site’s appearance.
 
-However, developers can customize it to better match the live site’s appearance and behavior. This can be done by providing custom styles and templates for the Preview Pane.
+Developers can make it match the live site in the following ways:
 
+- [Live Preview](https://sveltiacms.app/docs/ui/content-editor/live-preview): Show the entry’s real page, updated as you type. Astro and Eleventy sites can use our plugins, and other sites need a small script.
 - [Custom Preview Styles](https://sveltiacms.app/docs/api/preview-styles): Register custom CSS styles for the Preview Pane, allowing for better visual fidelity with the live site.
 - [Custom Preview Templates](https://sveltiacms.app/docs/api/preview-templates): Create custom preview templates for specific collections or files, allowing for tailored preview experiences.
-
-Currently, there is no simple way to embed the development server’s rendered pages in the Preview Pane. We are exploring the possibility of adding live preview functionality in [issue #169](https://github.com/sveltia/sveltia-cms/issues/169).
 
 ### Previewing at Different Screen Sizes
 
@@ -433,7 +434,7 @@ The mode is off by default. The CMS remembers whether you turned it on, along wi
 
 #### Requirements and Limitations
 
-The button is only available when a [custom preview style](https://sveltiacms.app/docs/api/preview-styles) or [custom preview template](https://sveltiacms.app/docs/api/preview-templates) applies to the entry. Only those previews are rendered in a frame with its own viewport, where CSS media queries and viewport units respond to the size.
+The button is only available when [live preview](https://sveltiacms.app/docs/ui/content-editor/live-preview), a [custom preview style](https://sveltiacms.app/docs/api/preview-styles) or a [custom preview template](https://sveltiacms.app/docs/api/preview-templates) applies to the entry. Only those previews are rendered in a frame with its own viewport, where CSS media queries and viewport units respond to the size.
 
 The button is also hidden on small screens, such as phones.
 
@@ -844,6 +845,10 @@ Shows any [field validation](https://sveltiacms.app/docs/field-validation) error
 ### History Panel
 
 Shows the commit history of the current content file. Each commit is listed with its author and date, and with the first line of its message when the [`prompt_commit_messages`](https://sveltiacms.app/docs/backends/commit-messages#prompting-for-commit-messages) option is enabled. Without it, the messages the CMS writes for an entry are all the same, so they’re not shown. Clicking a commit opens it in the [Revisions dialog](https://sveltiacms.app/docs/ui/content-editor/drafts#comparing-and-restoring-revisions). For an unpublished entry, the [saves of the draft](https://sveltiacms.app/docs/ui/content-editor/drafts#revisions-of-an-unpublished-entry) are listed first, marked **Unpublished**. Git providers don’t follow a file across a rename, so the commits made before an entry’s slug changed are only listed if the entry redirects from its earlier URL with a [redirect property](https://sveltiacms.app/docs/collections/entries/permalinks#redirects), e.g. `aliases`, which the CMS adds when the slug changes and the collection has the `preview_path` option. This panel is not available while using the [local development workflow](https://sveltiacms.app/docs/workflows/local).
+
+### Review Panel
+
+Shows the reviews and comments on an unpublished entry, and lets users reply, resolve comments and ask for a review. This panel only appears with the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial). See [Reviews and Comments](https://sveltiacms.app/docs/workflows/editorial/reviews#review-panel) for details.
 
 ### Conversation Panel
 

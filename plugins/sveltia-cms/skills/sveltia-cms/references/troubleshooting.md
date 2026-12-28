@@ -476,6 +476,10 @@ img-src 'self' blob: data: https://*;
 
 The same goes for [Video](https://sveltiacms.app/docs/fields/video) fields with videos inserted as URLs, which need the `media-src` directive, e.g. `media-src blob: https://*;`.
 
+#### Live Preview
+
+[Live preview](https://sveltiacms.app/docs/ui/content-editor/live-preview) may need more sources, depending on how your site supports it. See its [notes on CSP](https://sveltiacms.app/docs/ui/content-editor/live-preview#content-security-policy).
+
 #### Media Libraries
 
 Please refer to the documentation for your specific storage provider for recommended CSP directives, as they typically depend on your configuration (e.g. custom domain vs. default endpoint) and may require allowing specific origins for API calls and asset URLs.
@@ -626,7 +630,7 @@ Sveltia CMS is a complete rewrite of Netlify CMS with a focus on addressing its 
 
 Not literally all of them. Some issues are irrelevant to Sveltia CMS due to unsupported features or different design decisions. For example, we don’t support Azure DevOps and Bitbucket, so any issues relating to these Git service providers won’t be addressed.
 
-However, we do plan to address the remaining relevant and worthwhile issues. In the long term, we expect the total number of solved issues to exceed 1,000, including duplicates. We even tackle issues that have been [closed as stale](https://github.com/decaporg/decap-cms/issues?q=is%3Aissue+%22Closing+as+stale%22) by the Decap CMS maintainers, as well as many others that are unlikely to ever be solved by them.
+However, we do plan to address the remaining relevant and worthwhile issues. We have already solved 1,000+ issues, including duplicates, and continue to work on any other issues we can handle. We even tackle issues that have been [closed as stale](https://github.com/decaporg/decap-cms/issues?q=is%3Aissue+%22Closing+as+stale%22) by the Decap CMS maintainers, as well as many others that are unlikely to ever be solved by them.
 
 That’s what we signed up for as the [true successor to Netlify CMS](https://sveltiacms.app/docs/successor-to-netlify-cms). A mere spiritual successor wouldn’t bother with that.
 
