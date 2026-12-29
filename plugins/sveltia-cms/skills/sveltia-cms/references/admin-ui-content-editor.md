@@ -8,7 +8,7 @@ Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 Sveltia CMS provides a powerful Content Editor that allows users to create and modify content entries stored in their Git repository. This page outlines its layout and main features.
 
-![The Content Editor with a blog post in the Edit Pane on the left and a live preview on the right](https://sveltiacms.app/images/landing/entry-editor-light.webp?20261016)
+![The Content Editor with a blog post in the Edit Pane on the left and a preview on the right](https://sveltiacms.app/images/landing/entry-editor-light.webp?20261229)
 
 The following pages cover the rest of the Content Editor:
 

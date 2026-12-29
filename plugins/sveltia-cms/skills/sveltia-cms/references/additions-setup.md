@@ -451,7 +451,7 @@ Source: https://sveltiacms.app/docs/additions/setup/multiple-sites
 
 Admins manage [Sveltia CMS Additions](https://sveltiacms.app/docs/additions) from the CMS itself. Select **Administration** in the toolbar, after the other pages, or on the Menu page on a small screen. The page has a section for each topic, listed in its sidebar.
 
-![The User Management page showing a list of users](https://sveltiacms.app/images/landing/administration-light.webp?20261122)
+![The User Management page showing a list of users](https://sveltiacms.app/images/landing/administration-light.webp?20261229)
 
 Every setting of Sveltia CMS Additions lives in the service’s database, not in the CMS configuration or in Cloudflare. Secret values, such as the GitHub App’s private key, the GitLab tokens or the bot accounts’ passwords, are write-only: the CMS can replace them, but never reads them back.
 

@@ -10,7 +10,7 @@ Sveltia CMS’s Asset Library allows users to efficiently manage and organize me
 
 Files can be stored in the Git repository with the [internal media storage](https://sveltiacms.app/docs/media/internal), or on an [external media storage provider](https://sveltiacms.app/docs/media/cloud) such as Amazon S3, Cloudflare R2 or Uploadcare.
 
-![The Asset Library showing a grid of photos and the details of a selected image](https://sveltiacms.app/images/landing/asset-library-light.webp?20261016)
+![The Asset Library showing a grid of photos and the details of a selected image](https://sveltiacms.app/images/landing/asset-library-light.webp?20261229)
 
 ### Features
 

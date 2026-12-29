@@ -254,7 +254,7 @@ With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), unpu
 
 ### Dashboard
 
-![The Editorial Workflow board with Drafts, In Review and Ready columns of entry cards](https://sveltiacms.app/images/landing/editorial-workflow-light.webp?20261205)
+![The Editorial Workflow board with Drafts, In Review and Ready columns of entry cards](https://sveltiacms.app/images/landing/editorial-workflow-light.webp?20261229)
 
 The dashboard is a board with a column for each status. Open it with **Editorial Workflow** in the top navigation. Drag a card from one column to another to change an entry’s status, or use the status button in the entry editor. Each card also offers the actions available at that stage, and clicking the card opens the entry in the editor.
 

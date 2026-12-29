@@ -12,7 +12,11 @@ Already using **Netlify CMS**, **Decap CMS**, **Static CMS** or **Pages CMS**? C
 
 ### 1. Install
 
-You can use either a starter template or manually install Sveltia CMS into your existing project.
+There are three ways to install Sveltia CMS:
+
+- Start a new site from a [starter template](#starter-templates).
+- Add our [official plugin](#framework-plugins) to an existing Astro or Eleventy site.
+- [Install it manually](#manual-installation) on an existing site, whatever framework you use.
 
 #### Starter Templates
 
@@ -60,9 +64,22 @@ The Netlify/Decap CMS website has more [templates](https://decapcms.org/docs/sta
 
 These third-party resources are not necessarily reviewed by the Sveltia CMS team. We are not responsible for their maintenance or support. Please contact the respective authors for any issues or questions.
 
+#### Framework Plugins
+
+We have official plugins for Astro and Eleventy. They can make the admin page for you, and they support [live preview](https://sveltiacms.app/docs/ui/content-editor/live-preview), which shows your real pages in the Preview Pane as you edit.
+
+| Plugin | Requires | Admin page | Live preview |
+| --- | --- | --- | --- |
+| [Astro plugin](https://sveltiacms.app/docs/frameworks/astro/plugin) | Astro 7 | Made for you if your site doesn’t have one | On the development server, and on your live site if you turn that on |
+| [Eleventy plugin](https://sveltiacms.app/docs/frameworks/eleventy/plugin) | Eleventy 3.2 or later | [Made for you](https://sveltiacms.app/docs/frameworks/eleventy/plugin#generating-the-admin-page) if you turn on an option | On the development server only |
+
+The Astro plugin also has a [content loader](https://sveltiacms.app/docs/frameworks/astro/content-loader) that generates the schemas of your content collections from the CMS configuration.
+
+Follow the plugin’s guide to install it and turn on live preview. You still write the CMS configuration yourself: start with the `config.yml` example in the next section, then go on to [step 2](#_2-configure).
+
 #### Manual Installation
 
-Even without a starter template, you can easily add Sveltia CMS to your existing project. Follow the steps below to set it up.
+Even without a starter template or plugin, you can easily add Sveltia CMS to your existing project. Follow the steps below to set it up.
 
 Sveltia CMS requires a static files folder to serve the admin interface, configuration file and media assets. First, you need to identify or create your static files folder. This folder is typically named `public` or `static`, depending on your framework or static site generator. If the static folder does not exist, create it in the root of your project.
 
@@ -269,6 +286,12 @@ Use the [local development workflow](https://sveltiacms.app/docs/workflows/local
 #### Update Your Site Code
 
 Depending on your framework, you may need to update your site to properly load and display the content managed by Sveltia CMS. Refer to your framework’s documentation for instructions on how to develop your site. We also provide some [framework-specific guides](https://sveltiacms.app/docs/frameworks) to help you get started.
+
+#### Set Up Live Preview (Optional)
+
+With [live preview](https://sveltiacms.app/docs/ui/content-editor/live-preview), editors see an entry on its real page as they type, with your site’s own layout and styles.
+
+If you use Astro or Eleventy, the [plugin](#framework-plugins) renders your pages without any changes to them. With any other framework, add a [small script](https://sveltiacms.app/docs/api/live-preview) to your pages.
 
 #### Set Up Content Security Policy
 

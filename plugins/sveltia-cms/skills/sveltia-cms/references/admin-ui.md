@@ -8,7 +8,7 @@ Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 This section provides an overview of the application user interface (UI) of Sveltia CMS. It covers the main features and components of the UI, including navigation, content editing, asset management and customization options.
 
-![The Sveltia CMS interface, with the global navigation bar at the top, the collection list on the left and a list of blog posts on the right](https://sveltiacms.app/images/landing/entry-list-light.webp?20261016)
+![The Sveltia CMS interface, with the global navigation bar at the top, the collection list on the left and a list of blog posts on the right](https://sveltiacms.app/images/landing/entry-list-light.webp?20261229)
 
 ### Accessing the Admin UI
 
@@ -118,45 +118,45 @@ This option only affects the CMS interface. The languages of your content are se
 
 Currently, the following languages are available:
 
-<div class="list-columns">
+<div class="list-columns two-columns">
 
-- Arabic
-- Bulgarian
-- Catalan
-- Chinese (China)
-- Chinese (Taiwan)
-- Croatian
-- Czech
-- Danish
-- Dutch
-- English (Canada)
-- English (South Africa)
-- English (UK)
-- English (US)
-- Finnish
-- French
-- German
-- Greek
-- Hebrew
-- Hindi
-- Hungarian
-- Italian
-- Japanese
-- Korean
-- Norwegian Bokmål
-- Persian
-- Polish
-- Portuguese (Brazil)
-- Portuguese (Portugal)
-- Romanian
-- Russian
-- Slovak
-- Spanish (Colombia)
-- Spanish (Spain)
-- Swedish
-- Turkish
-- Ukrainian
-- Vietnamese
+- Arabic (`ar`)
+- Bulgarian (`bg`)
+- Catalan (`ca`)
+- Chinese (China) (`zh-CN`)
+- Chinese (Taiwan) (`zh-TW`)
+- Croatian (`hr`)
+- Czech (`cs`)
+- Danish (`da`)
+- Dutch (`nl`)
+- English (Canada) (`en-CA`)
+- English (South Africa) (`en-ZA`)
+- English (UK) (`en-GB`)
+- English (US) (`en-US`)
+- Finnish (`fi`)
+- French (`fr`)
+- German (`de`)
+- Greek (`el`)
+- Hebrew (`he`)
+- Hindi (`hi`)
+- Hungarian (`hu`)
+- Italian (`it`)
+- Japanese (`ja`)
+- Korean (`ko`)
+- Norwegian Bokmål (`nb-NO`)
+- Persian (`fa`)
+- Polish (`pl`)
+- Portuguese (Brazil) (`pt-BR`)
+- Portuguese (Portugal) (`pt-PT`)
+- Romanian (`ro`)
+- Russian (`ru`)
+- Slovak (`sk`)
+- Spanish (Colombia) (`es-CO`)
+- Spanish (Spain) (`es-ES`)
+- Swedish (`sv`)
+- Turkish (`tr`)
+- Ukrainian (`uk`)
+- Vietnamese (`vi`)
 
 </div>
 
@@ -383,7 +383,7 @@ Source: https://sveltiacms.app/docs/ui/accessibility
 
 Manage entries and files in one place. The Content Library provides a centralized location to organize, search and manage all content efficiently.
 
-![The Content Library showing blog posts in grid view, with sort, filter and group options](https://sveltiacms.app/images/landing/entry-grid-light.webp?2026101612)
+![The Content Library showing blog posts in grid view, with sort, filter and group options](https://sveltiacms.app/images/landing/entry-grid-light.webp?20261229)
 
 ### Features
 
@@ -569,7 +569,7 @@ The Configuration Editor lets you change the CMS configuration file without leav
 
 It’s meant for developers setting up a site. With a Git backend, it only appears in [Developer Mode](https://sveltiacms.app/docs/ui#developer-mode), so content editors don’t come across it.
 
-![The Configuration Editor showing the fields of the Posts collection](https://sveltiacms.app/images/landing/config-editor-light.webp?20261205)
+![The Configuration Editor showing the fields of the Posts collection and the options of its Cover Image field](https://sveltiacms.app/images/landing/config-editor-light.webp?20261229)
 
 ### Opening the Editor
 
