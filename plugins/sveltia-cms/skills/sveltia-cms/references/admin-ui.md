@@ -78,7 +78,43 @@ Developers can change the colors, fonts and corners of the interface with the [`
 
 #### Localization
 
-The CMS interface is available in various languages. The language setting is **Automatic** by default, meaning the CMS follows the language set in the browser — and switches as soon as it changes, without a page reload. Users can pick a specific language at any time in the application settings, and the CMS will remember the choice for future sessions.
+The CMS interface is available in various languages. The language setting is **Automatic** by default, meaning the CMS uses the [default UI language](#default-ui-language) of the site if there is one. Otherwise, it follows the language set in the browser — and switches as soon as it changes, without a page reload. If the browser’s language isn’t available, the CMS uses English (US).
+
+Users can pick a specific language at any time in the application settings, and the CMS will remember the choice for future sessions.
+
+If the CMS is available in the browser’s language but shown in another one, it offers to switch after the user signs in. This happens when the site’s default language is different, or when the user picked a language before their own became available. If the user dismisses the offer, they can still change the language in the application settings.
+
+##### Default UI Language
+
+By default, each user sees the CMS in their browser’s language. To start everyone in the same language instead, set the top-level `locale` configuration option. Users can still pick another language in the application settings.
+
+```yaml YAML
+locale: fr
+```
+
+```toml TOML
+locale = "fr"
+```
+
+```json JSON
+{
+  "locale": "fr"
+}
+```
+
+```js JavaScript
+{
+  locale: "fr",
+}
+```
+
+The value is a language code, such as `fa`, `pt-BR` or `zh-CN`, for one of the [available languages](#available-languages). Without a region, `en` means English (US), `es` means Spanish (Spain) and `pt` means Portuguese (Brazil). The codes used in Netlify/Decap CMS also work, including `nb_no`, `zh_Hans`, `zh_Hant`, `gr` (Greek) and `ua` (Ukrainian).
+
+If the language isn’t available, the CMS logs a warning in the browser console and uses the browser’s language.
+
+This option only affects the CMS interface. The languages of your content are set with the [`i18n`](https://sveltiacms.app/docs/i18n) option. If you use a [private configuration file](https://sveltiacms.app/docs/config-basics/private), put `locale` in the public one, so that the sign-in page uses it too.
+
+##### Available Languages
 
 Currently, the following languages are available:
 
@@ -124,13 +160,11 @@ Currently, the following languages are available:
 
 </div>
 
-If a user has picked a specific language and the browser’s language later becomes available, the CMS will prompt the user to switch to it. The prompt doesn’t appear on the Automatic setting, which already follows the browser. If the user dismisses it, they can still change the language in the application settings.
-
 **Compatibility Note**
 
 These languages supported in Decap CMS are not yet available in Sveltia CMS: Lithuanian, Macedonian, Norwegian Nynorsk, Serbian (Cyrillic), Slovenian, Thai
 
-Unlike Netlify CMS and Decap CMS, Sveltia CMS does not require developers to configure the app UI locale. The CMS automatically detects and applies the user’s preferred language based on their browser settings. The `CMS.registerLocale` API method is a no-op and the `locale` configuration option is ignored in Sveltia CMS.
+Unlike Netlify CMS and Decap CMS, Sveltia CMS doesn’t require developers to configure the UI locale, and users can change it at any time. The [`locale`](#default-ui-language) option only sets the initial language. The `CMS.registerLocale` API method is a no-op, because the CMS loads the UI strings automatically.
 
 **CSP Consideration**
 
@@ -412,7 +446,7 @@ Assets stored in a [collection media folder](https://sveltiacms.app/docs/media/i
 
 Users can select multiple entries to delete them at once, streamlining content management tasks.
 
-Entries referencing any of them through a [Relation field](https://sveltiacms.app/docs/fields/relation) are updated in the same commit. The deletion is refused if that would leave one of those fields invalid; see [Cascading Deletions](https://sveltiacms.app/docs/fields/relation#cascading-deletions).
+Entries referencing any of them through a [Relation field](https://sveltiacms.app/docs/fields/relation) are updated in the same commit. The deletion is refused if that would leave one of those fields invalid, or if a reference in an [editor component](https://sveltiacms.app/docs/fields/relation#references-in-editor-components) can’t be removed safely; see [Cascading Deletions](https://sveltiacms.app/docs/fields/relation#cascading-deletions).
 
 With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), each selected entry that has been published gets a deletion pull request of its own, and one that has never been published has its pull request closed. See [Deleting Several Entries at Once](https://sveltiacms.app/docs/workflows/editorial/publishing#deleting-several-entries-at-once).
 

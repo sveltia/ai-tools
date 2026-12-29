@@ -1522,13 +1522,13 @@ Source: https://sveltiacms.app/docs/customization
 
 ## Branding
 
-You can give Sveltia CMS your own title, logo, colors and fonts. They apply to everyone who uses the CMS, starting from the sign-in page.
+You can give Sveltia CMS your own title, logo, favicon, colors and fonts. They apply to everyone who uses the CMS, starting from the sign-in page.
 
 This isn’t a white-label solution, so the Sveltia CMS name remains visible in some places. With a custom title, a small “Powered by Sveltia CMS” label also appears in the footer of the sign-in page.
 
 **Using a Private Configuration File**
 
-If you use a [private configuration file](https://sveltiacms.app/docs/config-basics/private), put the options on this page in the public one. Otherwise, the sign-in page shows the default title, logo and theme.
+If you use a [private configuration file](https://sveltiacms.app/docs/config-basics/private), put the options on this page in the public one. Otherwise, the sign-in page shows the default title, logo, favicon and theme.
 
 ### Application Title
 
@@ -1605,7 +1605,7 @@ In Sveltia CMS, the `show_in_header` option defaults to `true`, so your logo app
 
 - Sign-in page
 - Header of the admin interface, unless `show_in_header` is `false`
-- Browser tab (favicon)
+- Browser tab (favicon), unless the [`favicon`](#favicon) option is set
 - Application icon when [installed as an app](https://sveltiacms.app/docs/ui#installing-as-an-app) on desktop and mobile devices
 
 #### Logo Image Requirements
@@ -1613,6 +1613,32 @@ In Sveltia CMS, the `show_in_header` option defaults to `true`, so your logo app
 - Use a raster (PNG, WebP or JPEG) or vector (SVG) image.
 - A square image works best. The recommended size is 512 × 512 pixels, and it’s scaled down to fit the interface.
 - A transparent background is recommended, especially for users of the dark theme.
+
+### Favicon
+
+The `favicon` option sets the icon shown in the browser tab, which is the [logo](#logo) by default. Use it if your logo is too detailed to read at a small size. It accepts the URL or absolute path of an image, such as your site’s own favicon.
+
+```yaml YAML
+favicon: /favicon.ico
+```
+
+```toml TOML
+favicon = "/favicon.ico"
+```
+
+```json JSON
+{
+  "favicon": "/favicon.ico"
+}
+```
+
+```js JavaScript
+{
+  favicon: '/favicon.ico',
+}
+```
+
+This option only changes the browser tab. The icon of the [installed app](https://sveltiacms.app/docs/ui#installing-as-an-app) is still made from the logo.
 
 ### Theme
 

@@ -394,6 +394,13 @@ Required if [HEIC photos](https://sveltiacms.app/docs/media/features#heic-photos
   https://api.openai.com
   ```
 
+##### Firecrawl (AI Assistant web search)
+
+- `connect-src`
+  ```
+  https://api.firecrawl.dev
+  ```
+
 #### Map Providers
 
 ##### OpenStreetMap

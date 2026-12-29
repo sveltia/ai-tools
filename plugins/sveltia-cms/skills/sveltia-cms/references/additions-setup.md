@@ -574,6 +574,7 @@ Changing the instance URL, e.g. to move from a self-managed GitLab to GitLab.com
 Holds API keys and the deploy hook for everyone who signs in, so nobody has to enter them separately. Keys can be shared for every service that takes one:
 
 - [AI services](https://sveltiacms.app/docs/integrations/ai)
+- the [web search](https://sveltiacms.app/docs/integrations/ai/assistant#searching-the-web) service of the AI Assistant
 - [cloud storage](https://sveltiacms.app/docs/media/cloud) providers
 - [stock photo and video](https://sveltiacms.app/docs/integrations/stock-photos) providers
 - [YouTube search](https://sveltiacms.app/docs/fields/video#searching-youtube)

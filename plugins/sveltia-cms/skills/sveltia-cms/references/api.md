@@ -107,7 +107,7 @@ Currently, the following methods are available on the `CMS` object:
 
 The methods other than those listed above are not supported in Sveltia CMS. This includes:
 
-- `registerLocale`: Sveltia CMS automatically detects and uses the browser’s language settings for localization. No manual registration of locales is necessary.
+- `registerLocale`: Sveltia CMS loads the UI strings automatically, so there’s no need to register locales. To set the initial UI language, use the [`locale`](https://sveltiacms.app/docs/ui#default-ui-language) configuration option.
 - `registerRemarkPlugin`: Sveltia CMS uses the Lexical framework for Markdown processing instead of Remark. Therefore, Remark plugins are not compatible.
 - All other undocumented methods, including custom backends and custom media storage providers. We may support these features in the future, but our implementation would likely be incompatible with Netlify/Decap CMS.
 

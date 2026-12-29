@@ -24,10 +24,10 @@ The List field type has four different UI modes, depending on the configuration:
 ##### Complex list field
 
 - Each item in the list can be expanded or collapsed to show or hide its subfields.
-- Each item comes with a Remove button and a menu. The menu lets users copy the item, paste a copied item in place of it or above/below it, duplicate the item, or insert a new item above/below it. A duplicated or pasted item gets new UUIDs for its [UUID](https://sveltiacms.app/docs/fields/uuid) fields and its [Compute](https://sveltiacms.app/docs/fields/compute#generating-a-unique-identifier) fields that generate one, and its [Hidden](https://sveltiacms.app/docs/fields/hidden) fields get their default values again. See [Copying and pasting items](#copying-and-pasting-items) below.
+- Each item comes with a Remove button and a menu. The menu lets users copy the item, paste a copied item in place of it or above/below it, duplicate the item, or insert a new item above/below it. A duplicated or pasted item gets new UUIDs for its [UUID](https://sveltiacms.app/docs/fields/uuid) fields and its [Compute](https://sveltiacms.app/docs/fields/compute#generating-a-unique-identifier) fields that generate one, and its [Hidden](https://sveltiacms.app/docs/fields/hidden) fields get their default values again, or keep their current values if they have no `default` option. See [Copying and pasting items](#copying-and-pasting-items) below.
 - A removed item is replaced with a notice and a Restore button. Restore brings the item back to the same position with all its values, in every locale it was removed from. The notice is shown until the entry editor is closed, or until the list is changed in a way that leaves it out of place, e.g. by reverting the field. Restore is disabled while the list has reached its [`max`](#max) number of items.
 - Users can expand or collapse the entire list using the Expand All and Collapse All buttons.
-- Each item can be reordered in its header:
+- Each item can be reordered in its header, unless the list is [sorted automatically](#sort-by):
   - The Move Up and Move Down buttons, next to the item menu, move the item one position. They are disabled on the first and last items respectively.
   - With a mouse, the drag handle in the middle of the header also moves the item when dragged. With the handle focused, the Up and Down arrow keys move the item one position, while Home and End send it to the top or bottom of the list. The handle is not shown on a touch screen, because drag and drop requires a mouse.
   - When the list has 3 or more items, the item menu also offers Move to Top, Move to Bottom and Move to…. The last one asks for the position to move the item to, from 1 to the number of items. Move to Top and Move to Bottom are disabled on the first and last items respectively.
@@ -53,7 +53,7 @@ An item of a complex list field can be copied and pasted into the same list or a
 
 - Pressing Enter in an item’s input adds a new item below it. The Add button below the list appends one to the end.
 - Each item comes with a Remove button.
-- Each item can be reordered using the drag handle at the start of its row, either by dragging it or with the same keys as a complex list field. On a touch screen, Move Up and Move Down buttons are shown in place of the handle. When the list has 3 or more items, a menu next to the handle or buttons offers Move to Top, Move to Bottom and Move to…, as in a complex list field.
+- Unless the list is [sorted automatically](#sort-by), each item can be reordered using the drag handle at the start of its row, either by dragging it or with the same keys as a complex list field. On a touch screen, Move Up and Move Down buttons are shown in place of the handle. When the list has 3 or more items, a menu next to the handle or buttons offers Move to Top, Move to Bottom and Move to…, as in a complex list field.
 - The list always keeps one row, so that an empty list still offers somewhere to type. The Remove and reorder controls are disabled when a single item is left.
 - Blank rows are ignored. The stored value is the list of the remaining items, each trimmed of surrounding spaces.
 
@@ -158,6 +158,124 @@ The `root` option is ignored in the following cases:
 
 See the [Top-Level List](#top-level-list) example below for details.
 
+##### `sort_by`
+
+- **Type**: `object`
+- **Default**: `undefined`
+
+Keeps the items sorted automatically. This is useful for a list whose order depends on its values rather than on editorial priority, such as names, categories or links. It works with both [simple](#simple-list-field) and [complex](#complex-list-field) lists. The object has the following properties:
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `field` | `undefined` | The name of the subfield to sort by. A nested subfield can be specified with dot notation, like `author.name`. Required with the `fields`, `field_groups` or `types` option. Must be omitted with the `field` option or in a simple list, where the items are sorted by their own values. |
+| `direction` | `ascending` | `ascending` or `descending`. |
+
+The items are sorted when the user moves to another field and when the entry is saved, not while the user is working in the list. If a removed item can still be restored, the list is only sorted on save. Opening an existing entry doesn’t change it; its lists are sorted the next time it’s edited and saved.
+
+Users can’t reorder the items manually. The reorder controls are hidden, even if [`allow_reorder`](#allow-reorder) is `true`.
+
+The following rules apply:
+
+- [DateTime](https://sveltiacms.app/docs/fields/datetime) values are sorted by date, [Number](https://sveltiacms.app/docs/fields/number) values numerically and others alphabetically, following the language of the content. Numbers within text are sorted naturally, e.g. `Item 2` comes before `Item 10`.
+- [Relation](https://sveltiacms.app/docs/fields/relation) and [Select](https://sveltiacms.app/docs/fields/select) values are sorted by the stored value, not the label.
+- Items without a value come last in either direction. Items with the same value keep their order.
+- Items can’t be sorted by a field whose values have no order, such as an Object, List, RichText or Image field, or by a field with the `multiple` option enabled.
+- With [i18n](https://sveltiacms.app/docs/i18n) enabled, each locale is sorted by its own values, unless the items are shared or paired across locales, e.g. with `i18n: duplicate`. Such items are sorted by the values in the default locale, and the other locales follow the same order. If a locale lacks some of the items and sorting would mix up the translations, the list is left unsorted.
+- A list in a rich text [editor component](https://sveltiacms.app/docs/api/editor-components) is only sorted when the user moves to another field, not on save.
+
+Example — sort links by title:
+
+```yaml YAML
+- name: links
+  label: Links
+  widget: list
+  sort_by:
+    field: title
+  fields:
+    - name: title
+      label: Title
+    - name: url
+      label: URL
+```
+
+```toml TOML
+[[fields]]
+name = "links"
+label = "Links"
+widget = "list"
+[fields.sort_by]
+field = "title"
+[[fields.fields]]
+name = "title"
+label = "Title"
+[[fields.fields]]
+name = "url"
+label = "URL"
+```
+
+```json JSON
+{
+  "name": "links",
+  "label": "Links",
+  "widget": "list",
+  "sort_by": { "field": "title" },
+  "fields": [
+    { "name": "title", "label": "Title" },
+    { "name": "url", "label": "URL" }
+  ]
+}
+```
+
+```js JavaScript
+{
+  name: "links",
+  label: "Links",
+  widget: "list",
+  sort_by: { field: "title" },
+  fields: [
+    { name: "title", label: "Title" },
+    { name: "url", label: "URL" },
+  ],
+}
+```
+
+Example — sort a simple list, which only takes the direction:
+
+```yaml YAML
+- name: tags
+  label: Tags
+  widget: list
+  sort_by:
+    direction: ascending
+```
+
+```toml TOML
+[[fields]]
+name = "tags"
+label = "Tags"
+widget = "list"
+[fields.sort_by]
+direction = "ascending"
+```
+
+```json JSON
+{
+  "name": "tags",
+  "label": "Tags",
+  "widget": "list",
+  "sort_by": { "direction": "ascending" }
+}
+```
+
+```js JavaScript
+{
+  name: "tags",
+  label: "Tags",
+  widget: "list",
+  sort_by: { direction: "ascending" },
+}
+```
+
 #### Subfield Definition
 
 These options are mutually exclusive; you can only use one of them at a time:
@@ -236,7 +354,7 @@ Whether the entire list is minimized when collapsed. If set to `auto`, the list 
 - **Type**: `boolean`
 - **Default**: `true`
 
-Whether to allow adding new items to the list. If set to `false`, the Add and Paste Item buttons will be hidden, and so will the options to paste, duplicate or add an item in the item menu. Only the Copy option is left. Restore Default is also disabled for the field, as it could add items.
+Whether to allow adding new items to the list. If set to `false`, the Add and Paste Item buttons will be hidden, and so will the options to paste, duplicate or add an item in the item menu. Only the Copy option is left, unless [`allow_duplicate`](#allow-duplicate) is set to `true`. Restore Default is also disabled for the field, as it could add items.
 
 ##### `allow_remove`
 
@@ -248,9 +366,11 @@ Whether to allow removing items from the list. If set to `false`, the Remove but
 ##### `allow_duplicate`
 
 - **Type**: `boolean`
-- **Default**: `true`
+- **Default**: the value of [`allow_add`](#allow-add)
 
-Whether to allow duplicating items in the list. If set to `false`, the Duplicate button will be hidden.
+Whether to allow duplicating items in the list. If set to `false`, the Duplicate option in the item menu will be hidden.
+
+If set to `true`, users can duplicate items even when `allow_add` is `false`, so new items can only be made from existing ones. This is useful when items rely on data that a blank item would lack, such as the value of a [Hidden](https://sveltiacms.app/docs/fields/hidden) field without the `default` option, which is kept in the copy. Once the list is empty, there is nothing left to duplicate, so consider setting [`allow_remove`](#allow-remove) to `false` as well.
 
 ##### `allow_reorder`
 
@@ -264,7 +384,7 @@ Whether to allow reordering of items in the list. Items can be reordered in thes
 - with the keyboard while the handle is focused
 - by selecting Move to Top, Move to Bottom or Move to… in the menu
 
-In a simple list field, the Move Up and Move Down buttons are shown in place of the handle on a touch screen only. If set to `false`, the reorder controls will be hidden.
+In a simple list field, the Move Up and Move Down buttons are shown in place of the handle on a touch screen only. If set to `false`, the reorder controls will be hidden. They are also hidden with the [`sort_by`](#sort-by) option, which sorts the items automatically.
 
 ##### `add_to_top`
 

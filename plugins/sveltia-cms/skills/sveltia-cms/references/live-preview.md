@@ -825,6 +825,18 @@ if (window.parent !== window) {
     }
   });
 
+  // Let the Escape key leave the fullscreen mode of the Preview Pane
+  document.addEventListener('keydown', (event) => {
+    if (
+      event.isTrusted &&
+      event.key === 'Escape' &&
+      !event.isComposing &&
+      !event.defaultPrevented
+    ) {
+      port.postMessage({ type: 'sveltia-cms:escape' });
+    }
+  });
+
   window.parent.postMessage({ type: 'sveltia-cms:ready', version: 1 }, CMS_ORIGIN, [port2]);
 }
 ```
@@ -846,6 +858,7 @@ The `sveltia-cms:ready` message is sent to the parent window, along with one end
 | `sveltia-cms:ready` | `version` | The page can receive drafts. Send it once, within five seconds after the CMS starts loading the page. `version` is `1`. |
 | `sveltia-cms:pong` | — | The answer to `sveltia-cms:ping`. |
 | `sveltia-cms:focus` | `keyPath` | Highlights a field in the Edit Pane, e.g. `title` or `authors.0.name`. |
+| `sveltia-cms:escape` | — | Leaves [fullscreen mode](https://sveltiacms.app/docs/ui/content-editor/previews#fullscreen-mode). Send it when the user presses the Escape key, which the CMS can’t detect while the focus is in your page. It’s ignored if the focus is elsewhere. |
 
 #### From the CMS to the Page
 

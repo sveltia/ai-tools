@@ -351,7 +351,7 @@ Providers run when the editor prepares:
 
 They don’t run for existing entries, new [List](https://sveltiacms.app/docs/fields/list) items or [rich text editor components](https://sveltiacms.app/docs/api/editor-components).
 
-When an entry is duplicated, providers run again, but only [Hidden](https://sveltiacms.app/docs/fields/hidden) fields outside list items take the new values. Other fields keep the copied ones, and Hidden fields in list items get the default value from the configuration.
+When an entry is duplicated, providers run again, but only [Hidden](https://sveltiacms.app/docs/fields/hidden) fields outside list items take the new values. Other fields keep the copied ones, and Hidden fields in list items get the default value from the configuration, or keep the copied one if they have no `default` option.
 
 If a user restores the default values in a new entry, the providers’ values are used again. Providers don’t run again at that point.
 

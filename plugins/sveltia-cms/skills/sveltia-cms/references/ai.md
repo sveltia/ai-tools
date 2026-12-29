@@ -36,7 +36,7 @@ See the [AI Services](https://sveltiacms.app/docs/integrations/ai) guide for the
 
 The following features use these services:
 
-- [AI Assistant](https://sveltiacms.app/docs/integrations/ai/assistant): Chat with a model about an entry in the Content Editor, and let it propose changes to the fields.
+- [AI Assistant](https://sveltiacms.app/docs/integrations/ai/assistant): Chat with a model about an entry in the Content Editor, and let it search the web and propose changes to the fields.
 - [Images](https://sveltiacms.app/docs/integrations/ai/images): Write the alternative text and description of an image, suggest tags, find the focal point or generate a new image.
 - [Translation](https://sveltiacms.app/docs/integrations/ai/translation): Translate text fields from another locale with one click in the Content Editor. Google Cloud Translation, which isn’t a large language model (LLM), is also supported.
 
@@ -52,7 +52,7 @@ Sveltia CMS can connect to large language models (LLMs) from several providers. 
 
 The following features are currently available.
 
-- [AI Assistant](https://sveltiacms.app/docs/integrations/ai/assistant): Chat with a model about an entry in the Content Editor, and let it propose changes to the fields.
+- [AI Assistant](https://sveltiacms.app/docs/integrations/ai/assistant): Chat with a model about an entry in the Content Editor, and let it [search the web](https://sveltiacms.app/docs/integrations/ai/assistant#searching-the-web) and propose changes to the fields.
 - [Image description](https://sveltiacms.app/docs/integrations/ai/images#image-description): Write the alternative text and description of an image, suggest tags and find the focal point with one click.
 - [Image generation](https://sveltiacms.app/docs/integrations/ai/images#image-generation): Generate an image from a description in the Select Image dialog or the Asset Library. It uses [image models](https://sveltiacms.app/docs/integrations/ai/images#supported-models) from Google and OpenAI instead of the models listed below.
 - [SEO text](https://sveltiacms.app/docs/fields/seo#generating-text-with-ai): Write the title and description of an [SEO field](https://sveltiacms.app/docs/fields/seo) from the title and body of the entry with one click.
@@ -109,7 +109,7 @@ If your site uses a Content Security Policy (CSP), you may need to update it to 
 
 ### Managing API Keys
 
-Users can enter their API keys in the AI panel of the Settings dialog. The keys are stored in the browser’s local storage, so users don’t need to enter them every time.
+Users can enter their API keys in the AI panel of the Settings dialog. The keys are stored in the browser’s local storage, so users don’t need to enter them every time. The AI Assistant’s [web search](https://sveltiacms.app/docs/integrations/ai/assistant#search-api-key) takes a separate key for Firecrawl, which is managed in the same panel.
 
 **Multi-user setups**
 
@@ -131,13 +131,13 @@ Source: https://sveltiacms.app/docs/integrations/ai
 
 The AI Assistant is a chat panel in the [Content Editor](https://sveltiacms.app/docs/ui/content-editor/sidebar#ai-assistant-panel) sidebar. Ask an AI model to review an entry, answer questions about it or draft new content, without copying text to another app and back.
 
-The assistant can also propose changes to the fields. Nothing changes until you’ve [reviewed and applied](#reviewing-changes) them.
+The assistant can also [search the web](#searching-the-web) for up-to-date information, and propose changes to the fields. Your entry stays as it is until you’ve [reviewed and applied](#reviewing-changes) them.
 
 ### Requirements
 
-You need an API key for one of the [supported models](https://sveltiacms.app/docs/integrations/ai#supported-models). See [Getting an API Key](https://sveltiacms.app/docs/integrations/ai#getting-an-api-key) for how to obtain one. A [custom model](https://sveltiacms.app/docs/integrations/ai/custom-models#api-keys) may not need a key at all.
+You need an API key for one of the [supported models](https://sveltiacms.app/docs/integrations/ai#supported-models). See [Getting an API Key](https://sveltiacms.app/docs/integrations/ai#getting-an-api-key) for how to obtain one. A [custom model](https://sveltiacms.app/docs/integrations/ai/custom-models#api-keys) may not need a key at all. [Searching the web](#searching-the-web) takes a second key, for the search service.
 
-If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to the provider. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
+If your site uses a Content Security Policy (CSP), you may need to update it to allow requests to the provider, and to Firecrawl if you search the web. See the [CSP documentation](https://sveltiacms.app/docs/security/csp) for more details.
 
 ### Chatting About an Entry
 
@@ -179,6 +179,24 @@ Click the paper clip button to attach images or text files, such as a draft to t
 
 An attached image is only for the model to look at. The assistant can’t add it to the entry.
 
+### Searching the Web
+
+Turn on **Search the web**, next to **This entry** above the message box, to let the model look things up, such as recent news or a fact it isn’t sure about. It’s off by default, and your choice is remembered in the browser.
+
+The model decides when to search, up to 5 times per answer, and gets up to 5 results each time. It sees the title, URL and an excerpt of each result, not the whole page.
+
+Each search query is shown while the model searches. The pages the answer links to are then listed below it as **Sources**, or all the pages found if it links to none. The chat history keeps only these links, not the search results themselves.
+
+#### Search API Key
+
+Searches are run by [Firecrawl](https://www.firecrawl.dev/), so you need a Firecrawl API key in addition to the one for the AI model. Sign up for Firecrawl, [create a key](https://www.firecrawl.dev/app/api-keys) and paste it when prompted. The key is stored in the browser, so you only need to enter it once.
+
+You can also manage the key in the AI panel of the Settings dialog. With [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), an admin can [share one key](https://sveltiacms.app/docs/additions/administration#credentials) with everyone who signs in.
+
+#### Supported Models
+
+Web search works with any model that supports tool calling, whether it’s built in or a [custom model](https://sveltiacms.app/docs/integrations/ai/custom-models). If a custom model can’t call tools, set its [`toolCalling`](https://sveltiacms.app/docs/integrations/ai/custom-models#model-options) option to `false`. The CMS then asks you to select another model or turn off web search.
+
 ### Reviewing Changes
 
 Ask the assistant to write, change, fix or translate something, and it proposes changes to the fields. Each one is shown below the answer with the value before and after.
@@ -207,6 +225,12 @@ It can’t:
 
 Messages, attached files and, unless you turn it off, the entry are sent from your browser directly to the provider of the selected model. They don’t go through any Sveltia server.
 
+With [web search](#searching-the-web) turned on:
+
+- The model writes the search queries, which may include text from the entry. They’re sent from your browser directly to Firecrawl.
+- The search results are sent to the provider of the model, which adds to the tokens you pay for.
+- Firecrawl charges credits for searches. See the [Firecrawl Search documentation](https://docs.firecrawl.dev/features/search) for the current cost.
+
 The model doesn’t remember anything between messages, so the recent messages, with their attachments, are sent again each time along with the entry. A long chat with many attachments therefore costs more than a short one.
 
 See [Choosing a Provider](https://sveltiacms.app/docs/integrations/ai#choosing-a-provider) for how the providers differ in cost and data usage.
@@ -215,9 +239,11 @@ See [Choosing a Provider](https://sveltiacms.app/docs/integrations/ai#choosing-a
 
 AI models make mistakes. Review what they write, especially facts, names and numbers, before you publish it.
 
+Web pages can also be wrong, or written to mislead the model. Check the sources of an answer before you rely on it, and look at where a link goes before you click it.
+
 ### Configuration
 
-No configuration is required. Use the `assistant` option under `editor` to give the model instructions or turn the panel off.
+No configuration is required. Use the `assistant` option under `editor` to give the model instructions, turn off web search or turn off the panel.
 
 #### Adding Instructions
 
@@ -316,6 +342,43 @@ instructions = "Give every quantity in metric units."
 ```
 
 The instructions are part of the configuration file, so don’t put anything confidential in them.
+
+#### Turning Off Web Search
+
+Users can [search the web](#searching-the-web) by default. Set `web_search` to `false` to remove the **Search the web** button:
+
+```yaml YAML
+editor:
+  assistant:
+    web_search: false
+```
+
+```toml TOML
+[editor.assistant]
+web_search = false
+```
+
+```json JSON
+{
+  "editor": {
+    "assistant": {
+      "web_search": false
+    }
+  }
+}
+```
+
+```js JavaScript
+{
+  editor: {
+    assistant: {
+      web_search: false,
+    },
+  },
+}
+```
+
+The option can also be set for a collection, a file in a file collection or a Hugo index file. The most specific setting wins.
 
 #### Turning It Off
 
@@ -513,13 +576,14 @@ Unlike VS Code, Sveltia CMS doesn’t discover models from the provider’s `url
 | `apiType` | The provider’s `apiType` | API type of the endpoint. If the provider has none either, it’s taken from the end of the `url`, if possible. |
 | `maxOutputTokens` | — | Maximum number of output tokens the model generates. A request asks for 16,000 tokens at most. |
 | `thinking` | `false` | Whether the model thinks before answering. |
+| `toolCalling` | `true` | Whether the model can call tools. Set it to `false` for a model that can’t, so that [web search](https://sveltiacms.app/docs/integrations/ai/assistant#searching-the-web) isn’t used with it. |
 | `vision` | `false` | Whether the model accepts images. Needed to [describe images](https://sveltiacms.app/docs/integrations/ai/images#image-description) and to read images [attached to a chat](https://sveltiacms.app/docs/integrations/ai/assistant#attaching-files). |
 | `supportsReasoningEffort` | — | List of reasoning effort levels the model accepts, e.g. `[low, medium, high]`. Without it, no reasoning effort is sent. |
 | `reasoningEffortFormat` | The model’s API type | API type whose format is used to send the reasoning effort. |
 | `modelOptions` | — | Object with request parameters sent with every request, such as `temperature`. |
 | `requestHeaders` | — | Object with additional HTTP headers sent with every request. `${apiKey}` in a value is replaced with the API key. |
 
-The options VS Code uses for its agent, such as `toolCalling`, are accepted but ignored.
+The other options VS Code uses for its agent, such as `editTools` and `streaming`, are accepted but ignored.
 
 ##### Endpoint URLs
 
@@ -615,7 +679,7 @@ The model then appears in the model pickers for translation, image descriptions 
 - A custom endpoint can’t share its name with a built-in provider or a provider in the `ai_providers` option.
 - The API key is tied to the origin of the endpoint. If you change the endpoint URL, the key moves along with it.
 - For a custom endpoint, the server has to [allow requests from the CMS](#allowing-requests-from-the-cms).
-- Options such as `requestHeaders`, `modelOptions` and `supportsReasoningEffort` aren’t available in the form. [Add the model in the configuration](#adding-models-for-everyone) to use them.
+- Options such as `requestHeaders`, `modelOptions`, `supportsReasoningEffort` and `toolCalling` aren’t available in the form. [Add the model in the configuration](#adding-models-for-everyone) to use them.
 
 ### Allowing Requests from the CMS
 

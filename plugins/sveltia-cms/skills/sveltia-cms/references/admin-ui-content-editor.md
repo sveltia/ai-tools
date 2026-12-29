@@ -407,6 +407,16 @@ Developers can make it match the live site in the following ways:
 - [Custom Preview Styles](https://sveltiacms.app/docs/api/preview-styles): Register custom CSS styles for the Preview Pane, allowing for better visual fidelity with the live site.
 - [Custom Preview Templates](https://sveltiacms.app/docs/api/preview-templates): Create custom preview templates for specific collections or files, allowing for tailored preview experiences.
 
+### Fullscreen Mode
+
+To see the preview without the editor next to it, click the Fullscreen button in the Preview Pane header. The preview then fills the whole page, and you can still switch between locales or use the [responsive design mode](#previewing-at-different-screen-sizes). To go back to the editor, click the Exit Fullscreen button in the same place, or press the Escape key.
+
+Normally, clicking a field in the preview highlights it in the editor. In fullscreen mode, it does nothing, as the editor is hidden.
+
+The Fullscreen button isn’t available on small screens, such as phones.
+
+With [live preview](https://sveltiacms.app/docs/ui/content-editor/live-preview), the Escape key may not work while the focus is in the page. If it doesn’t, click the Exit Fullscreen button instead. Developers who use their own script for live preview can make the key work by sending the [`sveltia-cms:escape` message](https://sveltiacms.app/docs/api/live-preview#from-the-page-to-the-cms).
+
 ### Previewing at Different Screen Sizes
 
 You can check how an entry looks on a phone, tablet or desktop screen without leaving the Content Editor, much like the responsive design mode in your browser’s developer tools.
@@ -824,7 +834,7 @@ Changes made to the same entry in the [local development workflow](https://svelt
 
 The Delete Entry option in the 3-dot menu removes a saved entry along with the files in its [entry-relative media folder](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders), if it has one. When entries are files sharing a folder, a file another entry also uses is kept, such as an image a duplicated entry still points to.
 
-Every entry that points at it through a [Relation field](https://sveltiacms.app/docs/fields/relation) is updated in the same commit, so no reference is left dangling. The confirmation dialog says how many entries will be updated. It refuses the deletion if clearing a reference would leave a required field empty or a multi-select field short of its minimum, and lists the entries and fields in the way. See [Cascading Deletions](https://sveltiacms.app/docs/fields/relation#cascading-deletions).
+Every entry that points at it through a [Relation field](https://sveltiacms.app/docs/fields/relation) is updated in the same commit, so no reference is left dangling. The confirmation dialog says how many entries will be updated. It refuses the deletion if clearing a reference would leave a required field empty or a multi-select field short of its minimum, or if a reference in an [editor component](https://sveltiacms.app/docs/fields/relation#references-in-editor-components) can’t be removed safely. The entries and fields in the way are then listed. See [Cascading Deletions](https://sveltiacms.app/docs/fields/relation#cascading-deletions).
 
 Under the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), the deletion is staged in a pull request instead of being committed right away.
 
@@ -892,7 +902,7 @@ In a saved entry, the pencil button renames the entry. The new slug takes effect
   For a nested entry, its folder is renamed instead, and everything below it moves along: the entries stored there and, with [entry-relative media](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders), the files of each [page bundle](https://sveltiacms.app/docs/collections/entries/nested#nesting-page-bundles). The entry keeps its place in the tree. Renaming never files it under a different parent; that’s what the [Parent Folder](https://sveltiacms.app/docs/collections/entries/nested#moving-entries) field is for.
 
 - **Adds a redirect.** If the collection has a [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) option, the entry’s previous URL is recorded in its data so the framework can redirect visitors from the old URL to the new one. See [Redirects](https://sveltiacms.app/docs/collections/entries/permalinks#redirects).
-- **Updates references.** Every entry that points at this one through a [Relation field](https://sveltiacms.app/docs/fields/relation) is rewritten to reference the new slug, so no links between entries are left dangling. The [Backlinks panel](#backlinks-panel) shows which entries will be updated before saving.
+- **Updates references.** Every entry that points at this one through a [Relation field](https://sveltiacms.app/docs/fields/relation) is rewritten to reference the new slug, so no links between entries are left dangling. This includes references in [editor components](https://sveltiacms.app/docs/fields/relation#references-in-editor-components) used in the body. If one of them can’t be updated safely, the rename is refused. The [Backlinks panel](#backlinks-panel) shows which entries will be updated before saving.
 
 In a collection with [nested entries](https://sveltiacms.app/docs/collections/entries/nested) where every entry is stored as an index file, the folder holding an entry is what identifies it. So the panel shows that folder’s name, rather than the path leading to it, with a Rename Folder button. The folder is shared by every locale unless the slugs are localized.
 
@@ -911,10 +921,10 @@ The panel isn’t available for entries in [file and singleton collections](http
 
 ### Backlinks Panel
 
-Shows all the content files that reference the current content file via [Relation fields](https://sveltiacms.app/docs/fields/relation). Clicking a backlink opens the referenced content file in the editor. For example, users can see all blog posts that reference a specific author or tag, which can be useful for quickly navigating between related content.
+Shows all the content files that reference the current content file via [Relation fields](https://sveltiacms.app/docs/fields/relation), including those of [editor components](https://sveltiacms.app/docs/fields/relation#references-in-editor-components) used in the body. Clicking a backlink opens the referencing content file in the editor. For example, users can see all blog posts that reference a specific author or tag, which can be useful for quickly navigating between related content.
 
 ### AI Assistant Panel
 
-Lets users chat with an AI model about the entry, and review and apply the changes it proposes. It can be [turned off](https://sveltiacms.app/docs/integrations/ai/assistant#turning-it-off). See [AI Assistant](https://sveltiacms.app/docs/integrations/ai/assistant) for details.
+Lets users chat with an AI model about the entry, and review and apply the changes it proposes. The model can also [search the web](https://sveltiacms.app/docs/integrations/ai/assistant#searching-the-web). The panel can be [turned off](https://sveltiacms.app/docs/integrations/ai/assistant#turning-it-off). See [AI Assistant](https://sveltiacms.app/docs/integrations/ai/assistant) for details.
 
 Source: https://sveltiacms.app/docs/ui/content-editor/sidebar

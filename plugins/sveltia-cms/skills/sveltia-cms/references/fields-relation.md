@@ -13,7 +13,7 @@ The Relation field type enables users to create relationships between entries in
 
 A field usually relates to one collection. With the [`collections`](#collections) option, it can offer entries from several of them, e.g. a credit that names either a person or an organization.
 
-The Content Editor comes with the [Backlinks sidebar panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#backlinks-panel) that shows all entries that reference the current entry via Relation fields. This makes it easy to see how entries are connected and navigate between them, for example, to see all blog posts that are tagged with a specific tag.
+The Content Editor comes with the [Backlinks sidebar panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#backlinks-panel) that shows all entries that reference the current entry via Relation fields, including those of [editor components](#references-in-editor-components). This makes it easy to see how entries are connected and navigate between them, for example, to see all blog posts that are tagged with a specific tag.
 
 ### User Interface
 
@@ -143,6 +143,19 @@ A reference is never removed at the cost of the referencing entry’s validity, 
 The dialog then lists the entries and fields standing in the way, so that the user can update them first. The check covers the whole selection: deleting two entries at once may be refused where deleting either on its own would go through.
 
 The [Backlinks sidebar panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#backlinks-panel) shows what references an entry, so users can see what a deletion would touch before they start.
+
+#### References in Editor Components
+
+A Relation field can also be used in a [custom editor component](https://sveltiacms.app/docs/api/editor-components), whose field values are written in the body of an entry, e.g. `::author[ada-lovelace]`. These references are treated like any other: the entries holding them show up in the Backlinks panel, and their bodies are updated in the same commit when the related entry is renamed or deleted.
+
+Only the text of the component is changed, not the rest of the body. The component’s own `pattern`, `fromBlock` and `toBlock` decide how a value is written, so the CMS reads the updated text back to make sure that it gives the expected values and that nothing else is lost. If it doesn’t, the rename or deletion is refused, and the entries in the way are listed so that the user can update them first. This happens, for example, when:
+
+- the value isn’t stored as is, e.g. it’s encoded, and `toBlock` writes something that `pattern` and `fromBlock` read differently
+- an item has to be removed from a multi-select field, and the component’s text contains something that `toBlock` wouldn’t write again
+- the new slug has a character with a special meaning in Markdown, HTML or a URL, such as `<`, `&` or `:`, or a space, that the current one doesn’t have
+- a deletion would leave a `required` field of the component empty, or a multi-select field with fewer than `min` items
+
+To avoid the first two cases, make sure that `toBlock` writes every value that `fromBlock` reads, and that `fromBlock` returns the values that were passed to `toBlock`. The same applies to `fromBlockHTML` and `toBlockHTML` in a field that stores HTML.
 
 ### Data Validation
 

@@ -158,6 +158,55 @@ To lock the entries as well, use the [`readonly` option](https://sveltiacms.app/
 
 The `asset_library.readonly` option only affects the Sveltia CMS interface. Anyone with write access to the repository can still change the files through Git or the Git hosting service.
 
+### Preventing Renames and Moves
+
+You can stop editors from renaming or moving files with the `asset_library.rename` and `asset_library.move` options. When a file is renamed or moved, the CMS updates the entries using it, but it can’t see references in your site’s templates, stylesheets or scripts, so those would break.
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `rename` | `true` | When `false`, the **Rename** menu item is removed for files. |
+| `move` | `true` | When `false`, the **Move** menu item is removed, and files can’t be dragged to a folder or a cloud storage service. |
+
+```yaml YAML
+asset_library:
+  rename: false
+  move: false
+```
+
+```toml TOML
+[asset_library]
+rename = false
+move = false
+```
+
+```json JSON
+{
+  "asset_library": {
+    "rename": false,
+    "move": false
+  }
+}
+```
+
+```js JavaScript
+{
+  asset_library: {
+    rename: false,
+    move: false,
+  },
+}
+```
+
+If either option is `false`, folders can’t be renamed either, because renaming a folder changes the path of every file in it.
+
+You can still upload, replace, edit and delete files, and create and delete folders. Replacing a file is safe because it keeps its name and path.
+
+The options apply to repository folders and [cloud storage services](https://sveltiacms.app/docs/ui/asset-library/folders#cloud-storage-services), but not to Cloudinary and ImageKit, whose files are managed in their own widgets. Files moved as a result of saving an entry aren’t affected. The [`readonly` option](#making-the-asset-library-read-only) takes precedence, as it disables all changes.
+
+**Limitations**
+
+Editors can still delete a file, which breaks references to it as well, or delete it and upload it again under another name. Like `readonly`, these options only affect the Sveltia CMS interface. Anyone with write access to the repository can still rename or move the files through Git or the Git hosting service.
+
 Source: https://sveltiacms.app/docs/ui/asset-library
 
 ---
@@ -253,7 +302,7 @@ Folders can be managed like assets:
   - is `admin` or `cms`, the folders the CMS itself is usually served from
   - is already used by another file or folder in the current folder, ignoring case
 - **Upload** files into the current folder: both the Upload button and drag and drop save the files there.
-- **Rename** a folder from its options menu. The new name follows the same rules as a new folder’s. Every asset in the folder, at any depth, is moved along in the same commit, and the File and Image fields and Markdown images that reference them are updated with the new paths.
+- **Rename** a folder from its options menu. The new name follows the same rules as a new folder’s. Every asset in the folder, at any depth, is moved along in the same commit, and the File and Image fields and Markdown images that reference them are updated with the new paths. This isn’t available if [renaming or moving is turned off](https://sveltiacms.app/docs/ui/asset-library#preventing-renames-and-moves).
 - **Delete** a folder and everything in it from its options menu. As with [deleting assets](https://sveltiacms.app/docs/ui/asset-library#asset-management), the entries referencing any of the assets are updated in the same commit, and the confirmation dialog says how many. The deletion is refused if clearing a reference would break a field’s validation rules.
 
 Subfolder browsing applies to any global, collection or [asset collection](https://sveltiacms.app/docs/media/internal#asset-collections) folder with a fixed path.
@@ -349,6 +398,8 @@ An asset’s [metadata](https://sveltiacms.app/docs/media/internal#asset-metadat
 The originals are only deleted once the files are in place and the entries have been saved, so a failure along the way never leaves an entry pointing at a missing file. If only deleting the originals from a service fails, the move still counts as done, and a warning says the originals were left behind.
 
 The move is refused if any entry using the assets is read-only. Assets in a [read-only folder](https://sveltiacms.app/docs/ui/asset-library/folders#read-only-folders) can’t be moved, and [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributors can only move assets while a [change set](https://sveltiacms.app/docs/workflows/editorial/change-sets#change-sets-from-contributors) is open.
+
+Renaming or moving a file can break references to it in your site’s templates, stylesheets or scripts, which the CMS can’t update. To prevent this, you can [turn off renaming and moving](https://sveltiacms.app/docs/ui/asset-library#preventing-renames-and-moves).
 
 ### Editing Images
 
