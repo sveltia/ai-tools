@@ -132,7 +132,7 @@ When you open an entry or file with a backup, a dialog asks whether to restore t
 
 If you open a draft from an Unsaved Drafts list, the backup is restored right away without the dialog.
 
-A backup also keeps the folder chosen with the [path editor](https://sveltiacms.app/docs/collections/entries/nested#choosing-a-parent-folder). A new index file has a backup of its own, separate from those of new entries.
+A backup also keeps a change [held back in a rich text field](https://sveltiacms.app/docs/fields/richtext#changes-that-would-add-code), and the folder chosen with the [path editor](https://sveltiacms.app/docs/collections/entries/nested#choosing-a-parent-folder). A new index file has a backup of its own, separate from those of new entries.
 
 If someone else has saved the entry since the backup was made, restoring it doesn’t silently undo their change. The editor tells you about it, and saving asks before overwriting it, as if the draft had been open all along.
 
@@ -895,14 +895,15 @@ If the collection is configured to [have users type the slug](https://sveltiacms
 
 #### Saved Entries
 
-In a saved entry, the pencil button renames the entry. The new slug takes effect when the entry is saved, and saving does three things in a single commit:
+In a saved entry, the pencil button renames the entry. The new slug takes effect when the entry is saved, and saving does the following in a single commit:
 
 - **Renames the file.** The entry moves to the file path matching its new slug. Git records this as a rename, so the file’s history is preserved.
 
-  For a nested entry, its folder is renamed instead, and everything below it moves along: the entries stored there and, with [entry-relative media](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders), the files of each [page bundle](https://sveltiacms.app/docs/collections/entries/nested#nesting-page-bundles). The entry keeps its place in the tree. Renaming never files it under a different parent; that’s what the [Parent Folder](https://sveltiacms.app/docs/collections/entries/nested#moving-entries) field is for.
+  For a [nested entry](https://sveltiacms.app/docs/collections/entries/nested) stored as an index file, its folder is renamed instead, and everything below it moves along: the entries stored there and, with [entry-relative media](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders), the files of each [page bundle](https://sveltiacms.app/docs/collections/entries/nested#nesting-page-bundles). The entry keeps its place in the tree. Renaming never files it under a different parent; that’s what the [Parent Folder](https://sveltiacms.app/docs/collections/entries/nested#moving-entries) field is for.
 
 - **Adds a redirect.** If the collection has a [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) option, the entry’s previous URL is recorded in its data so the framework can redirect visitors from the old URL to the new one. See [Redirects](https://sveltiacms.app/docs/collections/entries/permalinks#redirects).
-- **Updates references.** Every entry that points at this one through a [Relation field](https://sveltiacms.app/docs/fields/relation) is rewritten to reference the new slug, so no links between entries are left dangling. This includes references in [editor components](https://sveltiacms.app/docs/fields/relation#references-in-editor-components) used in the body. If one of them can’t be updated safely, the rename is refused. The [Backlinks panel](#backlinks-panel) shows which entries will be updated before saving.
+- **Updates references.** Every entry that points at this one through a [Relation field](https://sveltiacms.app/docs/fields/relation) is rewritten to reference the new slug, so no references are left dangling. This includes references in [editor components](https://sveltiacms.app/docs/fields/relation#references-in-editor-components) used in the body. If one of them can’t be updated safely, the rename is refused. The [Backlinks panel](#backlinks-panel) shows which entries will be updated before saving.
+- **Updates links.** Links to the entry’s old URL in the text of other entries are changed to the new one. This also needs the `preview_path` or `link_path` option. The linking entries aren’t listed in the Backlinks panel. See [Link Updates](https://sveltiacms.app/docs/fields/richtext#link-updates).
 
 In a collection with [nested entries](https://sveltiacms.app/docs/collections/entries/nested) where every entry is stored as an index file, the folder holding an entry is what identifies it. So the panel shows that folder’s name, rather than the path leading to it, with a Rename Folder button. The folder is shared by every locale unless the slugs are localized.
 
@@ -911,11 +912,15 @@ A name is only in the way if another folder in the same parent already uses it, 
 - starts with a dot, which would hide the folder
 - has no letters or numbers left after normalization
 
+With [`subfolders: false`](https://sveltiacms.app/docs/collections/entries/nested#storing-nested-entries), nested entries are regular files, so the panel shows the filename without the path leading to it. Renaming the entry changes that name only: the file stays in its folder, and so do the entries around it. The name can’t be used by another entry in the same folder, but it can appear elsewhere in the tree.
+
 The slug of a saved entry is shown without the pencil button where it can’t meaningfully change:
 
 - in a collection that doesn’t allow it with the [`editable` slug option](https://sveltiacms.app/docs/collections/entries/slugs#making-slugs-editable)
 - on an entry awaiting deletion under the Editorial Workflow
-- in a collection with nested entries where entries don’t share one filename — with `subfolders: false`, or without the [`meta.path.index_file`](https://sveltiacms.app/docs/collections/entries/nested#choosing-a-parent-folder) option. There, an entry is identified by its whole path below the collection folder, and no part of that path belongs to the entry alone.
+- on a nested entry without a name of its own to change:
+  - in the default `subfolders` mode, if the collection doesn’t have the [`meta.path.index_file`](https://sveltiacms.app/docs/collections/entries/nested#choosing-a-parent-folder) option
+  - with `subfolders: false`, if the entry is a folder’s index file, or the collection’s [`path`](https://sveltiacms.app/docs/collections/entries/file-paths) option doesn’t end with `{{slug}}`
 
 The panel isn’t available for entries in [file and singleton collections](https://sveltiacms.app/docs/collections/files), whose filenames are fixed in the configuration, or for [Hugo’s special index file](https://sveltiacms.app/docs/collections/entries/listings#managing-hugo-s-special-index-file).
 

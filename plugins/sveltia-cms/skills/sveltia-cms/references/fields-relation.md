@@ -122,6 +122,8 @@ This applies whenever the stored value is derived from the related entry’s ide
 
 It does not apply to a `value_field` pointing at an ordinary content field, such as `{{title}}`, because such a value doesn’t change when the entry is renamed. It does break, however, if somebody edits that field. It’s one more reason to prefer the default `{{slug}}`, as noted under [`value_field`](#value-field).
 
+Links to the entry in the text of other entries are updated as well. See [Link Updates](https://sveltiacms.app/docs/fields/richtext#link-updates).
+
 #### Cascading Deletions
 
 Deletions are cascaded in the same way. An entry can be deleted from the Content Editor or by [selecting one or more entries](https://sveltiacms.app/docs/ui/content-library#bulk-actions) in the entry list. Either way, every entry referencing it through a Relation field is rewritten in the same commit as the deletion:

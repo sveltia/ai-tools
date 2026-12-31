@@ -75,7 +75,7 @@ field_defaults:
 - As with URLs, only entries in a collection, collection file or singleton with the `link_path` or `preview_path` option are suggested. A Markdown or HTML entry is listed even if its path can’t be filled in.
 - A link to an entry stored in a data file, such as a YAML or JSON file, uses the path on the site. So do all links added while you’re editing such a file, as site generators don’t turn relative links in data into URLs.
 - You can search by title, path on the site or file path.
-- Links aren’t updated when a file is moved or renamed, whether it’s the linked file or the one containing the link.
+- Unlike [links by URL](#link-updates), these links aren’t updated when a file is moved or renamed, whether it’s the linked file or the one containing the link.
 - In a new entry, if the collection’s [`path`](https://sveltiacms.app/docs/collections/entries/file-paths) option uses a field, fill that field in before adding links, as it decides which folder the entry is saved to.
 - A relative link can’t be opened from the link popup or the preview pane in the CMS, as only your site generator can turn it into a URL.
 - Eleventy looks for a path like `./team.md` in its input directory before the folder of the current file, so a file of the same name at the top of the input directory takes precedence.
@@ -95,6 +95,39 @@ collections:
 
 A [Zola internal link](https://www.getzola.org/documentation/content/linking/) works too, e.g. `link_path: "@/blog/{{slug}}.md"`.
 
+##### Link Updates
+
+When the URL of a page changes, the links to it in your entries are updated in the same commit, so they keep working. There’s no option to turn on. The CMS only needs to know the URL of each page, so set the [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews#preview-paths) or [`link_path`](#customizing-the-link-path) option on the collection, collection file or singleton. If both are set, links in either form are updated.
+
+A URL changes when:
+
+- an entry is renamed in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel)
+- a [nested entry](https://sveltiacms.app/docs/collections/entries/nested#moving-entries) is moved or renamed, in which case the links to the pages that move along with it are updated as well
+- a field used in the path is edited, such as the date or category
+
+Links are updated in every RichText and Markdown field, including inline links, reference definitions such as `[ref]: /blog/hello-world`, and HTML `<a>` elements. Only the path is replaced. The link text, title, query, fragment and trailing slash stay the same. In a multilingual entry, each link follows the page in the language of the text it’s in.
+
+###### Links That Aren’t Updated
+
+The following links are left as they are:
+
+- [relative links to source files](#linking-to-source-files), such as `./team.md`
+- full URLs starting with `https://`, even those of your own site
+- links in other field types, such as String fields
+- anything in code, comments or template tags, and image URLs
+- links to a URL that two entries share, or one made from a random tag like `{{uuid}}`
+- links in unpublished changes to other entries
+
+Links are also left alone in entries the CMS can’t update along with the page:
+
+- [read-only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only) entries
+- entries in a collection with [`external_review`](https://sveltiacms.app/docs/workflows/editorial/publishing#reviewing-on-the-git-service), unless the page’s own collection has the option too
+- entries [stored together in a single file](https://sveltiacms.app/docs/collections/entries/single-file), if the page’s collection uses Editorial Workflow
+
+[Bulk editing](https://sveltiacms.app/docs/collections/entries/reordering#bulk-editing-entries) entries and [updating your content](https://sveltiacms.app/docs/ui/config-editor#updating-your-content) from the Configuration Editor don’t update links either.
+
+To cover these links, as well as those on other sites, have your framework [redirect the old URL](https://sveltiacms.app/docs/collections/entries/permalinks#redirects).
+
 ##### Pasting and Dropping Images
 
 Local/remote images can be pasted or dropped into the editor to insert them. Note: pasting multiple images is [not supported in Firefox](https://bugzilla.mozilla.org/show_bug.cgi?id=864052).
@@ -105,7 +138,28 @@ This also works in the `raw` mode, except with the `html` [format](#format). The
 
 Pasted text keeps the formatting it was copied with, except what the field can’t hold: underlines in a Markdown field, as Markdown has no syntax for them, and task lists without the [`task-list`](#buttons) button, which become bulleted lists. Text copied from a code editor or a terminal becomes a code block, and Markdown copied as plain text, like `- item`, is inserted as literal text.
 
-To paste text as Markdown instead, converting it to formatted content such as a list, use the browser’s shortcut to paste plain text: `Ctrl+Shift+V` (Windows/Linux) or `Command+Shift+V` (macOS). In Safari, use `Command+Option+Shift+V`.
+To paste text as Markdown instead, converting it to formatted content such as a list, use the browser’s shortcut to paste plain text: `Ctrl+Shift+V` (Windows/Linux) or `Command+Shift+V` (macOS). In Safari, use `Command+Option+Shift+V`. If the text has code that can run on your site, you’re [asked whether to keep it](#changes-that-would-add-code).
+
+##### Changes That Would Add Code
+
+A change made in the rich text mode is checked before it’s passed on to the entry. It’s held back if it would add something that can run or load code on your site, such as:
+
+- a `<script>` or `<iframe>` element
+- an event handler attribute, such as `onclick`
+- a link with a `javascript:` URL
+- an expression, a tag or an `import` statement in [MDX](https://sveltiacms.app/docs/mdx)
+
+This mainly happens when you paste text as Markdown. A tag you type is saved as text, so it’s not affected. Code that’s already in the content isn’t either.
+
+A message above the text tells you about the change. You can:
+
+- Click **Edit in Markdown** or **Edit in HTML** to see the source, then remove the code.
+- Click **Keep Code** to accept it. The button is available for pasted text, and while the source is shown. Only use it if you trust where the code came from.
+- Undo the change.
+
+Until then, the field keeps its last good value, and the entry can’t be saved, not even as an Editorial Workflow draft. Your text stays in the editor and is included in the [draft backup](https://sveltiacms.app/docs/ui/content-editor/drafts#auto-saving-drafts).
+
+Code typed in the `raw` mode isn’t checked, as it’s added on purpose. The check doesn’t replace [other security measures](https://sveltiacms.app/docs/security#what-you-can-do), such as reviewing contributions and setting up a Content Security Policy.
 
 ##### Moving Blocks
 
@@ -179,6 +233,7 @@ The following features are only available with the HTML format, as Markdown has 
 
 - If the `required` option is set to `true`, the rich text content must not be an empty string.
 - If the `pattern` option is provided, the rich text content must match the specified regular expression pattern.
+- There must be no [change held back](#changes-that-would-add-code) because it would add code.
 
 ### Options
 
@@ -1356,6 +1411,8 @@ The following syntax is shown as code in the text:
 Each piece can be cut, pasted, formatted or removed as a whole, but its code can’t be edited here. The text between an opening and a closing tag is edited as usual.
 
 Editors can’t add code by accident. A brace or a tag typed here is text, so it’s escaped when the entry is saved, e.g. `\{` for `{`. To add or change code, use the raw mode.
+
+If you paste text as Markdown and it has MDX code in it, you’re [asked whether to keep the code](https://sveltiacms.app/docs/fields/richtext#changes-that-would-add-code), because it could do anything on your site.
 
 #### Raw Mode
 

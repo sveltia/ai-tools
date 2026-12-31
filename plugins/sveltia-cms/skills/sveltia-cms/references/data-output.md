@@ -777,7 +777,7 @@ Due to the underlying [Lexical framework](https://lexical.dev/) used in Sveltia 
 - **Bold Text**: Double asterisks (`**`) are used for bold text instead of double underscores (`__`).
 - **Italic Text**: Underscores (`_`) are used for italics instead of asterisks (`*`), except within a word, like `a*b*c`, where underscores don’t work.
 - **Headings**: Hash signs (`#`) are used for headings. Headings underlined with `===` or `---` are converted to this style.
-- **Code Blocks**: Backticks (`` ` ``) are used to fence code blocks. Code blocks fenced with tildes (`~~~`) are converted to this style, and a code block without a language is given the `plain` language.
+- **Code Blocks**: Backticks (`` ` ``) are used to fence new code blocks. A code block already in the content keeps its fence, such as tildes (`~~~`), and isn’t given a language if it has none.
 - **Tables**: The delimiter row is written with three hyphens for each column, like `| --- |`. The column alignment is kept, so `:-:` becomes `:---:`.
 - **Horizontal Rules**: Three asterisks (`***`) are used for horizontal rules instead of three hyphens (`---`).
 - **Line Breaks**: A line break added in the editor is a soft line break (a single line break). Hard line breaks (two or more spaces, escaped line breaks `\` or HTML `<br>` tags) already in the content are kept. In your framework, you may need to [enable the appropriate option](https://sveltiacms.app/docs/how-tos#rendering-soft-line-breaks-as-hard-line-breaks-in-markdown) to render soft line breaks as hard line breaks.
@@ -789,8 +789,6 @@ Due to the underlying [Lexical framework](https://lexical.dev/) used in Sveltia 
 
 The rich text editor doesn’t support some Markdown syntax. You can still edit content that uses it, but it’s changed as follows once the content is saved in the rich text mode. To keep such content as is, edit it in the `raw` mode instead:
 
-- **Code Blocks in List Items**: A fenced code block within a list item is moved out of the list.
-- **Single-Tilde Strikethrough**: Strikethrough with single tildes, like `~text~`, is turned into text, with the tildes escaped. Use double tildes, like `~~text~~`, instead.
 - **Adjacent Lists**: Consecutive lists that only differ in their markers, like a `-` list followed by a `*` list, are merged into one list.
 - **Formatting Across Links**: Bold, italic or strikethrough text that spans a link and other text, like `**[text](url) more**`, is split at the link, like `**[text](url)** **more**`. Formatting around a whole link, like `**[text](url)**`, is kept as it is.
 
@@ -800,6 +798,7 @@ Some other syntax the editor can’t edit as such is shown as text and saved as 
 
 - **Blocks Within Block Quotes and List Items**: A block quote within another one, like `> > text`, a list, heading or code block within a block quote, and a block quote within a list item.
 - **Ordered Lists with Parentheses**: An ordered list using a closing parenthesis, like `1)`. Use a period, like `1.`, to edit it as a list.
+- **Single-Tilde Strikethrough**: Strikethrough with single tildes, like `~text~`. Use double tildes, like `~~text~~`, to edit it as strikethrough.
 - **Abbreviation Definitions**: A line that defines an abbreviation, like `*[HTML]: HyperText Markup Language`, as supported by [kramdown](https://kramdown.gettalong.org/syntax.html#abbreviations) and some other Markdown parsers.
 - **Links and Images with Liquid Code**: A link or an image whose URL has Liquid code with spaces, like `[Post]({% link _posts/2026-10-01-hello.md %})` or `![Logo]({{ site.baseurl }}/logo.png)`.
 

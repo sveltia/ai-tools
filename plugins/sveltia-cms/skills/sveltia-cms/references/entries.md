@@ -874,7 +874,7 @@ Additionally, the following unique identifier tags are available. These tags gen
 Entry slugs are shown and edited in the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel) of the Content Editor’s sidebar. By default, users can edit the slug both while creating an entry and once it has been saved:
 
 - In a new entry, the panel shows the slug the entry will be saved with, which follows the `slug` template as the entry is edited. The pencil button lets users change it, and emptying it goes back to the template.
-- In a saved entry, the pencil button renames the entry. Renaming moves the entry’s file and rewrites every reference to it when the entry is saved. See [Slug Panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel) for details.
+- In a saved entry, the pencil button renames the entry. When the entry is saved, its file is moved, and the references and [links](https://sveltiacms.app/docs/fields/richtext#link-updates) to it are updated. See [Slug Panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel) for details.
 
 To control this, set the `slug` option to an object instead of a template string. The object accepts the following options:
 

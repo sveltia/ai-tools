@@ -154,7 +154,7 @@ Each entry has a single chat, which is kept in the browser. It’s still there w
 
 In a [single-file collection](https://sveltiacms.app/docs/collections/entries/single-file), the chat about a saved entry isn’t kept once you close the entry.
 
-Only the latest 30 messages are sent to the model, so it may not remember the beginning of a long chat.
+Only the latest 30 messages are sent to the model, or fewer if they’re very long, so it may not remember the beginning of a long chat.
 
 #### Sharing the Entry
 
@@ -164,9 +164,22 @@ By default, the model is given the entry as it is in the editor, including your 
 - the fields, with their labels, hints and options
 - the values in the locale you’re editing
 
-The values of [Hidden fields](https://sveltiacms.app/docs/fields/hidden) are included, but fields in a hidden [field group](https://sveltiacms.app/docs/field-groups) are left out, as are the values in other locales. The exception is a hidden group in an [editor component](https://sveltiacms.app/docs/field-groups#editor-components): its values are part of the rich text, which is included as is. A very long value is cut short.
+The values of [Hidden fields](https://sveltiacms.app/docs/fields/hidden) are included, but fields in a hidden [field group](https://sveltiacms.app/docs/field-groups) are left out, as are the values in other locales. The exception is a hidden group in an [editor component](https://sveltiacms.app/docs/field-groups#editor-components): its values are part of the rich text, which is included as is. A [very long value](#long-values) is cut short.
 
 To ask something without sharing the entry, turn off **This entry** above the message box. The assistant then can’t propose changes.
+
+##### Long Values
+
+How much of the entry is sent depends on the token limits of the selected model. One character is counted as one token, which is a cautious estimate for most languages. Anything over these limits is cut short:
+
+- **All values together**: half of the model’s maximum input tokens, but at least 100,000 and at most 200,000 characters.
+- **A single value**: the model’s maximum output tokens, because the assistant rewrites a value as a whole and it has to fit in the answer. The limit is at least 20,000 characters and at most the limit for all values.
+
+The built-in models need no setup. Mistral doesn’t publish the maximum output of its models, so they’re limited to 20,000 characters per value.
+
+A custom model is limited to 20,000 characters per value and 100,000 characters in total unless you set its [token limits](https://sveltiacms.app/docs/integrations/ai/custom-models#token-limits).
+
+The entry is sent with every message, so the longer it is, the more each message costs.
 
 #### Attaching Files
 
@@ -219,7 +232,7 @@ It can’t:
 
 - change a read-only field, or any field while the entry is locked
 - add, remove or reorder the items of a List field with subfields, though it can change the fields within the items
-- change a value that was cut short because of its length, as the rest would be lost
+- change a value that was [cut short because of its length](#long-values), as the rest would be lost
 
 ### Privacy and Cost
 
@@ -574,7 +587,9 @@ Unlike VS Code, Sveltia CMS doesn’t discover models from the provider’s `url
 | `name` | The `id` value | Display name shown in the model pickers. |
 | `url` | The provider’s `url` | [Endpoint URL](#endpoint-urls). Required if the provider has no `url`. |
 | `apiType` | The provider’s `apiType` | API type of the endpoint. If the provider has none either, it’s taken from the end of the `url`, if possible. |
-| `maxOutputTokens` | — | Maximum number of output tokens the model generates. A request asks for 16,000 tokens at most. |
+| `maxInputTokens` | — | Maximum number of input tokens the model accepts. Used to decide how much of an entry the AI Assistant sends. See [Token Limits](#token-limits). |
+| `contextWindow` | — | Total number of input and output tokens the model can handle. If `maxInputTokens` isn’t set, this minus `maxOutputTokens` is used instead. |
+| `maxOutputTokens` | — | Maximum number of output tokens the model generates. A request asks for 16,000 tokens at most, but the AI Assistant can ask for more to rewrite a long value. See [Token Limits](#token-limits). |
 | `thinking` | `false` | Whether the model thinks before answering. |
 | `toolCalling` | `true` | Whether the model can call tools. Set it to `false` for a model that can’t, so that [web search](https://sveltiacms.app/docs/integrations/ai/assistant#searching-the-web) isn’t used with it. |
 | `vision` | `false` | Whether the model accepts images. Needed to [describe images](https://sveltiacms.app/docs/integrations/ai/images#image-description) and to read images [attached to a chat](https://sveltiacms.app/docs/integrations/ai/assistant#attaching-files). |
@@ -584,6 +599,77 @@ Unlike VS Code, Sveltia CMS doesn’t discover models from the provider’s `url
 | `requestHeaders` | — | Object with additional HTTP headers sent with every request. `${apiKey}` in a value is replaced with the API key. |
 
 The other options VS Code uses for its agent, such as `editTools` and `streaming`, are accepted but ignored.
+
+##### Token Limits
+
+By default, the AI Assistant cuts a value short at 20,000 characters. If a model has a large context window, set both its input and output limits so the assistant can read and change [longer values](https://sveltiacms.app/docs/integrations/ai/assistant#long-values):
+
+```yaml YAML
+ai_providers:
+  - vendor: customendpoint
+    name: My Gateway
+    url: https://gateway.example.com
+    apiKey: ${input:gatewayKey}
+    models:
+      - id: my-large-model
+        maxInputTokens: 1000000
+        maxOutputTokens: 64000
+```
+
+```toml TOML
+[[ai_providers]]
+vendor = "customendpoint"
+name = "My Gateway"
+url = "https://gateway.example.com"
+apiKey = "${input:gatewayKey}"
+
+[[ai_providers.models]]
+id = "my-large-model"
+maxInputTokens = 1000000
+maxOutputTokens = 64000
+```
+
+```json JSON
+{
+  "ai_providers": [
+    {
+      "vendor": "customendpoint",
+      "name": "My Gateway",
+      "url": "https://gateway.example.com",
+      "apiKey": "${input:gatewayKey}",
+      "models": [
+        {
+          "id": "my-large-model",
+          "maxInputTokens": 1000000,
+          "maxOutputTokens": 64000
+        }
+      ]
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  ai_providers: [
+    {
+      vendor: "customendpoint",
+      name: "My Gateway",
+      url: "https://gateway.example.com",
+      apiKey: "${input:gatewayKey}",
+      models: [
+        {
+          id: "my-large-model",
+          maxInputTokens: 1000000,
+          maxOutputTokens: 64000,
+        },
+      ],
+    },
+  ],
+}
+```
+
+You can use `contextWindow` instead of `maxInputTokens`. If only the input limit is set, more of the entry is sent in total, but a single value is still cut short at 20,000 characters.
 
 ##### Endpoint URLs
 
@@ -669,7 +755,7 @@ To add a model:
 1.  Open the AI panel of the Settings dialog and click **Add Model** in the Your Own Models section.
 1.  Select the provider: a built-in one, a custom endpoint you added earlier or **New Custom Endpoint**.
 1.  For a new custom endpoint, enter a name and the endpoint URL, and optionally the API type and an API key. You can leave the URL empty if you give each model its own. Click **Next**.
-1.  Enter the model ID, and optionally a display name, an endpoint URL and API type for this model only, the maximum output tokens, and whether the model accepts images or thinks before answering. Click **Save**.
+1.  Enter the model ID, and optionally a display name, an endpoint URL and API type for this model only, the maximum input and output tokens, and whether the model accepts images or thinks before answering. Click **Save**.
 
 The model then appears in the model pickers for translation, image descriptions and the other AI features, just like a model added with the `ai_providers` option. The models, and the API key you entered, are stored in the browser’s local storage only. Use the buttons on each row to edit or delete a model. Deleting the last model of a custom endpoint removes the endpoint and its API key.
 

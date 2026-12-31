@@ -131,6 +131,7 @@ Sveltia CMS employs multiple layers of security measures to protect data and ens
 #### Security Features
 
 - **XSS protection**: HTML sanitization is performed using the [DOMPurify](https://github.com/cure53/DOMPurify) library. The unpatched [XSS vulnerability](https://github.com/advisories/GHSA-xp8g-32qh-mv28) in Decap CMS does not affect Sveltia CMS. The `sanitize_preview` [RichText field](https://sveltiacms.app/docs/fields/richtext) option defaults to `true`.
+- **Protection against added code**: If a change made in the rich text mode would add code that can run on your site, such as a script pasted from a web page, it’s [held back](https://sveltiacms.app/docs/fields/richtext#changes-that-would-add-code) until the user removes the code or chooses to keep it.
 - **Script-free file previews**: A file that could contain a script is never shown as is. An SVG image is wrapped in another one that displays it in the browser’s secure mode, where scripts never run, and an HTML or XML file is shown as plain text. A script in a file committed by someone else, such as an [Open Authoring](https://sveltiacms.app/docs/workflows/open) contributor, therefore can’t run with your sign-in, even when you open the file in a new tab.
 - **No proxy required**: The [local workflow](https://sveltiacms.app/docs/workflows/local) eliminates attack surfaces from compromised dependencies and unauthorized API access.
 - **Secure contexts only**: HTTPS is required for all site content and CMS configuration.
@@ -637,7 +638,7 @@ Sveltia CMS is a complete rewrite of Netlify CMS with a focus on addressing its 
 
 Not literally all of them. Some issues are irrelevant to Sveltia CMS due to unsupported features or different design decisions. For example, we don’t support Azure DevOps and Bitbucket, so any issues relating to these Git service providers won’t be addressed.
 
-However, we do plan to address the remaining relevant and worthwhile issues. We have already solved 1,000+ issues, including duplicates, and continue to work on any other issues we can handle. We even tackle issues that have been [closed as stale](https://github.com/decaporg/decap-cms/issues?q=is%3Aissue+%22Closing+as+stale%22) by the Decap CMS maintainers, as well as many others that are unlikely to ever be solved by them.
+However, we do plan to address the remaining relevant and worthwhile issues. We have already solved 1,010 issues, including duplicates, and continue to work on any other issues we can handle. We even tackle issues that have been [closed as stale](https://github.com/decaporg/decap-cms/issues?q=is%3Aissue+%22Closing+as+stale%22) by the Decap CMS maintainers, as well as many others that are unlikely to ever be solved by them.
 
 That’s what we signed up for as the [true successor to Netlify CMS](https://sveltiacms.app/docs/successor-to-netlify-cms). A mere spiritual successor wouldn’t bother with that.
 

@@ -513,7 +513,9 @@ Choosing a different folder for an existing entry moves its file, keeping the na
 
 In the `subfolders` mode, everything below the entry’s folder moves with it in the same commit: its child entries, as well as any [entry-relative media](https://sveltiacms.app/docs/media/internal/folders#using-entry-relative-folders) stored alongside them. A whole section can therefore be reorganized in one save.
 
-To change the entry’s name instead of the folder it sits in, use the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel). It renames the entry’s own folder and takes everything below it along the same way.
+To change the entry’s name instead of the folder it sits in, use the [Slug panel](https://sveltiacms.app/docs/ui/content-editor/sidebar#slug-panel). In the `subfolders` mode, it renames the entry’s own folder and takes everything below it along the same way. With `subfolders: false`, it renames the entry’s file, which stays in the same folder. You can also rename an entry and move it to another folder in the same save.
+
+Either way, [links](https://sveltiacms.app/docs/fields/richtext#link-updates) and [Relation field references](https://sveltiacms.app/docs/fields/relation#cascading-updates) to the affected entries are updated.
 
 Source: https://sveltiacms.app/docs/collections/entries/nested
 
@@ -911,7 +913,7 @@ The option can be set at several levels, and the most specific value wins:
 
 To hide every link, set the top-level option to `false`. You can then turn the links back on for certain collections with `true`.
 
-Hiding the links doesn’t disable the `preview_path` option. The [other features](#features-using-preview-paths) that rely on it, such as redirects and link suggestions, still work.
+Hiding the links doesn’t disable the `preview_path` option. The [other features](#features-using-preview-paths) that rely on it, such as redirects, link suggestions and link updates, still work.
 
 ### Features Using Preview Paths
 
@@ -920,6 +922,7 @@ The `preview_path` option does more than link to the live site. Once it’s set,
 - [Live preview](https://sveltiacms.app/docs/ui/content-editor/live-preview): The Preview Pane shows the entry’s real page as it’s edited, once you turn on the `editor.live_preview` option.
 - [Deploy previews](https://sveltiacms.app/docs/deployments/previews): An unpublished entry links to its own page on the build made for it, rather than to the root of the build.
 - [Link suggestions](https://sveltiacms.app/docs/fields/richtext#link-suggestions): The rich text editor suggests the pages of your site when you add or edit a link. The [`link_path`](https://sveltiacms.app/docs/fields/richtext#customizing-the-link-path) option can replace the path suggested.
+- [Link updates](https://sveltiacms.app/docs/fields/richtext#link-updates): When the URL of a page changes, the links to it in other entries are updated.
 - [Redirects](https://sveltiacms.app/docs/collections/entries/permalinks#redirects): When you change an entry’s slug, its previous path is recorded, so your framework can keep old links working.
 - [History](https://sveltiacms.app/docs/ui/content-editor/sidebar#history-panel): The commits made before an entry was renamed are still listed, as long as the entry redirects from its earlier URL and the `preview_path` contains the `{{slug}}` tag. [Comments](https://sveltiacms.app/docs/additions/collaboration#conversation-panel) on an entry renamed outside the CMS are found the same way.
 - [SEO fields](https://sveltiacms.app/docs/fields/seo#preview): The search result preview shows the URL of the page.
@@ -1063,7 +1066,7 @@ The path is stored exactly as filled in. Eleventy renders a `permalink` value as
 
 ### Redirects
 
-When an entry’s URL changes, typically because its slug is edited, existing links to it break, including internal links, external links and search engine results. To prevent this, Sveltia CMS can record the entry’s previous path in its data, so your framework can redirect visitors from the old URL to the new one.
+When an entry’s URL changes, typically because its slug is edited, existing links to it break. Sveltia CMS [updates the links in your other entries](https://sveltiacms.app/docs/fields/richtext#link-updates), but it can’t change those in your site’s templates, on other sites or in search results. To keep them working, it can also record the entry’s previous path in its data, so your framework can redirect visitors from the old URL to the new one.
 
 This requires the [`preview_path` option](https://sveltiacms.app/docs/collections/entries/previews), because that option is what tells the CMS where an entry lives on your live site. Once it’s set, saving an entry whose path has changed adds the previous path to its `aliases` property:
 

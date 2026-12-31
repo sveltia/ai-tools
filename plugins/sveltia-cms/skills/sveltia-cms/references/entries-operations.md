@@ -867,7 +867,9 @@ Some values belong to one entry only, so they’re left out:
 - the values the CMS manages for the entry, such as its URL aliases and its position in a manually sorted list
 - files that haven’t been uploaded yet, and files stored in the entry’s own folder
 
-The dialog shows a note if any files will be left out. To include a file, upload it to a shared media folder first.
+A change [held back in a rich text field](https://sveltiacms.app/docs/fields/richtext#changes-that-would-add-code) is left out as well.
+
+The dialog shows a note if any files or changes will be left out. To include a file, upload it to a shared media folder first.
 
 #### Adding a Template File
 

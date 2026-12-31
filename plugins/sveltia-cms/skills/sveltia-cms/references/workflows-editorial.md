@@ -424,6 +424,7 @@ The board and the editor show an entry, but publishing merges the whole pull req
   - the entry’s own files, and those of its published version that a rename removes
   - assets added or replaced along with it that the entry uses, which are only removed when the entry is moved or deleted. An upload the entry no longer uses is dropped from the pull request when the draft is saved, so it doesn’t block publishing
   - the entries whose [Relation](https://sveltiacms.app/docs/fields/relation) references a rename or deletion rewrites, including the references to the other entries [deleted along with it](#deleting-several-entries-at-once)
+  - the entries whose [links](https://sveltiacms.app/docs/fields/richtext#link-updates) are updated because the URL of a page changes
   - the new entries [added from a Relation field](https://sveltiacms.app/docs/workflows/editorial/branches#entries-added-or-edited-from-a-relation-field) of the entry, which its card lists, as long as their files are still new to the configured branch
   - the existing entries [edited from a Relation field](https://sveltiacms.app/docs/workflows/editorial/branches#entries-added-or-edited-from-a-relation-field) of the entry, which its card lists as well. That includes the entries whose references a rename rewrites
   - the entries below a [nested](https://sveltiacms.app/docs/collections/entries/nested) entry that move along with it
@@ -440,6 +441,26 @@ Otherwise the publish is refused, with a message saying why:
 - If the pull request holds anything else — a change to the site’s code, a CI workflow, configuration, another entry — the message says it comes with changes the CMS can’t show. It then has to be reviewed and merged on GitHub, GitLab, Gitea or Forgejo instead, where every change it holds is visible.
 
 Once the checks pass, the merge is pinned to the commit that was checked. A push made in the meantime makes the merge fail rather than go along with it.
+
+#### Entries Changed in the Meantime
+
+Renaming, moving or deleting an entry can update other entries in the same pull request, such as those linking to it. If one of them is published with another change before the pull request is, its file on the branch is out of date.
+
+When you publish, the CMS makes the update again from the latest published version, commits it to the branch, runs the checks on the new commit and then merges it. If the other entry has been deleted since, it stays deleted.
+
+The CMS only replaces a file that it wrote itself. The publish is refused, with nothing committed, if:
+
+- someone has edited the file on the branch by hand
+- the CMS hasn’t loaded the latest published version yet, in which case reload the page and try again
+- a deletion would leave a [required Relation field](https://sveltiacms.app/docs/fields/relation#cascading-deletions) empty
+- more than 50 entries are out of date
+
+Two cases need your attention:
+
+- If both changes are on the same line or on neighboring lines, the Git service reports a merge conflict, which has to be resolved there.
+- An entry that only started linking or referring to the old page after the pull request was saved isn’t updated. A [redirect](https://sveltiacms.app/docs/collections/entries/permalinks#redirects) covers a link, but a Relation field has to be corrected by hand.
+
+[Approving](#approvals) or [scheduling](https://sveltiacms.app/docs/additions/scheduling) an entry doesn’t make the update again. An out-of-date file is accepted then only if merging it as it is wouldn’t undo a published change. A deletion with an out-of-date file can’t be scheduled at all, so delete the entry right away instead.
 
 #### Changed Files on Gitea and Forgejo
 
@@ -470,7 +491,7 @@ The configured branch can require a pull request to be approved before it’s me
 
 Marking an entry as Ready is how you approve it in the CMS. You can do it from the status menu, by dragging its card, or with **Approve** in the [Review dialog](https://sveltiacms.app/docs/workflows/editorial/reviews#reviewing-an-entry), which also lets you add comments. Moving an entry to Ready from Draft or In Review approves its pull request on your behalf, without a trip to the Git service. Publishing an entry straight from Draft, with [Preview Workflow](https://sveltiacms.app/docs/workflows/preview) or [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), marks it as Ready first, so it’s approved as well.
 
-The approval is given for the commit the entry was reviewed at. GitLab refuses it if the branch has moved on since, while GitHub, Gitea and Forgejo record it against that commit. If a [`prePublish` hook](https://sveltiacms.app/docs/api/events#changing-an-entry-before-publishing) changes the entry, that adds a commit, which can dismiss earlier approvals. The CMS then approves the new commit on your behalf.
+The approval is given for the commit the entry was reviewed at. GitLab refuses it if the branch has moved on since, while GitHub, Gitea and Forgejo record it against that commit. If a [`prePublish` hook](https://sveltiacms.app/docs/api/events#changing-an-entry-before-publishing) changes the entry, or [other entries have to be updated again](#entries-changed-in-the-meantime), that adds a commit, which can dismiss earlier approvals. The CMS then approves the new commit on your behalf.
 
 Moving the entry back to Draft or In Review withdraws your approval, so the pull request can’t be merged on the strength of it:
 
