@@ -1877,6 +1877,20 @@ The default value is also applied again in the following cases:
 
 If the tags aren’t enough, e.g. to get a value from an API, register a [default value provider](https://sveltiacms.app/docs/api/default-values).
 
+### Editorial Workflow
+
+As editors can’t see the field, a change to its value is [listed before the entry is approved](https://sveltiacms.app/docs/workflows/editorial/publishing#confirming-an-approval) with the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial).
+
+A value that’s added, e.g. in a new entry, isn’t listed if it’s what the CMS writes:
+
+- the `default` value
+- a date or UUID from a template tag without a [transformation](https://sveltiacms.app/docs/string-transformations)
+- the name, username or email address of the person who opened the pull request, from an author tag
+
+Any other value is listed, such as one set from a URL or by an [event hook](https://sveltiacms.app/docs/api/events). If your collection uses these, editors see the list each time they mark a new entry as Ready.
+
+The value of an author tag is also listed if the Git service doesn’t share that information, or if an app opened the pull request on the person’s behalf, as [Sveltia CMS Additions](https://sveltiacms.app/docs/additions) may do.
+
 ### Examples
 
 #### Embedding UUID in a Hidden Field

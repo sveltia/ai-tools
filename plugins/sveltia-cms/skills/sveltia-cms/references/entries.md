@@ -1538,7 +1538,7 @@ The locale switcher follows the selected tab, so the “Validity” tab in this 
 
 With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), there’s one pull request for each entry, holding the changes to all its files. A pull request that only changes a companion file is listed as the entry the file belongs to.
 
-Publishing an entry, or moving it to any stage other than Draft, validates every file that exists. If a companion file in the pull request can’t be read, the entry can’t be published until the file is fixed.
+Publishing an entry, or moving it to any stage other than Draft, validates every file that exists. If a companion file in the pull request can’t be read or [shown in full](https://sveltiacms.app/docs/workflows/editorial/publishing#entry-files-not-shown-in-full), the entry can’t be published until the file is fixed.
 
 The [Review dialog](https://sveltiacms.app/docs/workflows/editorial/reviews#reviewing-an-entry) shows the changes in each file under the file’s name, so reviewers can comment on the fields of any file.
 

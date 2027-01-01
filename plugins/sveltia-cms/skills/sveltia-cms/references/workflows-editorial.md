@@ -301,7 +301,19 @@ There’s nothing to set up. Reviews are available wherever the workflow has [mo
 
 ### Reviewing an Entry
 
-Open the entry and select **Review** in the toolbar or in the [Review panel](#review-panel). If you have unsaved changes, save them first. The Review dialog compares the entry with its published version, field by field and in every language. For an entry that hasn’t been published yet, it shows all the content. An entry with [companion files](https://sveltiacms.app/docs/collections/entries/companion-files) has a section for each file.
+Open the entry and select **Review** in the toolbar or in the [Review panel](#review-panel). If you have unsaved changes, save them first. The Review dialog compares the entry with its published version, field by field and in every language. For an entry that hasn’t been published yet, it shows all the content.
+
+The dialog also has a section for each of the following:
+
+- the entry’s [companion files](https://sveltiacms.app/docs/collections/entries/companion-files)
+- entries of other collections that are published along with the entry, such as those [added or edited from a Relation field](https://sveltiacms.app/docs/workflows/editorial/branches#entries-added-or-edited-from-a-relation-field)
+
+The comparison also covers changes you can’t see in the editor:
+
+- an empty value added for an optional field, shown as e.g. `""` or `null`
+- a value whose type has changed, e.g. from `false` to `"false"`
+
+To review the entry:
 
 1. To comment on a changed field, select **Comment** next to it. For anything else, select **Comment on the Whole Entry**.
 2. Add a summary if you like.
@@ -431,6 +443,7 @@ The board and the editor show an entry, but publishing merges the whole pull req
 
   A file the merge would leave exactly as the configured branch already has it passes as well;
 
+- every entry file it adds or changes is one the CMS can [show in full](#entry-files-not-shown-in-full);
 - every file it leaves behind is a regular file, rather than a symbolic link or a Git submodule;
 - none of its assets is in a folder the CMS itself may be served from, or is an admin page or configuration file in a folder named like one; see [Read-Only Folders](https://sveltiacms.app/docs/ui/asset-library/folders#read-only-folders);
 - the list of files it changes is complete, rather than cut short by the Git service on a very large pull request.
@@ -439,8 +452,45 @@ Otherwise the publish is refused, with a message saying why:
 
 - If the branch has moved on, the message asks the user to reload the page and review the latest version.
 - If the pull request holds anything else — a change to the site’s code, a CI workflow, configuration, another entry — the message says it comes with changes the CMS can’t show. It then has to be reviewed and merged on GitHub, GitLab, Gitea or Forgejo instead, where every change it holds is visible.
+- If an entry file can’t be shown in full, the message is the same, but you may be able to [fix the file](#entry-files-not-shown-in-full) and publish the entry from the CMS.
 
 Once the checks pass, the merge is pinned to the commit that was checked. A push made in the meantime makes the merge fail rather than go along with it.
+
+#### Entry Files Not Shown in Full
+
+You can only review what the CMS reads from an entry file, and your site generator may read more from it. So the publish is refused if an entry file the pull request adds or changes:
+
+- can’t be read, e.g. because it has a syntax error or a duplicate key, or isn’t a text file
+- holds content the CMS leaves out, as listed below
+- may be read differently by other tools, e.g. if some of them end the front matter earlier, or take a special character in a YAML file as a line break
+- is linked by its [`translationKey` property](https://sveltiacms.app/docs/i18n/slugs#localizing-entry-slugs) to a different entry than the one it’s shown with
+
+The CMS leaves out the following content:
+
+- text below front matter that has a `body` property of its own
+- front matter that isn’t a set of properties, such as a list
+- with the `single_file` [i18n structure](https://sveltiacms.app/docs/i18n/structures), anything outside the locales
+- with either single-file structure, a locale that holds something other than fields, such as text
+- in a [list stored as an object](https://sveltiacms.app/docs/fields/list#map-key-field), an item’s property with the same name as the key subfield
+- all but the first image or video, if the field takes only one
+- data written with certain YAML tags, such as `!!set` and `!!binary`
+- properties with certain reserved names, such as `__proto__`
+- in a file that stores all the entries of a collection, an item that can’t be read as an entry
+
+The CMS doesn’t write such files, so the file has probably been edited by hand. There are two exceptions, which saving the entry again fixes:
+
+- a YAML file saved before v5.29.0 with a [special line break](https://sveltiacms.app/docs/data-output/conventions#yaml) in a value
+- a file saved before the configuration was changed, e.g. if a field that took several images now takes only one
+
+To publish the entry, do one of the following:
+
+- **Save it again:** if the CMS leaves something out of the file, edit the entry in the CMS and save it. This writes the file again without that content, so check first that you don’t need it.
+- **Correct the file:** if the file can’t be read, is linked to a different entry, or stores all the entries of a collection, fix it on the Git service and reload the CMS.
+- **Merge it elsewhere:** if the file is as it should be, review and merge the pull request on the Git service.
+
+If you use a [custom file format](https://sveltiacms.app/docs/api/file-formats), the CMS can’t tell what your parser leaves out, and doesn’t refuse the file for it. Make sure the parser returns everything in the file.
+
+The entry files in a [change set](https://sveltiacms.app/docs/workflows/editorial/change-sets#checks-before-publishing) are checked in the same way, except for the property linking translations.
 
 #### Entries Changed in the Meantime
 
@@ -491,6 +541,8 @@ The configured branch can require a pull request to be approved before it’s me
 
 Marking an entry as Ready is how you approve it in the CMS. You can do it from the status menu, by dragging its card, or with **Approve** in the [Review dialog](https://sveltiacms.app/docs/workflows/editorial/reviews#reviewing-an-entry), which also lets you add comments. Moving an entry to Ready from Draft or In Review approves its pull request on your behalf, without a trip to the Git service. Publishing an entry straight from Draft, with [Preview Workflow](https://sveltiacms.app/docs/workflows/preview) or [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), marks it as Ready first, so it’s approved as well.
 
+You may be asked to [confirm the approval](#confirming-an-approval) first.
+
 The approval is given for the commit the entry was reviewed at. GitLab refuses it if the branch has moved on since, while GitHub, Gitea and Forgejo record it against that commit. If a [`prePublish` hook](https://sveltiacms.app/docs/api/events#changing-an-entry-before-publishing) changes the entry, or [other entries have to be updated again](#entries-changed-in-the-meantime), that adds a commit, which can dismiss earlier approvals. The CMS then approves the new commit on your behalf.
 
 Moving the entry back to Draft or In Review withdraws your approval, so the pull request can’t be merged on the strength of it:
@@ -507,6 +559,26 @@ Nothing is approved in these cases:
 - The entry is published from In Review, which the [`stages`](https://sveltiacms.app/docs/workflows/editorial#review-stages) option allows when it leaves out Ready. The entry never passes through Ready, so nothing approves it.
 
 The CMS approves and withdraws with your own access. If the Git service doesn’t let you, for example because you aren’t an eligible approver on GitLab, the status still changes, a warning tells you that an approval couldn’t be recorded, and the review can be given or withdrawn on the Git service itself.
+
+#### Confirming an Approval
+
+Before an entry is marked as Ready, a dialog lists anything you might not have noticed in the editor or on the board:
+
+- **Files:** assets that are added or that replace a published one, and changes to the [details of an asset](https://sveltiacms.app/docs/media/internal/metadata)
+- **Entries:** the entries of other collections [added or edited from a Relation field](https://sveltiacms.app/docs/workflows/editorial/branches#entries-added-or-edited-from-a-relation-field), or otherwise changed in the same pull request
+- **Values the editor doesn’t show:** changes to properties that aren’t in the configuration, to [Hidden](https://sveltiacms.app/docs/fields/hidden) fields, to fields whose [condition](https://sveltiacms.app/docs/conditional-fields) isn’t met, and to values that don’t suit their field, such as text in a Number field
+- **Values that may not be fully shown:** changes to [custom field types](https://sveltiacms.app/docs/api/field-types), as the CMS can’t tell what such a field displays
+
+You’re not asked to confirm anything if there’s nothing to list.
+
+The dialogs to publish and schedule an entry include the same lists. The [Review dialog](https://sveltiacms.app/docs/workflows/editorial/reviews#reviewing-an-entry) lists the files too, but only the values that its comparison doesn’t show.
+
+If anything listed is unexpected, cancel and review the entry first. The lists don’t cover everything, such as an HTML comment in the body of an entry, so they don’t replace a review.
+
+A listed value isn’t necessarily a problem:
+
+- Every change to a custom field is listed, including your own edits.
+- A new value in a Hidden field is listed unless it’s what the CMS itself writes. See [Editorial Workflow](https://sveltiacms.app/docs/fields/hidden#editorial-workflow) on the Hidden field page.
 
 ### Reviewing on the Git Service
 

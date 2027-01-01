@@ -221,6 +221,7 @@ Formatting details, such as the quote style of a YAML string, aren’t kept. Nei
   Dates aren’t quoted, so they are still read as dates.
 
 - **Multi-Line Strings**: A string with line breaks is written as a literal block scalar (`|`) by default (configurable). See [Multi-Line Strings in YAML](https://sveltiacms.app/docs/data-output#multi-line-strings-in-yaml) for details.
+- **Special Line Breaks**: The Unicode characters U+0085, U+2028 and U+2029 are written as escape sequences in a double-quoted string, because YAML 1.1 parsers take them as line breaks while newer ones don’t.
 - **Comments**: When an entry is saved, comments at the top of an existing file or front matter block are kept, as long as a blank line separates them from the first key. Other comments aren’t kept, because the CMS writes the whole file from the entry data. To add a comment before a field, use the [`comment` field option](https://sveltiacms.app/docs/field-options#comment).
 
   ```yaml

@@ -350,8 +350,8 @@ The badges update in every open tab as soon as a schedule changes.
 
 A schedule is tied to the version of the entry that was checked when it was scheduled, so a change that hasn’t been checked is never published.
 
-- **Saving again:** saving the entry in the CMS checks it again and moves the schedule to the new version, at the same time.
-- **Changing it elsewhere:** a change pushed to the entry’s branch outside the CMS, e.g. on the Git host, isn’t published. The entry shows **Schedule Out of Date** until someone schedules it again.
+- **Saving again:** saving the entry in the CMS checks it again and moves the schedule to the new version, at the same time. That only happens if nobody else has changed the entry since it was scheduled.
+- **Changing it elsewhere:** a change made by someone else, or pushed to the entry’s branch outside the CMS, e.g. on the Git host, isn’t published, and neither is anything you save on top of it. The entry shows **Schedule Out of Date** until someone schedules it again. The dialog then [lists what to check first](https://sveltiacms.app/docs/workflows/editorial/publishing#confirming-an-approval).
 - **Moving it back:** moving a scheduled entry back to Draft or In Review, in the Content Editor or on the Editorial Workflow page, unschedules it. You’re asked first.
 - **Discarding or deleting it:** discarding the entry, or deleting it, unschedules it as well.
 
