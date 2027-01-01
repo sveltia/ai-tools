@@ -209,7 +209,7 @@ The collection’s [index file](https://sveltiacms.app/docs/collections/entries/
 You can make content read-only with the `readonly` option. Editors can still browse, search and view read-only content, including its preview, but they can’t change it. The option can be set at three levels:
 
 - **Globally**: At the top level of the configuration, `readonly: true` puts the whole CMS in read-only mode. This is handy while your site is under maintenance or being migrated, when editors shouldn’t write to the repository.
-- **Collection**: On an entry collection, a file collection or an [asset collection](https://sveltiacms.app/docs/media/internal#asset-collections), `readonly: true` locks that collection only.
+- **Collection**: On an entry collection, a file collection or an [asset collection](https://sveltiacms.app/docs/media/internal/collections), `readonly: true` locks that collection only.
 - **File**: On a file in a file collection, or on a [singleton](https://sveltiacms.app/docs/collections/singletons), `readonly: true` locks that file only, while the other files stay editable.
 
 To lock the Asset Library but not the entries, use the [`asset_library.readonly` option](https://sveltiacms.app/docs/ui/asset-library#making-the-asset-library-read-only) instead.

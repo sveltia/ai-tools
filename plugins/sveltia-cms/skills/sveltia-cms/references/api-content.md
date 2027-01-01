@@ -112,7 +112,7 @@ Validators run along with the [built-in rules](https://sveltiacms.app/docs/field
 - before an [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) entry is sent for review, marked as ready, scheduled or published
 - shortly after each edit, once the entry has been validated
 
-With Editorial Workflow, validators are skipped when an entry in the drafting stage is saved, because a draft can be [incomplete](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields). To run them on every draft save too, set the `allow_incomplete_drafts` option to `false`.
+With Editorial Workflow, validators are skipped when an entry in the drafting stage is saved, because a draft can be [incomplete](https://sveltiacms.app/docs/workflows/editorial/statuses#required-fields). To run them on every draft save too, set the `allow_incomplete_drafts` option to `false`.
 
 **Changes made without the editor**
 

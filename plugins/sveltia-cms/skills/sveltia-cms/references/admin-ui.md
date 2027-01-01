@@ -448,7 +448,7 @@ Users can select multiple entries to delete them at once, streamlining content m
 
 Entries referencing any of them through a [Relation field](https://sveltiacms.app/docs/fields/relation) are updated in the same commit. The deletion is refused if that would leave one of those fields invalid, or if a reference in an [editor component](https://sveltiacms.app/docs/fields/relation#references-in-editor-components) can’t be removed safely; see [Cascading Deletions](https://sveltiacms.app/docs/fields/relation#cascading-deletions).
 
-With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), each selected entry that has been published gets a deletion pull request of its own, and one that has never been published has its pull request closed. See [Deleting Several Entries at Once](https://sveltiacms.app/docs/workflows/editorial/publishing#deleting-several-entries-at-once).
+With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), each selected entry that has been published gets a deletion pull request of its own, and one that has never been published has its pull request closed. See [Deleting Several Entries at Once](https://sveltiacms.app/docs/workflows/editorial/deleting#deleting-several-entries-at-once).
 
 With [pagination](https://sveltiacms.app/docs/collections/entries/views#pagination), the Select All checkbox selects the current page, and a banner lets users select every matching entry.
 

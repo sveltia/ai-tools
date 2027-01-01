@@ -305,7 +305,7 @@ Folders can be managed like assets:
 - **Rename** a folder from its options menu. The new name follows the same rules as a new folder’s. Every asset in the folder, at any depth, is moved along in the same commit, and the File and Image fields and Markdown images that reference them are updated with the new paths. This isn’t available if [renaming or moving is turned off](https://sveltiacms.app/docs/ui/asset-library#preventing-renames-and-moves).
 - **Delete** a folder and everything in it from its options menu. As with [deleting assets](https://sveltiacms.app/docs/ui/asset-library#asset-management), the entries referencing any of the assets are updated in the same commit, and the confirmation dialog says how many. The deletion is refused if clearing a reference would break a field’s validation rules.
 
-Subfolder browsing applies to any global, collection or [asset collection](https://sveltiacms.app/docs/media/internal#asset-collections) folder with a fixed path.
+Subfolder browsing applies to any global, collection or [asset collection](https://sveltiacms.app/docs/media/internal/collections) folder with a fixed path.
 
 Some folders don’t have a single tree to walk, so their assets are listed all at once as before:
 

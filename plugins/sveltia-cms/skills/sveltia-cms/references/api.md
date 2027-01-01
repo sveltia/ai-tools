@@ -363,10 +363,10 @@ With [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-
 
 Keep these limits in mind:
 
-- The extra commit can dismiss existing [approvals](https://sveltiacms.app/docs/workflows/editorial/publishing#approvals). The CMS approves again on your behalf when it can. If the repository requires someone else’s approval, the merge is refused and the change stays on the branch.
+- The extra commit can dismiss existing [approvals](https://sveltiacms.app/docs/workflows/editorial/approvals). The CMS approves again on your behalf when it can. If the repository requires someone else’s approval, the merge is refused and the change stays on the branch.
 - Required checks run again on the new commit, so publishing can take longer.
 - The handler runs again if publishing fails and you retry, so make sure running it twice does no harm. For example, only set a date if it’s still empty.
-- The hook doesn’t run for [scheduled publishing](https://sveltiacms.app/docs/additions/scheduling) or for a pull request [merged on the Git service](https://sveltiacms.app/docs/workflows/editorial/publishing#reviewing-on-the-git-service).
+- The hook doesn’t run for [scheduled publishing](https://sveltiacms.app/docs/additions/scheduling) or for a pull request [merged on the Git service](https://sveltiacms.app/docs/workflows/editorial/external-review).
 
 ### Examples
 

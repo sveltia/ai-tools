@@ -109,122 +109,23 @@ You can also [disable the internal media storage for specific fields](https://sv
 
 Options that set the folder for a collection, a file or a field are described on the [Folder Paths](https://sveltiacms.app/docs/media/internal/folders) page.
 
-### Asset Collections
-
-In addition to the [global media folder](#top-level-configuration) and [collection-specific media folders](https://sveltiacms.app/docs/media/internal/folders#collection-level-configuration), Sveltia CMS supports defining separate asset collections that can be used across multiple [content collections](https://sveltiacms.app/docs/collections). This allows you to organize your media assets in a more structured way and reuse them in different contexts.
-
-To define an asset collection, add a new entry to the `asset_collections` array in your `config.yml` file. Each asset collection has the following properties:
-
-| Property | Default | Description |
-| --- | --- | --- |
-| `name` | Required | Unique identifier for the asset collection. It must be unique across all collections. |
-| `label` | The value of `name` | Human-readable name for the asset collection, displayed in the media picker. |
-| `icon` | — | An icon for the asset collection, as a [Material Symbols](https://fontsource.org/fonts/material-symbols-outlined/glyphs) icon name. |
-| `media_folder` | Required | The folder in the repository where media files for this collection will be stored. It must be an absolute path relative to the root of the repository. A leading slash can be omitted, but it is recommended to include it for clarity. |
-| `public_folder` | The value of `media_folder` | The public URL path that corresponds to the `media_folder`. |
-| `readonly` | `false` | When `true`, the asset collection is read-only, so assets can’t be uploaded to, changed in or deleted from it. See [Making Content Read-Only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only). |
-
-Configure your asset collections like this:
-
-```yaml YAML
-asset_collections:
-  - name: images
-    label: Images
-    icon: image
-    media_folder: /public/uploads/images
-    public_folder: /uploads/images
-  - name: logos
-    label: Logos
-    icon: brand_family
-    media_folder: /public/uploads/logos
-    public_folder: /uploads/logos
-  - name: documents
-    label: Documents
-    icon: description
-    media_folder: /public/uploads/documents
-    public_folder: /uploads/documents
-```
-
-```toml TOML
-[[asset_collections]]
-name = "images"
-label = "Images"
-icon = "image"
-media_folder = "/public/uploads/images"
-public_folder = "/uploads/images"
-
-[[asset_collections]]
-name = "logos"
-label = "Logos"
-icon = "brand_family"
-media_folder = "/public/uploads/logos"
-public_folder = "/uploads/logos"
-
-[[asset_collections]]
-name = "documents"
-label = "Documents"
-icon = "description"
-media_folder = "/public/uploads/documents"
-public_folder = "/uploads/documents"
-```
-
-```json JSON
-{
-  "asset_collections": [
-    {
-      "name": "images",
-      "label": "Images",
-      "icon": "image",
-      "media_folder": "/public/uploads/images",
-      "public_folder": "/uploads/images"
-    },
-    {
-      "name": "logos",
-      "label": "Logos",
-      "icon": "brand_family",
-      "media_folder": "/public/uploads/logos",
-      "public_folder": "/uploads/logos"
-    },
-    {
-      "name": "documents",
-      "label": "Documents",
-      "icon": "description",
-      "media_folder": "/public/uploads/documents",
-      "public_folder": "/uploads/documents"
-    }
-  ]
-}
-```
-
-```js JavaScript
-{
-  asset_collections: [
-    {
-      name: "images",
-      label: "Images",
-      icon: "image",
-      media_folder: "/public/uploads/images",
-      public_folder: "/uploads/images",
-    },
-    {
-      name: "logos",
-      label: "Logos",
-      icon: "brand_family",
-      media_folder: "/public/uploads/logos",
-      public_folder: "/uploads/logos",
-    },
-    {
-      name: "documents",
-      label: "Documents",
-      icon: "description",
-      media_folder: "/public/uploads/documents",
-      public_folder: "/uploads/documents",
-    },
-  ],
-}
-```
-
 ### Additional Features
+
+You can organize shared files, keep information about each asset, speed up large libraries and process files as they’re uploaded.
+
+#### Asset Collections
+
+Besides the global media folder and the folders of each content collection, you can define separate media folders that are available across the site, such as one for logos and one for documents. See [Asset Collections](https://sveltiacms.app/docs/media/internal/collections) for how to set them up.
+
+#### Asset Metadata
+
+Sveltia CMS can keep information about each asset in the repository, such as the photographer’s credit, alternative text, a description, the license, tags and properties of your own. See [Asset Metadata](https://sveltiacms.app/docs/media/internal/metadata) for how to turn it on and use it.
+
+#### Asset Thumbnails
+
+By default, the CMS makes thumbnails in the browser from the full-size files, which can be slow in a library with many photos. See [Asset Thumbnails](https://sveltiacms.app/docs/media/internal/thumbnails) for how to provide pre-built ones from your site.
+
+#### Upload Options
 
 For backward compatibility, the [additional media storage features](https://sveltiacms.app/docs/media/features) can be configured specifically for the internal media storage. This configuration goes in the `media_libraries` option, under the `default` → `config` key. This key applies only to the internal media storage provider, unlike the `all` key, which also applies to files uploaded to external storage providers. Options set here override the same options under the `all` key at the same level.
 
@@ -374,14 +275,6 @@ slugify_filename = true
 }
 ```
 
-### Asset Metadata
-
-Sveltia CMS can keep information about each asset in the repository, such as the photographer’s credit, alternative text, a description, the license, tags and properties of your own. See [Asset Metadata](https://sveltiacms.app/docs/media/internal/metadata) for how to turn it on and use it.
-
-### Asset Thumbnails
-
-By default, the CMS makes thumbnails in the browser from the full-size files, which can be slow in a library with many photos. See [Asset Thumbnails](https://sveltiacms.app/docs/media/internal/thumbnails) for how to provide pre-built ones from your site.
-
 ### Accessing the Storage
 
 There are two main ways to use the internal media storage in Sveltia CMS:
@@ -395,6 +288,125 @@ When editing content entries, users can use [File](https://sveltiacms.app/docs/f
 The Asset Library is accessible from the main navigation menu in the CMS interface. Here, users can view, upload and manage all media assets in one place. Assets can be viewed in a grid or list format. Users can browse and organize them in [subfolders](https://sveltiacms.app/docs/ui/asset-library/folders#subfolders), search for specific files, and view asset details such as file size, dimensions and a list of entries using the asset.
 
 Source: https://sveltiacms.app/docs/media/internal
+
+---
+
+## Asset Collections
+
+In addition to the [global media folder](https://sveltiacms.app/docs/media/internal#top-level-configuration) and [collection-specific media folders](https://sveltiacms.app/docs/media/internal/folders#collection-level-configuration), Sveltia CMS supports defining separate asset collections that can be used across multiple [content collections](https://sveltiacms.app/docs/collections). This allows you to organize your media assets in a more structured way and reuse them in different contexts.
+
+To define an asset collection, add a new entry to the `asset_collections` array in your `config.yml` file. Each asset collection has the following properties:
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `name` | Required | Unique identifier for the asset collection. It must be unique across all collections. |
+| `label` | The value of `name` | Human-readable name for the asset collection, displayed in the media picker. |
+| `icon` | — | An icon for the asset collection, as a [Material Symbols](https://fontsource.org/fonts/material-symbols-outlined/glyphs) icon name. |
+| `media_folder` | Required | The folder in the repository where media files for this collection will be stored. It must be an absolute path relative to the root of the repository. A leading slash can be omitted, but it is recommended to include it for clarity. |
+| `public_folder` | The value of `media_folder` | The public URL path that corresponds to the `media_folder`. |
+| `readonly` | `false` | When `true`, the asset collection is read-only, so assets can’t be uploaded to, changed in or deleted from it. See [Making Content Read-Only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only). |
+
+Configure your asset collections like this:
+
+```yaml YAML
+asset_collections:
+  - name: images
+    label: Images
+    icon: image
+    media_folder: /public/uploads/images
+    public_folder: /uploads/images
+  - name: logos
+    label: Logos
+    icon: brand_family
+    media_folder: /public/uploads/logos
+    public_folder: /uploads/logos
+  - name: documents
+    label: Documents
+    icon: description
+    media_folder: /public/uploads/documents
+    public_folder: /uploads/documents
+```
+
+```toml TOML
+[[asset_collections]]
+name = "images"
+label = "Images"
+icon = "image"
+media_folder = "/public/uploads/images"
+public_folder = "/uploads/images"
+
+[[asset_collections]]
+name = "logos"
+label = "Logos"
+icon = "brand_family"
+media_folder = "/public/uploads/logos"
+public_folder = "/uploads/logos"
+
+[[asset_collections]]
+name = "documents"
+label = "Documents"
+icon = "description"
+media_folder = "/public/uploads/documents"
+public_folder = "/uploads/documents"
+```
+
+```json JSON
+{
+  "asset_collections": [
+    {
+      "name": "images",
+      "label": "Images",
+      "icon": "image",
+      "media_folder": "/public/uploads/images",
+      "public_folder": "/uploads/images"
+    },
+    {
+      "name": "logos",
+      "label": "Logos",
+      "icon": "brand_family",
+      "media_folder": "/public/uploads/logos",
+      "public_folder": "/uploads/logos"
+    },
+    {
+      "name": "documents",
+      "label": "Documents",
+      "icon": "description",
+      "media_folder": "/public/uploads/documents",
+      "public_folder": "/uploads/documents"
+    }
+  ]
+}
+```
+
+```js JavaScript
+{
+  asset_collections: [
+    {
+      name: "images",
+      label: "Images",
+      icon: "image",
+      media_folder: "/public/uploads/images",
+      public_folder: "/uploads/images",
+    },
+    {
+      name: "logos",
+      label: "Logos",
+      icon: "brand_family",
+      media_folder: "/public/uploads/logos",
+      public_folder: "/uploads/logos",
+    },
+    {
+      name: "documents",
+      label: "Documents",
+      icon: "description",
+      media_folder: "/public/uploads/documents",
+      public_folder: "/uploads/documents",
+    },
+  ],
+}
+```
+
+Source: https://sveltiacms.app/docs/media/internal/collections
 
 ---
 
@@ -947,7 +959,7 @@ default = false
 
 #### Limiting the Folders Offered by a Field
 
-By default, the media picker of a File or Image field offers every repository folder that applies to the field: Field Assets, Entry Assets, File Assets, Collection Assets, Global Assets and the [asset collections](https://sveltiacms.app/docs/media/internal#asset-collections). To offer only some of them, list them in the `folders` option, under the `media_libraries` → `default` → `config` key. This keeps users from picking a file that’s not valid for the field.
+By default, the media picker of a File or Image field offers every repository folder that applies to the field: Field Assets, Entry Assets, File Assets, Collection Assets, Global Assets and the [asset collections](https://sveltiacms.app/docs/media/internal/collections). To offer only some of them, list them in the `folders` option, under the `media_libraries` → `default` → `config` key. This keeps users from picking a file that’s not valid for the field.
 
 For example, an Astro site can keep images under `src/` so components can import them, and downloadable files under `public/` so they’re copied to the build output as is. The following field offers only its own folder, so the images in the global media folder can’t be picked for a download link:
 
@@ -1024,7 +1036,7 @@ The list can contain the following folder names:
 - `file`: File Assets, the folder set with the `media_folder` option of a [file](#file-level-configuration) in a file collection.
 - `collection`: Collection Assets, the folder set with the collection’s `media_folder` option.
 - `global`: Global Assets, the [global media folder](https://sveltiacms.app/docs/media/internal#top-level-configuration).
-- `assets:` followed by the name of an [asset collection](https://sveltiacms.app/docs/media/internal#asset-collections), such as `assets:logos`.
+- `assets:` followed by the name of an [asset collection](https://sveltiacms.app/docs/media/internal/collections), such as `assets:logos`.
 
 A few notes about this option:
 

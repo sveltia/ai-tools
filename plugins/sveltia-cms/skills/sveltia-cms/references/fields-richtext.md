@@ -121,7 +121,7 @@ The following links are left as they are:
 Links are also left alone in entries the CMS can’t update along with the page:
 
 - [read-only](https://sveltiacms.app/docs/collections/entries/operations#making-content-read-only) entries
-- entries in a collection with [`external_review`](https://sveltiacms.app/docs/workflows/editorial/publishing#reviewing-on-the-git-service), unless the page’s own collection has the option too
+- entries in a collection with [`external_review`](https://sveltiacms.app/docs/workflows/editorial/external-review), unless the page’s own collection has the option too
 - entries [stored together in a single file](https://sveltiacms.app/docs/collections/entries/single-file), if the page’s collection uses Editorial Workflow
 
 [Bulk editing](https://sveltiacms.app/docs/collections/entries/reordering#bulk-editing-entries) entries and [updating your content](https://sveltiacms.app/docs/ui/config-editor#updating-your-content) from the Configuration Editor don’t update links either.

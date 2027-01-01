@@ -801,7 +801,7 @@ This page covers what happens when you save or delete an entry in the Content Ed
 
 Click **Save** in the toolbar, or press `Ctrl+S` (Windows/Linux) or `Command+S` (macOS). The button is disabled while there’s nothing to save. On a small screen, such as a phone, it’s a paper plane icon without a label.
 
-With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), another button may take its place once the entry is saved, either to move the entry to the [next stage](https://sveltiacms.app/docs/workflows/editorial/branches#changing-the-status) or to publish it.
+With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), another button may take its place once the entry is saved, either to move the entry to the [next stage](https://sveltiacms.app/docs/workflows/editorial/statuses#changing-the-status) or to publish it.
 
 ### Save and Publish Options
 
@@ -856,7 +856,7 @@ The Content Editor includes a sidebar that provides additional information and t
 
 ### Validation Panel
 
-Shows any [field validation](https://sveltiacms.app/docs/field-validation) errors in the content. Clicking an error highlights the corresponding field in the editor. Results appear when an entry is saved. The Validate button in the panel header checks the entry at any time against every rule, including the [required fields](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) that an Editorial Workflow draft can be saved without. This way, users can see what’s still missing before the entry can be published.
+Shows any [field validation](https://sveltiacms.app/docs/field-validation) errors in the content. Clicking an error highlights the corresponding field in the editor. Results appear when an entry is saved. The Validate button in the panel header checks the entry at any time against every rule, including the [required fields](https://sveltiacms.app/docs/workflows/editorial/statuses#required-fields) that an Editorial Workflow draft can be saved without. This way, users can see what’s still missing before the entry can be published.
 
 ### History Panel
 

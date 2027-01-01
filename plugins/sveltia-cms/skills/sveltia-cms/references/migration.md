@@ -569,7 +569,7 @@ The `media` option is converted as follows. See [Internal Media Storage](https:/
 | `extensions`, `categories` | The [`accept`](https://sveltiacms.app/docs/fields/file#accept) option of each File/Image field, e.g. `accept: .pdf,.docx` or `image/*` |
 | `rename: true` or `rename: safe` | `slugify_filename: true` under [`media_libraries.default.config`](https://sveltiacms.app/docs/media/features#slugification-of-filenames) |
 | `rename: random` | Not supported |
-| Multiple named media sources | [Asset collections](https://sveltiacms.app/docs/media/internal#asset-collections) |
+| Multiple named media sources | [Asset collections](https://sveltiacms.app/docs/media/internal/collections) |
 | `media` and `path` options of a field | [Field-level `media_folder` and `public_folder`](https://sveltiacms.app/docs/media/internal/folders#field-level-configuration) |
 
 #### Content Types

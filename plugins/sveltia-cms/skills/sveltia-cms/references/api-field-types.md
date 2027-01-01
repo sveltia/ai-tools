@@ -130,7 +130,7 @@ When the entry is saved, the CMS replaces each URL in the value with the public 
 
 - The file is saved to the field’s own `media_folder` if the option is defined on the field, otherwise to the collection-level or top-level folder. See [Configuring Folder Paths](https://sveltiacms.app/docs/media/internal#configuring-folder-paths).
 - The filename is sanitized. If another file in the folder already has the same name, the name is made unique, unless the `replace` option is enabled.
-- The [internal media storage options](https://sveltiacms.app/docs/media/internal#additional-features), such as `max_file_size` and `transformations`, are applied. If the file exceeds the size limit or cannot be decoded, the Promise is rejected with an error. Wrap the call in `try`/`catch` to show a message to the user.
+- The [internal media storage options](https://sveltiacms.app/docs/media/internal#upload-options), such as `max_file_size` and `transformations`, are applied. If the file exceeds the size limit or cannot be decoded, the Promise is rejected with an error. Wrap the call in `try`/`catch` to show a message to the user.
 - A file identical to one already uploaded, or already added to the draft, is not uploaded twice. The existing path or URL is returned instead.
 - The file is included in the same commit as the entry, so the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) and [Open Authoring](https://sveltiacms.app/docs/workflows/open) work as usual. A file that is no longer referenced in the value when the entry is saved is simply discarded.
 
@@ -150,7 +150,7 @@ With the option, the file is always saved under the given name:
 
 - If a file with the same name exists in the target folder, it’s updated in the same commit as the entry. The names are compared without regard to case, so `Thumb.webp` is overwritten by `thumb.webp` instead of clashing with it on a case-insensitive file system.
 - If there is no such file, the file is created as usual.
-- The `filename_template` option of the [internal media storage](https://sveltiacms.app/docs/media/internal#additional-features) is not applied, but the name is still sanitized. A [transformation](https://sveltiacms.app/docs/media/internal#additional-features) that converts the file to another format changes its extension.
+- The `filename_template` option of the [internal media storage](https://sveltiacms.app/docs/media/internal#upload-options) is not applied, but the name is still sanitized. A [transformation](https://sveltiacms.app/docs/media/internal#upload-options) that converts the file to another format changes its extension.
 - An identical file is reused only if it has the same name. If the file is unchanged from the one already in the folder, nothing is committed.
 - If two files with the same name are added to the same folder, only the first one replaces the existing file. The other is saved with a unique name.
 
@@ -203,7 +203,7 @@ if (picked) {
 
 The dialog lists the folders a File or Image field in the same place would offer: the field’s own `media_folder` if the option is defined on the field, otherwise the collection-level and top-level folders. See [Configuring Folder Paths](https://sveltiacms.app/docs/media/internal#configuring-folder-paths).
 
-Files uploaded through the dialog are handled exactly like files given to `addFile`, including naming, deduplication and the [internal media storage options](https://sveltiacms.app/docs/media/internal#additional-features). A file that exceeds the size limit or cannot be decoded is reported to the user in a dialog, the way a built-in field does. The Promise isn’t rejected in that case. It’s only rejected if the contents of a picked file cannot be retrieved.
+Files uploaded through the dialog are handled exactly like files given to `addFile`, including naming, deduplication and the [internal media storage options](https://sveltiacms.app/docs/media/internal#upload-options). A file that exceeds the size limit or cannot be decoded is reported to the user in a dialog, the way a built-in field does. The Promise isn’t rejected in that case. It’s only rejected if the contents of a picked file cannot be retrieved.
 
 The function is only available while an entry is being edited. Otherwise, it rejects.
 

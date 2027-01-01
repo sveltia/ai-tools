@@ -1879,7 +1879,7 @@ If the tags aren’t enough, e.g. to get a value from an API, register a [defaul
 
 ### Editorial Workflow
 
-As editors can’t see the field, a change to its value is [listed before the entry is approved](https://sveltiacms.app/docs/workflows/editorial/publishing#confirming-an-approval) with the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial).
+As editors can’t see the field, a change to its value is [listed before the entry is approved](https://sveltiacms.app/docs/workflows/editorial/approvals#confirming-an-approval) with the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial).
 
 A value that’s added, e.g. in a new entry, isn’t listed if it’s what the CMS writes:
 

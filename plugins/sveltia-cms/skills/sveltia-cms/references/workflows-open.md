@@ -303,7 +303,7 @@ A contributor can have one fork per project they contribute to, and Netlify/Deca
 Because a draft has no pull request, saving alone leaves a contributor’s work in their own fork with nothing for you to see. So when they save an entry that’s still a draft, the CMS asks what they want to do next:
 
 - **Send for Review** opens the pull request there and then, which is the point at which the contribution reaches you.
-- **Later** leaves the work on the branch in their fork. They can send it whenever they like, with **Send for Review** in the [entry editor toolbar](https://sveltiacms.app/docs/workflows/editorial/branches#changing-the-status) or by dragging its card between columns on the Editorial Workflow page.
+- **Later** leaves the work on the branch in their fork. They can send it whenever they like, with **Send for Review** in the [entry editor toolbar](https://sveltiacms.app/docs/workflows/editorial/statuses#changing-the-status) or by dragging its card between columns on the Editorial Workflow page.
 
 The prompt only appears while an entry is still a draft. Saving one that’s already In Review adds a commit to the open pull request and leaves its status alone.
 
@@ -322,7 +322,7 @@ There’s no Ready stage, because marking an entry ready to publish is only mean
 
 **Different from Editorial Workflow**
 
-Editorial Workflow records the status in a [pull request label](https://sveltiacms.app/docs/workflows/editorial/branches#statuses). Labeling requires write access to the repository, which a contributor doesn’t have, so their status is read from the pull request itself instead. Nothing has to be configured for this — the CMS picks the right approach based on the signed-in user.
+Editorial Workflow records the status in a [pull request label](https://sveltiacms.app/docs/workflows/editorial/statuses). Labeling requires write access to the repository, which a contributor doesn’t have, so their status is read from the pull request itself instead. Nothing has to be configured for this — the CMS picks the right approach based on the signed-in user.
 
 Only a pull request the contributor opened themselves counts. One that someone else opened from the contributor’s branch is ignored, so its title doesn’t end up on their entry.
 
@@ -350,7 +350,7 @@ If you’ve enabled [change sets](https://sveltiacms.app/docs/workflows/editoria
 
 A contributor can delete their own unpublished work. The Delete button closes their pull request, if there is one, and deletes the branch from their fork. Nothing was ever merged, so nothing is left behind. If the entry updates one that’s already live, the button is labeled **Discard** instead and the published version is untouched.
 
-Taking a published entry off the site is a maintainer’s job, so contributors aren’t offered it outside a [change set](#change-sets). The Delete control is hidden for them in the entry editor, and in the entry list a selection that includes a published entry can’t be deleted. Deleting a published entry yourself works as it does in [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial/publishing#deleting-a-published-entry).
+Taking a published entry off the site is a maintainer’s job, so contributors aren’t offered it outside a [change set](#change-sets). The Delete control is hidden for them in the entry editor, and in the entry list a selection that includes a published entry can’t be deleted. Deleting a published entry yourself works as it does in [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial/deleting#deleting-a-published-entry).
 
 Source: https://sveltiacms.app/docs/workflows/open/contributing
 
@@ -389,7 +389,7 @@ You don’t have to leave the CMS to look at a contribution. The pull requests c
 - **A draft pull request** is in the Draft column, and **one ready for review** in In Review. A contributor’s draft that hasn’t been sent for review has no pull request yet, so it isn’t listed. Dragging a card between columns labels the pull request as it does for your own, and moves it in or out of the draft state.
 - **Clicking a card** opens the entry in the editor, with a notice at the top saying where your changes go. When the contributor allows edits from maintainers, saving commits your changes to their branch in their fork, so they show up in the pull request. When they don’t, the entry can only be viewed.
 - **Comments and change requests** can be made [in the CMS](https://sveltiacms.app/docs/workflows/editorial/reviews#with-open-authoring). The contributor sees them in their own CMS and can reply.
-- **Publishing happens on your Git service.** In place of the Publish button, the card and the editor offer **Review on GitHub**, **Review on GitLab**, **Review on Gitea** or **Review on Forgejo**, which opens the pull request. The CMS only shows you the entry, while merging takes everything on the contributor’s branch, so review the whole pull request there before merging it. For the same reason, moving a card to Ready doesn’t [approve](https://sveltiacms.app/docs/workflows/editorial/publishing#approvals) the pull request.
+- **Publishing happens on your Git service.** In place of the Publish button, the card and the editor offer **Review on GitHub**, **Review on GitLab**, **Review on Gitea** or **Review on Forgejo**, which opens the pull request. The CMS only shows you the entry, while merging takes everything on the contributor’s branch, so review the whole pull request there before merging it. For the same reason, moving a card to Ready doesn’t [approve](https://sveltiacms.app/docs/workflows/editorial/approvals) the pull request.
 - **Discarding** closes the pull request but leaves the branch in the contributor’s fork. The entry goes back to the Draft column of their board, so they can keep working on it or discard it themselves.
 
 A contribution is kept apart from your own work, as anyone can open one:

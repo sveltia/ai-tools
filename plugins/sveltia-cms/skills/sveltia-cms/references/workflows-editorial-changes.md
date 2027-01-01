@@ -6,7 +6,7 @@ Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 ## Branches and Pull Requests
 
-The editorial workflow keeps each entry’s unpublished work on its own branch with a pull request. This page describes how those branches and pull requests are named, shared, labeled and merged. See the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) page for how to set it up.
+The editorial workflow keeps each entry’s unpublished work on its own branch with a pull request. This page describes how those branches and pull requests are named, shared and merged. For the labels on them, see [Statuses](https://sveltiacms.app/docs/workflows/editorial/statuses#how-statuses-are-stored). See the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) page for how to set it up.
 
 ### Branch Names
 
@@ -76,11 +76,11 @@ A [Relation](https://sveltiacms.app/docs/fields/relation) field can [create a re
 The dialog can be nested, e.g. adding a section from an article and then a tile from the section, and every entry created or edited that way goes into the same pull request.
 
 - The [Editorial Workflow page](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard) shows a single card for the pull request: the card of the entry being edited, which lists the new entries, e.g. “Also adds Section: Guides”, and the edited ones, e.g. “Also changes Author: Ada Lovelace”.
-- The [Review dialog](https://sveltiacms.app/docs/workflows/editorial/reviews#reviewing-an-entry) shows the changes in each of these entries. The entries are also listed when the pull request’s entry is [marked as Ready](https://sveltiacms.app/docs/workflows/editorial/publishing#confirming-an-approval), published or scheduled.
+- The [Review dialog](https://sveltiacms.app/docs/workflows/editorial/reviews#reviewing-an-entry) shows the changes in each of these entries. The entries are also listed when the pull request’s entry is [marked as Ready](https://sveltiacms.app/docs/workflows/editorial/approvals#confirming-an-approval), published or scheduled.
 - Until the pull request is published, the new entries aren’t listed in their own collections, but the Relation field shows them by their labels whenever the entry is opened. They count toward their collections’ [`limit`](https://sveltiacms.app/docs/collections/entries/operations#limiting-entry-count), and another entry added with the same title gets a distinct slug.
 - An edited entry stays listed in its own collection as published. The Relation field shows it, and edits it again, as the pull request has it. Opening the entry on its own shows a notice that its changes are waiting in the other entry’s pull request. It can still be saved, but the two sets of changes then have to be combined when the pull request is published, which fails if they overlap.
 - Publishing the pull request publishes the new and edited entries too, firing the `prePublish` and `postPublish` [event hooks](https://sveltiacms.app/docs/workflows/editorial#event-hooks) for each of them.
-- The new entries can’t be edited or removed on their own before then, only edited again from the Relation field. Discarding the pull request discards them, and the changes to the edited entries, along with the entry. [Deleting a published entry](https://sveltiacms.app/docs/workflows/editorial/publishing#deleting-a-published-entry) whose pull request is still open takes the new entries off the branch and puts the edited ones back as they are published, so the removal doesn’t publish them.
+- The new entries can’t be edited or removed on their own before then, only edited again from the Relation field. Discarding the pull request discards them, and the changes to the edited entries, along with the entry. [Deleting a published entry](https://sveltiacms.app/docs/workflows/editorial/deleting#deleting-a-published-entry) whose pull request is still open takes the new entries off the branch and puts the edited ones back as they are published, so the removal doesn’t publish them.
 
 The Add and Edit buttons aren’t offered in these cases:
 
@@ -88,107 +88,6 @@ The Add and Edit buttons aren’t offered in these cases:
 - **For a collection under the workflow on its own, while the entry being edited is saved directly.** The new entry or the changes would skip the review.
 
 The Edit button isn’t offered either for an entry that has a pull request of its own, or whose changes are already waiting in the pull request of another entry.
-
-### Saving and Sending for Review
-
-Saving an entry doesn’t hand it to anyone — it stays a draft until someone moves it on. So when a user saves an entry that’s still in the Draft status, the CMS asks what to do next:
-
-- **Send for Review** moves the entry to In Review straight away, ready for someone to look at.
-- **Later** leaves it as a draft. It can be sent whenever the user likes, [from the entry editor](#changing-the-status) or by dragging its card between columns on the Editorial Workflow page.
-
-When the In Review stage is left out with the [`stages`](https://sveltiacms.app/docs/workflows/editorial#review-stages) option, the prompt offers **Mark as Ready** instead, which moves the entry to Ready. With [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), Save and Publish doesn’t ask anything, as there’s nothing left to do.
-
-The prompt only appears while an entry is still a draft. Saving one that’s already In Review or Ready leaves its status alone. The prompt is also withheld while the entry still has required fields to fill in, because there’s nothing worth handing over yet.
-
-### Statuses
-
-An unpublished entry moves through three stages, shown as columns on the Editorial Workflow page and on the status menu button in the entry editor:
-
-| Status    | Label                         | Meaning                         |
-| --------- | ----------------------------- | ------------------------------- |
-| Draft     | `sveltia-cms/draft`           | Work in progress                |
-| In Review | `sveltia-cms/pending_review`  | Ready for someone to look at    |
-| Ready     | `sveltia-cms/pending_publish` | Approved and ready to be merged |
-
-The [`stages`](https://sveltiacms.app/docs/workflows/editorial#review-stages) option can leave out In Review or Ready.
-
-#### Changing the Status
-
-The status menu in the entry editor toolbar shows the current status. Open it to move the entry to another stage:
-
-| Action | New status |
-| --- | --- |
-| **Send for Review** | In Review (from Draft) |
-| **Mark as Ready** | Ready |
-| **Return to Review** | In Review (from Ready) |
-| **Return to Draft** | Draft |
-
-While a draft has no unsaved changes, a button for the next step takes the place of the Save button: **Send for Review**, or **Mark as Ready** if In Review is left out. The Save button comes back as soon as the entry is edited. The next-step button isn’t shown in these cases:
-
-- on a small screen, such as a phone, where the same action is in the status menu
-- with [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), if the draft can already be published, where the **Publish** button is shown instead
-
-You can also change the status by dragging the entry’s card on the [dashboard](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard).
-
-#### How Statuses Are Stored
-
-A pending deletion carries a fourth label, `sveltia-cms/pending_deletion`. It isn’t a stage — there’s no review to move it through, only the deletion itself to carry out or call off — so it doesn’t appear as a column. See [Deleting Entries](https://sveltiacms.app/docs/workflows/editorial/publishing#deleting-entries).
-
-GitHub and GitLab create a label the first time it’s used. Gitea and Forgejo don’t, so the CMS creates each status label on the repository the first time an entry needs it. A label of the same name defined by the organization that owns the repository doesn’t count, so the repository gets its own label as well. This is because the CMS can only find pull requests by the repository’s own labels.
-
-An entry in the Draft status is kept as a [draft pull request](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/changing-the-stage-of-a-pull-request) or [draft merge request](https://docs.gitlab.com/user/project/merge_requests/drafts/), so it can’t be merged by accident. Moving the entry to In Review or Ready marks it ready for review.
-
-The three backends record this differently:
-
-| Backend | How a draft is marked |
-| --- | --- |
-| GitHub | A dedicated draft flag on the pull request |
-| GitLab | A [`Draft:` prefix](https://docs.gitlab.com/user/project/merge_requests/drafts/) on the merge request title |
-| Gitea/Forgejo | A [`WIP:` prefix](https://docs.gitea.com/usage/pull-request#work-in-progress-pull-requests) on the pull request title |
-
-Sveltia CMS adds and removes the prefix automatically. If you edit such a title by hand, keep the prefix intact while the entry is in the Draft status. Gitea and Forgejo refuse to merge a pull request whose title still carries the prefix, and that’s what keeps a draft from being published by accident there.
-
-### Custom Label Prefix
-
-Labels are written with the `sveltia-cms/` prefix by default. You can change it with the `cms_label_prefix` option in the `backend` section:
-
-```yaml YAML
-backend:
-  name: github
-  repo: user/repo
-  cms_label_prefix: my-cms/
-```
-
-```toml TOML
-[backend]
-name = "github"
-repo = "user/repo"
-cms_label_prefix = "my-cms/"
-```
-
-```json JSON
-{
-  "backend": {
-    "name": "github",
-    "repo": "user/repo",
-    "cms_label_prefix": "my-cms/"
-  }
-}
-```
-
-```js JavaScript
-{
-  backend: {
-    name: 'github',
-    repo: 'user/repo',
-    cms_label_prefix: 'my-cms/',
-  },
-}
-```
-
-**Migrating from Netlify/Decap CMS**
-
-Sveltia CMS reads the `netlify-cms/` and `decap-cms/` prefixes as well as the configured one, so pull requests created by Netlify CMS or Decap CMS show up straight away. Labels are always written with the configured prefix, so an imported pull request is migrated the first time its status changes.
 
 ### Squash Merges
 
@@ -268,7 +167,7 @@ Once the files are in the last stage, or [direct publishing](https://sveltiacms.
 
 Publishing merges the whole pull request, so the other changes in it, such as the other files of the same batch, are published with it.
 
-With [`external_review`](https://sveltiacms.app/docs/workflows/editorial/publishing#reviewing-on-the-git-service), the pull request is merged on the Git service instead.
+With [`external_review`](https://sveltiacms.app/docs/workflows/editorial/external-review), the pull request is merged on the Git service instead.
 
 #### Safety Checks
 
@@ -390,7 +289,7 @@ A developer can also start a change set outside the CMS, e.g. so that editors ca
 
 1. In the site’s repository, create a branch named `cms/=changes/` followed by an ID, e.g. `cms/=changes/redesign`. The name [has more parts](#branch-names) if you use `root_dir`, or if the set is for a branch opened with `other_branches`.
 2. Push your changes and open a pull request from it to the configured branch, or to the branch opened with `other_branches`.
-3. Add the `sveltia-cms/draft` label to the pull request, creating the label first if the repository doesn’t have it yet. If you’ve set a [custom label prefix](https://sveltiacms.app/docs/workflows/editorial/branches#custom-label-prefix), use that instead of `sveltia-cms/`.
+3. Add the `sveltia-cms/draft` label to the pull request, creating the label first if the repository doesn’t have it yet. If you’ve set a [custom label prefix](https://sveltiacms.app/docs/workflows/editorial/statuses#custom-label-prefix), use that instead of `sveltia-cms/`.
 
 The Editorial Workflow page then lists the set under the title of the pull request, and editors can open it and work on it like any other. A pull request isn’t listed if it lacks the label, comes from a fork or targets a different branch.
 
@@ -414,7 +313,7 @@ The review screen takes the place of the Editorial Workflow page while a set is 
 
 A set can be published once it reaches the last stage, or at any stage with [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), which the site and every reviewed collection in the set have to allow. You need permission to merge the pull request, and no collection in the set can have [`publish: false`](https://sveltiacms.app/docs/workflows/editorial/publishing#restricting-publishing-and-deletion). Once the set is published or discarded, the CMS goes back to your usual branch.
 
-If the site or any collection the set changes has [`external_review`](https://sveltiacms.app/docs/workflows/editorial/publishing#reviewing-on-the-git-service) on, the set has to be merged on the Git service.
+If the site or any collection the set changes has [`external_review`](https://sveltiacms.app/docs/workflows/editorial/external-review) on, the set has to be merged on the Git service.
 
 The [`prePublish` and `postPublish`](https://sveltiacms.app/docs/api/events) hooks run for each entry the set adds or changes. A `prePublish` handler can [change those entries](https://sveltiacms.app/docs/api/events#changing-an-entry-before-publishing). Deleting entries through a set doesn’t run the `preUnpublish` and `postUnpublish` hooks.
 
@@ -438,7 +337,7 @@ The CMS only publishes what it has shown you:
 - If someone else has added to the set since you opened it, you’re asked to reload and review the latest version first.
 - A set is refused if it changes anything besides entries and asset files, e.g. your site’s code or the CMS configuration. So is a set with too many files for the Git service to list in full, such as 300 or more on GitHub. Review and merge these on the Git service instead.
 - A set is also refused if it adds or changes an entry file the CMS [can’t show in full](https://sveltiacms.app/docs/workflows/editorial/publishing#entry-files-not-shown-in-full), such as one with a syntax error. You may be able to fix the file and publish the set from the CMS.
-- The review screen lists changed values that the editor doesn’t show or may not fully show, such as a property that isn’t in your configuration. They’re the same [kinds of values](https://sveltiacms.app/docs/workflows/editorial/publishing#confirming-an-approval) as for a single entry, along with all the changed values of an entry that its collection’s [filter](https://sveltiacms.app/docs/collections/entries/listings#filtering-entries) leaves out. The values of an entry removed from a [file that holds a whole collection](https://sveltiacms.app/docs/collections/entries/single-file) are listed as well. The list is shown again before you mark the set as Ready or publish it. If the values can’t be checked, you’re told so.
+- The review screen lists changed values that the editor doesn’t show or may not fully show, such as a property that isn’t in your configuration. They’re the same [kinds of values](https://sveltiacms.app/docs/workflows/editorial/approvals#confirming-an-approval) as for a single entry, along with all the changed values of an entry that its collection’s [filter](https://sveltiacms.app/docs/collections/entries/listings#filtering-entries) leaves out. The values of an entry removed from a [file that holds a whole collection](https://sveltiacms.app/docs/collections/entries/single-file) are listed as well. The list is shown again before you mark the set as Ready or publish it. If the values can’t be checked, you’re told so.
 - Edits you haven’t saved are left out, and the confirmation dialog warns you about them.
 - The confirmation dialog also lists files that aren’t ordinary media or documents, such as SVG images and HTML pages, as they may run scripts on your site or change how it’s built. Publish them only if you trust them.
 

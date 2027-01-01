@@ -1650,7 +1650,7 @@ required = ["en", "fr"]
 
 #### Required Fields in Drafts
 
-With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) enabled, an entry in draft can be saved with its required fields left empty by default. They’re enforced once the entry moves on from the drafting stage. All the other rules still apply to drafts. See [Required Fields](https://sveltiacms.app/docs/workflows/editorial/publishing#required-fields) in the workflow documentation for details.
+With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) enabled, an entry in draft can be saved with its required fields left empty by default. They’re enforced once the entry moves on from the drafting stage. All the other rules still apply to drafts. See [Required Fields](https://sveltiacms.app/docs/workflows/editorial/statuses#required-fields) in the workflow documentation for details.
 
 ### Patterns
 
