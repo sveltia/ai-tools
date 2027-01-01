@@ -22,7 +22,7 @@ The sidebar lists every folder the CMS can reach, in the repository and on cloud
 
 #### Asset List
 
-Thumbnails are displayed for image, video and PDF files for easy identification. Users can switch between grid and list views, sort assets by name and filter them by file type.
+Thumbnails are displayed for image, video and PDF files for easy identification. Users can switch between grid and list views, sort assets by name and filter them by file type. To make thumbnails load faster in a large library, you can [provide pre-built ones](https://sveltiacms.app/docs/media/internal/thumbnails).
 
 With a Git backend, you can also sort assets by the author and date of their last commit. When [working with a local repository](https://sveltiacms.app/docs/workflows/local), the CMS doesn’t read the Git history, so you can sort assets by the date each file was last modified on your disk instead.
 

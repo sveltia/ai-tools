@@ -2121,7 +2121,7 @@ Some values need extra care:
 - **Fields without a value**, including hidden ones, only meet `ne`, `not_in` and `empty: true`.
 - **Boolean fields** without a value count as `false`, since the editor shows them as off. The exception is an optional field while the [`unset_optional_fields`](https://sveltiacms.app/docs/data-output/empty-values#unset-values) output option is enabled.
 - **Fields with several values**, such as List fields and Select fields with the `multiple` option, meet a rule if any of the values does. `ne` and `not_in` are the opposite: none of the values can be equal to a given one.
-- **DateTime fields** are compared as dates. The given value has to be in the same format as the field value, or a template tag like `{{today}}`.
+- **DateTime fields** are compared as dates with `lt`, `lte`, `gt` and `gte`. The given value has to be in the same format as the field value, a [date without a time](https://sveltiacms.app/docs/collections/entries/filtering#dates-without-a-time) or a template tag like `{{today}}`. With `eq`, `ne`, `in` and `not_in`, they’re compared as text.
 
 #### Combining Rules
 

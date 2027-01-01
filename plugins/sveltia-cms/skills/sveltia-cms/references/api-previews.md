@@ -1385,6 +1385,7 @@ The `site_url` configuration option allows you to specify the URL of the publish
 - the link to the live site in the admin interface
 - entry preview links generated with the [`preview_path`](https://sveltiacms.app/docs/collections/entries/previews) option
 - public asset URLs
+- [pre-built asset thumbnails](https://sveltiacms.app/docs/media/internal/thumbnails) given as a path
 
 If omitted, it defaults to the origin of the CMS page (`location.origin`). It must be an absolute URL.
 

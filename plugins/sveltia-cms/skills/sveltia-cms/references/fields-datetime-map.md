@@ -233,6 +233,8 @@ Timezone used by the date/time input. This option supersedes `picker_utc`. Accep
 
 If users can choose the [timezone per entry](#timezone-per-entry), this is the one a new date starts with.
 
+View filters, view groups and conditions also use this timezone to read a [date without a time](https://sveltiacms.app/docs/collections/entries/filtering#dates-without-a-time).
+
 ##### `output_utc`
 
 - **Type**: `boolean`

@@ -1,12 +1,12 @@
 # Internal Media Storage
 
-Storing media files in the Git repository: `media_folder` and `public_folder` at each level, asset collections, and asset metadata, tags and focal points. For image optimization and other media features shared by all storage providers, see `media.md`.
+Storing media files in the Git repository: `media_folder` and `public_folder` at each level, asset collections, asset metadata, tags and focal points, and pre-built asset thumbnails. For image optimization and other media features shared by all storage providers, see `media.md`.
 
 Generated from the Sveltia CMS documentation. Do not edit by hand.
 
 ## Internal Media Storage
 
-The internal media storage in Sveltia CMS uses the repository’s file system to store and manage media assets such as images and files. It provides a simple and effective way to handle media uploads directly within the CMS interface. Some additional features, such as image optimization and file size limits, are also available to enhance the media management experience. You can also keep [metadata](#asset-metadata) for each asset, such as the photo credit, alternative text and tags.
+The internal media storage in Sveltia CMS uses the repository’s file system to store and manage media assets such as images and files. It provides a simple and effective way to handle media uploads directly within the CMS interface. Some additional features, such as image optimization and file size limits, are also available to enhance the media management experience. You can also keep [metadata](#asset-metadata) for each asset, such as the photo credit, alternative text and tags, and provide [pre-built thumbnails](#asset-thumbnails) so that large libraries load faster.
 
 **Considerations**
 
@@ -377,6 +377,10 @@ slugify_filename = true
 ### Asset Metadata
 
 Sveltia CMS can keep information about each asset in the repository, such as the photographer’s credit, alternative text, a description, the license, tags and properties of your own. See [Asset Metadata](https://sveltiacms.app/docs/media/internal/metadata) for how to turn it on and use it.
+
+### Asset Thumbnails
+
+By default, the CMS makes thumbnails in the browser from the full-size files, which can be slow in a library with many photos. See [Asset Thumbnails](https://sveltiacms.app/docs/media/internal/thumbnails) for how to provide pre-built ones from your site.
 
 ### Accessing the Storage
 
@@ -1426,3 +1430,139 @@ When an asset with metadata is picked again in a File or Image field, or with th
 - With the [`fields`](https://sveltiacms.app/docs/fields/image#image-properties) option of the Image field or the [`image_fields`](https://sveltiacms.app/docs/fields/richtext#image-properties) option of the RichText field, the description, credit and focal point are filled in as well.
 
 Source: https://sveltiacms.app/docs/media/internal/metadata
+
+---
+
+## Asset Thumbnails
+
+By default, the CMS downloads each full-size file from your Git service to make its thumbnail in the browser. The thumbnail is then cached, but the first visit to a library with many photos can be slow for each user and browser.
+
+To speed this up, build the thumbnails along with your site and tell the CMS where to find them with the `thumbnail` option in `media_libraries.default.config`:
+
+```yaml YAML
+media_libraries:
+  default:
+    config:
+      thumbnail: /thumbnails/{{sha}}.webp
+```
+
+```toml TOML
+[media_libraries.default.config]
+thumbnail = "/thumbnails/{{sha}}.webp"
+```
+
+```json JSON
+{
+  "media_libraries": {
+    "default": {
+      "config": {
+        "thumbnail": "/thumbnails/{{sha}}.webp"
+      }
+    }
+  }
+}
+```
+
+```js JavaScript
+{
+  media_libraries: {
+    default: {
+      config: {
+        thumbnail: "/thumbnails/{{sha}}.webp",
+      },
+    },
+  },
+}
+```
+
+### URL Template
+
+The value is either an absolute path or a complete `https:` URL. A path is resolved against the origin of your [`site_url`](https://sveltiacms.app/docs/customization#site-url), so if your site is in a subfolder, include the subfolder in the path. The value must contain `{{sha}}`, which is the only template tag supported.
+
+`{{sha}}` is the file’s Git blob hash, as listed by `git ls-tree -r HEAD`, which differs from a plain SHA-1 hash of the content. A replaced file gets a new hash, so an old thumbnail is never shown for it.
+
+The thumbnails are used throughout the CMS, including in the Asset Library, entry lists, File and Image fields, and the Select File/Image dialog. The option is only available at the site level. If you add it to a field or `media_libraries.all`, it’s ignored with a configuration warning. It also works in the legacy `media_library.config` option.
+
+### Generating Thumbnails
+
+Thumbnails must be AVIF, GIF, JPEG, PNG or WebP images. The CMS’s own thumbnails fit within 512×512 pixels, so yours don’t need to be any larger. You can also provide thumbnails for videos and PDF files, but the script below only handles images.
+
+The following Node.js script uses [sharp](https://sharp.pixelplumbing.com/) (`npm install -D sharp`) to make thumbnails of the images committed to your media folders. It skips those that already exist:
+
+```js scripts/make-thumbnails.mjs
+// Usage: node scripts/make-thumbnails.mjs <output folder> <media folder>...
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import sharp from 'sharp';
+
+const [output, ...mediaFolders] = process.argv.slice(2);
+
+if (!output || !mediaFolders.length) {
+  console.error('Usage: node scripts/make-thumbnails.mjs <output folder> <media folder>...');
+  process.exit(1);
+}
+
+// Each record is `<mode> <type> <hash>\t<path>`, separated by NUL characters
+const records = execFileSync('git', ['ls-tree', '-r', '-z', 'HEAD', '--', ...mediaFolders], {
+  encoding: 'utf8',
+  maxBuffer: Infinity,
+})
+  .split('\0')
+  .filter(Boolean);
+
+mkdirSync(join(output, 'thumbnails'), { recursive: true });
+
+for (const record of records) {
+  const tab = record.indexOf('\t');
+  const [mode, type, sha] = record.slice(0, tab).split(' ');
+  const path = record.slice(tab + 1);
+  const target = join(output, 'thumbnails', `${sha}.webp`);
+
+  // Skip symlinks, submodules, other file types and thumbnails made earlier
+  if (
+    type !== 'blob' ||
+    mode === '120000' ||
+    !/\.(avif|gif|jpe?g|png|tiff?|webp)$/i.test(path) ||
+    existsSync(target)
+  ) {
+    continue;
+  }
+
+  try {
+    await sharp(path)
+      .autoOrient()
+      .resize({ width: 512, height: 512, fit: 'inside', withoutEnlargement: true })
+      .webp()
+      .toFile(target);
+  } catch (error) {
+    console.warn(`Skipped ${path}: ${error.message}`);
+  }
+}
+```
+
+Run it from the root of the repository as part of your site’s build. The output folder is the one published as the root of your site. For example, if your framework publishes the `public` folder and your media folder is `public/uploads`:
+
+```bash
+node scripts/make-thumbnails.mjs public public/uploads
+```
+
+The thumbnails don’t need to be committed, so you can add the `thumbnails` folder to `.gitignore`.
+
+For a file tracked with Git LFS, `{{sha}}` is the hash of its pointer file, which is what the script uses. Make sure your build downloads the LFS files first, or the script can’t read the images.
+
+### How the CMS Uses Thumbnails
+
+If a thumbnail is missing, e.g. because your site hasn’t been rebuilt yet, or isn’t a usable image, the CMS makes its own. It always does so for unsaved files, files in a [local repository](https://sveltiacms.app/docs/workflows/local) and files on an [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial) branch.
+
+Make sure your site responds with a 404 error, not a placeholder image, when a thumbnail doesn’t exist. Otherwise, the placeholder is cached as the file’s thumbnail.
+
+If a request fails because of a network or CORS error, or takes longer than 5 seconds, the CMS stops looking for thumbnails on your site until the page is reloaded.
+
+Thumbnails already cached in a browser aren’t replaced. Users can delete them with **Clear File Cache** in the [Settings dialog](https://sveltiacms.app/docs/ui#settings-dialog).
+
+**Thumbnails on another origin**
+
+If the CMS and the thumbnails are on different origins, such as `www.example.com` and `example.com`, the thumbnails must be served with an `Access-Control-Allow-Origin` header. If your CMS page uses a [Content Security Policy](https://sveltiacms.app/docs/security/csp), allow their origin in `connect-src`.
+
+Source: https://sveltiacms.app/docs/media/internal/thumbnails

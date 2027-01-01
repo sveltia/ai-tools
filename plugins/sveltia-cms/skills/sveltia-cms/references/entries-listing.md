@@ -1659,7 +1659,7 @@ A view filter can compare the field value with a given value instead of, or in a
 | `not_in` | The field value has to be different from all the given values, defined as an array. |
 | `empty` | The field value has to be empty (`true`) or not (`false`). |
 
-The value of a DateTime field is compared as a date, so the given value has to be in the same format as the field value, or one of the following template tags:
+With `lt`, `lte`, `gt` and `gte`, the value of a DateTime field is compared as a date. The given value has to be in the same format as the field value, a [date without a time](#dates-without-a-time) or one of the following template tags:
 
 | Tag                                                                        | Description                                                                                                                                                         |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1668,6 +1668,8 @@ The value of a DateTime field is compared as a date, so the given value has to b
 | `{{year}}`, `{{month}}`, `{{day}}`, `{{hour}}`, `{{minute}}`, `{{second}}` | The parts of the current date and time, which can also be used in a `pattern`, e.g. `^{{year}}` for the entries of this year.                                       |
 
 The tags are resolved in the user’s local timezone whenever the entry list is updated, and every minute while such a filter or group is applied, so a filter like “Upcoming events” keeps working without any change to the configuration.
+
+With `eq`, `ne`, `in` and `not_in`, the value of a DateTime field is compared as text. To find the entries dated on a certain day with a date and time field, combine `gte` and `lt` instead.
 
 A number field value and a numeric given value are compared as numbers. Any other value is compared as a string. An entry without a value for the field only matches `ne`, `not_in` and `empty: true`. When several options are defined for one filter, all of them have to be satisfied.
 
@@ -1907,6 +1909,27 @@ ne = "canceled"
   ],
 }
 ```
+
+#### Dates without a Time
+
+A date and time field without a custom `format` can also be compared with a date alone, such as `2026-09-16` or `{{today}}`. The date stands for midnight at the start of that day in the field’s timezone, which is:
+
+- the one [chosen for the entry](https://sveltiacms.app/docs/fields/datetime#timezone-per-entry), if any
+- otherwise, the one set with the [`input_timezone`](https://sveltiacms.app/docs/fields/datetime#input-timezone) option
+- the user’s local timezone, if neither is set
+
+In the example below, the filter finds the events from midnight on September 16 in Tokyo, wherever the user is:
+
+```yaml
+fields:
+  - { name: start, label: Start, widget: datetime, input_timezone: Asia/Tokyo }
+view_filters:
+  - label: From September 16
+    field: start
+    gte: '2026-09-16'
+```
+
+The `{{today}}` tag is always the current date where the user is, even if it’s already the next day in the field’s timezone.
 
 ### Choosing from Existing Values
 

@@ -42,6 +42,8 @@ An entry stored in several files with [companion files](https://sveltiacms.app/d
 
 On GitLab the same applies, with merge requests in place of pull requests. Gitea and Forgejo call them pull requests, like GitHub.
 
+While an entry is a saved draft, the entry editor has a button that [moves it to the next stage](https://sveltiacms.app/docs/workflows/editorial/branches#changing-the-status).
+
 Once an entry can be published, the entry editor has a single button for saving and publishing. It reads **Save** (**Save Draft** with Preview Workflow) while there are unsaved changes, as only what’s saved is published, and **Publish** once they’re saved. The other action is listed in its dropdown menu. With [Preview Workflow](https://sveltiacms.app/docs/workflows/preview) and [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), there are two separate buttons instead. A team that merges on the Git service can [replace publishing with a link to the pull request](https://sveltiacms.app/docs/workflows/editorial/publishing#reviewing-on-the-git-service).
 
 **Pull CMS Changes to Your Local Repository**
@@ -256,7 +258,7 @@ With [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), unpu
 
 ![The Editorial Workflow board with Drafts, In Review and Ready columns of entry cards](https://sveltiacms.app/images/landing/editorial-workflow-light.webp?20261229)
 
-The dashboard is a board with a column for each status. Open it with **Editorial Workflow** in the top navigation. Drag a card from one column to another to change an entry’s status, or use the status button in the entry editor. Each card also offers the actions available at that stage, and clicking the card opens the entry in the editor.
+The dashboard is a board with a column for each status. Open it with **Editorial Workflow** in the top navigation. Drag a card from one column to another to change an entry’s status, or use the [status menu](https://sveltiacms.app/docs/workflows/editorial/branches#changing-the-status) in the entry editor. Each card also offers the actions available at that stage, and clicking the card opens the entry in the editor.
 
 With [Open Authoring](https://sveltiacms.app/docs/workflows/open), the board also lists the pull requests contributors have opened from their forks, marked **From a fork**. They’re reviewed and merged on GitHub, GitLab, Gitea or Forgejo rather than published from the CMS. See [Reviewing in Sveltia CMS](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms).
 
@@ -301,7 +303,9 @@ There’s nothing to set up. Reviews are available wherever the workflow has [mo
 
 ### Reviewing an Entry
 
-Open the entry and select **Review** in the toolbar or in the [Review panel](#review-panel). If you have unsaved changes, save them first. The Review dialog compares the entry with its published version, field by field and in every language. For an entry that hasn’t been published yet, it shows all the content.
+Open the entry and select **Review** in the toolbar or in the [Review panel](#review-panel). On a small screen, select **Review Changes** in the 3-dot menu instead of the toolbar button. If you have unsaved changes, save them first.
+
+The Review dialog compares the entry with its published version, field by field and in every language. For an entry that hasn’t been published yet, it shows all the content.
 
 The dialog also has a section for each of the following:
 
@@ -927,7 +931,7 @@ Preview Workflow is Editorial Workflow with a single stage, Draft, so everything
 - The Editorial Workflow page is called **Drafts**, and lays the unpublished entries out in a single column. If another collection uses Editorial Workflow with more than one stage, the page is a board with a column for each stage again, and an Open Authoring contributor always gets the board.
 - Every pull request counts as a draft, whatever its label says. One labeled In Review or Ready by Editorial Workflow, by [Decap CMS](https://sveltiacms.app/docs/migration/netlify-decap-cms) or by hand can be published straight away, and its label is left alone.
 
-Pull requests are labeled `sveltia-cms/draft` and kept as [draft pull requests](https://sveltiacms.app/docs/workflows/editorial/branches#statuses), which the Git service won’t merge. So publishing an entry takes two steps:
+Pull requests are labeled `sveltia-cms/draft` and kept as [draft pull requests](https://sveltiacms.app/docs/workflows/editorial/branches#how-statuses-are-stored), which the Git service won’t merge. So publishing an entry takes two steps:
 
 1. The CMS marks its pull request ready, relabeling it `sveltia-cms/pending_publish`.
 1. It merges the pull request, [waiting for any required checks](https://sveltiacms.app/docs/workflows/editorial/publishing#waiting-for-required-checks) to pass.

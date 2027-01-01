@@ -94,7 +94,7 @@ The Edit button isn’t offered either for an entry that has a pull request of i
 Saving an entry doesn’t hand it to anyone — it stays a draft until someone moves it on. So when a user saves an entry that’s still in the Draft status, the CMS asks what to do next:
 
 - **Send for Review** moves the entry to In Review straight away, ready for someone to look at.
-- **Later** leaves it as a draft. It can be sent whenever the user likes, using the status button in the entry editor or by dragging its card between columns on the Editorial Workflow page.
+- **Later** leaves it as a draft. It can be sent whenever the user likes, [from the entry editor](#changing-the-status) or by dragging its card between columns on the Editorial Workflow page.
 
 When the In Review stage is left out with the [`stages`](https://sveltiacms.app/docs/workflows/editorial#review-stages) option, the prompt offers **Mark as Ready** instead, which moves the entry to Ready. With [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), Save and Publish doesn’t ask anything, as there’s nothing left to do.
 
@@ -102,7 +102,7 @@ The prompt only appears while an entry is still a draft. Saving one that’s alr
 
 ### Statuses
 
-An unpublished entry moves through three stages, shown as columns on the Editorial Workflow page and as a status button in the entry editor:
+An unpublished entry moves through three stages, shown as columns on the Editorial Workflow page and on the status menu button in the entry editor:
 
 | Status    | Label                         | Meaning                         |
 | --------- | ----------------------------- | ------------------------------- |
@@ -111,6 +111,26 @@ An unpublished entry moves through three stages, shown as columns on the Editori
 | Ready     | `sveltia-cms/pending_publish` | Approved and ready to be merged |
 
 The [`stages`](https://sveltiacms.app/docs/workflows/editorial#review-stages) option can leave out In Review or Ready.
+
+#### Changing the Status
+
+The status menu in the entry editor toolbar shows the current status. Open it to move the entry to another stage:
+
+| Action | New status |
+| --- | --- |
+| **Send for Review** | In Review (from Draft) |
+| **Mark as Ready** | Ready |
+| **Return to Review** | In Review (from Ready) |
+| **Return to Draft** | Draft |
+
+While a draft has no unsaved changes, a button for the next step takes the place of the Save button: **Send for Review**, or **Mark as Ready** if In Review is left out. The Save button comes back as soon as the entry is edited. The next-step button isn’t shown in these cases:
+
+- on a small screen, such as a phone, where the same action is in the status menu
+- with [direct publishing](https://sveltiacms.app/docs/workflows/editorial/direct-publishing), if the draft can already be published, where the **Publish** button is shown instead
+
+You can also change the status by dragging the entry’s card on the [dashboard](https://sveltiacms.app/docs/workflows/editorial/ui#dashboard).
+
+#### How Statuses Are Stored
 
 A pending deletion carries a fourth label, `sveltia-cms/pending_deletion`. It isn’t a stage — there’s no review to move it through, only the deletion itself to carry out or call off — so it doesn’t appear as a column. See [Deleting Entries](https://sveltiacms.app/docs/workflows/editorial/publishing#deleting-entries).
 
@@ -387,7 +407,7 @@ If the branch changes anything besides entries and asset files, such as the site
 The review screen takes the place of the Editorial Workflow page while a set is open. It lists the entries and other files the set adds, changes or deletes. From there, you can:
 
 - check the [deploy preview](https://sveltiacms.app/docs/deployments/previews) of the whole set with **Open Preview**. Until the preview is ready, the button shows [the state of the build](https://sveltiacms.app/docs/deployments/previews#change-set-review-screen). If the build fails or no preview is found, you can check again
-- with Editorial Workflow, move the set to another [review stage](https://sveltiacms.app/docs/workflows/editorial#review-stages) using the status menu, which offers the stages of the site and of every collection the set changes
+- with Editorial Workflow, move the set to another [review stage](https://sveltiacms.app/docs/workflows/editorial#review-stages) using the status menu, which covers the stages of the site and of every collection the set changes
 - with Editorial Workflow, [comment on an entry or file](https://sveltiacms.app/docs/workflows/editorial/reviews#asset-changes-and-change-sets), ask for a review, request changes or approve the set
 - **Publish** the set, which merges the pull request
 - **Discard** the set, which closes the pull request and deletes the branch
@@ -403,7 +423,7 @@ The [`prePublish` and `postPublish`](https://sveltiacms.app/docs/api/events) hoo
 With [Open Authoring](https://sveltiacms.app/docs/workflows/open), a contributor’s change set works like their entries do:
 
 - The set’s branch is in their fork, so only they can open the set in the CMS.
-- Saving doesn’t open a pull request. The contributor opens one by moving the set to In Review with the status menu on the review screen. Moving the set back to Draft marks the pull request as a draft.
+- Saving doesn’t open a pull request. The contributor opens one with **Send for Review** in the status menu on the review screen. **Return to Draft** marks the pull request as a draft.
 - There’s no **Publish** button. A maintainer reviews and merges the pull request on the Git service, as contributors’ sets [aren’t listed](https://sveltiacms.app/docs/workflows/open/reviewing#reviewing-in-sveltia-cms) on the maintainers’ Editorial Workflow page.
 - **Discard** closes the pull request, if there is one, and deletes the branch from their fork.
 

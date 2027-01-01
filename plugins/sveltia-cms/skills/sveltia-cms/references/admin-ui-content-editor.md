@@ -797,6 +797,12 @@ Source: https://sveltiacms.app/docs/ui/content-editor/previews
 
 This page covers what happens when you save or delete an entry in the Content Editor, including how Sveltia CMS keeps one person’s changes from overwriting another’s.
 
+### Save Button
+
+Click **Save** in the toolbar, or press `Ctrl+S` (Windows/Linux) or `Command+S` (macOS). The button is disabled while there’s nothing to save. On a small screen, such as a phone, it’s a paper plane icon without a label.
+
+With the [Editorial Workflow](https://sveltiacms.app/docs/workflows/editorial), another button may take its place once the entry is saved, either to move the entry to the [next stage](https://sveltiacms.app/docs/workflows/editorial/branches#changing-the-status) or to publish it.
+
 ### Save and Publish Options
 
 When the `skip_ci` backend option is set, the Save button in the Content Editor has a dropdown menu that allows users to choose between two saving options. See [Skipping Automatic Deployments](https://sveltiacms.app/docs/deployments/manual#skipping-automatic-deployments) for more details.

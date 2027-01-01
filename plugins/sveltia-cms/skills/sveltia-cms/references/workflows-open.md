@@ -303,7 +303,7 @@ A contributor can have one fork per project they contribute to, and Netlify/Deca
 Because a draft has no pull request, saving alone leaves a contributor’s work in their own fork with nothing for you to see. So when they save an entry that’s still a draft, the CMS asks what they want to do next:
 
 - **Send for Review** opens the pull request there and then, which is the point at which the contribution reaches you.
-- **Later** leaves the work on the branch in their fork. They can send it whenever they like, using the status button in the entry editor or by dragging its card between columns on the Editorial Workflow page.
+- **Later** leaves the work on the branch in their fork. They can send it whenever they like, with **Send for Review** in the [entry editor toolbar](https://sveltiacms.app/docs/workflows/editorial/branches#changing-the-status) or by dragging its card between columns on the Editorial Workflow page.
 
 The prompt only appears while an entry is still a draft. Saving one that’s already In Review adds a commit to the open pull request and leaves its status alone.
 
@@ -318,7 +318,7 @@ A contributor moves an entry through two stages rather than three:
 | Draft | Work in progress | A branch whose pull request is still a draft or work in progress, was closed, or hasn’t been opened yet |
 | In Review | Handed over for a maintainer to look at | An open pull request |
 
-There’s no Ready stage, because marking an entry ready to publish is only meaningful for someone who can publish it. The Editorial Workflow board shows two columns for a contributor, and the status button in the entry editor offers the same two options.
+There’s no Ready stage, because marking an entry ready to publish is only meaningful for someone who can publish it. The Editorial Workflow board shows two columns for a contributor, and the status menu in the entry editor only offers **Send for Review** for a draft and **Return to Draft** for an entry in review.
 
 **Different from Editorial Workflow**
 
